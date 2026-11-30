@@ -14,3 +14,147 @@
 {"theorem":"put_call_parity","file":"coq/NoArbitrage.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
 {"theorem":"transfer_conservation","file":"lean/Transfer.lean","language":"Lean/Int","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
 {"theorem":"transfer_no_overdraft","file":"lean/Transfer.lean","language":"Lean/Int","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"debt_conservation","file":"coq/HolographicLedger.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"holographic_subledger","file":"coq/HolographicLedger.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"seed_opened","file":"coq/HolographicLedger.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"seed_settled","file":"coq/HolographicLedger.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"seed_outstanding","file":"coq/HolographicLedger.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"qsum_app","file":"coq/DoubleEntry.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"Nat.prime_iff_bounded","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.qlg_canonical_solves","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.qlg_six_complete","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.sla_homomorphism","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.sla_kernel_diagonal","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.qra_is_deterministic","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.qra_zero_entropy","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.tripartite_isomorphism","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.jwt_bounded_lifetime","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.jordan_contraction_rate_cross_ref","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.scaling_factor_alt","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.hkdsl_prime_seal_value","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.hkdsl_all_prime","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.validity_decomposition","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.nand_not","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.nand_and","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.nand_or","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"HKDSL.hkdsl_trust_seal","file":"lean/HKDSL.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"hkdsl_seed_opened","file":"coq/HolographicLedger.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"hkdsl_seed_settled","file":"coq/HolographicLedger.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"hkdsl_seed_outstanding","file":"coq/HolographicLedger.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"scaling_factor_rational_cross","file":"lean/SF024.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"scaling_factor_reduced","file":"lean/SF024.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"scaling_factor_fraction_part","file":"lean/SF024.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Nat.prime_iff_bounded","file":"lean/SF025.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"QAL.all_18_primes_are_prime","file":"lean/SF025.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"QAL.prime_seal_18_value","file":"lean/SF025.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"QAL.phi_inv_self_similarity","file":"lean/SF025.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"QAL.hilbert_space_exponential","file":"lean/SF025.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"QAL.classical_simulation_limit","file":"lean/SF025.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"QAL.qal_rate_bounds","file":"lean/SF025.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"ParrPapers.extended_primes_are_prime","file":"lean/SF025.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"ParrPapers.extended_prime_seal_value","file":"lean/SF025.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"ParrPapers.fibonacci_banach_self_similarity","file":"lean/SF025.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"ParrPapers.worm_monotone_n","file":"lean/SF025.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"ParrPapers.worm_no_deletion_n","file":"lean/SF025.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Nat.prime_iff_bounded","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"pairwise_get_rel","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.prompt_unlocks_capability","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.persistence_enables_exploitation","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.standard_does_not_unlock","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.hawk_key_halved","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.hawk_specific_no_mlkem","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.hawk_automorphism_exists","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.aes_rounds_not_full","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.mobius_eliminates_256_guesses","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.aes_speedup_range","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.aes_fully_autonomous","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.lea_practical","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.lea_plaintexts_feasible","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.serpent_reduced_round","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.pauli_covers_three_oracles","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.swarm_partitions_evenly","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.swarm_four_roles","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.swarm_cycle_stealing_enabled","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.grover_quadratic_only","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.key_doubling_defeats_grover","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.aes256_post_grover_secure","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.hawk_discovery_faster_than_verification","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.aes_verification_bottleneck","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.diversity_enables_convergence","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.all_55_primes_count","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.mythos_primes_count","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.all_55_are_prime","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.mythos_primes_are_prime","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.prime_seal_55_value","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.bench_seven_ciphers","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.pauli_qal_cross_integration","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.cycle_stealing_dma_integration","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.swarm_worm_integration","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"Mythos.v36_complete","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"SnapKittyProofs.thermal_window_ordering","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"SnapKittyProofs.five_pass_acceptance","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"SnapKittyProofs.no_cloning","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"SnapKittyProofs.no_reuse","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"SnapKittyProofs.gate_entropy_zero_cross_ref","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"SnapKittyProofs.worm_monotone","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"SnapKittyProofs.epistemic_separation","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"SnapKittyProofs.theorem_pack_length","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"SnapKittyProofs.prime_seal_32_value","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"SnapKittyProofs.all_32_prime","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"SnapKittyProofs.spine_32_length","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"SnapKittyProofs.snapkitty_proofs_trust_seal","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"BooleE7GKN.and_idempotent_bool","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"BooleE7GKN.or_idempotent_bool","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"BooleE7GKN.absorption_and_bool","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"BooleE7GKN.absorption_or_bool","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"BooleE7GKN.complement_unique_bool","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"BooleE7GKN.not_forall_iff_exists_not","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"BooleE7GKN.not_exists_iff_forall_not","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"BooleE7GKN.I4_homogeneous_degree_four","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"BooleE7GKN.symplectic_swap","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"BooleE7GKN.swap_involution","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"BooleE7GKN.central_sign_flip","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"BooleE7GKN.central_sign_flip_via_homogeneity","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"BooleE7GKN.gl1_scaling_int","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"BooleE7GKN.prime_seal_44_value","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"BooleE7GKN.all_44_prime","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"BooleE7GKN.spine_44_length","file":"lean/SF026.lean","language":"Lean","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"sf024_opened","file":"coq/HolographicLedger.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"sf024_settled","file":"coq/HolographicLedger.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"sf024_outstanding","file":"coq/HolographicLedger.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"sf025_opened","file":"coq/HolographicLedger.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"sf025_settled","file":"coq/HolographicLedger.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"sf025_outstanding","file":"coq/HolographicLedger.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"sf026_opened","file":"coq/HolographicLedger.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"sf026_settled","file":"coq/HolographicLedger.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"sf026_outstanding","file":"coq/HolographicLedger.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"seal12","file":"haskell/SFOperators.hs","language":"Haskell","checker":"runghc Check.hs","result":"PASS","status":"closed"}
+{"theorem":"seal18","file":"haskell/SFOperators.hs","language":"Haskell","checker":"runghc Check.hs","result":"PASS","status":"closed"}
+{"theorem":"seal25","file":"haskell/SFOperators.hs","language":"Haskell","checker":"runghc Check.hs","result":"PASS","status":"closed"}
+{"theorem":"seal32","file":"haskell/SFOperators.hs","language":"Haskell","checker":"runghc Check.hs","result":"PASS","status":"closed"}
+{"theorem":"seal44","file":"haskell/SFOperators.hs","language":"Haskell","checker":"runghc Check.hs","result":"PASS","status":"closed"}
+{"theorem":"seal55","file":"haskell/SFOperators.hs","language":"Haskell","checker":"runghc Check.hs","result":"PASS","status":"closed"}
+{"theorem":"allPrime","file":"haskell/SFOperators.hs","language":"Haskell","checker":"runghc Check.hs","result":"PASS","status":"closed"}
+{"theorem":"qraRoute","file":"haskell/SFOperators.hs","language":"Haskell","checker":"runghc Check.hs","result":"PASS","status":"closed"}
+{"theorem":"qraDeterministic","file":"haskell/SFOperators.hs","language":"Haskell","checker":"runghc Check.hs","result":"PASS","status":"closed"}
+{"theorem":"ftsI4","file":"haskell/SFOperators.hs","language":"Haskell","checker":"runghc Check.hs","result":"PASS","status":"closed"}
+{"theorem":"ftsSmul","file":"haskell/SFOperators.hs","language":"Haskell","checker":"runghc Check.hs","result":"PASS","status":"closed"}
+{"theorem":"ftsSwap","file":"haskell/SFOperators.hs","language":"Haskell","checker":"runghc Check.hs","result":"PASS","status":"closed"}
+{"theorem":"ftsSignFlip","file":"haskell/SFOperators.hs","language":"Haskell","checker":"runghc Check.hs","result":"PASS","status":"closed"}
+{"theorem":"ftsGl1","file":"haskell/SFOperators.hs","language":"Haskell","checker":"runghc Check.hs","result":"PASS","status":"closed"}
+{"theorem":"ftsTraceShift","file":"haskell/SFOperators.hs","language":"Haskell","checker":"runghc Check.hs","result":"PASS","status":"closed"}
+{"theorem":"groverSpeedup","file":"haskell/SFOperators.hs","language":"Haskell","checker":"runghc Check.hs","result":"PASS","status":"closed"}
+{"theorem":"fivePassAccept","file":"haskell/SFOperators.hs","language":"Haskell","checker":"runghc Check.hs","result":"PASS","status":"closed"}
+{"theorem":"wormAppend","file":"haskell/SFOperators.hs","language":"Haskell","checker":"runghc Check.hs","result":"PASS","status":"closed"}
+{"theorem":"receiptValid","file":"haskell/SFOperators.hs","language":"Haskell","checker":"runghc Check.hs","result":"PASS","status":"closed"}
+{"theorem":"qra_route","file":"prolog/snapkitty_proofs.pl","language":"Prolog","checker":"swipl checks.pl","result":"PASS","status":"closed"}
+{"theorem":"qra_deterministic","file":"prolog/snapkitty_proofs.pl","language":"Prolog","checker":"swipl checks.pl","result":"PASS","status":"closed"}
+{"theorem":"thermal_window","file":"prolog/snapkitty_proofs.pl","language":"Prolog","checker":"swipl checks.pl","result":"PASS","status":"closed"}
+{"theorem":"worm_receipt","file":"prolog/snapkitty_proofs.pl","language":"Prolog","checker":"swipl checks.pl","result":"PASS","status":"closed"}
+{"theorem":"witnesses_agree","file":"prolog/snapkitty_proofs.pl","language":"Prolog","checker":"swipl checks.pl","result":"PASS","status":"closed"}
+{"theorem":"canonical_receipt","file":"prolog/snapkitty_proofs.pl","language":"Prolog","checker":"swipl checks.pl","result":"PASS","status":"closed"}
+{"theorem":"epistemic_role","file":"prolog/snapkitty_proofs.pl","language":"Prolog","checker":"swipl checks.pl","result":"PASS","status":"closed"}
+{"theorem":"sedona_primes","file":"prolog/snapkitty_proofs.pl","language":"Prolog","checker":"swipl checks.pl","result":"PASS","status":"closed"}
+{"theorem":"thermal_window_ordered","file":"prolog/snapkitty_proofs.pl","language":"Prolog","checker":"swipl checks.pl","result":"KNOWN-BROKEN: calls undefined thermal_window/2","status":"open"}
+{"theorem":"five_pass","file":"prolog/snapkitty_proofs.pl","language":"Prolog","checker":"swipl checks.pl","result":"KNOWN-BROKEN: calls undefined artifact/1","status":"open"}
+{"theorem":"prime_seal_32","file":"prolog/snapkitty_proofs.pl","language":"Prolog","checker":"swipl checks.pl","result":"KNOWN-BROKEN: fact states the false pasted seal value","status":"open"}

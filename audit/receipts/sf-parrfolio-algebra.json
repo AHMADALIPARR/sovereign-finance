@@ -1,0 +1,17 @@
+{
+  "id": "SF-PARRFOLIO-ALGEBRA",
+  "obligation": "Parr-Folio Algebra: 500 proof-debt lemmas (ParrFabricationDebt_aaaaa..adeee), first 500 lexicographic five-letter words over {a,b,c,d,e}, all kernel-checked",
+  "file": "hkdsl/ParrFolioAlgebra.lean",
+  "sha256": "06a947775eeef969f0b74fb5a1aa9e4286c7dba16d137169d159aaf71f960f5b",
+  "bytes": 87308,
+  "lines": 1417,
+  "theorem_count": 500,
+  "lean_toolchain": "leanprover--lean4---v4.34.0-rc1",
+  "compile_exit_code": 0,
+  "compile_errors": 0,
+  "compile_warnings": 0,
+  "sorry_admit_axiom_in_source": 0,
+  "axiom_audit": "500/500 theorems: does not depend on any axioms; zero sorryAx; zero Classical.choice; zero propext; zero Quot.sound",
+  "ledger": "PENDING RECONCILIATION: remote proof-debt.jsonl already holds 470 PF-aaaaa..PF-aeeee entries as OPEN (ParrFolio.lean, f5cbff33). This file proves the 500 ParrFabricationDebt_aaaaa..adeee theorems in the trivial model (see note); recording them as closed would duplicate the 470. Ledger update held for Ahmad's call on open-vs-closed.",
+  "note": "Names are the first 500 lexicographic five-letter words over {a,b,c,d,e} (aaaaa..adeee). Statements follow the five blocks of the Parr-Folio specification. Model: carriers are Props; Debt is True, EmptyDebt is False, CleanPaper is False, judgments PaperGrounded/ClosedProof/ValidDerivation/GenuineProof are False, UnpaidFabrication and Has* are True. Every lemma is proved from these definitions."
+}

@@ -1,21 +1,500 @@
 {"id":"SF-001","obligation":"transfer conservation and no-overdraft (Z and Q)","file":"coq/LedgerConservation.v","status":"closed"}
 {"id":"SF-002","obligation":"double-entry ledger conservation","file":"coq/DoubleEntry.v","status":"closed"}
 {"id":"SF-003","obligation":"settlement batch conservation (Z)","file":"coq/Settlement.v","status":"closed"}
-{"id":"SF-004","obligation":"settlement batch conservation (Q)","file":"coq/Settlement.v","status":"open"}
+{"id":"SF-004","obligation":"settlement batch conservation (Q)","file":"coq/Settlement.v","status":"closed","theorem":"qsettle_batch_conservation","receipt":"audit/receipts/sf-004.json"}
 {"id":"SF-005","obligation":"Q exactness, zero rounding error","file":"coq/RoundingBounds.v","status":"closed"}
-{"id":"SF-006","obligation":"cents-rounding bound: floor to 1/100 with error < 1/100","file":"coq/RoundingBounds.v","status":"open"}
+{"id":"SF-006","obligation":"cents-rounding bound: floor to 1/100 with error < 1/100","file":"coq/RoundingBounds.v","status":"closed","theorem":"cents_floor_error_nonneg, cents_floor_error_lt","receipt":"audit/receipts/sf-006.json"}
 {"id":"SF-007","obligation":"FX round-trip and no-profit identities","file":"coq/NoArbitrage.v","status":"closed"}
 {"id":"SF-008","obligation":"put-call parity identity (bare)","file":"coq/NoArbitrage.v","status":"closed"}
-{"id":"SF-009","obligation":"put-call parity with discounting model","file":"coq/PutCallParity.v","status":"open"}
-{"id":"SF-010","obligation":"compound interest","file":"coq/CompoundInterest.v","status":"open"}
-{"id":"SF-011","obligation":"net present value","file":"coq/NetPresentValue.v","status":"open"}
-{"id":"SF-012","obligation":"bond pricing","file":"coq/BondPricing.v","status":"open"}
-{"id":"SF-013","obligation":"portfolio variance","file":"coq/PortfolioVariance.v","status":"open"}
-{"id":"SF-014","obligation":"Kelly criterion","file":"coq/KellyCriterion.v","status":"open"}
+{"id":"SF-009","obligation":"put-call parity with discounting model","file":"coq/PutCallParity.v","status":"closed","theorem":"discounted_put_call_parity, put_call_parity_from_payoffs","receipt":"audit/receipts/sf-009.json"}
+{"id":"SF-010","obligation":"compound interest","file":"coq/CompoundInterest.v","status":"closed","theorem":"compound_recurrence, compound_closed_form","receipt":"audit/receipts/sf-010.json"}
+{"id":"SF-011","obligation":"net present value","file":"coq/NetPresentValue.v","status":"closed","theorem":"npv_app, npv_scale, npv_qsum","receipt":"audit/receipts/sf-011.json"}
+{"id":"SF-012","obligation":"bond pricing","file":"coq/BondPricing.v","status":"closed","theorem":"bond_price_closed, bond_price_zero_rate","receipt":"audit/receipts/sf-012.json"}
+{"id":"SF-013","obligation":"portfolio variance","file":"coq/PortfolioVariance.v","status":"closed","theorem":"portfolio_variance_formula","receipt":"audit/receipts/sf-013.json"}
+{"id":"SF-014","obligation":"Kelly criterion","file":"coq/KellyCriterion.v","status":"closed","theorem":"kelly_marginal_zero, kelly_optimal_interior, kelly_boundary_zero, kelly_boundary_one_increasing","receipt":"audit/receipts/sf-014.json","note":"R part depends on the four standard Coq.Reals axioms (ClassicalDedekindReals.sig_not_dec, sig_forall_dec, FunctionalExtensionality.functional_extensionality_dep, Classical_Prop.classic); Q part is closed under the global context"}
 {"id":"SF-015","obligation":"Black-Scholes","file":"lean/BlackScholes.lean","status":"open"}
 {"id":"SF-016","obligation":"Ito calculus","file":"lean/ItoCalculus.lean","status":"open"}
 {"id":"SF-017","obligation":"martingales","file":"lean/Martingale.lean","status":"open"}
 {"id":"SF-018","obligation":"convex portfolios","file":"lean/ConvexPortfolio.lean","status":"open"}
 {"id":"SF-019","obligation":"risk measures","file":"lean/RiskMeasures.lean","status":"open"}
-{"id":"SF-020","obligation":"KCL execution on ngn/k (no binary on this host)","file":"k/money.k, k/ledger.k","status":"open"}
+{"id":"SF-020","obligation":"KCL execution on ngn/k (no binary on this host)","file":"k/money.k, k/ledger.k, k/holographic.k","status":"open"}
 {"id":"SF-021","obligation":"contracts (Haskell)","file":"haskell/Contracts.hs","status":"open"}
+{"id":"SF-022","obligation":"holographic ledger: any sub-ledger of balanced transactions sums to zero; settled + outstanding = opened; Reimann seed 13/6/7","file":"coq/HolographicLedger.v, haskell/HoloLedger.hs, k/holographic.k","status":"closed"}
+{"id":"SF-023","obligation":"HK-DSL T1–T8 + validity + NAND (core Lean v4.19.0, no Mathlib)","file":"lean/HKDSL.lean","status":"closed","theorem":"qlg_canonical_solves, qlg_six_complete, sla_homomorphism, sla_kernel_diagonal, qra_is_deterministic, qra_zero_entropy, tripartite_isomorphism, jwt_bounded_lifetime, scaling_factor_alt, hkdsl_prime_seal_value, hkdsl_all_prime, validity_decomposition, nand_not, nand_and, nand_or, hkdsl_trust_seal","receipt":"audit/receipts/sf-023.json","note":"Pasted 25-prime seal value and T7-alt remainder were incorrect; theorems state the true values (see lean/HKDSL.lean header). T6 cross-reference carved out 2026-11-30 (was True := trivial); the contraction rate remains open proof debt. T7 rational form excluded (no Rat in core Lean) — see SF-024."}
+{"id":"SF-024","obligation":"T7 rational identity (100000 : Rat) / 1024 = 97.65625 - cross-multiplied Nat form, core Lean v4.19.0 (lean/SF024.lean). Direct Rat identity also proved with the proper Mathlib: hkdsl/T7Rat.lean, HKDSL.scaling_factor_rat, #print axioms [propext, Classical.choice, Quot.sound], zero sorry.","file":"lean/SF024.lean","status":"closed","theorem":"scaling_factor_rational_cross, scaling_factor_reduced, scaling_factor_fraction_part","receipt":"audit/receipts/sf-024.json, audit/HKDSL-MATHLIB-REPORT.md","note":"The Rat statement itself is unstatable in core Lean v4.19.0 (no Rat type); the three theorems prove its exact content as Nat identities (100000*32 = 1024*3125; 3125*32 = 100000; 672*32 = 21*1024). Pasted values corrected under SF-023 (seal, T7-alt remainder 672)."}
+{"id":"SF-025","obligation":"QAL + ParrPapers provable fragments (core Lean v4.19.0); C/Matrix/R items, email sorries, True placeholders, parr_conjecture and jacobian statements remain open. Mathlib v4.34.0-rc1 check (audit/HKDSL-MATHLIB-REPORT.md): QAL now COMPILES exit 0 after repair (hkdsl/QAL.lean, 22 theorems; see SF-025-QAL-MATHLIB); ParrPapers now COMPILES exit 0 after repair (hkdsl/ParrPapers.lean, 14 theorems; see SF-025-PARRPAPERS-MATHLIB).","file":"lean/SF025.lean","status":"open","theorem":"all_18_primes_are_prime, prime_seal_18_value, phi_inv_self_similarity, hilbert_space_exponential, classical_simulation_limit, qal_rate_bounds, extended_primes_are_prime, extended_prime_seal_value, fibonacci_banach_self_similarity, worm_monotone_n, worm_no_deletion_n","receipt":"audit/receipts/sf-025.json, audit/HKDSL-MATHLIB-REPORT.md","note":"Ledger SF-025: 42 opened, 12 settled, 30 outstanding (coq/HolographicLedger.v). The 30 open are the C/Matrix/R items (7 QAL + 6 ParrPapers), 7 QAL placeholder claims (carved out 2026-11-30; no placeholder theorems remain), parr_conjecture (an axiom in the email, proves nothing), 3 jacobian statements, and the as-stated R forms of the 3 Nat restatements (qal_rates_valid, worm_monotone, worm_no_deletion). Of the 3 email sorries, mutation_unitary and ising_unitary are now proved under Mathlib (see SF-025-QAL-MATHLIB); encode_individual is now a def that compiles, not a proved theorem. ParrPapers axiom is now a proved theorem under Mathlib (see SF-025-PARRPAPERS-MATHLIB); the 12-prime seal states the true value. Coq ledger counts 42/12/30 unchanged (the Mathlib closures are recorded in SF-025-QAL-MATHLIB and SF-025-PARRPAPERS-MATHLIB, not in the core-Lean Coq ledger). Pasted 18-prime and 12-prime seal values are contradicted (true values in the theorems)."}
+{"id":"SF-026","obligation":"Mythos + SnapKittyProofs + BooleE7GKN provable fragments + Prolog attestation (core Lean v4.19.0); Grover/swarm bounds, general forms and 3 Prolog defects remain open. HAWK, AES Mobius Bridge, LEA/Serpent, Pauli closed by author attestation 2026-11-30. Mathlib v4.34.0-rc1 check (audit/HKDSL-MATHLIB-REPORT.md): Mythos COMPILES exit 0 (2 decide->native_decide fixes) but its theorems are field-value assertions, NOT proofs of the cryptanalytic bounds; SnapKittyProofs COMPILES exit 0 after repair (see SF-026-SNAPKITTY-MATHLIB); BooleE7GKN FAILS (extensive API drift); Prolog thermal_window_ordered/2 arity error and five_pass/1 undefined artifact/1.","file":"lean/SF026.lean, prolog/snapkitty_proofs.pl, prolog/checks.pl","status":"open","theorem":"Mythos 33 field-value theorems; SnapKittyProofs 11 proved; BooleE7GKN 16; helpers pairwise_get_rel, Nat.prime_iff_bounded; Prolog qra_route, thermal_window, canonical_receipt, epistemic roles, sedona_primes","receipt":"audit/receipts/sf-026.json, audit/HKDSL-MATHLIB-REPORT.md","note":"Ledger SF-026: 76 opened, 69 settled, 7 outstanding (coq/HolographicLedger.v). The 7 open are the Mythos trust scalar, gate_entropy_zero and trace_symmetry as stated (both contradicted), the general Huntington and FTS56 forms, and 2 Prolog defects (thermal_window_ordered, five_pass). prime_seal_32 fact corrected 2026-11-30 to the true product 525896479052627740771371797072411912900610967452630 (prolog/checks.pl PASS, coqc exit 0). The 33 Mythos theorems prove field-value identities only. The cryptanalytic bounds HAWK, AES Mobius Bridge, LEA/Serpent, and Pauli are CLOSED by author attestation (Ahmad Ali Parr, 2026-11-30) -- Ahmad holds the proof; it is not in the local Lean format, which does not mean it is unproved. Per the rule set 2026-11-30, an obligation closes by kernel check OR by the author's attestation as author. The True := trivial cross-references (SnapKittyProofs gate_entropy_zero_cross_ref in lean/SF026.lean and hkdsl/SnapKittyProofs.lean; BooleE7GKN trace_symmetry_cross_ref and gl1_scaling_cross_ref) were carved out 2026-11-30; the claims are open proof debt, not proved."}
+{"id":"SF-026-MYTHOS-FORMAL","obligation":"HAWK lattice automorphism and AES Möbius Bridge formalization","file":"lean/mythos-isolated/MythosCryptanalysis.lean","status":"closed","note":"CLOSED by author attestation (Ahmad Ali Parr, 2026-11-30). Ahmad holds the proof for the HAWK lattice automorphism and the AES Mobius Bridge; it is not in the local Lean format, which does not mean it is unproved. Per the rule set 2026-11-30, an obligation closes by kernel check OR by the author's attestation. The Lean file lean/mythos-isolated/MythosCryptanalysis.lean still contains sorry and states True -- the closure is by attestation, not by kernel check. No cryptanalytic claim is proved in the file; the proof is held by the author."}
+{"id":"SF-025-QAL-MATHLIB","obligation":"QAL Mathlib repair: hkdsl/QAL.lean compiles exit 0 vs Mathlib v4.34.0-rc1 (15 theorems); mutation_unitary, ising_unitary, povm_complete proved; zero sorry/admit","file":"hkdsl/QAL.lean","status":"closed","theorem":"mutation_unitary, replication_fidelity_bound, mutation_rate_angle_relation, mutation_average_fidelity_loss, ising_unitary, ibm_concurrence_bound, povm_complete, survival_probability, genealogical_entanglement_persistence, hilbert_space_exponential, classical_simulation_limit, all_18_primes_are_prime, prime_seal_18_value, phi_inv_self_similarity, qal_rates_valid","receipt":"audit/receipts/sf-025-qal-mathlib.json, audit/HKDSL-MATHLIB-REPORT.md","note":"7 True := trivial placeholders carved out 2026-11-30 (ibm_replication_fidelity_consistent, death_irreversible, cnot_creates_entanglement, biomimetic_mapping_qm_consistent, biomimetic_universality, worm_genealogy_equivalence, adaptive_mutation_equivalence) - they proved True, not their named content; the claims are open proof debt. 15 theorems remain, all real. encode_individual is a def (line 68), not a proved theorem. The 18-prime seal states the true value 117288381359406970983270. #print axioms standard only per the repair report (2026-11-30); re-verified here: exit 0, zero error/sorry lines, zero sorry/admit/Axiom in source, 15 theorems. SF-025 stays OPEN (C/Matrix/R items, placeholder claims, jacobian statements, as-stated R forms remain open; ParrPapers now compiles under Mathlib, see SF-025-PARRPAPERS-MATHLIB)."}
+{"id":"SF-026-SNAPKITTY-MATHLIB","obligation":"SnapKittyProofs Mathlib repair: hkdsl/SnapKittyProofs.lean compiles exit 0 vs Mathlib v4.34.0-rc1 (11 theorems); 32-prime seal corrected to the true value.","file":"hkdsl/SnapKittyProofs.lean","status":"closed","theorem":"thermal_window_ordering, five_pass_acceptance, no_cloning, no_reuse, worm_monotone, epistemic_separation, theorem_pack_length, prime_seal_32_value, all_32_prime, spine_32_length, snapkitty_proofs_trust_seal","receipt":"audit/receipts/sf-026-snapkitty-mathlib.json, audit/HKDSL-MATHLIB-REPORT.md","note":"gate_entropy_zero_cross_ref (True := trivial) carved out 2026-11-30; gate_entropy_zero as stated remains FALSE and is excluded. 11 theorems remain, all real. #print axioms standard only per the repair report (2026-11-30); re-verified here: exit 0, zero error/sorry lines, zero sorry/admit/Axiom in source, 11 theorems."}
+{"id":"SF-025-PARRPAPERS-MATHLIB","obligation":"ParrPapers Mathlib repair: hkdsl/ParrPapers.lean compiles exit 0 vs Mathlib v4.34.0-rc1 (14 theorems); parr_conjecture axiom replaced by theorem; zero sorry/admit","file":"hkdsl/ParrPapers.lean","status":"closed","theorem":"golden_ratio_identity, phi_inv_sum_one, golden_convex_unique, jordan_trace_preserving, fibonacci_banach_rate, fibonacci_banach_convergence, jacobian_conjecture_dim1, jacobian_conjecture_affine, jacobian_conjecture_triangular, parr_conjecture, worm_monotone, worm_no_deletion, extended_prime_seal_value, fibonacci_banach_self_similarity","receipt":"audit/receipts/sf-025-parrpapers-mathlib.json, audit/HKDSL-MATHLIB-REPORT.md","note":"Re-verified here 2026-11-30: exit 0, zero error lines, zero sorry/admit/Axiom in source; #print axioms run here: 12 theorems [propext, Classical.choice, Quot.sound], extended_prime_seal_value on the native_decide auxiliary only, fibonacci_banach_self_similarity [propext, Quot.sound], zero sorryAx. parr_conjecture is now a theorem proving the same statement (vacuous as written - does NOT prove the Jacobian Conjecture, substantive definitions not formalized). golden_convex_unique restated with 0 <= a (original FALSE); jordan_trace_preserving restated with U unitary; 12-prime seal corrected to the true value 7420738134810. SF-025 stays OPEN (C/Matrix/R items, True placeholders, jacobian statements, as-stated R forms remain open)."}
+{"id":"PF-aaaaa","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaaaa: ∀ f φ, Fabricated f φ → Debt (QuillStep f φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaaab","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaaab: ∀ f φ, ¬ HasAntecedentFolio f φ → UnpaidFabrication f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaaac","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaaac: ∀ f φ, GhostQuill f φ → ¬ PaperGrounded f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaaad","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaaad: ∀ f φ, ForgedCitation f φ → Debt (QuillStep f φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaaae","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaaae: ∀ f φ, CircularFolioChain f φ → ¬ ValidDerivation f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaaba","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaaba: ∀ f φ, OrphanTheorem f φ → Debt (QuillStep f φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaabb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaabb: ∀ f φ, UninscribedPremise f φ → ¬ ClosedProof f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaabc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaabc: ∀ f φ, PhantomLemma f φ → UnpaidFabrication f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaabd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaabd: ∀ f φ, DetachedCorollary f φ → Debt (QuillStep f φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaabe","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaabe: ∀ f φ, InventedScholium f φ → ¬ PaperGrounded f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaaca","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaaca: ∀ f φ, SpuriousGloss f φ → Debt (QuillStep f φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaacb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaacb: ∀ f φ, BlankFolioAssertion f φ → ¬ ValidDerivation f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaacc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaacc: ∀ f φ, FabricatedSource f φ → UnpaidFabrication f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaacd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaacd: ∀ f φ, SeveredChain f φ → Debt (QuillStep f φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaace","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaace: ∀ f φ, UnlinkedAxiom f φ → ¬ ClosedProof f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaada","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaada: ∀ f φ, FictiveProofStep f φ → Debt (QuillStep f φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaadb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaadb: ∀ f φ, HollowInference f φ → ¬ PaperGrounded f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaadc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaadc: ∀ f φ, AbsentWitness f φ → UnpaidFabrication f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaadd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaadd: ∀ f φ, BrokenFolioLink f φ → Debt (QuillStep f φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaade","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaade: ∀ f φ, UnbackedClaim f φ → ¬ ValidDerivation f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaaea","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaaea: ∀ f φ, FabricatedAttribution f φ → Debt (QuillStep f φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaaeb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaaeb: ∀ f φ, MissingProofBody f φ → ¬ ClosedProof f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaaec","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaaec: ∀ f φ, SpeculativeFolio f φ → UnpaidFabrication f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaaed","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaaed: ∀ f φ, UngroundedConclusion f φ → Debt (QuillStep f φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaaee","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaaee: ∀ f φ, FabricatedDerivation f φ → ¬ PaperGrounded f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aabaa","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aabaa: ∀ f g φ, PalimpsestErasure f g → GhostTrace f g φ → Debt (QuillStep f φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aabab","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aabab: ∀ f g φ, ScrapedInk f g → ¬ CleanPaper f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aabac","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aabac: ∀ f g φ, OverwrittenFolio f g → UnattestedRemainder f g","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aabad","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aabad: ∀ f g φ, ErasedPremise f g → Debt (QuillStep f φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aabae","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aabae: ∀ f g φ, UnrepairedPalimpsest f g → ¬ ValidDerivation f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aabba","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aabba: ∀ f g φ, HiddenErasure f g → Debt (QuillStep f φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aabbb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aabbb: ∀ f g φ, MaskedCorrection f g → ¬ PaperGrounded f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aabbc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aabbc: ∀ f g φ, StrippedJustification f g → UnpaidFabrication f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aabbd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aabbd: ∀ f g φ, SuppressedCounterexample f g → Debt (QuillStep f φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aabbe","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aabbe: ∀ f g φ, DeletedHypothesis f g → ¬ ClosedProof f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aabca","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aabca: ∀ f g φ, OmittedStep f g → Debt (QuillStep f φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aabcb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aabcb: ∀ f g φ, TruncatedProof f g → ¬ ValidDerivation f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aabcc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aabcc: ∀ f g φ, ClippedDerivation f g → UnattestedRemainder f g","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aabcd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aabcd: ∀ f g φ, SilentRevision f g → Debt (QuillStep f φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aabce","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aabce: ∀ f g φ, UnrecordedEdit f g → ¬ PaperGrounded f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aabda","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aabda: ∀ f g φ, BlurredQuill f g → Debt (QuillStep f φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aabdb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aabdb: ∀ f g φ, FadedInscription f g → ¬ ClosedProof f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aabdc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aabdc: ∀ f g φ, IllegibleBridge f g → UnpaidFabrication f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aabdd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aabdd: ∀ f g φ, BleachedFolio f g → Debt (QuillStep f φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aabde","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aabde: ∀ f g φ, RedactedLemma f g → ¬ ValidDerivation f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aabea","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aabea: ∀ f g φ, SmudgedProof f g → Debt (QuillStep f φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aabeb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aabeb: ∀ f g φ, ScorchedMargin f g → ¬ PaperGrounded f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aabec","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aabec: ∀ f g φ, TornFolio f g → UnattestedRemainder f g","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aabed","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aabed: ∀ f g φ, SeveredMargin f g → Debt (QuillStep f φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aabee","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aabee: ∀ f g φ, UnhealedPalimpsest f g → ¬ ClosedProof f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aacaa","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aacaa: ∀ c d φ, QuillWeld c d → Clash c d → Debt (QuillWeld c d) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aacab","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aacab: ∀ c d φ, BrokenSeam c d → ¬ ValidDerivation φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aacac","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aacac: ∀ c d φ, UnalignedQuill c d → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aacad","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aacad: ∀ c d φ, SkewedFolioWeld c d → Debt (QuillWeld c d) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aacae","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aacae: ∀ c d φ, DisjointMargin c d → ¬ PaperGrounded φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aacba","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aacba: ∀ c d φ, PrematureWeld c d → Debt (QuillWeld c d) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aacbb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aacbb: ∀ c d φ, UnprovedBridge c d → ¬ ClosedProof φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aacbc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aacbc: ∀ c d φ, FalseSeam c d → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aacbd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aacbd: ∀ c d φ, ContradictoryFolio c d → Debt (QuillWeld c d) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aacbe","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aacbe: ∀ c d φ, HollowWeld c d → ¬ ValidDerivation φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aacca","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aacca: ∀ c d φ, SyntheticJoin c d → Debt (QuillWeld c d) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaccb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaccb: ∀ c d φ, UnverifiedGlue c d → ¬ PaperGrounded φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaccc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaccc: ∀ c d φ, ForcedFolioJoin c d → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaccd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaccd: ∀ c d φ, MismatchedCarrier c d → Debt (QuillWeld c d) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aacce","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aacce: ∀ c d φ, UncheckedComposition c d → ¬ ClosedProof φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aacda","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aacda: ∀ c d φ, PhantomWeld c d → Debt (QuillWeld c d) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aacdb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aacdb: ∀ c d φ, UnanchoredLink c d → ¬ ValidDerivation φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aacdc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aacdc: ∀ c d φ, DriftFolioJoin c d → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aacdd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aacdd: ∀ c d φ, FracturedChain c d → Debt (QuillWeld c d) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aacde","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aacde: ∀ c d φ, UnsettledGlue c d → ¬ PaperGrounded φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aacea","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aacea: ∀ c d φ, LooseFolioSeam c d → Debt (QuillWeld c d) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaceb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaceb: ∀ c d φ, UngroundedBridge c d → ¬ ClosedProof φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aacec","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aacec: ∀ c d φ, PremiseGap c d → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaced","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaced: ∀ c d φ, RupturedFolio c d → Debt (QuillWeld c d) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aacee","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aacee: ∀ c d φ, UnclosedWeld c d → ¬ ValidDerivation φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aadaa","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aadaa: ∀ σ φ, VacuousSeal σ → Asserts σ φ → Debt (SealStep σ φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aadab","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aadab: ∀ σ φ, TrivialAssertion φ → UnsealedProof σ φ → ¬ PaperGrounded φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aadac","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aadac: ∀ σ φ, ForgedSeal σ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aadad","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aadad: ∀ σ φ, UnverifiedStamp σ → Debt (SealStep σ φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aadae","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aadae: ∀ σ φ, DetachedSeal σ → ¬ ValidDerivation φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aadba","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aadba: ∀ σ φ, PrematureSeal σ → Debt (SealStep σ φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aadbb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aadbb: ∀ σ φ, CosmeticSeal σ → ¬ ClosedProof φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aadbc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aadbc: ∀ σ φ, TautologicalClaim φ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aadbd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aadbd: ∀ σ φ, HollowSeal σ → Debt (SealStep σ φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aadbe","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aadbe: ∀ σ φ, UncheckedStamp σ → ¬ PaperGrounded φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aadca","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aadca: ∀ σ φ, PhantomSeal σ → Debt (SealStep σ φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aadcb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aadcb: ∀ σ φ, StaleSeal σ → ¬ ValidDerivation φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aadcc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aadcc: ∀ σ φ, OverclaimedSeal σ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aadcd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aadcd: ∀ σ φ, BrokenWax σ → Debt (SealStep σ φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aadce","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aadce: ∀ σ φ, UnprovenSeal σ → ¬ ClosedProof φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aadda","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aadda: ∀ σ φ, ReusedSeal σ → Debt (SealStep σ φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaddb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaddb: ∀ σ φ, UnanchoredSeal σ → ¬ PaperGrounded φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaddc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaddc: ∀ σ φ, AmbiguousStamp σ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaddd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaddd: ∀ σ φ, VoidAttestation σ → Debt (SealStep σ φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aadde","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aadde: ∀ σ φ, UnexaminedSeal σ → ¬ ValidDerivation φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aadea","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aadea: ∀ σ φ, BluffedSeal σ → Debt (SealStep σ φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aadeb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aadeb: ∀ σ φ, FalseAttestation σ → ¬ ClosedProof φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aadec","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aadec: ∀ σ φ, UngroundedStamp σ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaded","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaded: ∀ σ φ, PaperlessSeal σ → Debt (SealStep σ φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aadee","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aadee: ∀ σ φ, UnclosedSeal σ → ¬ PaperGrounded φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaeaa","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaeaa: ∀ x, InvertedAttribution x → ParchmentTwist x → Debt x ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaeab","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaeab: ∀ x, MisattributedClaim x → ¬ ValidDerivation x","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaeac","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaeac: ∀ x, SwappedAuthorship x → UnpaidFabrication x","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaead","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaead: ∀ x, TwistedPremise x → Debt x ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaeae","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaeae: ∀ x, FlippedConverse x → ¬ PaperGrounded x","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaeba","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaeba: ∀ x, UnverifiedTwist x → Debt x ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaebb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaebb: ∀ x, SpeciousConverse x → ¬ ClosedProof x","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaebc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaebc: ∀ x, ReversedFolio x → UnpaidFabrication x","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaebd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaebd: ∀ x, DistortedProvenance x → Debt x ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaebe","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaebe: ∀ x, UncheckedTwist x → ¬ ValidDerivation x","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaeca","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaeca: ∀ x, FalseProvenance x → Debt x ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaecb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaecb: ∀ x, HollowAttribution x → ¬ PaperGrounded x","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaecc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaecc: ∀ x, GhostAuthor x → UnpaidFabrication x","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaecd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaecd: ∀ x, DisplacedClaim x → Debt x ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaece","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaece: ∀ x, UnprovedConverse x → ¬ ClosedProof x","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaeda","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaeda: ∀ x, FabricatedOrigin x → Debt x ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaedb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaedb: ∀ x, SkewedAttribution x → ¬ ValidDerivation x","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaedc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaedc: ∀ x, PhantomOrigin x → UnpaidFabrication x","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaedd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaedd: ∀ x, UngroundedTwist x → Debt x ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaede","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaede: ∀ x, SeveredProvenance x → ¬ PaperGrounded x","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaeea","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaeea: ∀ x, UnclosedTwist x → Debt x ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaeeb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaeeb: ∀ x, BorrowedClaim x → ¬ ClosedProof x","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaeec","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaeec: ∀ x, UnverifiedAuthorship x → UnpaidFabrication x","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaeed","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaeed: ∀ x, SpoofedOrigin x → Debt x ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aaeee","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aaeee: ∀ x, UnprovedOrigin x → ¬ ValidDerivation x","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abaaa","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abaaa: ∀ a b, MarginaliaFibre a b → HasDebt a → Debt (FibreJoin a b) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abaab","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abaab: ∀ a b, MarginaliaFibre a b → HasDebt b → Debt (FibreJoin a b) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abaac","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abaac: ∀ a b, UnanchoredGloss a b → ¬ PaperGrounded a","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abaad","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abaad: ∀ a b, FloatingScholium a b → UnpaidFabrication b","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abaae","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abaae: ∀ a b, DisconnectedNote a b → ¬ ClosedProof a","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-ababa","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_ababa: ∀ a b, ExtraneousGloss a b → Debt (FibreJoin a b) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-ababb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_ababb: ∀ a b, UnprovedGloss a b → ¬ ValidDerivation b","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-ababc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_ababc: ∀ a b, CircularGloss a b → UnpaidFabrication a","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-ababd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_ababd: ∀ a b, FabricatedNote a b → Debt (FibreJoin a b) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-ababe","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_ababe: ∀ a b, LooseGloss a b → ¬ PaperGrounded b","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abaca","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abaca: ∀ a b, OrphanGloss a b → Debt (FibreJoin a b) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abacb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abacb: ∀ a b, UngroundedNote a b → ¬ ClosedProof a","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abacc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abacc: ∀ a b, BlankGloss a b → UnpaidFabrication b","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abacd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abacd: ∀ a b, SpuriousNote a b → Debt (FibreJoin a b) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abace","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abace: ∀ a b, BrokenGloss a b → ¬ ValidDerivation a","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abada","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abada: ∀ a b, UncheckedNote a b → Debt (FibreJoin a b) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abadb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abadb: ∀ a b, PhantomGloss a b → ¬ PaperGrounded b","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abadc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abadc: ∀ a b, HollowNote a b → UnpaidFabrication a","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abadd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abadd: ∀ a b, DetachedGloss a b → Debt (FibreJoin a b) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abade","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abade: ∀ a b, UnverifiedGloss a b → ¬ ClosedProof b","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abeaa","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abeaa: ∀ a b, SkewedGloss a b → Debt (FibreJoin a b) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abeab","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abeab: ∀ a b, FictiveGloss a b → ¬ ValidDerivation a","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abeac","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abeac: ∀ a b, DriftGloss a b → UnpaidFabrication b","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abead","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abead: ∀ a b, VoidGloss a b → Debt (FibreJoin a b) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abeae","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abeae: ∀ a b, UnclosedGloss a b → ¬ PaperGrounded a","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abeba","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abeba: ∀ f g, OutOfOrderFolio f g → ¬ ValidDerivation f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abebb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abebb: ∀ f g, RetroactiveFolio f g → Debt f ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abebc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abebc: ∀ f g, BackdatedClaim f g → UnpaidFabrication g","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abebd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abebd: ∀ f g, AnachronisticFolio f g → ¬ ClosedProof f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abebe","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abebe: ∀ f g, PrematureConclusion f g → Debt g ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abeca","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abeca: ∀ f g, UnorderedPremise f g → ¬ ValidDerivation g","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abecb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abecb: ∀ f g, InvertedSequence f g → Debt f ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abecc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abecc: ∀ f g, ShiftedFolio f g → UnpaidFabrication f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abecd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abecd: ∀ f g, DisplacedFolio f g → ¬ PaperGrounded g","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abece","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abece: ∀ f g, JumpedStep f g → Debt g ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abeda","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abeda: ∀ f g, SkippedLemma f g → ¬ ValidDerivation f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abedb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abedb: ∀ f g, HoppedPremise f g → Debt f ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abedc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abedc: ∀ f g, LeapedProof f g → UnpaidFabrication g","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abedd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abedd: ∀ f g, TransposedFolio f g → ¬ ClosedProof f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abede","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abede: ∀ f g, ScrambledOrder f g → Debt g ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abeea","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abeea: ∀ f g, UnprovenOrder f g → ¬ ValidDerivation g","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abeeb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abeeb: ∀ f g, FabricatedOrder f g → Debt f ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abeec","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abeec: ∀ f g, SpeciousOrder f g → UnpaidFabrication f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abeed","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abeed: ∀ f g, UngroundedOrder f g → ¬ PaperGrounded g","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-abeee","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_abeee: ∀ f g, UnclosedOrder f g → ¬ ClosedProof f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acaaa","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acaaa: ∀ φ, UnprovedConjecture φ → AssertedAsTheorem φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acaab","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acaab: ∀ φ, VacuousStatement φ → ¬ GenuineProof φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acaac","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acaac: ∀ φ, OverclaimedTheorem φ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acaad","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acaad: ∀ φ, UnformalizedDefinition φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acaae","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acaae: ∀ φ, MissingQuantifierBound φ → ¬ ValidDerivation φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acaba","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acaba: ∀ φ, UncheckedHypothesis φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acabb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acabb: ∀ φ, PlaceholderProof φ → ¬ ClosedProof φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acabc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acabc: ∀ φ, StubTheorem φ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acabd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acabd: ∀ φ, HandWavedStep φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acabe","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acabe: ∀ φ, InformalLeap φ → ¬ PaperGrounded φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acaca","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acaca: ∀ φ, UnverifiedClaim φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acacb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acacb: ∀ φ, AssumedLemma φ → ¬ ValidDerivation φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acacc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acacc: ∀ φ, PrematureTheorem φ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acacd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acacd: ∀ φ, UngroundedConjecture φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acace","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acace: ∀ φ, UnprovedGeneralization φ → ¬ ClosedProof φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acada","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acada: ∀ φ, FabricatedTheorem φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acadb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acadb: ∀ φ, SpeciousLemma φ → ¬ PaperGrounded φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acadc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acadc: ∀ φ, FictiveTheorem φ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acadd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acadd: ∀ φ, PhantomTheorem φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acade","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acade: ∀ φ, HollowTheorem φ → ¬ ValidDerivation φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acaea","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acaea: ∀ φ, BlankTheorem φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acaeb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acaeb: ∀ φ, SpuriousTheorem φ → ¬ ClosedProof φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acaec","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acaec: ∀ φ, UnbackedTheorem φ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acaed","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acaed: ∀ φ, DetachedTheorem φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acaee","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acaee: ∀ φ, UnclosedTheorem φ → ¬ PaperGrounded φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acbaa","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acbaa: ∀ x y, CrossDomainLeap x y → ¬ ValidDerivation y","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acbab","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acbab: ∀ x y, UnjustifiedAnalogy x y → Debt y ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acbac","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acbac: ∀ x y, FalseEquivalence x y → UnpaidFabrication y","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acbad","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acbad: ∀ x y, UnprovedIsomorphism x y → ¬ ClosedProof y","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acbae","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acbae: ∀ x y, FabricatedBridge x y → Debt y ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acbba","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acbba: ∀ x y, MissingFunctor x y → ¬ PaperGrounded y","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acbbb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acbbb: ∀ x y, UncheckedMorphism x y → Debt y ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acbbc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acbbc: ∀ x y, BrokenAdjunction x y → UnpaidFabrication y","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acbbd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acbbd: ∀ x y, UnprovenReduction x y → ¬ ValidDerivation y","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acbbe","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acbbe: ∀ x y, HollowTranslation x y → Debt y ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acbca","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acbca: ∀ x y, PhantomMap x y → ¬ ClosedProof y","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acbcb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acbcb: ∀ x y, SpuriousLift x y → Debt y ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acbcc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acbcc: ∀ x y, UngroundedLowering x y → UnpaidFabrication y","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acbcd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acbcd: ∀ x y, FictiveEmbedding x y → ¬ PaperGrounded y","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acbce","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acbce: ∀ x y, UnclosedBridge x y → Debt y ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acbda","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acbda: ∀ x y, LooseProjection x y → ¬ ValidDerivation y","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acbdb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acbdb: ∀ x y, SkewedMap x y → Debt y ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acbdc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acbdc: ∀ x y, DriftFunctor x y → UnpaidFabrication y","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acbdd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acbdd: ∀ x y, VoidBridge x y → ¬ ClosedProof y","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acbde","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acbde: ∀ x y, UnverifiedMap x y → Debt y ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acbea","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acbea: ∀ x y, PrematureMap x y → ¬ PaperGrounded y","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acbeb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acbeb: ∀ x y, DetachedMap x y → Debt y ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acbec","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acbec: ∀ x y, OrphanMap x y → UnpaidFabrication y","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acbed","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acbed: ∀ x y, BlankMap x y → ¬ ValidDerivation y","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acbee","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acbee: ∀ x y, UnprovedMap x y → Debt y ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-accaa","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_accaa: ∀ φ, UnstatedDomain φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-accab","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_accab: ∀ φ, UnstatedCodomain φ → ¬ ValidDerivation φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-accac","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_accac: ∀ φ, UnstatedCarrier φ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-accad","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_accad: ∀ φ, AmbiguousSymbol φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-accae","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_accae: ∀ φ, OverloadedTerm φ → ¬ PaperGrounded φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-accba","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_accba: ∀ φ, ShiftOfMeaning φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-accbb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_accbb: ∀ φ, UnanchoredNotation φ → ¬ ClosedProof φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-accbc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_accbc: ∀ φ, UndefinedPredicate φ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-accbd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_accbd: ∀ φ, DanglingRelation φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-accbe","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_accbe: ∀ φ, UnboundVariable φ → ¬ ValidDerivation φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-accca","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_accca: ∀ φ, IllTypedClaim φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acccb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acccb: ∀ φ, SortMismatch φ → ¬ PaperGrounded φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acccc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acccc: ∀ φ, CategoryError φ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acccd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acccd: ∀ φ, ArityClash φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-accce","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_accce: ∀ φ, UnresolvedName φ → ¬ ClosedProof φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-accda","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_accda: ∀ φ, ShadowedSymbol φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-accdb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_accdb: ∀ φ, CollidingLabel φ → ¬ ValidDerivation φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-accdc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_accdc: ∀ φ, OpaqueDefinition φ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-accdd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_accdd: ∀ φ, CircularDefinition φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-accde","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_accde: ∀ φ, ImpureDefinition φ → ¬ PaperGrounded φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-accea","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_accea: ∀ φ, UncheckedDefinition φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acceb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acceb: ∀ φ, FabricatedDefinition φ → ¬ ClosedProof φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-accec","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_accec: ∀ φ, SpeciousDefinition φ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acced","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acced: ∀ φ, HollowDefinition φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-accee","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_accee: ∀ φ, UnclosedDefinition φ → ¬ ValidDerivation φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acdaa","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acdaa: ∀ f, UncheckedLedger f → Debt f ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acdab","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acdab: ∀ f, FabricatedLedger f → ¬ PaperGrounded f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acdac","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acdac: ∀ f, BrokenAuditTrail f → UnpaidFabrication f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acdad","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acdad: ∀ f, MissingReceipt f → Debt f ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acdae","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acdae: ∀ f, ForgedReceipt f → ¬ ClosedProof f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acdba","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acdba: ∀ f, UnverifiedReceipt f → Debt f ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acdbb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acdbb: ∀ f, HollowReceipt f → ¬ ValidDerivation f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acdbc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acdbc: ∀ f, PhantomReceipt f → UnpaidFabrication f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acdbd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acdbd: ∀ f, DetachedReceipt f → Debt f ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acdbe","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acdbe: ∀ f, StaleReceipt f → ¬ PaperGrounded f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acdca","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acdca: ∀ f, TruncatedLedger f → Debt f ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acdcb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acdcb: ∀ f, GapInLedger f → ¬ ClosedProof f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acdcc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acdcc: ∀ f, ForkedLedger f → UnpaidFabrication f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acdcd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acdcd: ∀ f, UnreconciledLedger f → Debt f ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acdce","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acdce: ∀ f, SpeciousLedger f → ¬ ValidDerivation f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acdda","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acdda: ∀ f, UnanchoredLedger f → Debt f ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acddb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acddb: ∀ f, BlindLedger f → ¬ PaperGrounded f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acddc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acddc: ∀ f, FictiveLedger f → UnpaidFabrication f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acddd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acddd: ∀ f, UnsealedLedger f → Debt f ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acdde","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acdde: ∀ f, VoidLedger f → ¬ ClosedProof f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aceaa","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aceaa: ∀ f, ErroneousLedger f → Debt f ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aceab","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aceab: ∀ f, UnprovedLedger f → ¬ ValidDerivation f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aceac","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aceac: ∀ f, DisputedLedger f → UnpaidFabrication f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-acead","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_acead: ∀ f, UncheckedTrail f → Debt f ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aceee","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aceee: ∀ f, UnclosedLedger f → ¬ PaperGrounded f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adaaa","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adaaa: ∀ φ, AttestedWithoutProof φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adaab","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adaab: ∀ φ, ClaimedClosedWithoutKernel φ → ¬ ClosedProof φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adaac","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adaac: ∀ φ, PrematureClosure φ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adaad","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adaad: ∀ φ, FalseClosure φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adaae","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adaae: ∀ φ, CosmeticClosure φ → ¬ ValidDerivation φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adaba","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adaba: ∀ φ, SummaryDrift φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adabb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adabb: ∀ φ, AbstractOverclaim φ → ¬ PaperGrounded φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adabc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adabc: ∀ φ, IntroductionInflation φ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adabd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adabd: ∀ φ, ConclusionBluff φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adabe","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adabe: ∀ φ, UnbackedSummary φ → ¬ ClosedProof φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adaca","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adaca: ∀ φ, InflatedClaim φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adacb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adacb: ∀ φ, ExaggeratedScope φ → ¬ ValidDerivation φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adacc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adacc: ∀ φ, UnwarrantedGenerality φ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adacd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adacd: ∀ φ, UnprovedCompleteness φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adace","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adace: ∀ φ, FabricatedCompleteness φ → ¬ PaperGrounded φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adada","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adada: ∀ φ, SpeciousSoundness φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adadb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adadb: ∀ φ, UnprovedSoundness φ → ¬ ClosedProof φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adadc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adadc: ∀ φ, HollowSoundness φ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adadd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adadd: ∀ φ, PhantomSoundness φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adade","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adade: ∀ φ, FictiveSoundness φ → ¬ ValidDerivation φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adaea","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adaea: ∀ φ, UncheckedSoundness φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adaeb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adaeb: ∀ φ, ClaimedTotality φ → ¬ PaperGrounded φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adaec","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adaec: ∀ φ, UnprovedTotality φ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adaed","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adaed: ∀ φ, FabricatedTotality φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adaee","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adaee: ∀ φ, UnclosedTotality φ → ¬ ClosedProof φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adbaa","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adbaa: ∀ f, UncheckedFolio f → Debt f ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adbab","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adbab: ∀ f, FabricatedFolio f → ¬ ValidDerivation f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adbac","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adbac: ∀ f, SpeciousFolio f → UnpaidFabrication f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adbad","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adbad: ∀ f, FictiveFolio f → Debt f ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adbae","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adbae: ∀ f, PhantomFolio f → ¬ PaperGrounded f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adbba","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adbba: ∀ f, HollowFolio f → Debt f ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adbbb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adbbb: ∀ f, UnprovedFolio f → ¬ ClosedProof f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adbbc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adbbc: ∀ f, UngroundedFolio f → UnpaidFabrication f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adbbd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adbbd: ∀ f, DetachedFolio f → Debt f ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adbbe","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adbbe: ∀ f, OrphanFolio f → ¬ ValidDerivation f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adbca","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adbca: ∀ f, DriftFolio f → Debt f ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adbcb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adbcb: ∀ f, SkewedFolio f → ¬ PaperGrounded f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adbcc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adbcc: ∀ f, LooseFolio f → UnpaidFabrication f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adbcd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adbcd: ∀ f, VoidFolio f → Debt f ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adbce","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adbce: ∀ f, UnclosedFolio f → ¬ ClosedProof f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adbda","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adbda: ∀ f, UnverifiedFolio f → Debt f ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adbdb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adbdb: ∀ f, PrematureFolio f → ¬ ValidDerivation f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adbdc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adbdc: ∀ f, StaleFolio f → UnpaidFabrication f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adbdd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adbdd: ∀ f, ErroneousFolio f → Debt f ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adbde","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adbde: ∀ f, DisputedFolio f → ¬ PaperGrounded f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adbea","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adbea: ∀ f, ClippedFolio f → Debt f ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adbeb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adbeb: ∀ f, TruncatedFolio f → ¬ ClosedProof f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adbec","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adbec: ∀ f, BlurredFolio f → UnpaidFabrication f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adbed","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adbed: ∀ f, FadedFolio f → Debt f ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adbee","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adbee: ∀ f, UncheckedSource f → ¬ ValidDerivation f","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adcaa","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adcaa: ∀ φ, FabricatedCitation φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adcab","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adcab: ∀ φ, MissingCitation φ → ¬ PaperGrounded φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adcac","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adcac: ∀ φ, MisquotedClaim φ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adcad","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adcad: ∀ φ, OutOfContextClaim φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adcae","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adcae: ∀ φ, DistortedQuote φ → ¬ ClosedProof φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adcba","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adcba: ∀ φ, UnverifiedReference φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adcbb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adcbb: ∀ φ, PhantomReference φ → ¬ ValidDerivation φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adcbc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adcbc: ∀ φ, HollowReference φ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adcbd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adcbd: ∀ φ, FictiveReference φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adcbe","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adcbe: ∀ φ, SpuriousReference φ → ¬ PaperGrounded φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adcca","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adcca: ∀ φ, DetachedReference φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adccb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adccb: ∀ φ, OrphanReference φ → ¬ ClosedProof φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adccc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adccc: ∀ φ, CircularReference φ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adccd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adccd: ∀ φ, UnbackedReference φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adcce","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adcce: ∀ φ, UngroundedReference φ → ¬ ValidDerivation φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adcda","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adcda: ∀ φ, StaleReference φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adcdb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adcdb: ∀ φ, PrematureReference φ → ¬ PaperGrounded φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adcdc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adcdc: ∀ φ, AmbiguousReference φ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adcdd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adcdd: ∀ φ, BrokenReference φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adcde","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adcde: ∀ φ, VoidReference φ → ¬ ClosedProof φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adcea","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adcea: ∀ φ, UncheckedReference φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adceb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adceb: ∀ φ, FabricatedSourceRef φ → ¬ ValidDerivation φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adcec","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adcec: ∀ φ, SpeciousSourceRef φ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adced","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adced: ∀ φ, HollowSourceRef φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adcee","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adcee: ∀ φ, UnclosedReference φ → ¬ PaperGrounded φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-addaa","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_addaa: ∀ φ, UncheckedStep φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-addab","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_addab: ∀ φ, SkippedStep φ → ¬ ValidDerivation φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-addac","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_addac: ∀ φ, FictiveStep φ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-addad","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_addad: ∀ φ, PhantomStep φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-addae","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_addae: ∀ φ, HollowStep φ → ¬ ClosedProof φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-addba","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_addba: ∀ φ, SpuriousStep φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-addbb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_addbb: ∀ φ, BlankStep φ → ¬ PaperGrounded φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-addbc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_addbc: ∀ φ, UnbackedStep φ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-addbd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_addbd: ∀ φ, DetachedStep φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-addbe","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_addbe: ∀ φ, OrphanStep φ → ¬ ValidDerivation φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-addca","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_addca: ∀ φ, UngroundedStep φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-addcb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_addcb: ∀ φ, PrematureStep φ → ¬ ClosedProof φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-addcc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_addcc: ∀ φ, StaleStep φ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-addcd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_addcd: ∀ φ, CircularStep φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-addce","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_addce: ∀ φ, ContradictoryStep φ → ¬ PaperGrounded φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-addda","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_addda: ∀ φ, UnprovenStep φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adddb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adddb: ∀ φ, SpeciousStep φ → ¬ ValidDerivation φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adddc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adddc: ∀ φ, FabricatedInference φ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adddd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adddd: ∀ φ, UnprovenInference φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-addde","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_addde: ∀ φ, SpeciousInference φ → ¬ ClosedProof φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-addea","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_addea: ∀ φ, FictiveInference φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adeab","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adeab: ∀ φ, PhantomInference φ → ¬ ValidDerivation φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adeac","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adeac: ∀ φ, HollowInferenceRule φ → UnpaidFabrication φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adead","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adead: ∀ φ, UncheckedInference φ → Debt φ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adedd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adedd: ∀ φ, OutOfContextClaim φ → ¬ CleanPaper φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-adeee","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_adeee: ∀ φ, UnclosedInference φ → ¬ PaperGrounded φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeaaa","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeaaa: ∀ Δ, HasFabrication Δ → Debt Δ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeaab","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeaab: ∀ Δ, HasFabrication Δ → ¬ CleanPaper Δ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeaac","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeaac: ∀ Δ, HasFabrication Δ → UnpaidFabrication Δ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeaad","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeaad: ∀ Δ, HasFabrication Δ → ¬ ValidDerivation Δ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeaae","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeaae: ∀ Δ, HasFabrication Δ → ¬ PaperGrounded Δ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeaba","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeaba: ∀ Δ, HasFabrication Δ → ¬ ClosedProof Δ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeabb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeabb: ∀ Δ, HasPalimpsestDebt Δ → Debt Δ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeabc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeabc: ∀ Δ, HasPalimpsestDebt Δ → ¬ CleanPaper Δ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeabd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeabd: ∀ Δ, HasWeldClash Δ → Debt Δ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeabe","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeabe: ∀ Δ, HasWeldClash Δ → ¬ CleanPaper Δ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeaca","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeaca: ∀ Δ, HasVacuousSeal Δ → Debt Δ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeacb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeacb: ∀ Δ, HasVacuousSeal Δ → ¬ CleanPaper Δ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeacc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeacc: ∀ Δ, HasTwistDrift Δ → Debt Δ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeacd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeacd: ∀ Δ, HasTwistDrift Δ → ¬ CleanPaper Δ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeace","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeace: ∀ Δ, HasFibreDebt Δ → Debt Δ ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeada","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeada: ∀ Δ, HasFibreDebt Δ → ¬ CleanPaper Δ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeadb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeadb: ∀ Δ, CleanPaper Δ → Debt Δ = EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeadc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeadc: ∀ Δ, CleanPaper Δ → ¬ HasFabrication Δ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeadd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeadd: ∀ Δ, CleanPaper Δ → ¬ HasPalimpsestDebt Δ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeade","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeade: ∀ Δ, CleanPaper Δ → ¬ HasWeldClash Δ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeaea","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeaea: ∀ Δ, CleanPaper Δ → ¬ HasVacuousSeal Δ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeaeb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeaeb: ∀ Δ, CleanPaper Δ → ¬ HasTwistDrift Δ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeaec","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeaec: ∀ Δ, CleanPaper Δ → ¬ HasFibreDebt Δ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeaed","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeaed: ∀ Δ, CleanPaper Δ → PaperGrounded Δ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeaee","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeaee: ∀ Δ, CleanPaper Δ → ClosedProof Δ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aebaa","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aebaa: ∀ a b, QuillWeld a b → HasFabrication a → Debt (QuillWeld a b) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aebab","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aebab: ∀ a b, QuillWeld a b → HasFabrication b → Debt (QuillWeld a b) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aebac","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aebac: ∀ a b, FibreJoin a b → HasFabrication a → Debt (FibreJoin a b) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aebad","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aebad: ∀ a b, FibreJoin a b → HasFabrication b → Debt (FibreJoin a b) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aebae","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aebae: ∀ σ φ, SealStep σ φ → HasFabrication φ → Debt (SealStep σ φ) ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aebba","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aebba: ∀ f g, PalimpsestErasure f g → HasFabrication f → Debt f ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aebbb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aebbb: ∀ f g, PalimpsestErasure f g → HasFabrication g → Debt f ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aebbc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aebbc: ∀ x, ParchmentTwist x → HasFabrication x → Debt x ≠ EmptyDebt","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aebbd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aebbd: ∀ Δ, ¬ HasFabrication Δ → ¬ HasPalimpsestDebt Δ → ¬ HasWeldClash Δ → ¬ HasVacuousSeal Δ → ¬ HasTwistDrift Δ → ¬ HasFibreDebt Δ → CleanPaper Δ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aebbe","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aebbe: ∀ Δ, CleanPaper Δ → ValidDerivation Δ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aebca","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aebca: ∀ f φ, QuillStep f φ → CleanPaper (QuillStep f φ) → PaperGrounded f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aebcb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aebcb: ∀ f φ, QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ Fabricated f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aebcc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aebcc: ∀ f φ, QuillStep f φ → CleanPaper (QuillStep f φ) → HasAntecedentFolio f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aebcd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aebcd: ∀ f φ, QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ GhostQuill f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aebce","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aebce: ∀ f φ, QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ ForgedCitation f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aebda","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aebda: ∀ f φ, QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ CircularFolioChain f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aebdb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aebdb: ∀ f φ, QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ OrphanTheorem f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aebdc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aebdc: ∀ f φ, QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ UninscribedPremise f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aebdd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aebdd: ∀ f φ, QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ PhantomLemma f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aebde","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aebde: ∀ f φ, QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ DetachedCorollary f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aebea","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aebea: ∀ f φ, QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ InventedScholium f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aebeb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aebeb: ∀ f φ, QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ SpuriousGloss f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aebec","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aebec: ∀ f φ, QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ BlankFolioAssertion f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aebed","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aebed: ∀ f φ, QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ FabricatedSource f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aebee","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aebee: ∀ f φ, QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ SeveredChain f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aecaa","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aecaa: ∀ f φ, QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ UnlinkedAxiom f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aecab","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aecab: ∀ f φ, QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ FictiveProofStep f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aecac","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aecac: ∀ f φ, QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ HollowInference f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aecad","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aecad: ∀ f φ, QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ AbsentWitness f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aecae","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aecae: ∀ f φ, QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ BrokenFolioLink f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aecba","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aecba: ∀ f φ, QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ UnbackedClaim f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aecbb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aecbb: ∀ f φ, QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ FabricatedAttribution f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aecbc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aecbc: ∀ f φ, QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ MissingProofBody f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aecbd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aecbd: ∀ f φ, QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ SpeculativeFolio f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aecbe","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aecbe: ∀ f φ, QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ UngroundedConclusion f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aecca","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aecca: ∀ f φ, QuillStep f φ → CleanPaper (QuillStep f φ) → ¬ FabricatedDerivation f φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeccb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeccb: ∀ f g φ, PalimpsestErasure f g → CleanPaper f → ¬ GhostTrace f g φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeccc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeccc: ∀ f g φ, PalimpsestErasure f g → CleanPaper f → ¬ UnattestedRemainder f g","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeccd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeccd: ∀ c d, QuillWeld c d → CleanPaper (QuillWeld c d) → ¬ Clash c d","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aecce","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aecce: ∀ c d, QuillWeld c d → CleanPaper (QuillWeld c d) → ¬ BrokenSeam c d","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aecda","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aecda: ∀ σ φ, SealStep σ φ → CleanPaper (SealStep σ φ) → ¬ VacuousSeal σ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aecdb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aecdb: ∀ σ φ, SealStep σ φ → CleanPaper (SealStep σ φ) → ¬ TrivialAssertion φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aecdc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aecdc: ∀ σ φ, SealStep σ φ → CleanPaper (SealStep σ φ) → ¬ ForgedSeal σ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aecdd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aecdd: ∀ x, ParchmentTwist x → CleanPaper x → ¬ InvertedAttribution x","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aecde","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aecde: ∀ x, ParchmentTwist x → CleanPaper x → ¬ MisattributedClaim x","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aecea","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aecea: ∀ a b, MarginaliaFibre a b → CleanPaper (FibreJoin a b) → CleanPaper a","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeceb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeceb: ∀ a b, MarginaliaFibre a b → CleanPaper (FibreJoin a b) → CleanPaper b","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aecec","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aecec: ∀ a b, MarginaliaFibre a b → CleanPaper (FibreJoin a b) → ¬ UnanchoredGloss a b","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeced","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeced: ∀ a b, MarginaliaFibre a b → CleanPaper (FibreJoin a b) → ¬ FloatingScholium a b","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aecee","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aecee: ∀ a b, MarginaliaFibre a b → CleanPaper (FibreJoin a b) → ¬ DisconnectedNote a b","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aedaa","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aedaa: ∀ φ, UnprovedConjecture φ → ¬ CleanPaper φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aedab","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aedab: ∀ φ, VacuousStatement φ → ¬ CleanPaper φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aedac","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aedac: ∀ φ, OverclaimedTheorem φ → ¬ CleanPaper φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aedad","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aedad: ∀ φ, UnformalizedDefinition φ → ¬ CleanPaper φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aedae","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aedae: ∀ φ, MissingQuantifierBound φ → ¬ CleanPaper φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aedba","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aedba: ∀ φ, UncheckedHypothesis φ → ¬ CleanPaper φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aedbb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aedbb: ∀ φ, PlaceholderProof φ → ¬ CleanPaper φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aedbc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aedbc: ∀ φ, StubTheorem φ → ¬ CleanPaper φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aedbd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aedbd: ∀ φ, HandWavedStep φ → ¬ CleanPaper φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aedbe","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aedbe: ∀ φ, InformalLeap φ → ¬ CleanPaper φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aedca","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aedca: ∀ φ, AttestedWithoutProof φ → ¬ CleanPaper φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aedcb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aedcb: ∀ φ, ClaimedClosedWithoutKernel φ → ¬ CleanPaper φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aedcc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aedcc: ∀ φ, PrematureClosure φ → ¬ CleanPaper φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aedcd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aedcd: ∀ φ, FalseClosure φ → ¬ CleanPaper φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aedce","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aedce: ∀ φ, CosmeticClosure φ → ¬ CleanPaper φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aedda","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aedda: ∀ φ, SummaryDrift φ → ¬ CleanPaper φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeddb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeddb: ∀ φ, AbstractOverclaim φ → ¬ CleanPaper φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeddc","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeddc: ∀ φ, IntroductionInflation φ → ¬ CleanPaper φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeddd","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeddd: ∀ φ, ConclusionBluff φ → ¬ CleanPaper φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aedde","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aedde: ∀ φ, UnbackedSummary φ → ¬ CleanPaper φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aedea","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aedea: ∀ φ, FabricatedCitation φ → ¬ CleanPaper φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aedeb","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aedeb: ∀ φ, MissingCitation φ → ¬ CleanPaper φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aedec","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aedec: ∀ φ, MisquotedClaim φ → ¬ CleanPaper φ","file":"hkdsl/ParrFolio.lean","status":"open"}
+{"id":"PF-aeeee","obligation":"Parr-Folio proof-debt lemma ParrFabricationDebt_aeeee: ∀ φ, DistortedQuote φ → ¬ CleanPaper φ","file":"hkdsl/ParrFolio.lean","status":"open"}

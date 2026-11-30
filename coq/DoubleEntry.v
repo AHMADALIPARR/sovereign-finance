@@ -45,3 +45,4 @@ Qed.
 
 Print Assumptions ledger_conservation.
 Print Assumptions balanced_transfer.
+Print Assumptions qsum_app.
