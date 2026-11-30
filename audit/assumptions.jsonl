@@ -1,0 +1,6 @@
+{"assumption":"money is exact Q (Coq QArith, Haskell Rational, KCL (num;den) pairs); no floats in any value","scope":"all tranche-1 files","status":"recorded"}
+{"assumption":"KCL Q operations are exact only while intermediates fit host int64 and qnorm quotients are exact integers below 2^53; Coq Q is the unbounded exact reference","scope":"k/money.k","status":"recorded"}
+{"assumption":"no ngn/k binary on this host (/workspace/bin/k and /workspace/k-src/ngn-k/k absent); KCL files are specification, not executed here; the same statements are executed in Coq, Haskell, Z3","scope":"k/*.k","status":"recorded"}
+{"assumption":"Z3 unsat is a constraint-consistency check only, not a formal proof","scope":"smt/*.smt2","status":"recorded"}
+{"assumption":"put-call parity in NoArbitrage.v is the bare identity C - P = S - K*d given C defined by it; the discounting model is not proved","scope":"coq/NoArbitrage.v","status":"recorded"}
+{"assumption":"debit is positive, credit is negative; balanced means amounts sum to zero","scope":"coq/DoubleEntry.v, haskell/Ledger.hs, k/ledger.k","status":"recorded"}

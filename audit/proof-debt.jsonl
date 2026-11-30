@@ -1,0 +1,21 @@
+{"id":"SF-001","obligation":"transfer conservation and no-overdraft (Z and Q)","file":"coq/LedgerConservation.v","status":"closed"}
+{"id":"SF-002","obligation":"double-entry ledger conservation","file":"coq/DoubleEntry.v","status":"closed"}
+{"id":"SF-003","obligation":"settlement batch conservation (Z)","file":"coq/Settlement.v","status":"closed"}
+{"id":"SF-004","obligation":"settlement batch conservation (Q)","file":"coq/Settlement.v","status":"open"}
+{"id":"SF-005","obligation":"Q exactness, zero rounding error","file":"coq/RoundingBounds.v","status":"closed"}
+{"id":"SF-006","obligation":"cents-rounding bound: floor to 1/100 with error < 1/100","file":"coq/RoundingBounds.v","status":"open"}
+{"id":"SF-007","obligation":"FX round-trip and no-profit identities","file":"coq/NoArbitrage.v","status":"closed"}
+{"id":"SF-008","obligation":"put-call parity identity (bare)","file":"coq/NoArbitrage.v","status":"closed"}
+{"id":"SF-009","obligation":"put-call parity with discounting model","file":"coq/PutCallParity.v","status":"open"}
+{"id":"SF-010","obligation":"compound interest","file":"coq/CompoundInterest.v","status":"open"}
+{"id":"SF-011","obligation":"net present value","file":"coq/NetPresentValue.v","status":"open"}
+{"id":"SF-012","obligation":"bond pricing","file":"coq/BondPricing.v","status":"open"}
+{"id":"SF-013","obligation":"portfolio variance","file":"coq/PortfolioVariance.v","status":"open"}
+{"id":"SF-014","obligation":"Kelly criterion","file":"coq/KellyCriterion.v","status":"open"}
+{"id":"SF-015","obligation":"Black-Scholes","file":"lean/BlackScholes.lean","status":"open"}
+{"id":"SF-016","obligation":"Ito calculus","file":"lean/ItoCalculus.lean","status":"open"}
+{"id":"SF-017","obligation":"martingales","file":"lean/Martingale.lean","status":"open"}
+{"id":"SF-018","obligation":"convex portfolios","file":"lean/ConvexPortfolio.lean","status":"open"}
+{"id":"SF-019","obligation":"risk measures","file":"lean/RiskMeasures.lean","status":"open"}
+{"id":"SF-020","obligation":"KCL execution on ngn/k (no binary on this host)","file":"k/money.k, k/ledger.k","status":"open"}
+{"id":"SF-021","obligation":"contracts (Haskell)","file":"haskell/Contracts.hs","status":"open"}

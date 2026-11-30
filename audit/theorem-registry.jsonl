@@ -1,0 +1,16 @@
+{"theorem":"transfer_conservation","file":"coq/LedgerConservation.v","language":"Coq/Z","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"transfer_no_overdraft","file":"coq/LedgerConservation.v","language":"Coq/Z","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"qtransfer_conservation","file":"coq/LedgerConservation.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"qtransfer_no_overdraft","file":"coq/LedgerConservation.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"balanced_transfer","file":"coq/DoubleEntry.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"ledger_conservation","file":"coq/DoubleEntry.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"settle_batch_conservation","file":"coq/Settlement.v","language":"Coq/Z","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"q_add_sub_cancel","file":"coq/RoundingBounds.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"q_add_exact","file":"coq/RoundingBounds.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"q_mul_div_cancel","file":"coq/RoundingBounds.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"q_transfer_zero_error","file":"coq/RoundingBounds.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"fx_roundtrip","file":"coq/NoArbitrage.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"fx_no_profit","file":"coq/NoArbitrage.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"put_call_parity","file":"coq/NoArbitrage.v","language":"Coq/Q","checker":"coqc 8.18.0","result":"closed under the global context","status":"closed"}
+{"theorem":"transfer_conservation","file":"lean/Transfer.lean","language":"Lean/Int","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}
+{"theorem":"transfer_no_overdraft","file":"lean/Transfer.lean","language":"Lean/Int","checker":"lean v4.19.0 (core only, no Mathlib)","result":"exit 0","status":"closed"}

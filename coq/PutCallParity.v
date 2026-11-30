@@ -1,0 +1,6 @@
+(* OPEN proof obligation: full put-call parity with a discounting *)
+(* model. The bare identity C - P = S - K*d is proved in NoArbitrage.v; *)
+(* the model (what d is, why it holds) is not proved here. *)
+(* Not proved, not compiled. See audit/proof-debt.jsonl. *)
+(* SPDX-License-Identifier: AGPL-3.0-only *)
+(* Copyright (C) 2026 AHMADALIPARR *)

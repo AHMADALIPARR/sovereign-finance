@@ -1,0 +1,5 @@
+-- OPEN proof obligation: Black-Scholes. Deferred until tranche 1 is
+-- closed; stochastic calculus comes after exact money and no-arbitrage.
+-- Not proved, not compiled. See audit/proof-debt.jsonl.
+-- SPDX-License-Identifier: AGPL-3.0-only
+-- Copyright (C) 2026 AHMADALIPARR
