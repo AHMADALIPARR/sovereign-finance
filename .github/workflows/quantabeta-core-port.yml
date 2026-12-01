@@ -59,7 +59,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install OCaml (distro compiler, no opam packages)
-        run: sudo apt-get update && sudo apt-get install -y ocaml-nox
+        run: sudo apt-get update && sudo apt-get install -y ocaml
       - name: Build
         run: make -j1 all
       - name: Test
@@ -85,3 +85,17 @@ jobs:
         run: |
           "$HOME/v/v" -o quantabeta-backtest .
           ./quantabeta-backtest
+
+  coq:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: quantabeta-core-port/coq
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and check proofs and Examples (Coq 8.20.1, stdlib only)
+        run: |
+          chmod -R a+w .
+          docker run --rm -v "$PWD":/work -w /work coqorg/coq:8.20.1 make -j1 all
+      - name: Check for Admitted / admit / Axiom
+        run: '! grep -nE "Admitted|admit\.|^Axiom|^Parameter" *.v'
