@@ -284,7 +284,7 @@ make sf026-ops     # gcc c/sf026_ops.c; expects TOTAL=48
 | [pq/](pq/) | 2 files |
 | [lean-toolchain](lean-toolchain) | Lean toolchain file |
 | [.github/workflows/](.github/workflows/) | 2 files — CI workflows (devflow, quantabeta) |
-| [docs/REFERENCE.md](docs/REFERENCE.md) | Complete file-by-file reference (332 files) |
+| [docs/REFERENCE.md](docs/REFERENCE.md) | Complete file-by-file reference (316 files) |
 
 Total: **326 tracked files**. The complete inventory, with every file's path, language, and line count, is [docs/REFERENCE.md](docs/REFERENCE.md).
 

@@ -27,7 +27,7 @@ architecture résumé.
 - [Known issues](#known-issues)
 - [Limitations](#limitations)
 
-### Complete file inventory (332 files)
+### Complete file inventory (316 files)
 
 Every tracked file in the tree, with language and line count. Binary files are marked `binary` (no meaningful line count).
 
@@ -52,6 +52,7 @@ Every tracked file in the tree, with language and line count. Binary files are m
 | `audit/MythosDebtRecovery.lean` | Lean 4 | 433 |
 | `audit/ProofDebtAudit.lean` | Lean 4 | 158 |
 | `audit/assumptions.jsonl` | JSONL | 6 |
+| `audit/deceit-debt-receipt.txt` | Text | 61 |
 | `audit/deceit-fixtures.md` | Markdown | 139 |
 | `audit/inventory.md` | Markdown | 96 |
 | `audit/lean-line-audit-2026-11-30.md` | Markdown | 106 |
@@ -234,24 +235,7 @@ Every tracked file in the tree, with language and line count. Binary files are m
 | `mythos-compiler/lean/corpus/PolynomialFamilies.lean` | Lean 4 | 18 |
 | `mythos-compiler/lean/corpus/RationalChecks.lean` | Lean 4 | 9 |
 | `mythos-compiler/lean/synthesized/MythosSynthesized.lean` | Lean 4 | 36 |
-| `mythos-compiler/pyproject.toml` | TOML | 17 |
-| `mythos-compiler/src/__init__.py` | Python | 1 |
-| `mythos-compiler/src/admission.py` | Python | 128 |
-| `mythos-compiler/src/checkpoint_store.py` | Python | 124 |
-| `mythos-compiler/src/compiler.py` | Python | 245 |
-| `mythos-compiler/src/dependency_graph.py` | Python | 127 |
-| `mythos-compiler/src/kernel_verifier.py` | Python | 111 |
-| `mythos-compiler/src/lean_codegen.py` | Python | 100 |
-| `mythos-compiler/src/lean_parser.py` | Python | 297 |
-| `mythos-compiler/src/numerical_engine.py` | Python | 279 |
-| `mythos-compiler/src/recursive_lemmas.py` | Python | 294 |
-| `mythos-compiler/src/semantic_compressor.py` | Python | 160 |
-| `mythos-compiler/src/symbolic_engine.py` | Python | 515 |
-| `mythos-compiler/tests/test_admission.py` | Python | 71 |
-| `mythos-compiler/tests/test_numerical_engine.py` | Python | 54 |
-| `mythos-compiler/tests/test_recursive_lemmas.py` | Python | 86 |
-| `mythos-compiler/tests/test_semantic_compressor.py` | Python | 42 |
-| `mythos-compiler/tests/test_symbolic_engine.py` | Python | 58 |
+| `mythos-lean/MythosSyntax.lean` | Lean 4 | 385 |
 | `portfolio-variance.svg` | SVG | 8 |
 | `pq/Makefile` | Make | 11 |
 | `pq/pq_twin.c` | C11 | 74 |
