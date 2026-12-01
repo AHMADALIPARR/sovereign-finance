@@ -244,11 +244,11 @@ gcc -O3 -std=c11 voxel/hb_octree_recall.c -o hb_octree_recall
 ./hb_sse_streamer 8088 ./hb_octree_recall
 ```
 
-Then open the Muse workshop link. The Swift front-end code (`AppleRecreationView`, `DylanClient`, `DylanFrame`, `PatternExtractor`) stays local — it is not pushed to GitHub.
+Then open the Muse workshop link. The Dylan Apple Workshop code lives in `dylan-apple-workshop/` on GitHub (12 files): the Dylan frame (`AppleRecreationView.swift`, `DylanClient.swift`, `DylanFrame.swift`), the parser and extractor (`PatternExtractor.swift`, `CSSParser.swift`, `HTMLParser.swift`), the UOR Prism snapshot (`UORPrismSnapshot.swift`, `uor-prism-bg.css`), DOM tweaking (`DomTweaker.js`, `mod_dom_tweak.c`, `dom-tweak.conf`), and the enforcement-chain Link 1 frame contract (`chain-link-1-frame-contract.md`).
 
 ## Complete real file-path tree
 
-All paths below are present in the repository tree (294 total). Listing is by directory.
+All paths below are present in the repository tree (306 total). Listing is by directory.
 
 ### Root
 
@@ -343,6 +343,21 @@ Key paths include:
 - `devflow-finance-twin-csharp/.github/workflows/dotnet.yml`
 - `devflow-finance-twin-csharp/bench/DevflowFinanceTwin.Bench/Program.cs`
 - `devflow-finance-twin-csharp/bench/DevflowFinanceTwin.Bench/DevflowFinanceTwin.Bench.csproj`
+
+### `dylan-apple-workshop/` (12 files)
+
+- `dylan-apple-workshop/AppleRecreationView.swift`
+- `dylan-apple-workshop/DylanClient.swift`
+- `dylan-apple-workshop/DylanFrame.swift`
+- `dylan-apple-workshop/PatternExtractor.swift`
+- `dylan-apple-workshop/CSSParser.swift`
+- `dylan-apple-workshop/HTMLParser.swift`
+- `dylan-apple-workshop/UORPrismSnapshot.swift`
+- `dylan-apple-workshop/uor-prism-bg.css`
+- `dylan-apple-workshop/DomTweaker.js`
+- `dylan-apple-workshop/mod_dom_tweak.c`
+- `dylan-apple-workshop/dom-tweak.conf`
+- `dylan-apple-workshop/chain-link-1-frame-contract.md`
 
 ### `haskell/`
 
@@ -446,7 +461,7 @@ Partition and entropy modules across Coq, Haskell, OCaml, Scala, and V, includin
 - `voxel/octree-diagram.jpg`
 - `voxel/ecg-waveform.jpg`
 
-Total paths: 294. All paths listed above are real and present in the repository.
+Total paths: 306. All paths listed above are real and present in the repository.
 
 ## License
 
