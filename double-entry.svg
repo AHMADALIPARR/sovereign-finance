@@ -1,18 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" width="800" height="300">
-  <rect width="800" height="300" fill="#0a0a0a"/>
-  <text x="400" y="40" text-anchor="middle" fill="#e0e0e0" font-family="monospace" font-size="22">Double-Entry Conservation</text>
-  <rect x="50" y="80" width="200" height="150" fill="#1a1a1a" stroke="#4a9eff" stroke-width="2"/>
-  <text x="150" y="160" text-anchor="middle" fill="#4a9eff" font-family="monospace" font-size="18">Debit</text>
-  <text x="150" y="190" text-anchor="middle" fill="#a0a0a0" font-family="monospace" font-size="14">−x</text>
-  <rect x="550" y="80" width="200" height="150" fill="#1a1a1a" stroke="#51cf66" stroke-width="2"/>
-  <text x="650" y="160" text-anchor="middle" fill="#51cf66" font-family="monospace" font-size="18">Credit</text>
-  <text x="650" y="190" text-anchor="middle" fill="#a0a0a0" font-family="monospace" font-size="14">+x</text>
-  <line x1="250" y1="155" x2="550" y2="155" stroke="#ffd43b" stroke-width="3" marker-end="url(#arrow)"/>
-  <text x="400" y="145" text-anchor="middle" fill="#ffd43b" font-family="monospace" font-size="14">transfer x</text>
-  <text x="400" y="260" text-anchor="middle" fill="#e0e0e0" font-family="monospace" font-size="16">V(B') = V(B)</text>
-  <defs>
-    <marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-      <polygon points="0 0, 10 3.5, 0 7" fill="#ffd43b"/>
-    </marker>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 360" width="840" height="360" role="img" aria-label="Double-Entry Conservation and Journal Composition">
+  <style>
+    .title { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+    .subtitle { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12px; fill: #475569; }
+    .label { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12px; font-weight: 600; fill: #0F172A; }
+    .small { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; fill: #475569; }
+    .mono { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; fill: #0F172A; }
+    .mono-bold { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 700; fill: #0F172A; }
+  </style>
+  <rect width="840" height="360" fill="#FFFFFF" rx="8"/>
+  <rect x="0.5" y="0.5" width="839" height="359" fill="none" stroke="#CBD5E1" rx="8"/>
+  <text x="28" y="34" class="title">Double-Entry Conservation &amp; Journal Composition</text>
+  <text x="28" y="54" class="subtitle">Atomic transfer of quantity x between accounts preserves aggregate V(B) = sum(b_i)</text>
+  <rect x="28" y="80" width="230" height="130" rx="6" fill="#FFF1F2" stroke="#BE123C" stroke-width="1.3"/>
+  <text x="46" y="106" class="label" style="fill:#BE123C">Account A (Source)</text>
+  <text x="46" y="132" class="mono">Before:  b_i</text>
+  <text x="46" y="156" class="mono-bold" style="fill:#BE123C">Debit:   -x</text>
+  <text x="46" y="184" class="mono">After:   b'_i = b_i - x</text>
+  <line x1="268" y1="145" x2="388" y2="145" stroke="#0F172A" stroke-width="2"/>
+  <polygon points="388,140 398,145 388,150" fill="#0F172A"/>
+  <rect x="288" y="114" width="90" height="22" rx="4" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="333" y="129" text-anchor="middle" class="mono">transfer x</text>
+  <rect x="408" y="80" width="230" height="130" rx="6" fill="#ECFDF5" stroke="#047857" stroke-width="1.3"/>
+  <text x="426" y="106" class="label" style="fill:#047857">Account B (Destination)</text>
+  <text x="426" y="132" class="mono">Before:  b_j</text>
+  <text x="426" y="156" class="mono-bold" style="fill:#047857">Credit:  +x</text>
+  <text x="426" y="184" class="mono">After:   b'_j = b_j + x</text>
+  <rect x="658" y="80" width="154" height="130" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.3"/>
+  <text x="674" y="106" class="label" style="fill:#1D4ED8">Aggregate Invariant</text>
+  <text x="674" y="136" class="mono-bold">(-x) + (+x) = 0</text>
+  <text x="674" y="166" class="mono-bold">V(B') = V(B)</text>
+  <text x="674" y="192" class="small">Zero net creation</text>
+  <rect x="28" y="232" width="784" height="100" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="46" y="258" class="label">Journal Composition &amp; Holographic Sub-Ledgers</text>
+  <text x="46" y="284" class="mono">sum(J_1) = 0   and   sum(J_2) = 0    ==&gt;    sum(J_1 ++ J_2) = 0</text>
+  <text x="46" y="310" class="small">Multi-party atomic postings and holographic sub-ledgers preserve conservation under composition and union.</text>
 </svg>
