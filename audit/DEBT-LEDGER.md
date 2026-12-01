@@ -12,13 +12,14 @@ Hashes are `sha256sum <path>` (php is not installed on this host).
 - Closed by SF-024 (2026-11-29): 1 (SF-024, T7 rational)
 - Closed by attestation (2026-11-30): 1 (SF-026-MYTHOS-FORMAL)
 - Closed by Mathlib repairs (2026-11-30): 3 (SF-025-QAL-MATHLIB, SF-025-PARRPAPERS-MATHLIB, SF-026-SNAPKITTY-MATHLIB)
+- Closed by SF-021 sync (2026-12-01): 1 (SF-021, Contracts.hs + CheckContracts.hs synced from canonical Reimann-Operator; fresh runghc 37 checks PASS, 0 FAIL)
 - Added 2026-12-01: 500 README-debt obligations (README-DEBT-001–README-DEBT-500), all open, in `hkdsl/ReadmeProofDebt.lean`
 - Added 2026-12-01: 50 Riemann-hypothesis obligations (RH-DEBT-001–RH-DEBT-050), all open, in `hkdsl/RiemannHypothesisDebt.lean`
 - Added 2026-12-01: 5000 quantum-circuit proof-debt obligations (QC-DEBT-000001–QC-DEBT-005000), all open, in `hkdsl/QuantumCircuitDebt.lean` (recursive: circuits built from gates by seq/par composition; debt recurses into subcircuits)
-- Open now: 6029 (SF-015–SF-021, SF-025, SF-026, plus 470 Parr-Folio lemmas PF-aaaaa–PF-aeeee, plus 500 README-debt obligations README-DEBT-001–README-DEBT-500, plus 50 RH obligations RH-DEBT-001–RH-DEBT-050, plus 5000 quantum-circuit obligations QC-DEBT-000001–QC-DEBT-005000)
-- Closed total: 21 of 6050
+- Open now: 6028 (SF-015–SF-020, SF-025, SF-026, plus 470 Parr-Folio lemmas PF-aaaaa–PF-aeeee, plus 500 README-debt obligations README-DEBT-001–README-DEBT-500, plus 50 RH obligations RH-DEBT-001–RH-DEBT-050, plus 5000 quantum-circuit obligations QC-DEBT-000001–QC-DEBT-005000)
+- Closed total: 22 of 6050
 
-The SF-015–SF-021 set is unchanged at 7. SF-024 closed with the
+The SF-015–SF-020 set is unchanged at 6. SF-021 closed by the canonical sync. SF-024 closed with the
 T7 rational identity; SF-025 and SF-026 stay open with partial
 settlement (12 of 42 and 68 of 76 entries settled in the ledger).
 SF-026-MYTHOS-FORMAL closed by author attestation; SF-025-QAL-MATHLIB,
