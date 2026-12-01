@@ -1,0 +1,172 @@
+SF-020 ngn/k execution transcript
+SPDX-License-Identifier: AGPL-3.0-only
+Copyright (C) 2026 AHMADALIPARR
+
+Date: 2026-11-30 16:33:35 PST (America/Los_Angeles)
+Repo: AHMADALIPARR/Reimann-Operator
+Branch: sf-020-ngnk (based on origin/main c7ab1bb)
+Interpreter: /workspace/bin/k
+Working directory for the k file runs: research/red-functor/sovereign-finance/k
+
+============================================================
+1. Interpreter hash
+============================================================
+
+$ sha256sum /workspace/bin/k
+c6b94d988dc0a503a99f302d0e1d1a81379a12fc11ab3f336825db6721d0acbf  /workspace/bin/k
+Expected (task): c6b94d98…
+Match: yes
+
+============================================================
+2. As-received sources (origin/main c7ab1bb) — defects
+============================================================
+
+The three files appear to load (exit 0, empty stdout/stderr), but a
+lone "/" line is an ngn/k block comment to end-of-file, so the
+definitions never run. Appending 1+1 after money.k is also swallowed.
+
+$ /workspace/bin/k money.k    # as-received, from a temp copy
+exit:0
+stdout:
+stderr:
+
+$ /workspace/bin/k ledger.k
+exit:0
+stdout:
+stderr:
+
+$ /workspace/bin/k holographic.k
+exit:0
+stdout:
+stderr:
+
+$ { cat money.k; echo 1+1; } in a file, then /workspace/bin/k
+(as-received money.k; expected 2 if the file were executed)
+exit:0
+stdout:
+stderr:
+
+Minimal reproduction of the block-comment rule:
+
+$ printf '%s\n' '/' '1+1' > /tmp/block.k && /workspace/bin/k /tmp/block.k
+exit:0
+stdout:
+stderr:
+
+$ printf '%s\n' '/ ' '1+1' > /tmp/line.k && /workspace/bin/k /tmp/line.k
+exit:0
+stdout:
+2
+stderr:
+
+Further as-received defects, measured on this same interpreter after
+only changing lone "/" lines to "/ " so the rest of the file ran:
+
+- gcd used a!b, but ngn/k x!y is y mod x, so gcd(2,4) was 4 and
+  qnorm[2 4] became 0 1 instead of 1 2.
+- A multiline $[c;t; ...] with a trailing ; at EOL was closed with
+  an empty else, so qnorm and the else branch of qmk returned ::
+  (type `u). qeq of two qnorm results was a false pass (:: ~ ::).
+- <= is not a comparison verb (it is < applied to =, the monadic
+  identity matrix); 2<=3 printed a 3x3 zero matrix. qle now uses ~x>y.
+- reimann:(...;  with a trailing ; at EOL is a parse error.
+  The seed is now a multi-line list without those trailing semicolons.
+- qsum {x[1]}'es is parsed as a composition and is 'rank; esum/subtotal/
+  settled/outstanding now use qsum[...].
+- (#os)#(1;1) is cycle-take (3#1 1 is 1 1 1), not n copies of the
+  pair (1;1). opened is now qnorm[(#os;1)], the exact Q for one
+  unit per obligation.
+
+These are dialect/syntax defects in the K sources, inside SF-020
+scope. The Coq/Haskell statements were already closed separately
+(SF-001..SF-003, SF-022).
+
+============================================================
+3. After the source fixes: load each file
+============================================================
+
+$ /workspace/bin/k money.k
+exit:0
+stdout:
+stderr:
+
+$ /workspace/bin/k ledger.k
+exit:0
+stdout:
+stderr:
+
+$ /workspace/bin/k holographic.k
+exit:0
+stdout:
+stderr:
+
+(Empty output is expected: the files only define functions and data.
+ Unlike the as-received load, the definitions are actually bound;
+ that is verified by the checks below.)
+
+============================================================
+4. After the source fixes: sf-020-ngnk-checks.k
+============================================================
+
+$ /workspace/bin/k sf-020-ngnk-checks.k
+exit:0
+stdout:
+PASS: qadd 1/2+1/3 = 5/6
+PASS: qeq 1/2+1/2 = 1
+PASS: qmk 2/4 normalizes to 1/2
+PASS: qmk denom 0 is err
+PASS: qmul 2/3*3/4 = 1/2
+PASS: qsub 1-1/3 = 2/3
+PASS: qneg 1/2
+PASS: qle 1/3 <= 1/2
+PASS: qle 1/2 <= 1/3 is false
+PASS: qle 1/2 <= 1/2
+PASS: qnorm 2/4 = 1/2
+PASS: qnorm -2/4 = -1/2
+PASS: qnorm 2/-4 = -1/2
+PASS: qnorm 0/5 = 0/1
+PASS: qsum 1/2+1/3+1/6 = 1
+PASS: qzero is 0/1
+PASS: transfer conservation, x=1/3
+PASS: transfer exact thirds
+PASS: transfer no-overdraft, x=a
+PASS: transfer no-overdraft, x=1/3
+PASS: balanced transaction
+PASS: unbalanced transaction rejected
+PASS: ledger of balanced transactions sums to zero
+PASS: settlement batch conserves total
+PASS: settlement batch exact
+PASS: post balanced is ok and conserves
+PASS: post unbalanced is err
+PASS: reimann seed length 13
+PASS: debt opened 13
+PASS: debt settled 6
+PASS: debt outstanding 7
+PASS: debt conservation
+PASS: holographic: whole constructed ledger sums to zero
+PASS: holographic: first transaction sub-ledger
+PASS: holographic: second transaction sub-ledger
+PASS: holographic: Gate 3 sub-ledger sums to zero
+PASS: holographic: RED sub-ledger sums to zero
+PASS: holo rejects an unbalanced transaction
+SF-020: PASS
+stderr:
+
+All 38 named checks passed. Summary line: SF-020: PASS.
+stderr empty. exit 0.
+
+============================================================
+5. Files changed for this closure
+============================================================
+
+k/money.k, k/ledger.k, k/holographic.k — dialect/syntax fixes only;
+semantics of the comments (exact Q, double-entry, holographic debt)
+are unchanged.
+k/sf-020-ngnk-checks.k — new, the executable checks recorded above.
+k/sf-020-ngnk-transcript.txt — this file.
+audit/proof-debt.jsonl — SF-020 row only, status closed, receipt
+points here.
+
+binary.k, klong/interchange.k, Lean sources, the 48-case Boolean
+corpus, other ledger rows, verify.sh, and a full lake build were
+not touched or run.
