@@ -1,0 +1,27 @@
+<!--
+VANISH-LISP — Copyright (c) 2026 VANISH-LISP Contributors
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+See the LICENSE file for the full text.
+-->
+<!-- VANISH-LISP SGML grammar document.
+     The DTD in vanish.dtd is the structural specification for the
+     language. This document instantiates it with the (vanish (- x x))
+     example. There is no SGML parser on this box (no nsgmls), so this
+     document is not validated by an SGML tool; the same instance in
+     XML form is validated against the DTD structure by
+     tests/check_dtd.py, which translates the SGML element declarations
+     to their XML form (XML has no start-tag/end-tag minimization
+     indicators, so the "- -" markers are dropped). -->
+<!DOCTYPE vanish SYSTEM "vanish.dtd">
+<vanish>
+  <expr>
+    <sub>
+      <expr><symbol>x</symbol></expr>
+      <expr><symbol>x</symbol></expr>
+    </sub>
+  </expr>
+</vanish>
