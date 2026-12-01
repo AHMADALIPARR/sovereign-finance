@@ -1,0 +1,4040 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Dylan — Native Intelligence Architecture</title>
+    <style>
+      :root {
+        --bg: #0B0B0B;
+        --surface: #111111;
+        --surface-2: #0E0E0E;
+        --text: #F5F5F5;
+        --secondary: #999999;
+        --muted: #666666;
+        --border: rgba(255, 255, 255, 0.08);
+        --border-soft: rgba(255, 255, 255, 0.05);
+        --cyan: #22d3ee;
+        --indigo: #818cf8;
+        --violet: #a78bfa;
+        --amber: #d9a441;
+        --green: #34d399;
+        --red: #f87171;
+        --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+        --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      }
+      * { box-sizing: border-box; }
+      html { color-scheme: dark; scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        font-size: 17px;
+        font-weight: 400;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+        overflow-x: hidden;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      ::selection { background: rgba(34, 211, 238, 0.28); }
+      a { color: var(--text); }
+      :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 4px; }
+      .mono, code { font-family: var(--mono); }
+
+      .wrap { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+
+      /* ---------- Navigation ---------- */
+      .nav {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+        transition: background 0.4s ease, border-color 0.4s ease, backdrop-filter 0.4s ease;
+        border-bottom: 1px solid transparent;
+      }
+      .nav.scrolled {
+        background: rgba(11, 11, 11, 0.82);
+        -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+        border-bottom-color: var(--border-soft);
+      }
+      .nav-inner {
+        max-width: 1280px; margin: 0 auto; padding: 0 32px;
+        height: 64px; display: flex; align-items: center; gap: 14px;
+      }
+      .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; }
+      .brand svg { color: var(--text); flex: none; }
+      .brand-name { font-size: 17px; font-weight: 500; letter-spacing: 0.01em; }
+      .nav-links { margin-left: auto; display: flex; gap: 34px; }
+      .nav-links a {
+        color: var(--secondary); text-decoration: none; font-size: 14.5px; font-weight: 400;
+        transition: color 0.25s ease;
+      }
+      .nav-links a:hover { color: var(--text); }
+      .nav-toggle {
+        display: none; margin-left: auto;
+        background: none; border: none; cursor: pointer; padding: 8px;
+        color: var(--text); min-height: 2.25rem;
+      }
+      .nav-menu {
+        display: none;
+        border-top: 1px solid var(--border-soft);
+        background: rgba(11, 11, 11, 0.97);
+        padding: 10px 32px 22px;
+      }
+      .nav-menu.open { display: block; }
+      .nav-menu a {
+        display: block; padding: 11px 0; color: var(--secondary);
+        text-decoration: none; font-size: 17px;
+        border-bottom: 1px solid var(--border-soft);
+      }
+      .nav-menu a:last-child { border-bottom: none; }
+      .nav-menu a:hover { color: var(--text); }
+
+      /* ---------- Hero ---------- */
+      .hero {
+        min-height: 100svh;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        text-align: center;
+        padding: 130px 32px 40px;
+        position: relative;
+      }
+      .hero h1 {
+        font-size: clamp(44px, 7.2vw, 96px);
+        font-weight: 500;
+        line-height: 1.04;
+        letter-spacing: -0.022em;
+        margin: 0;
+        max-width: 12em;
+        text-wrap: balance;
+      }
+      .hero-sub {
+        color: var(--secondary);
+        font-size: clamp(17px, 2vw, 21px);
+        line-height: 1.55;
+        max-width: 56ch;
+        margin: 30px auto 0;
+        text-wrap: balance;
+      }
+      .cmd-shell {
+        margin-top: 44px;
+        padding: 1px;
+        border-radius: 12px;
+        background: linear-gradient(100deg, rgba(34,211,238,0.65), rgba(129,140,248,0.5) 38%, rgba(167,139,250,0.55) 68%, rgba(217,164,65,0.5));
+        box-shadow: 0 0 44px rgba(99, 102, 241, 0.13), 0 0 90px rgba(34, 211, 238, 0.05);
+        max-width: 100%;
+      }
+      .cmd {
+        display: flex; align-items: center; gap: 12px;
+        background: #0D0D0F;
+        border-radius: 11px;
+        padding: 13px 14px 13px 20px;
+      }
+      .cmd .prompt { color: var(--muted); font-family: var(--mono); font-size: 14px; flex: none; }
+      .cmd code {
+        flex: 1; min-width: 0;
+        font-size: 13.5px; color: var(--text);
+        white-space: nowrap; overflow-x: auto; scrollbar-width: none;
+      }
+      .cmd code::-webkit-scrollbar { display: none; }
+      .copy-chip {
+        flex: none;
+        font-family: var(--sans); font-size: 13px; font-weight: 500;
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid var(--border);
+        border-radius: 8px; padding: 6px 14px; cursor: pointer;
+        transition: background 0.25s ease, border-color 0.25s ease;
+      }
+      .copy-chip:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.18); }
+      .orb-wrap { margin-top: 30px; width: min(560px, 88vw); }
+      #orbCanvas { display: block; width: 100%; height: min(400px, 62vw); cursor: grab; touch-action: pan-y; }
+      #orbCanvas:active { cursor: grabbing; }
+      .orb-caption { color: var(--muted); font-size: 13.5px; line-height: 1.65; max-width: 62ch; margin: 6px auto 0; }
+      .orb-caption .mono { color: var(--secondary); font-size: 12.5px; }
+      .hero-scroll {
+        margin-top: 34px; color: var(--muted); text-decoration: none; font-size: 13px;
+        display: inline-flex; flex-direction: column; align-items: center; gap: 7px;
+        transition: color 0.25s ease;
+      }
+      .hero-scroll:hover { color: var(--secondary); }
+
+      /* ---------- Sections ---------- */
+      section.block { padding: 130px 0 10px; scroll-margin-top: 70px; }
+      .sec-head { max-width: 760px; }
+      .sec-head h2 {
+        font-size: clamp(32px, 4.4vw, 52px);
+        font-weight: 500; letter-spacing: -0.018em; line-height: 1.12;
+        margin: 0 0 18px;
+      }
+      .sec-head p, p.lede { color: var(--secondary); font-size: 17px; line-height: 1.65; margin: 0; max-width: 68ch; }
+      p.lede .mono, .sec-head p .mono { color: var(--text); font-size: 0.92em; }
+      .rule { height: 1px; background: var(--border-soft); margin-top: 90px; }
+
+      /* reveal on scroll */
+      .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 0.61, 0.21, 1); }
+      .reveal.in { opacity: 1; transform: none; }
+
+      /* ---------- Flow diagram ---------- */
+      .flow {
+        display: flex; align-items: stretch; gap: 0; flex-wrap: wrap;
+        margin: 54px 0 8px;
+      }
+      .flow-node { padding: 4px 0; min-width: 0; }
+      .flow-node .fn-name { font-size: 16px; font-weight: 500; }
+      .flow-node .fn-sub { color: var(--muted); font-size: 13.5px; margin-top: 3px; max-width: 24ch; line-height: 1.5; }
+      .flow-node .fn-sub .mono { font-size: 12px; color: var(--secondary); }
+      .flow-arrow {
+        align-self: center; color: var(--muted); padding: 0 20px; font-size: 18px; flex: none;
+      }
+
+      /* ---------- Node registry viz ---------- */
+      .registry { margin-top: 64px; display: flex; gap: 56px; align-items: center; flex-wrap: wrap; }
+      .registry svg { flex: none; }
+      .reg-slot { fill: #161616; stroke: rgba(255,255,255,0.16); stroke-width: 1; transition: fill 0.5s ease, stroke 0.5s ease; }
+      .reg-slot.on { fill: rgba(34, 211, 238, 0.16); stroke: rgba(34, 211, 238, 0.75); }
+      .reg-link { stroke: rgba(255,255,255,0.13); stroke-width: 1; }
+      .reg-hub { fill: #1B1B1B; stroke: rgba(255,255,255,0.22); }
+      .reg-label { fill: var(--secondary); font-family: var(--mono); font-size: 11px; }
+      .reg-count { fill: var(--text); font-family: var(--mono); font-size: 13px; }
+      .registry-copy { max-width: 46ch; }
+      .registry-copy h3 { font-size: 21px; font-weight: 500; margin: 0 0 10px; letter-spacing: -0.01em; }
+      .registry-copy p { color: var(--secondary); margin: 0; font-size: 15.5px; line-height: 1.65; }
+      .registry-copy .mono { color: var(--text); font-size: 0.92em; }
+      .reg-readout { font-family: var(--mono); font-size: 13px; color: var(--secondary); margin-top: 16px; }
+      .reg-readout b { color: var(--text); font-weight: 500; }
+
+      /* ---------- Spec rows ---------- */
+      .spec { margin-top: 48px; border-top: 1px solid var(--border-soft); }
+      .spec-row {
+        display: grid; grid-template-columns: 240px 1fr; gap: 12px 40px;
+        padding: 20px 0; border-bottom: 1px solid var(--border-soft);
+      }
+      .spec-row .k { font-family: var(--mono); font-size: 13.5px; color: var(--secondary); padding-top: 2px; }
+      .spec-row .v { font-size: 16px; }
+      .spec-row .v .big { font-size: 22px; font-weight: 500; letter-spacing: -0.01em; }
+      .spec-row .v p { color: var(--secondary); margin: 5px 0 0; font-size: 15px; line-height: 1.6; max-width: 62ch; }
+      .spec-row .v .mono { font-size: 0.92em; }
+
+      /* ---------- Frame format strip ---------- */
+      .frame-strip { display: flex; gap: 4px; margin: 46px 0 10px; }
+      .seg { border: 1px solid var(--border); border-radius: 6px; padding: 12px 12px 10px; min-width: 0; overflow: hidden; }
+      .seg .seg-name { font-family: var(--mono); font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .seg .seg-sub { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; margin-top: 2px; }
+      .seg.magic { border-color: rgba(34, 211, 238, 0.45); }
+      .seg.magic .seg-name { color: var(--cyan); }
+      .seg.payload { border-style: dashed; }
+      .seg.crc { border-color: rgba(248, 113, 113, 0.4); }
+      .frame-total { font-family: var(--mono); font-size: 13px; color: var(--secondary); margin: 14px 0 40px; }
+      .frame-total b { color: var(--text); font-weight: 600; }
+
+      /* ---------- Tables (hairline, no cards) ---------- */
+      table { width: 100%; border-collapse: collapse; font-size: 15px; }
+      th, td { text-align: left; padding: 13px 16px 13px 0; vertical-align: top; }
+      th:last-child, td:last-child { padding-right: 0; }
+      thead th {
+        font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--muted);
+        border-bottom: 1px solid var(--border); padding-top: 0;
+      }
+      tbody td { border-bottom: 1px solid var(--border-soft); color: var(--secondary); }
+      tbody td:first-child { color: var(--text); }
+      tbody tr:last-child td { border-bottom: none; }
+      td.num, td.hex { font-family: var(--mono); white-space: nowrap; }
+      td.hex { color: var(--cyan); }
+      td .sub { color: var(--muted); font-size: 13.5px; }
+      td .mono { color: var(--text); font-size: 0.93em; }
+      .table-zone { margin-top: 40px; }
+
+      /* ---------- Live runtime (HUD) ---------- */
+      .hud-window {
+        margin-top: 54px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background:
+          linear-gradient(165deg, rgba(255,255,255,0.05), rgba(255,255,255,0.012) 55%),
+          var(--surface);
+        padding: 26px;
+      }
+      .hud-header { display: flex; align-items: center; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border-soft); }
+      .hud-header svg { flex: none; color: var(--cyan); }
+      .hud-title { font-family: var(--mono); font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .hud-spacer { flex: 1; }
+      .nodes-pill {
+        font-family: var(--mono); font-size: 12px; color: var(--text);
+        background: rgba(255, 255, 255, 0.08); border-radius: 999px; padding: 5px 11px; white-space: nowrap;
+      }
+      .congestion-pill {
+        display: none; font-family: var(--mono); font-size: 12px;
+        color: #171106; background: var(--amber); border-radius: 999px; padding: 5px 11px; white-space: nowrap;
+      }
+      .congestion-pill.on { display: inline-block; }
+      .hud-canvas-wrap { position: relative; margin-top: 20px; border-radius: 10px; overflow: hidden; background: #05070A; border: 1px solid var(--border-soft); }
+      #avatarCanvas { display: block; width: 100%; height: 360px; }
+      .hud-canvas-meta {
+        position: absolute; left: 12px; bottom: 10px;
+        font-family: var(--mono); font-size: 11.5px; color: var(--secondary);
+        background: rgba(5, 7, 10, 0.75); border: 1px solid var(--border-soft);
+        border-radius: 6px; padding: 4px 9px; pointer-events: none;
+      }
+      .hud-note { color: var(--secondary); font-size: 15px; margin: 20px 0 0; max-width: 74ch; line-height: 1.65; }
+      .hud-note .mono { color: var(--text); font-size: 0.92em; }
+
+      .pump { margin-top: 44px; }
+      .pump-label { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: 0.04em; margin: 0 0 16px; }
+      .pump-buttons { display: flex; flex-wrap: wrap; gap: 9px; }
+      .pump-buttons button {
+        font-family: var(--mono); font-size: 13px; color: var(--text);
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 9px; padding: 9px 15px; cursor: pointer;
+        transition: border-color 0.25s ease, background 0.25s ease;
+      }
+      .pump-buttons button:hover { border-color: rgba(34, 211, 238, 0.5); }
+      .pump-buttons button:active { background: rgba(34, 211, 238, 0.12); }
+      .pump-buttons button .op { color: var(--cyan); margin-right: 8px; }
+      .frame-log { font-family: var(--mono); font-size: 13px; color: var(--green); margin: 18px 0 0; min-height: 1.5em; word-break: break-word; }
+      .frame-log .dim { color: var(--muted); }
+      .pump-note { color: var(--secondary); font-size: 14.5px; margin: 16px 0 0; max-width: 74ch; line-height: 1.65; }
+      .pump-note .mono { color: var(--text); font-size: 0.92em; }
+
+      /* ---------- Verification ---------- */
+      .verdict { font-family: var(--mono); font-size: 12.5px; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; }
+      .verdict::before { content: ""; width: 7px; height: 7px; border-radius: 50%; flex: none; }
+      .verdict.pass { color: var(--green); }
+      .verdict.pass::before { background: var(--green); }
+      .verdict.fail { color: var(--red); }
+      .verdict.fail::before { background: var(--red); }
+      .verdict.idle { color: var(--muted); }
+      .verdict.idle::before { background: var(--muted); }
+      .invariants { margin: 44px 0 0; padding: 0; list-style: none; }
+      .invariants li {
+        display: grid; grid-template-columns: 240px 1fr; gap: 8px 40px;
+        padding: 16px 0; border-bottom: 1px solid var(--border-soft);
+        font-size: 15.5px; color: var(--secondary); line-height: 1.6;
+      }
+      .invariants li:first-child { border-top: 1px solid var(--border-soft); }
+      .invariants .inv-k { font-family: var(--mono); font-size: 13px; color: var(--text); padding-top: 3px; }
+      .invariants .mono { color: var(--text); font-size: 0.92em; }
+      .sub-block { margin-top: 84px; }
+      .sub-block h3 { font-size: clamp(24px, 3vw, 32px); font-weight: 500; letter-spacing: -0.014em; margin: 0 0 14px; }
+      .sub-block > p { color: var(--secondary); margin: 0; max-width: 68ch; line-height: 1.65; }
+      .sub-block > p .mono { color: var(--text); font-size: 0.92em; }
+
+      /* ---------- Source viewer ---------- */
+      .tabs { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 44px 0 0; border-bottom: 1px solid var(--border-soft); padding-bottom: 14px; }
+      .tabs button {
+        font-family: var(--mono); font-size: 13px; color: var(--muted);
+        background: none; border: none; padding: 6px 2px; cursor: pointer;
+        border-bottom: 1px solid transparent; margin-bottom: -15px; padding-bottom: 14px;
+        transition: color 0.25s ease;
+      }
+      .tabs button:hover { color: var(--secondary); }
+      .tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--cyan); }
+      .code-head { display: flex; align-items: center; gap: 12px; padding: 18px 0 12px; }
+      .code-head .fname { font-family: var(--mono); font-size: 13px; color: var(--text); }
+      .code-head .fsize { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+      .code-head .copy-chip { margin-left: auto; }
+      pre {
+        margin: 0; padding: 22px 24px 26px;
+        overflow-x: auto;
+        background: var(--surface-2);
+        border: 1px solid var(--border-soft); border-radius: 10px;
+        font-family: var(--mono); font-size: 12.8px; line-height: 1.62;
+        color: #C9D1D9; tab-size: 4;
+      }
+      pre code { font-family: inherit; }
+      .tok-com { color: #5F6B76; font-style: italic; }
+      .tok-str { color: #A5D6A7; }
+      .tok-kw  { color: #7DD3FC; }
+      .tok-num { color: #D9A441; }
+      .tok-type { color: #5EEAD4; }
+      .tok-attr { color: #C4B5FD; }
+
+      .file-actions { display: flex; flex-wrap: wrap; gap: 9px; margin: 22px 0 0; }
+      .view-file-btn {
+        font-family: var(--mono); font-size: 13px; color: var(--text);
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 9px; padding: 8px 14px; cursor: pointer;
+        transition: border-color 0.25s ease;
+      }
+      .view-file-btn:hover { border-color: rgba(34, 211, 238, 0.5); }
+
+      /* ---------- Fix notes / snapshot / steps ---------- */
+      .fix-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; margin-top: 40px; }
+      .fix-item { border-top: 1px solid var(--border-soft); padding: 22px 0 6px; }
+      .fix-item h4 { font-size: 16.5px; font-weight: 500; margin: 0 0 10px; display: flex; align-items: center; gap: 12px; }
+      .fix-item h4 .tag { font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--amber); letter-spacing: 0.05em; }
+      .fix-item p { color: var(--secondary); font-size: 15px; margin: 0 0 12px; line-height: 1.65; }
+      .fix-item .mono { color: var(--text); font-size: 0.92em; }
+      .fix-item .pat {
+        display: block; font-family: var(--mono); font-size: 12.3px; color: var(--cyan);
+        background: var(--surface-2); border: 1px solid var(--border-soft);
+        border-radius: 8px; padding: 10px 12px; margin: 0 0 14px; word-break: break-all; line-height: 1.6;
+      }
+      .snap-cli {
+        display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap;
+        font-family: var(--mono); font-size: 14.5px;
+        border: 1px solid var(--border); border-radius: 999px; padding: 11px 20px; margin: 26px 0 6px;
+      }
+      .snap-cli .dollar { color: var(--muted); }
+      .snap-cli .beta { font-size: 11px; color: var(--amber); border: 1px solid rgba(217, 164, 65, 0.45); border-radius: 999px; padding: 2px 9px; }
+      .flow-steps { margin: 30px 0 6px; padding-left: 22px; color: var(--secondary); max-width: 74ch; line-height: 1.65; }
+      .flow-steps li { margin-bottom: 9px; }
+      .flow-steps li b { color: var(--text); font-weight: 600; }
+      .flow-steps .mono { color: var(--text); font-size: 0.92em; }
+
+      /* ---------- Footer ---------- */
+      footer.site {
+        margin-top: 150px; border-top: 1px solid var(--border-soft);
+        padding: 34px 0 46px;
+        display: flex; flex-wrap: wrap; gap: 14px 40px; align-items: baseline;
+      }
+      footer.site .spdx { font-family: var(--mono); font-size: 12.5px; color: var(--secondary); }
+      footer.site .lic { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+      footer.site a { font-size: 13.5px; color: var(--secondary); text-decoration: none; margin-left: auto; }
+      footer.site a:hover { color: var(--text); }
+
+      /* ---------- Responsive ---------- */
+      @media (max-width: 900px) {
+        .nav-links { display: none; }
+        .nav-toggle { display: block; }
+        .spec-row, .invariants li { grid-template-columns: 1fr; gap: 4px; }
+        .fix-grid { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 720px) {
+        body { font-size: 16px; }
+        .wrap { padding: 0 20px; }
+        .nav-inner { padding: 0 20px; }
+        .nav-menu { padding-left: 20px; padding-right: 20px; }
+        .hero { padding: 112px 20px 30px; }
+        section.block { padding-top: 92px; }
+        .rule { margin-top: 64px; }
+        .flow { flex-direction: column; gap: 18px; }
+        .flow-arrow { transform: rotate(90deg); padding: 0; align-self: flex-start; }
+        .registry { gap: 30px; margin-top: 44px; }
+        .frame-strip { flex-wrap: wrap; }
+        .seg { flex: 1 1 42% !important; }
+        .seg .seg-name, .seg .seg-sub { white-space: normal; }
+        .hud-window { padding: 16px; }
+        .hud-header { flex-wrap: wrap; row-gap: 8px; }
+        .hud-spacer { display: none; }
+        .hud-title { flex: 1 1 calc(100% - 44px); }
+        .nodes-pill { margin-left: auto; }
+        #avatarCanvas { height: 260px; }
+        pre { font-size: 12px; padding: 16px 14px 18px; }
+        table, thead, tbody, tr, td { display: block; }
+        thead { display: none; }
+        tbody tr { padding: 10px 0; border-bottom: 1px solid var(--border-soft); }
+        tbody tr:last-child { border-bottom: none; }
+        tbody td { border-bottom: none; padding: 3px 0; }
+        td::before {
+          content: attr(data-label);
+          display: inline-block; min-width: 92px;
+          font-family: var(--mono); font-size: 11px; color: var(--muted);
+        }
+        footer.site a { margin-left: 0; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .reveal { opacity: 1; transform: none; transition: none; }
+        * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="nav" id="topNav">
+      <div class="nav-inner">
+        <a class="brand" href="#top" aria-label="Dylan — back to top">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <ellipse cx="12" cy="12" rx="9" ry="3.6"></ellipse>
+            <path d="M12 3v18"></path>
+          </svg>
+          <span class="brand-name">Dylan</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#architecture">Architecture</a>
+          <a href="#protocol">Protocol</a>
+          <a href="#runtime">Runtime</a>
+          <a href="#verification">Verification</a>
+          <a href="#documentation">Documentation</a>
+        </nav>
+        <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu" aria-label="Open menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 8h16M4 16h16"></path>
+          </svg>
+        </button>
+      </div>
+      <nav class="nav-menu" id="navMenu" aria-label="Mobile">
+        <a href="#architecture">Architecture</a>
+        <a href="#protocol">Protocol</a>
+        <a href="#runtime">Runtime</a>
+        <a href="#verification">Verification</a>
+        <a href="#documentation">Documentation</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <!-- ===== Hero ===== -->
+      <section class="hero">
+        <h1>Your Native Intelligence Architecture.</h1>
+        <p class="hero-sub">Build, coordinate and visualize distributed intelligence through deterministic protocols, concurrent runtimes and native hardware acceleration.</p>
+        <div class="cmd-shell">
+          <div class="cmd">
+            <span class="prompt" aria-hidden="true">$</span>
+            <code id="cloneCmd">git clone https://github.com/AHMADALIPARR/sovereign-finance.git</code>
+            <button type="button" class="copy-chip" id="cloneCopy">Copy</button>
+          </div>
+        </div>
+        <div class="orb-wrap">
+          <canvas id="orbCanvas" aria-label="Interactive spherical particle object. The bright node is the avatar target set by Dylan frames; three markers track the BEAM node registry."></canvas>
+          <p class="orb-caption">
+            The intelligence object: a spherical particle geometry rendered after the Metal avatar canvas.
+            Its slow rotation is ambient. The bright node is live state &mdash; it springs to the target set by the
+            most recent <span class="mono">0x0A updateAvatarPos</span> frame, the three markers track the BEAM node registry,
+            and <span class="mono">0x0F</span> congestion thins the mesh. Drive it from the frame pump in
+            <a href="#runtime">Live Runtime</a>, or drag to rotate and click to place the target.
+          </p>
+        </div>
+        <a class="hero-scroll" href="#architecture">
+          <span>Architecture</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M5 13l7 7 7-7"></path></svg>
+        </a>
+      </section>
+
+      <div class="wrap">
+        <!-- ===== Distributed Intelligence ===== -->
+        <section class="block" id="architecture" aria-labelledby="arch-h">
+          <div class="sec-head reveal">
+            <h2 id="arch-h">Distributed Intelligence</h2>
+            <p>
+              Three BEAM nodes feed one deterministic pipeline. Frames arrive as raw bytes, are decoded and
+              CRC-checked by an actor, applied to main-actor state under a native spring, and rendered by Metal.
+              Nothing on the surface invents state: every value below is the value the runtime holds.
+            </p>
+          </div>
+          <div class="flow reveal" aria-label="Pipeline: BEAM nodes to DylanClient to AgentUIState to the SwiftUI view and Metal renderer">
+            <div class="flow-node">
+              <div class="fn-name">BEAM nodes</div>
+              <div class="fn-sub">Up to 3 concurrent nodes emit Dylan frames</div>
+            </div>
+            <div class="flow-arrow" aria-hidden="true">&rarr;</div>
+            <div class="flow-node">
+              <div class="fn-name">DylanClient</div>
+              <div class="fn-sub">Actor decoding bytes into an <span class="mono">AsyncStream&lt;DylanFrame&gt;</span></div>
+            </div>
+            <div class="flow-arrow" aria-hidden="true">&rarr;</div>
+            <div class="flow-node">
+              <div class="fn-name">AgentUIState</div>
+              <div class="fn-sub"><span class="mono">@MainActor</span> state, spring response 0.35 / damping 0.86</div>
+            </div>
+            <div class="flow-arrow" aria-hidden="true">&rarr;</div>
+            <div class="flow-node">
+              <div class="fn-name">View &amp; Metal</div>
+              <div class="fn-sub">SwiftUI <span class="mono">.hudWindow</span> HUD over an MTKView avatar canvas</div>
+            </div>
+          </div>
+          <div class="registry reveal">
+            <svg width="300" height="190" viewBox="0 0 300 190" role="img" aria-label="BEAM node registry: three node slots bound to one client hub">
+              <line class="reg-link" x1="150" y1="95" x2="52" y2="42"></line>
+              <line class="reg-link" x1="150" y1="95" x2="248" y2="42"></line>
+              <line class="reg-link" x1="150" y1="95" x2="150" y2="160"></line>
+              <circle class="reg-hub" cx="150" cy="95" r="17"></circle>
+              <text class="reg-label" x="150" y="99" text-anchor="middle">D</text>
+              <circle class="reg-slot on" id="slot0" cx="52" cy="42" r="15"></circle>
+              <circle class="reg-slot on" id="slot1" cx="248" cy="42" r="15"></circle>
+              <circle class="reg-slot on" id="slot2" cx="150" cy="160" r="15"></circle>
+              <text class="reg-label" x="52" y="46" text-anchor="middle">0</text>
+              <text class="reg-label" x="248" y="46" text-anchor="middle">1</text>
+              <text class="reg-label" x="150" y="164" text-anchor="middle">2</text>
+              <text class="reg-count" id="regCount" x="150" y="132" text-anchor="middle">3 / 3 bound</text>
+            </svg>
+            <div class="registry-copy">
+              <h3>The node registry</h3>
+              <p>
+                Frames carry a 16-byte <span class="mono">agentID</span>, not a node byte. On <span class="mono">0x01 hello</span> the
+                registry binds the agentID to the first free node slot, 0..2. <span class="mono">0x0A</span> and <span class="mono">0x0F</span> frames
+                look the binding up; <span class="mono">0x11 retireAgent</span> releases it. Once all three slots are occupied,
+                frames from unregistered agentIDs are ignored. The diagram is live &mdash; it mirrors the registry
+                the frame pump drives in the Runtime section.
+              </p>
+              <p class="reg-readout">BEAM nodes <b id="vizNodes">3</b> &middot; registry capacity <b>3</b> &middot; slots <b>0..2</b></p>
+            </div>
+          </div>
+          <div class="rule"></div>
+        </section>
+
+        <!-- ===== Deterministic Protocol ===== -->
+        <section class="block" id="protocol" aria-labelledby="proto-h">
+          <div class="sec-head reveal">
+            <h2 id="proto-h">Deterministic Protocol</h2>
+            <p>
+              A single binary frame format carries every message between the BEAM side and the Apple front end.
+              Fixed 26-byte header, variable payload, 32-bit CRC trailer. All multi-byte integers are big-endian.
+              <span class="mono">DylanFrame.decode</span> rejects a frame on a bad magic, a truncated body, or a CRC mismatch &mdash;
+              there is no partial state.
+            </p>
+          </div>
+          <div class="frame-strip reveal" aria-hidden="true">
+            <div class="seg magic" style="flex: 5 1 0"><div class="seg-name">magic</div><div class="seg-sub">&ldquo;DYLA&rdquo; · 4 B</div></div>
+            <div class="seg" style="flex: 16 1 0"><div class="seg-name">agentID</div><div class="seg-sub">16 B</div></div>
+            <div class="seg" style="flex: 3 1 0"><div class="seg-name">op</div><div class="seg-sub">1 B</div></div>
+            <div class="seg" style="flex: 3.4 1 0"><div class="seg-name">flags</div><div class="seg-sub">1 B</div></div>
+            <div class="seg" style="flex: 3.4 1 0"><div class="seg-name">seq</div><div class="seg-sub">2 B · BE</div></div>
+            <div class="seg" style="flex: 4.4 1 0"><div class="seg-name">length</div><div class="seg-sub">2 B · BE</div></div>
+            <div class="seg payload" style="flex: 10 1 0"><div class="seg-name">payload</div><div class="seg-sub">length B</div></div>
+            <div class="seg crc" style="flex: 4 1 0"><div class="seg-name">CRC</div><div class="seg-sub">4 B · BE</div></div>
+          </div>
+          <p class="frame-total reveal">header <b>26 B</b> + payload <b>length B</b> + CRC <b>4 B</b> = <b>30 + length</b> bytes on the wire</p>
+          <div class="table-zone reveal">
+            <table>
+              <thead>
+                <tr><th>Offset</th><th>Field</th><th>Size</th><th>Encoding</th><th>Notes</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="num" data-label="Offset">0&ndash;3</td>
+                  <td data-label="Field">magic</td>
+                  <td class="num" data-label="Size">4 B</td>
+                  <td data-label="Encoding"><span class="mono">0x44 0x59 0x4C 0x41</span></td>
+                  <td data-label="Notes">ASCII <span class="mono">&ldquo;DYLA&rdquo;</span>. Decode fails if the first four bytes differ.</td>
+                </tr>
+                <tr>
+                  <td class="num" data-label="Offset">4&ndash;19</td>
+                  <td data-label="Field">agentID</td>
+                  <td class="num" data-label="Size">16 B</td>
+                  <td data-label="Encoding">raw bytes</td>
+                  <td data-label="Notes">Identifies the agent the frame belongs to. All-zero for client-emitted congestion frames.</td>
+                </tr>
+                <tr>
+                  <td class="num" data-label="Offset">20</td>
+                  <td data-label="Field">op</td>
+                  <td class="num" data-label="Size">1 B</td>
+                  <td data-label="Encoding"><span class="mono">UInt8</span></td>
+                  <td data-label="Notes">Operation code &mdash; see the dispatch table below (<span class="mono">DylanOp</span>).</td>
+                </tr>
+                <tr>
+                  <td class="num" data-label="Offset">21</td>
+                  <td data-label="Field">flags</td>
+                  <td class="num" data-label="Size">1 B</td>
+                  <td data-label="Encoding"><span class="mono">UInt8</span></td>
+                  <td data-label="Notes">Defaults to 0 in the frame initializer.</td>
+                </tr>
+                <tr>
+                  <td class="num" data-label="Offset">22&ndash;23</td>
+                  <td data-label="Field">seq</td>
+                  <td class="num" data-label="Size">2 B</td>
+                  <td data-label="Encoding"><span class="mono">UInt16</span> big-endian</td>
+                  <td data-label="Notes">Sequence number, written and read as <span class="mono">seq.bigEndian</span>.</td>
+                </tr>
+                <tr>
+                  <td class="num" data-label="Offset">24&ndash;25</td>
+                  <td data-label="Field">length</td>
+                  <td class="num" data-label="Size">2 B</td>
+                  <td data-label="Encoding"><span class="mono">UInt16</span> big-endian</td>
+                  <td data-label="Notes">Payload length in bytes. Decode reads it first to size the frame before checking the CRC.</td>
+                </tr>
+                <tr>
+                  <td class="num" data-label="Offset">26&hellip;</td>
+                  <td data-label="Field">payload</td>
+                  <td class="num" data-label="Size">length B</td>
+                  <td data-label="Encoding">op-specific</td>
+                  <td data-label="Notes">Helpers in <span class="mono">DylanPayload</span> decode a point (2 floats, 8 B) and a rect (4 floats, 16 B).</td>
+                </tr>
+                <tr>
+                  <td class="num" data-label="Offset">last 4</td>
+                  <td data-label="Field">CRC</td>
+                  <td class="num" data-label="Size">4 B</td>
+                  <td data-label="Encoding"><span class="mono">UInt32</span> big-endian</td>
+                  <td data-label="Notes">Digest of header + payload, supplied by the caller as a <span class="mono">(Data) -&gt; UInt32</span> closure. Decode compares it against the trailer and drops the frame on mismatch.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="sub-block reveal">
+            <h3>Opcode dispatch</h3>
+            <p>The <span class="mono">DylanOp</span> enum from <span class="mono">DylanFrame.swift</span> &mdash; the four operations that pass the Link 1 frame gate (0x01, 0x0A, 0x0F, 0x11) and the only ones <span class="mono">AgentUIState.apply</span> handles. Five more opcodes are held out of the frame buffer &mdash; see the note under the table.</p>
+            <div class="table-zone" style="margin-top: 30px">
+              <table>
+                <thead>
+                  <tr><th>Op</th><th>Case</th><th>Direction</th><th>Payload</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="hex" data-label="Op">0x01</td><td data-label="Case"><span class="mono">hello</span></td><td data-label="Direction">BEAM &rarr; view</td><td data-label="Payload"><span class="sub">&mdash;</span></td></tr>
+                  <tr><td class="hex" data-label="Op">0x0A</td><td data-label="Case"><span class="mono">updateAvatarPos</span></td><td data-label="Direction">BEAM &rarr; view</td><td data-label="Payload">Point &mdash; 2 floats (x, y), 8 B via <span class="mono">DylanPayload.point</span></td></tr>
+                  <tr><td class="hex" data-label="Op">0x0F</td><td data-label="Case"><span class="mono">congestion</span></td><td data-label="Direction">client &rarr; BEAM</td><td data-label="Payload">1-byte congestion level &mdash; the one frame <span class="mono">DylanClient</span> emits, with an all-zero agentID</td></tr>
+                  <tr><td class="hex" data-label="Op">0x11</td><td data-label="Case"><span class="mono">retireAgent</span></td><td data-label="Direction">BEAM &rarr; view</td><td data-label="Payload"><span class="sub">&mdash;</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p style="margin-top: 26px">
+              Held, not lost: <span class="mono">setTitle</span> 0x0B, <span class="mono">setAgentCount</span> 0x0C, <span class="mono">drawWindowFrame</span> 0x0D,
+              <span class="mono">synthesizeGlass</span> 0x0E, and <span class="mono">spawnAgent</span> 0x10 were pruned from <span class="mono">DylanOp</span> by the Link 1 gate and are
+              saved in <span class="mono">DylanOpHeld.swift</span> &mdash; out of the frame buffer. <span class="mono">DylanFrame.decode</span> never yields them as a
+              <span class="mono">DylanOp</span>, and re-admitting any of them means expanding the gate&rsquo;s allowed set and re-running Link 1.
+            </p>
+            <div class="file-actions">
+              <button type="button" class="view-file-btn" data-open-file="held">DylanOpHeld.swift</button>
+              <button type="button" class="view-file-btn" data-open-file="state">AgentUIState.swift</button>
+            </div>
+          </div>
+          <div class="rule"></div>
+        </section>
+
+        <!-- ===== Native Hardware ===== -->
+        <section class="block" id="hardware" aria-labelledby="hw-h">
+          <div class="sec-head reveal">
+            <h2 id="hw-h">Native Hardware</h2>
+            <p>
+              The avatar canvas is a Metal view, not a web view. <span class="mono">MetalAvatarCanvas</span> configures an
+              <span class="mono">MTKView</span> and hands it to <span class="mono">AvatarRenderer</span>, which owns the device, the command queue and
+              the shared particle buffer. The figures below are the values in the source.
+            </p>
+          </div>
+          <div class="spec reveal">
+            <div class="spec-row">
+              <div class="k">particle buffer</div>
+              <div class="v"><span class="big">65,536</span> particles
+                <p>One shared buffer, <span class="mono">count * 48</span> bytes in <span class="mono">.storageModeShared</span>, allocated once in the renderer&rsquo;s initializer &mdash; never on the render path.</p>
+              </div>
+            </div>
+            <div class="spec-row">
+              <div class="k">preferredFramesPerSecond</div>
+              <div class="v"><span class="big">120</span> fps
+                <p>An 8.333 ms frame budget. The view is unpaused with <span class="mono">enableSetNeedsDisplay = false</span>, so it draws on the display cadence.</p>
+              </div>
+            </div>
+            <div class="spec-row">
+              <div class="k">colorPixelFormat</div>
+              <div class="v"><span class="big">bgra8Unorm</span>
+                <p><span class="mono">framebufferOnly = false</span> and a transparent black clear color, <span class="mono">MTLClearColor(0, 0, 0, 0)</span>, so the HUD glass behind the canvas stays visible.</p>
+              </div>
+            </div>
+            <div class="spec-row">
+              <div class="k">spring</div>
+              <div class="v"><span class="big">0.35 / 0.86</span>
+                <p>Response 0.35 s, damping fraction 0.86 &mdash; the SwiftUI spring applied at both animation sites: the view&rsquo;s <span class="mono">avatarTarget.x</span> animation and the pump&rsquo;s <span class="mono">withAnimation</span> around <span class="mono">state.apply(frame)</span>.</p>
+              </div>
+            </div>
+            <div class="spec-row">
+              <div class="k">congestion response</div>
+              <div class="v">Canvas opacity, throttled by level
+                <p><span class="mono">0x0F congestion</span> maps its level byte onto <span class="mono">canvasOpacity</span> in <span class="mono">AgentUIState</span>: level 0 &rarr; 1.0, level 255 &rarr; 0.4, linear between. Backpressure is expressed as translucency, not dropped frames.</p>
+              </div>
+            </div>
+          </div>
+          <div class="rule"></div>
+        </section>
+
+        <!-- ===== Live Runtime ===== -->
+        <section class="block" id="runtime" aria-labelledby="rt-h">
+          <div class="sec-head reveal">
+            <h2 id="rt-h">Live Runtime</h2>
+            <p>
+              The workshop front end, running. The window below recreates <span class="mono">AppleRecreationView</span>: a SwiftUI
+              glass HUD (<span class="mono">.hudWindow</span> material, behind-window blending) whose Metal avatar canvas is driven
+              entirely by Dylan frames arriving from the BEAM side. The pump applies the same frames to this
+              page&rsquo;s HUD &mdash; and to the intelligence object in the hero.
+            </p>
+          </div>
+          <div class="hud-window reveal" role="img" aria-label="Recreation of the AppleRecreationView glass HUD: header with window title and BEAM node count above a Metal avatar canvas">
+            <div class="hud-header">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5" y="5" width="14" height="14" rx="2"></rect>
+                <rect x="9.5" y="9.5" width="5" height="5"></rect>
+                <path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"></path>
+              </svg>
+              <span class="hud-title" id="hudTitle">Dylan · Apple Recreation</span>
+              <span class="hud-spacer"></span>
+              <span class="congestion-pill" id="congestionPill">congestion 0</span>
+              <span class="nodes-pill" id="nodesPill">BEAM nodes 3</span>
+            </div>
+            <div class="hud-canvas-wrap">
+              <canvas id="avatarCanvas"></canvas>
+              <div class="hud-canvas-meta">MTKView · 65,536 particles · 120 fps · bgra8Unorm</div>
+            </div>
+          </div>
+          <p class="hud-note reveal">
+            Incoming frames are applied to the UI state on the main actor with a spring animation
+            (response 0.35, damping 0.86) &mdash; the avatar&rsquo;s glide across the canvas is that spring, integrated
+            with the same constants. Congestion throttles the canvas opacity, exactly as
+            <span class="mono">AgentUIState</span> maps the level byte.
+          </p>
+          <div class="pump reveal" aria-label="Dylan frame pump demo">
+            <p class="pump-label">FRAME PUMP &mdash; APPLY A DYLAN FRAME TO THE HUD STATE</p>
+            <div class="pump-buttons">
+              <button type="button" data-op="hello"><span class="op">0x01</span>hello</button>
+              <button type="button" data-op="move"><span class="op">0x0A</span>updateAvatarPos</button>
+              <button type="button" data-op="title"><span class="op">0x0B</span>setTitle</button>
+              <button type="button" data-op="spawn"><span class="op">0x10</span>spawnAgent</button>
+              <button type="button" data-op="retire"><span class="op">0x11</span>retireAgent</button>
+              <button type="button" data-op="congestion"><span class="op">0x0F</span>congestion</button>
+            </div>
+            <p class="frame-log" id="frameLog"><span class="dim">No frames yet &mdash; the stream is idle.</span></p>
+            <p class="pump-note">Two of these buttons demonstrate <span class="mono">held</span> opcodes: <span class="mono">0x0B setTitle</span> and <span class="mono">0x10 spawnAgent</span> are saved in <span class="mono">DylanOpHeld.swift</span>, held out of the gated frame buffer &mdash; <span class="mono">DylanFrame.decode</span> never yields them and <span class="mono">AgentUIState.apply</span> ignores them. The pump still shows their effect on this page&rsquo;s HUD.</p>
+          </div>
+          <div class="rule"></div>
+        </section>
+
+        <!-- ===== Formal Verification ===== -->
+        <section class="block" id="verification" aria-labelledby="ver-h">
+          <div class="sec-head reveal">
+            <h2 id="ver-h">Formal Verification</h2>
+            <p>
+              A four-stage enforcement chain is locked to this architecture: each link receives only the prior
+              link&rsquo;s validated output and fails closed on any drift from the protocol invariants &mdash; BEAM nodes = 3,
+              opcodes {0x01, 0x0A, 0x0F, 0x11}, spring response 0.35 / damping 0.86, MTKView with 65,536 particles
+              at 120 fps in <span class="mono">bgra8Unorm</span>. Links 1 and 2 pass. Link 3 halted the chain, so Link 4
+              (the zero-drift audit) never ran. The three contract files are shown verbatim in the source viewer.
+            </p>
+          </div>
+          <div class="table-zone reveal">
+            <table>
+              <thead>
+                <tr><th>Link</th><th>Gate</th><th>Verdict</th><th>Result</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="num" data-label="Link">1</td>
+                  <td data-label="Gate"><span class="mono">DYLAN_BEAM_FRAME_GATE</span></td>
+                  <td data-label="Verdict"><span class="verdict pass">PASS</span></td>
+                  <td data-label="Result">Zero <span class="mono">REJECT[E_BAD_FRAME]</span> after the prune. <span class="mono">DylanOp</span> holds exactly the four allowed opcodes; the five removed opcodes are saved in <span class="mono">DylanOpHeld.swift</span>, out of the frame buffer. The first run halted on those five; the prune resolved all of them.</td>
+                </tr>
+                <tr>
+                  <td class="num" data-label="Link">2</td>
+                  <td data-label="Gate"><span class="mono">SWIFTUI_HUD_MAINACTOR_GATE</span></td>
+                  <td data-label="Verdict"><span class="verdict pass">PASS</span></td>
+                  <td data-label="Result"><span class="mono">AgentUIState</span> is <span class="mono">@MainActor</span>; the spring (response 0.35, damping 0.86) is applied at both animation sites; <span class="mono">.hudWindow</span> material with behind-window blending is preserved; all four opcodes have concrete state transitions, including the agentID &rarr; node 0..2 registry (register on hello, max 3; lookup on updateAvatarPos / congestion; release on retireAgent).</td>
+                </tr>
+                <tr>
+                  <td class="num" data-label="Link">3</td>
+                  <td data-label="Gate"><span class="mono">METAL_MTKVIEW_120FPS_GATE</span></td>
+                  <td data-label="Verdict"><span class="verdict fail">FAIL_GATE_3</span></td>
+                  <td data-label="Result">Buffer size, pixel format, and cadence pass (65,536 particles, <span class="mono">bgra8Unorm</span>, 120 fps), but <span class="mono">AvatarRenderer.draw()</span> only presents the drawable &mdash; it never reads <span class="mono">state.avatarTarget</span>, never writes the particles buffer, and dispatches no compute or render pass. There is also no congestion frame-step / sub-step shedding in the render path. Unblocking it needs a new Metal implementation; Link 4 did not run.</td>
+                </tr>
+                <tr>
+                  <td class="num" data-label="Link">4</td>
+                  <td data-label="Gate"><span class="mono">ZERO_DRIFT_AUDIT_KILLSWITCH</span></td>
+                  <td data-label="Verdict"><span class="verdict idle">NOT RUN</span></td>
+                  <td data-label="Result">The final line-by-line audit runs only on a chain that clears Link 3. It remains an open obligation, registered here rather than silently skipped.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="file-actions reveal">
+            <button type="button" class="view-file-btn" data-open-file="chain1">chain-link-1-frame-contract.md</button>
+            <button type="button" class="view-file-btn" data-open-file="chain2">chain-link-2-mainactor-spring-hud.md</button>
+            <button type="button" class="view-file-btn" data-open-file="chain3">chain-link-3-metal-mtkview-120fps.md</button>
+          </div>
+
+          <ul class="invariants reveal">
+            <li><span class="inv-k">opcode set</span><span><span class="mono">DylanOp</span> = {0x01, 0x0A, 0x0F, 0x11}. Any other byte fails decode as a gated op; the five held opcodes live only in <span class="mono">DylanOpHeld.swift</span>.</span></li>
+            <li><span class="inv-k">node bound</span><span>At most 3 agentIDs are bound at once, to slots 0..2. Registration beyond capacity is ignored, never queued.</span></li>
+            <li><span class="inv-k">frame integrity</span><span>A frame is applied only after magic, length and CRC all check out; a failed frame changes no state.</span></li>
+            <li><span class="inv-k">alpha rational</span><span>In <span class="mono">DylanAlphaMining.swift</span>, alpha is an exact rational &mdash; <span class="mono">Int64</span> numerator / denominator, denominator &ne; 0, compared by cross-multiplication. No floats anywhere in the mining path.</span></li>
+            <li><span class="inv-k">open obligation</span><span>Link 3: a compute kernel writing <span class="mono">avatarTarget</span> into the 65,536-particle buffer with no per-frame heap allocation, plus deterministic congestion shedding inside the 8.333 ms budget. Not yet implemented.</span></li>
+          </ul>
+
+          <div class="sub-block reveal">
+            <h3>Alpha mining on the gated opcodes</h3>
+            <p>
+              <span class="mono">DylanAlphaMining.swift</span> mines financial alpha &mdash; excess return over a benchmark &mdash; over the same
+              four gated opcodes, and nothing else. The held <span class="mono">0x10 spawnAgent</span> is not used: registration goes
+              through <span class="mono">0x01 hello</span>. An agent is admitted only with a valid rational alpha, is retired when its
+              alpha is &le; 0, and under congestion the miner sheds the lowest-alpha report first. The miner holds at
+              most one agent per BEAM node, mirroring the <span class="mono">AgentUIState</span> registry.
+            </p>
+            <div class="table-zone" style="margin-top: 30px">
+              <table>
+                <thead>
+                  <tr><th>Op</th><th>Mining semantics</th><th>Payload</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="hex" data-label="Op">0x01</td><td data-label="Semantics">Register a mining agent (strategy) on a BEAM node</td><td data-label="Payload">agentID + rational alpha</td></tr>
+                  <tr><td class="hex" data-label="Op">0x0A</td><td data-label="Semantics">Report / update the agent&rsquo;s alpha estimate</td><td data-label="Payload"><span class="mono">AlphaPayload</span> &mdash; 16 B, two big-endian <span class="mono">Int64</span>s</td></tr>
+                  <tr><td class="hex" data-label="Op">0x0F</td><td data-label="Semantics">Throttle: shed the lowest-alpha report</td><td data-label="Payload"><span class="sub">&mdash;</span></td></tr>
+                  <tr><td class="hex" data-label="Op">0x11</td><td data-label="Semantics">Retire an agent whose alpha is &le; 0</td><td data-label="Payload"><span class="sub">&mdash;</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="file-actions">
+              <button type="button" class="view-file-btn" data-open-file="alpha">DylanAlphaMining.swift</button>
+            </div>
+          </div>
+          <div class="rule"></div>
+        </section>
+
+        <!-- ===== Developer Documentation ===== -->
+        <section class="block" id="documentation" aria-labelledby="doc-h">
+          <div class="sec-head reveal">
+            <h2 id="doc-h">Developer Documentation</h2>
+            <p>
+              The workshop lives in the sovereign-finance repository under <span class="mono">dylan-apple-workshop/</span> &mdash;
+              seventeen files: the Dylan frame stack, the alpha miner, the parser &amp; extractor set, the UOR Prism
+              snapshot, the DOM tweaking pair, and the three chain contracts. Every file is shown verbatim below.
+            </p>
+          </div>
+          <div class="cmd-shell reveal" style="margin-top: 40px">
+            <div class="cmd">
+              <span class="prompt" aria-hidden="true">$</span>
+              <code>git clone https://github.com/AHMADALIPARR/sovereign-finance.git</code>
+              <button type="button" class="copy-chip" data-copy-text="git clone https://github.com/AHMADALIPARR/sovereign-finance.git">Copy</button>
+            </div>
+          </div>
+          <p class="lede reveal" style="margin-top: 22px; font-size: 15.5px">
+            Repository: <a href="https://github.com/AHMADALIPARR/sovereign-finance" target="_blank" rel="noopener">github.com/AHMADALIPARR/sovereign-finance</a> &middot;
+            path <span class="mono">dylan-apple-workshop/</span>. The Swift sources target macOS (SwiftUI + Metal); no Swift
+            toolchain is verified on this host and no build was run here &mdash; verification of the native code is
+            source audit, recorded in the chain contracts.
+          </p>
+
+          <div class="tabs reveal" role="tablist" aria-label="Workshop source files">
+            <button type="button" role="tab" id="tab-frame" aria-selected="true" aria-controls="panel-src" data-file="frame">DylanFrame.swift</button>
+            <button type="button" role="tab" id="tab-held" aria-selected="false" aria-controls="panel-src" data-file="held">DylanOpHeld.swift</button>
+            <button type="button" role="tab" id="tab-state" aria-selected="false" aria-controls="panel-src" data-file="state">AgentUIState.swift</button>
+            <button type="button" role="tab" id="tab-client" aria-selected="false" aria-controls="panel-src" data-file="client">DylanClient.swift</button>
+            <button type="button" role="tab" id="tab-view" aria-selected="false" aria-controls="panel-src" data-file="view">AppleRecreationView.swift</button>
+            <button type="button" role="tab" id="tab-alpha" aria-selected="false" aria-controls="panel-src" data-file="alpha">DylanAlphaMining.swift</button>
+            <button type="button" role="tab" id="tab-pattern" aria-selected="false" aria-controls="panel-src" data-file="pattern">PatternExtractor.swift</button>
+            <button type="button" role="tab" id="tab-css" aria-selected="false" aria-controls="panel-src" data-file="css">CSSParser.swift</button>
+            <button type="button" role="tab" id="tab-htmlparser" aria-selected="false" aria-controls="panel-src" data-file="htmlparser">HTMLParser.swift</button>
+            <button type="button" role="tab" id="tab-uor" aria-selected="false" aria-controls="panel-src" data-file="uor">UORPrismSnapshot.swift</button>
+            <button type="button" role="tab" id="tab-domjs" aria-selected="false" aria-controls="panel-src" data-file="domjs">DomTweaker.js</button>
+            <button type="button" role="tab" id="tab-modc" aria-selected="false" aria-controls="panel-src" data-file="modc">mod_dom_tweak.c</button>
+            <button type="button" role="tab" id="tab-domconf" aria-selected="false" aria-controls="panel-src" data-file="domconf">dom-tweak.conf</button>
+            <button type="button" role="tab" id="tab-prismbg" aria-selected="false" aria-controls="panel-src" data-file="prismbg">uor-prism-bg.css</button>
+            <button type="button" role="tab" id="tab-chain1" aria-selected="false" aria-controls="panel-src" data-file="chain1">chain-link-1-frame-contract.md</button>
+            <button type="button" role="tab" id="tab-chain2" aria-selected="false" aria-controls="panel-src" data-file="chain2">chain-link-2-mainactor-spring-hud.md</button>
+            <button type="button" role="tab" id="tab-chain3" aria-selected="false" aria-controls="panel-src" data-file="chain3">chain-link-3-metal-mtkview-120fps.md</button>
+          </div>
+          <div class="reveal" id="panel-src" role="tabpanel" aria-labelledby="tab-frame">
+            <div class="code-head">
+              <span class="fname" id="codeFname">DylanFrame.swift</span>
+              <span class="fsize" id="codeFsize"></span>
+              <button type="button" class="copy-chip" id="copyBtn">Copy</button>
+            </div>
+            <pre><code id="codeOut"></code></pre>
+          </div>
+
+          <div class="sub-block reveal">
+            <h3>Parser &amp; extractor</h3>
+            <p>
+              Three Swift files that take a page apart. <span class="mono">HTMLParser.swift</span> walks markup into elements,
+              attributes, inline styles, and <span class="mono">&lt;style&gt;</span> blocks; <span class="mono">CSSParser.swift</span> walks a stylesheet
+              into rules, at-rules, and custom properties; and <span class="mono">PatternExtractor.swift</span> pulls every color literal
+              and <span class="mono">var()</span> reference out of the parsed CSS. <span class="mono">ExtractorPipeline</span> wires the three
+              together: parse the HTML, parse the CSS, extract the patterns, and report a summary of counts.
+            </p>
+            <div class="table-zone" style="margin-top: 30px">
+              <table>
+                <thead>
+                  <tr><th>File</th><th>Defines</th><th>Role</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td data-label="File"><span class="mono">HTMLParser.swift</span></td>
+                    <td data-label="Defines"><span class="mono">SourceLocation</span>, <span class="mono">HTMLAttribute</span>, <span class="mono">HTMLElement</span>, <span class="mono">StyleBlock</span>, <span class="mono">HTMLParseResult</span>, <span class="mono">ParseError</span>, <span class="mono">HTMLParser</span></td>
+                    <td data-label="Role">Hand-rolled scanner over the markup: tags, attributes, comments, processing instructions, nesting depth, void elements, and style-block extraction with media-query capture.</td>
+                  </tr>
+                  <tr>
+                    <td data-label="File"><span class="mono">CSSParser.swift</span></td>
+                    <td data-label="Defines"><span class="mono">CSSSelector</span>, <span class="mono">CSSDeclaration</span>, <span class="mono">CSSRule</span>, <span class="mono">CSSAtRule</span>, <span class="mono">CSSCustomProperty</span>, <span class="mono">CSSParseResult</span>, <span class="mono">CSSParser</span></td>
+                    <td data-label="Role">Stylesheet scanner: selectors with computed specificity, declarations with source order and <span class="mono">!important</span>, at-rules (<span class="mono">media</span>, <span class="mono">keyframes</span>, <span class="mono">font-face</span>, <span class="mono">import</span>, <span class="mono">supports</span>, <span class="mono">document</span>), and <span class="mono">--*</span> custom properties.</td>
+                  </tr>
+                  <tr>
+                    <td data-label="File"><span class="mono">PatternExtractor.swift</span></td>
+                    <td data-label="Defines"><span class="mono">ColorLiteral</span>, <span class="mono">VariableReference</span>, <span class="mono">PatternMatch</span>, <span class="mono">ExtractionContext</span>, <span class="mono">PatternExtractor</span>, <span class="mono">ExtractorPipeline</span></td>
+                    <td data-label="Role">Regex extraction over declaration values: hex, <span class="mono">rgb()</span>/<span class="mono">rgba()</span>, <span class="mono">hsl()</span>/<span class="mono">hsla()</span>, and named colors, plus <span class="mono">var()</span> references with fallbacks &mdash; across plain rules, <span class="mono">@media</span> rules, and custom properties, with selector/property/media filters, fallback chains, and pattern metadata.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="file-actions">
+              <button type="button" class="view-file-btn" data-open-file="pattern">PatternExtractor.swift</button>
+              <button type="button" class="view-file-btn" data-open-file="css">CSSParser.swift</button>
+              <button type="button" class="view-file-btn" data-open-file="htmlparser">HTMLParser.swift</button>
+            </div>
+            <div class="fix-grid">
+              <div class="fix-item">
+                <h4>Hex pattern fix <span class="tag">FIXED</span></h4>
+                <p>In <span class="mono">PatternExtractor.swift</span> the hex pattern now tries the longest forms first and guards the end with a lookahead:</p>
+                <span class="pat">#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])</span>
+                <p>The old order &mdash; <span class="mono">{3}</span> first &mdash; matched the first three digits of every longer color, so a 6-digit hex like <span class="mono">#07090f</span> extracted as <span class="mono">#070</span>. Longest-first plus the <span class="mono">(?![0-9a-fA-F])</span> lookahead makes 6- and 8-digit colors extract whole.</p>
+              </div>
+              <div class="fix-item">
+                <h4>Style-block end-tag fix <span class="tag">FIXED</span></h4>
+                <p>In <span class="mono">HTMLParser.swift</span>, <span class="mono">parseStyleBlock</span> now tests the end tag with an 8-character substring:</p>
+                <span class="pat">substring(position, position + 8) == "&lt;/style&gt;"</span>
+                <p><span class="mono">&lt;/style&gt;</span> is 8 characters; the old check compared a 6-character substring against it, so it could never match and the style block ran to the end of the document. With the 8-character check the block terminates at its real end tag.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-block reveal">
+            <h3>UOR Prism snapshot</h3>
+            <p>
+              <span class="mono">UORPrismSnapshot.swift</span> freezes a parsed web page into a <span class="mono">Codable</span> struct: the
+              UOR Foundation homepage, captured field by field &mdash; the organization, the Prism SDK banner, the headline,
+              the agent-skill prompt, the CLI command, and the stewardship line. The file also builds the ready-made
+              <span class="mono">parsedUORPrism</span> value and a <span class="mono">buildShellInvocation</span> helper that turns the snapshot&rsquo;s
+              CLI command into an argv array prefixed with <span class="mono">/usr/bin/env</span>.
+            </p>
+            <div class="snap-cli"><span class="dollar">$</span> npx prism-code@latest init <span class="beta">Prism SDK v0.4 · BETA</span></div>
+            <div class="table-zone" style="margin-top: 24px">
+              <table>
+                <thead>
+                  <tr><th>Field</th><th>Value</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td data-label="Field"><span class="mono">organization</span></td><td data-label="Value">UOR Foundation</td></tr>
+                  <tr><td data-label="Field"><span class="mono">sdkName / sdkVersion / isBeta</span></td><td data-label="Value">Prism SDK · v0.4 · true</td></tr>
+                  <tr><td data-label="Field"><span class="mono">headline</span></td><td data-label="Value">Your Verifiable Agentic Foundation</td></tr>
+                  <tr><td data-label="Field"><span class="mono">subheadline</span></td><td data-label="Value">Build, ship and run AI applications that just work. From edge to cloud, and beyond.</td></tr>
+                  <tr><td data-label="Field"><span class="mono">skillPromptLabel</span></td><td data-label="Value">TRY AGENT SKILL</td></tr>
+                  <tr><td data-label="Field"><span class="mono">cliCommand</span></td><td data-label="Value"><span class="mono">npx prism-code@latest init</span></td></tr>
+                  <tr><td data-label="Field"><span class="mono">cliArguments</span></td><td data-label="Value"><span class="mono">["prism-code@latest", "init"]</span></td></tr>
+                  <tr><td data-label="Field"><span class="mono">stewardship</span></td><td data-label="Value">Stewarded by an independent 501(c)(3).</td></tr>
+                  <tr><td data-label="Field"><span class="mono">buildShellInvocation</span></td><td data-label="Value"><span class="mono">["/usr/bin/env"] + cliCommand.split(separator: " ")</span> &rarr; <span class="mono">["/usr/bin/env", "npx", "prism-code@latest", "init"]</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p style="margin-top: 26px">
+              <span class="mono">uor-prism-bg.css</span> is the background styling for the captured UOR Foundation / Prism SDK
+              page &mdash; the dark <span class="mono">#050608</span> backdrop, the thin 2px rainbow spectral line under the top bar, and the
+              lower-right radial cyan/blue/prism ambient glow &mdash; paired with the <span class="mono">UORPrismSnapshot.swift</span> data above:
+              the snapshot holds what the page says, the stylesheet holds how it looks. Its
+              <span class="mono">.uor-prism-bg &gt; *</span> rule lifts every child above the glow (<span class="mono">position: relative; z-index: 1</span>).
+            </p>
+            <div class="file-actions">
+              <button type="button" class="view-file-btn" data-open-file="uor">UORPrismSnapshot.swift</button>
+              <button type="button" class="view-file-btn" data-open-file="prismbg">uor-prism-bg.css</button>
+            </div>
+          </div>
+
+          <div class="sub-block reveal">
+            <h3>DOM tweaking</h3>
+            <p>
+              Two halves of one mechanism. <span class="mono">DomTweaker.js</span> is the client: a zero-dependency rules engine
+              in the browser. <span class="mono">mod_dom_tweak.c</span> is the server half: an Apache output filter that puts the
+              client (and its initial rules) into every HTML page it serves, so the tweaks are configured in the
+              server config instead of edited into each page. The applied configuration is <span class="mono">dom-tweak.conf</span>,
+              also in the viewer.
+            </p>
+            <ol class="flow-steps">
+              <li><b>Configure.</b> The server config sets <span class="mono">DomTweakEnabled On</span>, the script URL, and a JSON array of initial rules.</li>
+              <li><b>Inject.</b> For <span class="mono">text/html</span> responses, the <span class="mono">DOM_TWEAK_INJECT</span> filter unsets <span class="mono">Content-Length</span> and inserts a <span class="mono">&lt;script&gt;</span> tag for <span class="mono">DomTweaker.js</span> plus a boot snippet just before the end-of-stream bucket. Non-HTML responses and disabled configs pass through untouched.</li>
+              <li><b>Boot.</b> The snippet waits for <span class="mono">window.DomTweaker</span>, then feeds each JSON rule to <span class="mono">addRule()</span>.</li>
+              <li><b>Apply &amp; watch.</b> <span class="mono">DomTweaker</span> applies every rule to the document on <span class="mono">DOMContentLoaded</span>, and a <span class="mono">MutationObserver</span> re-applies the rules to elements added later.</li>
+            </ol>
+            <div class="table-zone" style="margin-top: 26px">
+              <table>
+                <thead>
+                  <tr><th>Rule field</th><th>Effect on each matched element</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td data-label="Field"><span class="mono">selector</span></td><td data-label="Effect">CSS selector choosing the targets; the root itself is included when it matches.</td></tr>
+                  <tr><td data-label="Field"><span class="mono">remove</span></td><td data-label="Effect">Removes the element; no other fields apply to it.</td></tr>
+                  <tr><td data-label="Field"><span class="mono">text / html</span></td><td data-label="Effect">Sets <span class="mono">textContent</span> / <span class="mono">innerHTML</span>.</td></tr>
+                  <tr><td data-label="Field"><span class="mono">attrs</span></td><td data-label="Effect">Sets attributes; a <span class="mono">null</span> or <span class="mono">false</span> value removes the attribute.</td></tr>
+                  <tr><td data-label="Field"><span class="mono">addClass / removeClass</span></td><td data-label="Effect">Adds or removes the listed classes.</td></tr>
+                  <tr><td data-label="Field"><span class="mono">style</span></td><td data-label="Effect">Sets inline style properties via <span class="mono">style.setProperty</span>.</td></tr>
+                  <tr><td data-label="Field"><span class="mono">transform</span></td><td data-label="Effect">A function called with the element for anything the declarative fields don&rsquo;t cover (client-side rules only &mdash; JSON rules can&rsquo;t carry one).</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="file-actions">
+              <button type="button" class="view-file-btn" data-open-file="domjs">DomTweaker.js</button>
+              <button type="button" class="view-file-btn" data-open-file="modc">mod_dom_tweak.c</button>
+              <button type="button" class="view-file-btn" data-open-file="domconf">dom-tweak.conf</button>
+            </div>
+            <div class="table-zone" style="margin-top: 34px">
+              <table>
+                <thead>
+                  <tr><th>Apache directive</th><th>Default</th><th>Meaning</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td data-label="Directive"><span class="mono">DomTweakEnabled</span></td><td class="mono" data-label="Default">Off</td><td data-label="Meaning">Master switch for the <span class="mono">DOM_TWEAK_INJECT</span> output filter (<span class="mono">On</span>/<span class="mono">Off</span>).</td></tr>
+                  <tr><td data-label="Directive"><span class="mono">DomTweakScriptUrl</span></td><td class="mono" data-label="Default">/assets/dom-tweaker.js</td><td data-label="Meaning">URL the injected <span class="mono">&lt;script&gt;</span> tag loads <span class="mono">DomTweaker.js</span> from.</td></tr>
+                  <tr><td data-label="Directive"><span class="mono">DomTweakRulesJson</span></td><td class="mono" data-label="Default">[]</td><td data-label="Meaning">JSON array of initial rules, embedded verbatim in the boot snippet and passed to <span class="mono">addRule()</span>.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <footer class="site">
+          <span class="spdx">SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001</span>
+          <span class="lic">Licensing: see LICENSES/LicenseRef-Sovereign-Leviathan-SL-AGPL3-001.txt; preserve existing contributor notices.</span>
+          <a href="https://github.com/AHMADALIPARR/sovereign-finance" target="_blank" rel="noopener">AHMADALIPARR/sovereign-finance</a>
+        </footer>
+      </div>
+    </main>
+
+    <!-- ===== Workshop sources, verbatim ===== -->
+    <script type="text/plain" id="src-frame">// SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+// Licensing: see LICENSES/LicenseRef-Sovereign-Leviathan-SL-AGPL3-001.txt; preserve existing contributor notices.
+
+import Foundation
+
+public enum DylanOp: UInt8, Sendable {
+    case hello = 0x01
+    case updateAvatarPos = 0x0A
+    case congestion = 0x0F
+    case retireAgent = 0x11
+}
+
+public struct DylanFrame: Sendable, Equatable {
+    public var agentID: Data
+    public var op: UInt8
+    public var flags: UInt8
+    public var seq: UInt16
+    public var payload: Data
+
+    public init(agentID: Data, op: UInt8, flags: UInt8 = 0, seq: UInt16 = 0, payload: Data) {
+        self.agentID = agentID
+        self.op = op
+        self.flags = flags
+        self.seq = seq
+        self.payload = payload
+    }
+
+    public static let magic = Data([0x44, 0x59, 0x4C, 0x41])
+    public static let headerSize = 26
+    public static let crcSize = 4
+
+    public func encode(crc: (Data) -> UInt32) -> Data {
+        var body = Data(capacity: Self.headerSize + payload.count + Self.crcSize)
+        body.append(Self.magic)
+        body.append(agentID)
+        body.append(op)
+        body.append(flags)
+        body.append(contentsOf: withUnsafeBytes(of: seq.bigEndian, Array.init))
+        body.append(contentsOf: withUnsafeBytes(of: UInt16(payload.count).bigEndian, Array.init))
+        body.append(payload)
+        var digest = crc(body).bigEndian
+        withUnsafeBytes(of: &digest) { body.append(contentsOf: $0) }
+        return body
+    }
+
+    public static func decode(_ data: Data, crc: (Data) -> UInt32) -> DylanFrame? {
+        guard data.count >= headerSize + crcSize else { return nil }
+        guard data.prefix(4) == magic else { return nil }
+        let lenOff = 24
+        let len = data.subdata(in: lenOff..<(lenOff + 2)).withUnsafeBytes {
+            UInt16(bigEndian: $0.load(as: UInt16.self))
+        }
+        let total = headerSize + Int(len) + crcSize
+        guard data.count >= total else { return nil }
+        let body = data.subdata(in: 0..<(headerSize + Int(len)))
+        let got = data.subdata(in: (headerSize + Int(len))..<total).withUnsafeBytes {
+            UInt32(bigEndian: $0.load(as: UInt32.self))
+        }
+        guard crc(body) == got else { return nil }
+        return DylanFrame(
+            agentID: data.subdata(in: 4..<20),
+            op: data[20],
+            flags: data[21],
+            seq: data.subdata(in: 22..<24).withUnsafeBytes { UInt16(bigEndian: $0.load(as: UInt16.self)) },
+            payload: data.subdata(in: headerSize..<(headerSize + Int(len)))
+        )
+    }
+}
+
+public enum DylanPayload {
+    public static func point(_ data: Data) -> (Float, Float)? {
+        guard data.count >= 8 else { return nil }
+        return data.withUnsafeBytes { raw in
+            let x = raw.load(fromByteOffset: 0, as: Float.self)
+            let y = raw.load(fromByteOffset: 4, as: Float.self)
+            return (x, y)
+        }
+    }
+
+    public static func rect(_ data: Data) -> (Float, Float, Float, Float)? {
+        guard data.count >= 16 else { return nil }
+        return data.withUnsafeBytes { raw in
+            (
+                raw.load(fromByteOffset: 0, as: Float.self),
+                raw.load(fromByteOffset: 4, as: Float.self),
+                raw.load(fromByteOffset: 8, as: Float.self),
+                raw.load(fromByteOffset: 12, as: Float.self)
+            )
+        }
+    }
+}
+</script>
+    <script type="text/plain" id="src-client">// SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+// Licensing: see LICENSES/LicenseRef-Sovereign-Leviathan-SL-AGPL3-001.txt; preserve existing contributor notices.
+
+import Foundation
+
+public actor DylanClient {
+    public typealias CRC = @Sendable (Data) -> UInt32
+
+    private let host: String
+    private let port: Int
+    private let crc: CRC
+    private var sink: AsyncStream<DylanFrame>.Continuation?
+
+    public init(host: String, port: Int, crc: @escaping CRC) {
+        self.host = host
+        self.port = port
+        self.crc = crc
+    }
+
+    public func frames() -> AsyncStream<DylanFrame> {
+        AsyncStream { continuation in
+            continuation.onTermination = { _ in }
+            Task { await self.install(continuation) }
+        }
+    }
+
+    private func install(_ c: AsyncStream<DylanFrame>.Continuation) {
+        sink = c
+    }
+
+    public func ingest(_ bytes: Data) {
+        guard let frame = DylanFrame.decode(bytes, crc: crc) else { return }
+        sink?.yield(frame)
+    }
+
+    public func congestion(_ level: UInt8) -> Data {
+        let frame = DylanFrame(
+            agentID: Data(repeating: 0, count: 16),
+            op: DylanOp.congestion.rawValue,
+            payload: Data([level])
+        )
+        return frame.encode(crc: crc)
+    }
+}
+</script>
+    <script type="text/plain" id="src-view">// SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+// Licensing: see LICENSES/LicenseRef-Sovereign-Leviathan-SL-AGPL3-001.txt; preserve existing contributor notices.
+
+#if canImport(SwiftUI)
+import SwiftUI
+import MetalKit
+
+public struct AppleRecreationView: View {
+    @State private var state = AgentUIState()
+    @State private var streamTask: Task<Void, Never>?
+
+    private let client: DylanClient
+
+    public init(client: DylanClient) {
+        self.client = client
+    }
+
+    public var body: some View {
+        ZStack {
+            VisualEffectView(material: .hudWindow, blendingMode: .behindWindow)
+                .ignoresSafeArea()
+
+            VStack(spacing: 18) {
+                header
+                MetalAvatarCanvas(state: state)
+                    .frame(minHeight: 280)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .strokeBorder(
+                                LinearGradient(
+                                    colors: [.cyan.opacity(0.55), .clear],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ),
+                                lineWidth: 1
+                            )
+                    )
+                    .opacity(state.canvasOpacity == 0 ? 0.4 : state.canvasOpacity)
+            }
+            .padding(22)
+        }
+        .frame(minWidth: 680, minHeight: 460)
+        .animation(.spring(response: 0.35, dampingFraction: 0.86), value: state.avatarTarget.x)
+        .task { await pump() }
+    }
+
+    private var header: some View {
+        HStack {
+            Image(systemName: "cpu")
+                .font(.title2)
+                .foregroundStyle(.cyan)
+            Text(state.windowTitle)
+                .font(.system(size: 16, weight: .semibold, design: .monospaced))
+            Spacer()
+            Text("BEAM nodes \(state.activeAgentsCount)")
+                .font(.caption.monospaced())
+                .padding(.horizontal, 8)
+                .padding(.vertical, 5)
+                .background(Capsule().fill(.white.opacity(0.10)))
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.black.opacity(0.28)))
+    }
+
+    @MainActor
+    private func pump() async {
+        for await frame in await client.frames() {
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.86)) {
+                state.apply(frame)
+            }
+        }
+    }
+}
+
+#if canImport(AppKit)
+struct VisualEffectView: NSViewRepresentable {
+    var material: NSVisualEffectView.Material
+    var blendingMode: NSVisualEffectView.BlendingMode
+
+    func makeNSView(context: Context) -> NSVisualEffectView {
+        let view = NSVisualEffectView()
+        view.material = material
+        view.blendingMode = blendingMode
+        view.state = .active
+        return view
+    }
+
+    func updateNSView(_ nsView: NSVisualEffectView, context: Context) {
+        nsView.material = material
+        nsView.blendingMode = blendingMode
+    }
+}
+
+final class AvatarRenderer: NSObject, MTKViewDelegate {
+    let state: AgentUIState
+    let device: MTLDevice
+    let queue: MTLCommandQueue
+    var pipeline: MTLComputePipelineState?
+    var renderPipe: MTLRenderPipelineState?
+    var particles: MTLBuffer?
+    let count = 65_536
+
+    init?(state: AgentUIState) {
+        guard let device = MTLCreateSystemDefaultDevice(),
+              let queue = device.makeCommandQueue() else { return nil }
+        self.state = state
+        self.device = device
+        self.queue = queue
+        super.init()
+        particles = device.makeBuffer(length: count * 48, options: .storageModeShared)
+    }
+
+    func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
+
+    func draw(in view: MTKView) {
+        guard let buf = queue.makeCommandBuffer(),
+              let drawable = view.currentDrawable else { return }
+        buf.present(drawable)
+        buf.commit()
+    }
+}
+
+struct MetalAvatarCanvas: NSViewRepresentable {
+    let state: AgentUIState
+
+    func makeNSView(context: Context) -> MTKView {
+        let view = MTKView()
+        view.device = MTLCreateSystemDefaultDevice()
+        view.framebufferOnly = false
+        view.colorPixelFormat = .bgra8Unorm
+        view.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
+        view.isPaused = false
+        view.enableSetNeedsDisplay = false
+        view.preferredFramesPerSecond = 120
+        if let renderer = AvatarRenderer(state: state) {
+            context.coordinator.renderer = renderer
+            view.delegate = renderer
+        }
+        return view
+    }
+
+    func updateNSView(_ nsView: MTKView, context: Context) {}
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+    final class Coordinator { var renderer: AvatarRenderer? }
+}
+#endif
+#endif
+</script>
+
+    <script type="text/plain" id="src-held">// SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+// Licensing: see LICENSES/LicenseRef-Sovereign-Leviathan-SL-AGPL3-001.txt; preserve existing contributor notices.
+
+import Foundation
+
+/// HELD opcodes — saved, NOT in the frame buffer.
+///
+/// These five opcodes were removed from `DylanOp` (DylanFrame.swift) by the
+/// [CHAIN_LINK_1 :: DYLAN_BEAM_FRAME_GATE] gate, which locks the BEAM-to-HUD
+/// protocol to {0x01 hello, 0x0A updateAvatarPos, 0x0F congestion,
+/// 0x11 retireAgent}. They are preserved here so they are not lost, but they
+/// are NOT part of the frame pipeline: `DylanFrame.decode` never yields them,
+/// `AgentUIState.apply` never handles them, and no code in the frame buffer
+/// references this enum. Re-admitting any of them requires expanding the
+/// chain's allowed set and re-running Link 1.
+public enum DylanOpHeld: UInt8, Sendable {
+    case setTitle = 0x0B
+    case setAgentCount = 0x0C
+    case drawWindowFrame = 0x0D
+    case synthesizeGlass = 0x0E
+    case spawnAgent = 0x10
+}
+</script>
+    <script type="text/plain" id="src-state">// SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+// Licensing: see LICENSES/LicenseRef-Sovereign-Leviathan-SL-AGPL3-001.txt; preserve existing contributor notices.
+
+import Foundation
+import CoreGraphics
+
+/// @MainActor HUD state for the Dylan • Apple Recreation view.
+///
+/// Bound by [CHAIN_LINK_2 :: SWIFTUI_HUD_MAINACTOR_GATE]: every mutation
+/// from an incoming Dylan frame runs on @MainActor, and the view animates
+/// those mutations with `.spring(response: 0.35, dampingFraction: 0.86)`
+/// (applied by the caller in `AppleRecreationView.pump()` via
+/// `withAnimation`, and by the `.animation` modifier on `avatarTarget.x`).
+///
+/// BEAM node binding: frames carry a 16-byte agentID, not a raw node byte.
+/// `apply` registers agentID -> BEAM node index 0..<3 on 0x01 (hello), looks
+/// up the bound index on 0x0A (updateAvatarPos) and 0x0F (congestion), and
+/// releases the slot on 0x11 (retireAgent). Frames from unregistered IDs are
+/// ignored once all 3 node slots are occupied. A frame whose raw op byte is
+/// not a `DylanOp` case (including any of the five held opcodes, kept in
+/// `DylanOpHeld`) is ignored by `apply`.
+@MainActor
+public struct AgentUIState {
+    /// Target avatar position (most recently updated bound node).
+    public var avatarTarget: CGPoint = .zero
+    /// Canvas opacity. Congestion throttles it (visible backpressure indicator):
+    /// level 0 -> 1.0, level 255 -> 0.4.
+    public var canvasOpacity: Double = 1.0
+    /// Header title.
+    public var windowTitle: String = "Dylan"
+    /// Number of bound BEAM nodes (0..3).
+    public var activeAgentsCount: Int { nodes.count }
+
+    /// agentID -> BEAM node index (0..<3). Max 3 entries.
+    private var nodes: [Data: Int] = [:]
+    /// BEAM node index -> avatar position.
+    private var positions: [Int: CGPoint] = [:]
+    /// BEAM node index -> last congestion level (0..255).
+    private var congestionLevels: [Int: UInt8] = [:]
+
+    public init() {}
+
+    public mutating func apply(_ frame: DylanFrame) {
+        guard let op = DylanOp(rawValue: frame.op) else { return }
+        switch op {
+        case .hello:
+            register(frame.agentID)
+        case .updateAvatarPos:
+            guard let node = nodes[frame.agentID] else { return }
+            guard let point = DylanPayload.point(frame.payload) else { return }
+            let target = CGPoint(x: CGFloat(point.0), y: CGFloat(point.1))
+            positions[node] = target
+            avatarTarget = target
+        case .congestion:
+            guard let node = nodes[frame.agentID] else { return }
+            guard let level = frame.payload.first else { return }
+            congestionLevels[node] = level
+            canvasOpacity = 1.0 - (Double(level) / 255.0) * 0.6
+        case .retireAgent:
+            release(frame.agentID)
+        }
+    }
+
+    private mutating func register(_ agentID: Data) {
+        if nodes[agentID] != nil { return }
+        guard nodes.count < 3 else { return }
+        let used = Set(nodes.values)
+        guard let index = (0..<3).first(where: { !used.contains($0) }) else { return }
+        nodes[agentID] = index
+    }
+
+    private mutating func release(_ agentID: Data) {
+        guard let index = nodes.removeValue(forKey: agentID) else { return }
+        positions.removeValue(forKey: index)
+        congestionLevels.removeValue(forKey: index)
+        if positions.isEmpty {
+            avatarTarget = .zero
+            canvasOpacity = 1.0
+        } else if let lowest = positions.keys.min(), let target = positions[lowest] {
+            avatarTarget = target
+        }
+    }
+}
+</script>
+    <script type="text/plain" id="src-chain1"># [CHAIN_LINK_1 :: DYLAN_BEAM_FRAME_GATE] — Result (re-run after prune)
+
+Target: Dylan • Apple Recreation (BEAM nodes = 3; Frame Pump -> HUD state).
+Source of truth: staged `DylanFrame.swift`, `DylanClient.swift`,
+`AgentUIState.swift`, `DylanOpHeld.swift`
+in `~/workspace/.scratch/swift-workshop-staging/`.
+Allowed opcodes ONLY: {0x01, 0x0A, 0x0F, 0x11}.
+
+## Verdict: PASS (zero REJECT[E_BAD_FRAME])
+
+Re-run after the prune (2026-12-01 ~03:12 PST). `DylanOp` now holds exactly
+the four allowed opcodes. The five removed opcodes are saved in
+`DylanOpHeld.swift` (HELD, out of the frame buffer) and appear nowhere else
+in the Swift frame/HUD files.
+
+## Frame Contract Table (allowed opcodes)
+
+| Opcode | Hex | BEAM Source | State Effect | Invariant |
+|---|---|---|---|---|
+| hello | 0x01 | node 0..2 | Node handshake / active BEAM node registration (max 3 nodes) | Magic `DYLA` (0x44 0x59 0x4C 0x41); 16-byte agentID; 26-byte header + CRC-32 big-endian; `DylanFrame.decode` rejects bad magic, short data, CRC mismatch. `AgentUIState.apply` registers agentID -> node index 0..<3; ignored once all 3 slots are occupied |
+| updateAvatarPos | 0x0A | node 0..2 | Target avatar coordinate/delta update into spring state (`state.avatarTarget`) | Payload is a point: 2 floats, 8 bytes (`DylanPayload.point`); `apply` looks up the bound node index and ignores frames from unregistered IDs; applied on @MainActor with spring response 0.35 / damping 0.86 |
+| congestion | 0x0F | node 0..2 | Backpressure / frame-rate throttle indicator on HUD | Payload is 1 byte (level); `DylanClient.congestion(_:)` builds it; CRC-checked on decode. `apply` looks up the bound node index, ignores unregistered IDs, and throttles `canvasOpacity` (level 0 -> 1.0, level 255 -> 0.4) |
+| retireAgent | 0x11 | node 0..2 | Clean removal / deactivation of agent slot from HUD state | agentID identifies the slot to remove; CRC-checked on decode. `apply` releases the node slot, its stored position, and its congestion level |
+
+## Held opcodes (saved, NOT in the buffer)
+
+`DylanOpHeld.swift` — `setTitle` 0x0B, `setAgentCount` 0x0C,
+`drawWindowFrame` 0x0D, `synthesizeGlass` 0x0E, `spawnAgent` 0x10.
+Preserved so they are not lost. NOT part of the frame pipeline:
+`DylanFrame.decode` never yields them as `DylanOp`, `AgentUIState.apply`
+ignores any frame whose raw op byte is not a `DylanOp` case, and no code in
+the frame buffer references `DylanOpHeld`. Re-admitting any of them requires
+expanding the chain's allowed set and re-running Link 1.
+
+## Prior run (superseded)
+
+First run (~03:09 PST) HALTED: the five opcodes above were still in
+`DylanOp` and each emitted REJECT[E_BAD_FRAME]. The prune resolved all five.
+That HALT is superseded by this PASS; the five REJECT lines are retained in
+the git history of this file's earlier revision only.
+
+## Gaps closed by this run
+
+- `AgentUIState` + `apply(_ frame: DylanFrame)` now exist
+  (`AgentUIState.swift`, @MainActor). Link 2 can bind.
+- BEAM node ID 0..2 is now an explicit binding: agentID -> node index 0..<3,
+  registered on hello, looked up on updateAvatarPos/congestion, released on
+  retireAgent (see `AgentUIState.swift`).
+
+## Note
+
+Swift cannot compile on this host (no swiftc on Linux). Verification is by
+source audit only: enum contents, grep for held hex values (only
+`DylanOpHeld.swift`), and dangling-reference check (none). No compile was
+run; no compile is claimed.
+</script>
+    <script type="text/plain" id="src-chain2"># [CHAIN_LINK_2 :: SWIFTUI_HUD_MAINACTOR_GATE] — Result
+
+Target Stack: Swift + SwiftUI + Metal (.hudWindow material, behind-window
+blending, @MainActor HUD state).
+Input: Verified Frame Contract Table from Link 1 (PASS, zero REJECT).
+Mandatory Spring Constants: response = 0.35, damping = 0.86.
+
+## Verdict: PASS
+
+## Rule 1 — @MainActor + spring
+
+- `AgentUIState` is `@MainActor` (`AgentUIState.swift:22`). Every mutation
+  from an incoming Dylan frame (`apply`) runs on @MainActor.
+- `AppleRecreationView.pump()` is `@MainActor` and wraps `state.apply(frame)`
+  in `withAnimation(.spring(response: 0.35, dampingFraction: 0.86))`
+  (`AppleRecreationView.swift:69`).
+- The `.animation` modifier on the avatar target uses the same spring:
+  `.spring(response: 0.35, dampingFraction: 0.86)`, value `state.avatarTarget.x`
+  (`AppleRecreationView.swift:44`).
+- No other spring constants appear in the Swift frame/HUD files.
+
+## Rule 2 — .hudWindow material + behind-window blending
+
+- `VisualEffectView(material: .hudWindow, blendingMode: .behindWindow)`
+  (`AppleRecreationView.swift:20`). No opaque fill, no generic card styling
+  replaces it.
+
+## Rule 3 — opcode bindings (all four, concrete state transitions)
+
+| Opcode | Binding in `AgentUIState.apply` |
+|---|---|
+| 0x01 hello | `register(frame.agentID)` — agentID -> node index 0..<3; `guard nodes.count < 3` enforces max 3 nodes; ignored once all 3 slots are occupied |
+| 0x0A updateAvatarPos | Looks up the bound node index (`nodes[frame.agentID]`; ignored if unregistered); decodes the point payload (`DylanPayload.point`, 2 floats); stores it per-node (`positions[node]`) and mirrors it to `avatarTarget` (the spring-animated value) |
+| 0x0F congestion | Looks up the bound node index; ignored if unregistered; stores the 1-byte level (`congestionLevels[node]`) and throttles `canvasOpacity` as the visible backpressure indicator (level 0 -> 1.0, level 255 -> 0.4) |
+| 0x11 retireAgent | `release(frame.agentID)` — removes the node slot, its stored position, and its congestion level; falls back `avatarTarget` to the lowest remaining node (or `.zero` / opacity 1.0 when empty) |
+
+## Rule 4 — no FAIL_GATE_2
+
+All four opcodes have a concrete state transition; @MainActor and the
+spring constants hold. No FAIL_GATE_2.
+
+## Note
+
+Swift cannot compile on this host (no swiftc on Linux). Verification is by
+source audit only. No compile was run; no compile is claimed.
+</script>
+    <script type="text/plain" id="src-chain3"># [CHAIN_LINK_3 :: METAL_MTKVIEW_120FPS_GATE] — Result
+
+Target: MTKView, 65,536 particles, 120 fps (8.333 ms/frame), bgra8Unorm.
+Input: Verified Link 1 + Link 2 contracts (both PASS).
+
+## Verdict: FAIL_GATE_3 — HALT. Link 4 did NOT run.
+
+## Rule 1 — PASS
+
+- Particle buffer capacity locked to exactly 65,536 elements:
+  `let count = 65_536` (`AppleRecreationView.swift:102`) and
+  `particles = device.makeBuffer(length: count * 48, options: .storageModeShared)`.
+- MTKView configured for bgra8Unorm: `view.colorPixelFormat = .bgra8Unorm`
+  (`AppleRecreationView.swift:131`).
+- 120 fps: `view.preferredFramesPerSecond = 120`
+  (`AppleRecreationView.swift:135`).
+
+## Rule 2 — FAIL
+
+`AvatarRenderer.draw(in:)` does NOT drive particle/avatar updates from
+Dylan frames. It only creates a command buffer, presents the drawable, and
+commits:
+
+```swift
+func draw(in view: MTKView) {
+    guard let buf = queue.makeCommandBuffer(),
+          let drawable = view.currentDrawable else { return }
+    buf.present(drawable)
+    buf.commit()
+}
+```
+
+It never reads `state.avatarTarget` (or any `AgentUIState` field), never
+writes to the `particles` buffer, and never dispatches a compute or render
+pass. There are zero per-frame heap allocations on the hot path, but only
+because there is no per-frame particle update at all — the requirement to
+*drive* updates from Dylan frames is unimplemented, not satisfied.
+
+## Rule 3 — FAIL
+
+No deterministic frame-step / sub-step shedding exists in the render path
+under 0x0F (congestion). Congestion is handled only in `AgentUIState`
+(`canvasOpacity` throttle, Link 2). The Metal renderer has no shedding
+logic, no frame-time budget check, and no sub-step path that keeps frame
+time bounded inside the 8.333 ms budget.
+
+## Rule 4 — PASS
+
+- Zero external dependencies: imports are only CoreGraphics, Foundation,
+  MetalKit, SwiftUI (system frameworks).
+- Zero `// TODO` stubs in the Swift frame/HUD files (grep: none).
+- Zero invented Metal helper APIs: only standard MTKView / MTLDevice /
+  MTLCommandQueue.
+
+## What unblocks Link 3 (user decision)
+
+Implement the render hot path in `AvatarRenderer`:
+- A compute kernel (or render pass) that writes `state.avatarTarget` into
+  the 65,536-particle buffer each frame, with no per-frame heap allocation.
+- A congestion shed: when the bound node's congestion level is high,
+  deterministically reduce the per-frame particle step count (frame-step /
+  sub-step shedding) so frame time stays inside the 8.333 ms budget instead
+  of stalling the main actor.
+
+This is new Metal implementation work, not a gate fix. It was NOT written
+here — it needs the user's order.
+</script>
+
+<script type="text/plain" id="src-pattern">import Foundation
+
+public struct ColorLiteral: Codable, Hashable {
+    public enum Format: String, Codable {
+        case hex
+        case rgb
+        case rgba
+        case hsl
+        case hsla
+        case named
+        case variable
+        case function
+    }
+
+    public let value: String
+    public let format: Format
+    public let location: SourceLocation
+
+    public init(value: String, format: Format, location: SourceLocation) {
+        self.value = value
+        self.format = format
+        self.location = location
+    }
+}
+
+public struct VariableReference: Codable, Hashable {
+    public let variableName: String
+    public let fallback: String?
+    public let location: SourceLocation
+
+    public init(variableName: String, fallback: String?, location: SourceLocation) {
+        self.variableName = variableName
+        self.fallback = fallback
+        self.location = location
+    }
+}
+
+public struct PatternMatch: Codable, Hashable {
+    public let selector: String?
+    public let property: String?
+    public let mediaQuery: String?
+    public let colorLiterals: [ColorLiteral]
+    public let variables: [VariableReference]
+    public let rawValue: String
+    public let location: SourceLocation
+    public let isPseudoClass: Bool
+
+    public init(
+        selector: String?,
+        property: String?,
+        mediaQuery: String?,
+        colorLiterals: [ColorLiteral],
+        variables: [VariableReference],
+        rawValue: String,
+        location: SourceLocation,
+        isPseudoClass: Bool = false
+    ) {
+        self.selector = selector
+        self.property = property
+        self.mediaQuery = mediaQuery
+        self.colorLiterals = colorLiterals
+        self.variables = variables
+        self.rawValue = rawValue
+        self.location = location
+        self.isPseudoClass = isPseudoClass
+    }
+}
+
+public struct ExtractionContext {
+    public let selector: String?
+    public let property: String?
+    public let mediaQuery: String?
+    public let isPseudoClass: Bool
+
+    public init(selector: String? = nil, property: String? = nil, mediaQuery: String? = nil, isPseudoClass: Bool = false) {
+        self.selector = selector
+        self.property = property
+        self.mediaQuery = mediaQuery
+        self.isPseudoClass = isPseudoClass
+    }
+}
+
+public class PatternExtractor {
+    private let rules: [CSSRule]
+    private let atRules: [CSSAtRule]
+    private let customProperties: [CSSCustomProperty]
+    private var patterns: [PatternMatch] = []
+
+    private let hexPattern = try! NSRegularExpression(pattern: "#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])", options: [])
+    private let rgbPattern = try! NSRegularExpression(pattern: "rgba?\\s*\\(\\s*([^)]+)\\s*\\)", options: [])
+    private let hslPattern = try! NSRegularExpression(pattern: "hsla?\\s*\\(\\s*([^)]+)\\s*\\)", options: [])
+    private let variablePattern = try! NSRegularExpression(pattern: "var\\s*\\(\\s*--([a-zA-Z0-9-]+)\\s*(?:,\\s*([^)]*))?\\s*\\)", options: [])
+    private let namedColorPattern: Set<String> = [
+        "red", "green", "blue", "white", "black", "yellow", "cyan", "magenta",
+        "silver", "gray", "maroon", "olive", "lime", "aqua", "teal", "navy",
+        "fuchsia", "purple", "orange", "brown", "pink", "transparent", "inherit",
+        "currentcolor", "currentColor"
+    ]
+
+    public init(rules: [CSSRule], atRules: [CSSAtRule], customProperties: [CSSCustomProperty]) {
+        self.rules = rules
+        self.atRules = atRules
+        self.customProperties = customProperties
+    }
+
+    public func extractAllPatterns() -> [PatternMatch] {
+        patterns.removeAll()
+
+        for rule in rules {
+            let context = ExtractionContext(
+                selector: rule.selector.selector,
+                mediaQuery: rule.media,
+                isPseudoClass: rule.selector.isPseudoClass
+            )
+
+            for declaration in rule.declarations {
+                extractPatternsFromValue(
+                    declaration.value,
+                    context: ExtractionContext(
+                        selector: context.selector,
+                        property: declaration.property,
+                        mediaQuery: context.mediaQuery,
+                        isPseudoClass: context.isPseudoClass
+                    ),
+                    location: declaration.location
+                )
+            }
+        }
+
+        for atRule in atRules {
+            if case .media = atRule.type {
+                extractMediaRulePatterns(atRule)
+            }
+        }
+
+        for customProp in customProperties {
+            extractPatternsFromValue(
+                customProp.value,
+                context: ExtractionContext(selector: customProp.scope),
+                location: customProp.location
+            )
+        }
+
+        return patterns
+    }
+
+    private func extractMediaRulePatterns(_ atRule: CSSAtRule) {
+        let subParser = CSSParser(css: atRule.content, filename: "")
+        let result = subParser.parse()
+
+        for rule in result.rules {
+            let context = ExtractionContext(
+                selector: rule.selector.selector,
+                mediaQuery: atRule.prelude,
+                isPseudoClass: rule.selector.isPseudoClass
+            )
+
+            for declaration in rule.declarations {
+                extractPatternsFromValue(
+                    declaration.value,
+                    context: ExtractionContext(
+                        selector: context.selector,
+                        property: declaration.property,
+                        mediaQuery: context.mediaQuery,
+                        isPseudoClass: context.isPseudoClass
+                    ),
+                    location: declaration.location
+                )
+            }
+        }
+    }
+
+    private func extractPatternsFromValue(_ value: String, context: ExtractionContext, location: SourceLocation) {
+        let colorLiterals = extractColorLiterals(from: value, location: location)
+        let variables = extractVariables(from: value, location: location)
+
+        if !colorLiterals.isEmpty || !variables.isEmpty {
+            let pattern = PatternMatch(
+                selector: context.selector,
+                property: context.property,
+                mediaQuery: context.mediaQuery,
+                colorLiterals: colorLiterals,
+                variables: variables,
+                rawValue: value,
+                location: location,
+                isPseudoClass: context.isPseudoClass
+            )
+            patterns.append(pattern)
+        }
+    }
+
+    private func extractColorLiterals(from value: String, location: SourceLocation) -> [ColorLiteral] {
+        var colorLiterals: [ColorLiteral] = []
+        let nsValue = value as NSString
+        let range = NSRange(location: 0, length: nsValue.length)
+
+        hexPattern.enumerateMatches(in: value, options: [], range: range) { match, _, _ in
+            if let match = match {
+                if let range = Range(match.range, in: value) {
+                    let hexValue = String(value[range])
+                    colorLiterals.append(ColorLiteral(value: hexValue, format: .hex, location: location))
+                }
+            }
+        }
+
+        rgbPattern.enumerateMatches(in: value, options: [], range: range) { match, _, _ in
+            if let match = match {
+                if let range = Range(match.range, in: value) {
+                    let rgbValue = String(value[range])
+                    let format: ColorLiteral.Format = rgbValue.lowercased().contains("rgba") ? .rgba : .rgb
+                    colorLiterals.append(ColorLiteral(value: rgbValue, format: format, location: location))
+                }
+            }
+        }
+
+        hslPattern.enumerateMatches(in: value, options: [], range: range) { match, _, _ in
+            if let match = match {
+                if let range = Range(match.range, in: value) {
+                    let hslValue = String(value[range])
+                    let format: ColorLiteral.Format = hslValue.lowercased().contains("hsla") ? .hsla : .hsl
+                    colorLiterals.append(ColorLiteral(value: hslValue, format: format, location: location))
+                }
+            }
+        }
+
+        let cleanValue = value.lowercased()
+        for namedColor in namedColorPattern {
+            if cleanValue.contains(namedColor) {
+                let pattern = "\\b\(namedColor)\\b"
+                if let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) {
+                    regex.enumerateMatches(in: value, options: [], range: range) { match, _, _ in
+                        if let match = match {
+                            if let range = Range(match.range, in: value) {
+                                let colorName = String(value[range])
+                                colorLiterals.append(ColorLiteral(value: colorName, format: .named, location: location))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return colorLiterals
+    }
+
+    private func extractVariables(from value: String, location: SourceLocation) -> [VariableReference] {
+        var variables: [VariableReference] = []
+        let nsValue = value as NSString
+        let range = NSRange(location: 0, length: nsValue.length)
+
+        variablePattern.enumerateMatches(in: value, options: [], range: range) { match, _, _ in
+            if let match = match, match.numberOfRanges > 1 {
+                if let varNameRange = Range(match.range(at: 1), in: value) {
+                    let varName = String(value[varNameRange])
+                    var fallback: String? = nil
+
+                    if match.numberOfRanges > 2 {
+                        if let fallbackRange = Range(match.range(at: 2), in: value) {
+                            fallback = String(value[fallbackRange]).trimmingCharacters(in: .whitespaces)
+                        }
+                    }
+
+                    variables.append(VariableReference(variableName: varName, fallback: fallback, location: location))
+                }
+            }
+        }
+
+        return variables
+    }
+
+    public func extractColorPatternsOnly() -> [PatternMatch] {
+        return patterns.filter { !$0.colorLiterals.isEmpty }
+    }
+
+    public func extractVariableReferencesOnly() -> [PatternMatch] {
+        return patterns.filter { !$0.variables.isEmpty }
+    }
+
+    public func extractPatternsForSelector(_ selector: String) -> [PatternMatch] {
+        return patterns.filter { $0.selector == selector }
+    }
+
+    public func extractPatternsForProperty(_ property: String) -> [PatternMatch] {
+        return patterns.filter { $0.property == property }
+    }
+
+    public func extractPatternsForMediaQuery(_ mediaQuery: String) -> [PatternMatch] {
+        return patterns.filter { $0.mediaQuery == mediaQuery }
+    }
+
+    public func buildFallbackChain(for variableRef: VariableReference) -> [String] {
+        var chain: [String] = []
+        var current: String? = variableRef.variableName
+
+        while let varName = current {
+            chain.append(varName)
+
+            if let customProp = customProperties.first(where: { $0.name == "--\(varName)" }) {
+                let variables = extractVariables(from: customProp.value, location: customProp.location)
+                if let nextVar = variables.first?.variableName {
+                    current = nextVar
+                } else {
+                    current = nil
+                }
+            } else {
+                current = nil
+            }
+        }
+
+        return chain
+    }
+
+    public func getPatternMetadata() -> [String: Int] {
+        var metadata: [String: Int] = [:]
+
+        let colorPatterns = patterns.filter { !$0.colorLiterals.isEmpty }.count
+        let variablePatterns = patterns.filter { !$0.variables.isEmpty }.count
+        let mediaQueryPatterns = patterns.filter { $0.mediaQuery != nil }.count
+        let pseudoClassPatterns = patterns.filter { $0.isPseudoClass }.count
+
+        metadata["total_patterns"] = patterns.count
+        metadata["color_patterns"] = colorPatterns
+        metadata["variable_patterns"] = variablePatterns
+        metadata["media_query_patterns"] = mediaQueryPatterns
+        metadata["pseudo_class_patterns"] = pseudoClassPatterns
+
+        var propertyFrequency: [String: Int] = [:]
+        for pattern in patterns {
+            if let property = pattern.property {
+                propertyFrequency[property, default: 0] += 1
+            }
+        }
+
+        for (property, count) in propertyFrequency {
+            metadata["property_\(property)"] = count
+        }
+
+        return metadata
+    }
+}
+
+public class ExtractorPipeline {
+    public let htmlParser: HTMLParser
+    public let cssParser: CSSParser
+    public let patternExtractor: PatternExtractor
+
+    public init(htmlContent: String, cssContent: String, htmlFilename: String = "unknown.html", cssFilename: String = "unknown.css") {
+        htmlParser = HTMLParser(html: htmlContent, filename: htmlFilename)
+        cssParser = CSSParser(css: cssContent, filename: cssFilename)
+
+        let htmlResult = htmlParser.parse()
+        let cssResult = cssParser.parse()
+
+        patternExtractor = PatternExtractor(
+            rules: cssResult.rules,
+            atRules: cssResult.atRules,
+            customProperties: cssResult.customProperties
+        )
+    }
+
+    public func run() -> [PatternMatch] {
+        return patternExtractor.extractAllPatterns()
+    }
+
+    public func getHtmlElements() -> [HTMLElement] {
+        return htmlParser.parse().elements
+    }
+
+    public func getInlineStyles() -> [HTMLElement] {
+        return htmlParser.parse().inlineStyles
+    }
+
+    public func getCssRules() -> [CSSRule] {
+        return cssParser.parse().rules
+    }
+
+    public func getSummary() -> [String: Any] {
+        let htmlResult = htmlParser.parse()
+        let cssResult = cssParser.parse()
+        let patterns = patternExtractor.extractAllPatterns()
+
+        return [
+            "html_elements": htmlResult.elements.count,
+            "inline_styles": htmlResult.inlineStyles.count,
+            "style_blocks": htmlResult.styleBlocks.count,
+            "css_rules": cssResult.rules.count,
+            "css_at_rules": cssResult.atRules.count,
+            "css_custom_properties": cssResult.customProperties.count,
+            "total_declarations": cssResult.declarations.count,
+            "patterns_extracted": patterns.count,
+            "color_patterns": patterns.filter { !$0.colorLiterals.isEmpty }.count,
+            "variable_patterns": patterns.filter { !$0.variables.isEmpty }.count,
+            "media_queries": cssResult.mediaQueries.count,
+            "pseudo_elements": cssResult.pseudoElements.count,
+            "pseudo_classes": cssResult.pseudoClasses.count,
+            "parse_errors": htmlResult.errors.count + cssResult.errors.count
+        ]
+    }
+}
+</script>
+<script type="text/plain" id="src-css">import Foundation
+
+public struct CSSSelector {
+    public let selector: String
+    public let specificity: (id: Int, classes: Int, elements: Int)
+    public let isPseudoClass: Bool
+    public let isPseudoElement: Bool
+    public let location: SourceLocation
+
+    public init(selector: String, location: SourceLocation) {
+        self.selector = selector
+        self.location = location
+
+        var idCount = 0
+        var classCount = 0
+        var elementCount = 0
+
+        let parts = selector.split(separator: " ", omittingEmptySubsequences: true)
+        for part in parts {
+            let partStr = String(part)
+            if partStr.contains("#") {
+                idCount += partStr.components(separatedBy: "#").count - 1
+            }
+            if partStr.contains(".") {
+                classCount += partStr.components(separatedBy: ".").count - 1
+            }
+            if !partStr.contains("#") && !partStr.contains(".") && !partStr.contains(":") && !partStr.contains("[") {
+                elementCount += 1
+            }
+        }
+
+        self.specificity = (idCount, classCount, elementCount)
+        self.isPseudoClass = selector.contains(":")
+        self.isPseudoElement = selector.contains("::")
+    }
+}
+
+public struct CSSDeclaration {
+    public let property: String
+    public let value: String
+    public let important: Bool
+    public let order: Int
+    public let location: SourceLocation
+
+    public init(property: String, value: String, important: Bool, order: Int, location: SourceLocation) {
+        self.property = property
+        self.value = value
+        self.important = important
+        self.order = order
+        self.location = location
+    }
+}
+
+public struct CSSRule {
+    public let selector: CSSSelector
+    public let declarations: [CSSDeclaration]
+    public let media: String?
+    public let location: SourceLocation
+    public let isNested: Bool
+
+    public init(
+        selector: CSSSelector,
+        declarations: [CSSDeclaration],
+        media: String?,
+        location: SourceLocation,
+        isNested: Bool = false
+    ) {
+        self.selector = selector
+        self.declarations = declarations
+        self.media = media
+        self.location = location
+        self.isNested = isNested
+    }
+}
+
+public struct CSSAtRule {
+    public enum AtRuleType {
+        case media
+        case keyframes
+        case fontFace
+        case import
+        case supports
+        case document
+        case unknown(String)
+    }
+
+    public let type: AtRuleType
+    public let content: String
+    public let prelude: String
+    public let location: SourceLocation
+
+    public init(type: AtRuleType, content: String, prelude: String, location: SourceLocation) {
+        self.type = type
+        self.content = content
+        self.prelude = prelude
+        self.location = location
+    }
+}
+
+public struct CSSCustomProperty {
+    public let name: String
+    public let value: String
+    public let location: SourceLocation
+    public let scope: String?
+
+    public init(name: String, value: String, location: SourceLocation, scope: String? = nil) {
+        self.name = name
+        self.value = value
+        self.location = location
+        self.scope = scope
+    }
+}
+
+public struct CSSParseResult {
+    public let rules: [CSSRule]
+    public let atRules: [CSSAtRule]
+    public let customProperties: [CSSCustomProperty]
+    public let declarations: [CSSDeclaration]
+    public let mediaQueries: [String]
+    public let pseudoElements: [String]
+    public let pseudoClasses: [String]
+    public let errors: [ParseError]
+
+    public init(
+
+        rules: [CSSRule],
+        atRules: [CSSAtRule],
+        customProperties: [CSSCustomProperty],
+        declarations: [CSSDeclaration],
+        mediaQueries: [String],
+        pseudoElements: [String],
+        pseudoClasses: [String],
+        errors: [ParseError]
+
+    ) {
+        self.rules = rules
+        self.atRules = atRules
+        self.customProperties = customProperties
+        self.declarations = declarations
+        self.mediaQueries = mediaQueries
+        self.pseudoElements = pseudoElements
+        self.pseudoClasses = pseudoClasses
+        self.errors = errors
+    }
+}
+
+public class CSSParser {
+    private let css: String
+    private let filename: String
+    private var position: Int = 0
+    private var line: Int = 1
+    private var column: Int = 1
+    private var rules: [CSSRule] = []
+    private var atRules: [CSSAtRule] = []
+    private var customProperties: [CSSCustomProperty] = []
+    private var declarations: [CSSDeclaration] = []
+    private var mediaQueries: Set<String> = []
+    private var pseudoElements: Set<String> = []
+    private var pseudoClasses: Set<String> = []
+    private var errors: [ParseError] = []
+    private var declarationOrder: Int = 0
+
+    public init(css: String, filename: String = "unknown.css") {
+        self.css = css
+        self.filename = filename
+    }
+
+    public func parse() -> CSSParseResult {
+        parseStylesheet()
+
+        return CSSParseResult(
+            rules: rules,
+            atRules: atRules,
+            customProperties: customProperties,
+            declarations: declarations,
+            mediaQueries: Array(mediaQueries).sorted(),
+            pseudoElements: Array(pseudoElements).sorted(),
+            pseudoClasses: Array(pseudoClasses).sorted(),
+            errors: errors
+        )
+    }
+
+    private func parseStylesheet() {
+        while position < css.count {
+            skipWhitespaceAndComments()
+            if position >= css.count { break }
+
+            if peekChar() == "@" {
+                parseAtRule()
+            } else if peekChar() != "}" {
+                parseRule()
+            } else {
+                advance()
+            }
+        }
+    }
+
+    private func parseAtRule() {
+        let location = currentLocation()
+        consume("@")
+        let keyword = parseIdentifier()
+
+        skipWhitespace()
+        var prelude = ""
+
+        while position < css.count && peekChar() != "{" && peekChar() != ";" {
+            prelude.append(advance())
+        }
+
+        prelude = prelude.trimmingCharacters(in: .whitespaces)
+
+        let type: CSSAtRule.AtRuleType
+        switch keyword.lowercased() {
+        case "media":
+            type = .media
+            mediaQueries.insert(prelude)
+        case "keyframes":
+            type = .keyframes
+        case "font-face":
+            type = .fontFace
+        case "import":
+            type = .import
+        case "supports":
+            type = .supports
+        case "document":
+            type = .document
+        default:
+            type = .unknown(keyword)
+        }
+
+        if peekChar() == "{" {
+            consume("{")
+            let content = parseBlock()
+            consume("}")
+
+            let atRule = CSSAtRule(type: type, content: content, prelude: prelude, location: location)
+            atRules.append(atRule)
+
+            if case .media = type {
+                parseMediaRules(content: content, media: prelude)
+            }
+        } else if peekChar() == ";" {
+            consume(";")
+            let atRule = CSSAtRule(type: type, content: "", prelude: prelude, location: location)
+            atRules.append(atRule)
+        }
+    }
+
+    private func parseMediaRules(content: String, media: String) {
+        let subParser = CSSParser(css: content, filename: filename)
+
+        let result = subParser.parse()
+        for rule in result.rules {
+            var modifiedRule = rule
+            // Attach media to rule
+            rules.append(modifiedRule)
+        }
+    }
+
+    private func parseRule() {
+        let location = currentLocation()
+        let selector = parseSelector()
+
+        if selector.isEmpty {
+            if peekChar() == "{" {
+                consume("{")
+                parseBlock()
+                consume("}")
+            }
+            return
+        }
+
+        skipWhitespace()
+
+        if peekChar() == "{" {
+            consume("{")
+            let decls = parseDeclarations()
+            consume("}")
+
+            let cssSelector = CSSSelector(selector: selector, location: location)
+
+            if selector.contains(":") {
+                pseudoClasses.insert(selector)
+            }
+            if selector.contains("::") {
+                pseudoElements.insert(selector)
+            }
+
+            let rule = CSSRule(selector: cssSelector, declarations: decls, media: nil, location: location)
+            rules.append(rule)
+        }
+    }
+
+    private func parseSelector() -> String {
+        var selector = ""
+
+        while position < css.count {
+            let char = peekChar()
+            if char == "{" {
+                break
+            }
+            if char == "," {
+                break
+            }
+            selector.append(advance())
+        }
+
+        return selector.trimmingCharacters(in: .whitespaces)
+    }
+
+    private func parseDeclarations() -> [CSSDeclaration] {
+        var declarations: [CSSDeclaration] = []
+
+        while position < css.count && peekChar() != "}" {
+            skipWhitespaceAndComments()
+            if peekChar() == "}" { break }
+
+            let location = currentLocation()
+            let property = parseProperty()
+
+            if property.isEmpty {
+                skipUntilSemicolon()
+                continue
+            }
+
+            skipWhitespace()
+            if peekChar() != ":" {
+                skipUntilSemicolon()
+                continue
+            }
+
+            consume(":")
+            skipWhitespace()
+
+            let value = parseValue()
+            skipWhitespace()
+
+            var important = false
+            if value.lowercased().hasSuffix("!important") {
+                important = true
+            }
+
+            if peekChar() == ";" {
+                consume(";")
+            }
+
+            let property_lower = property.lowercased()
+            if property_lower.hasPrefix("--") {
+                let customProp = CSSCustomProperty(name: property, value: value, location: location)
+                customProperties.append(customProp)
+            }
+
+            let decl = CSSDeclaration(property: property, value: value, important: important, order: declarationOrder, location: location)
+            declarations.append(decl)
+            self.declarations.append(decl)
+            declarationOrder += 1
+        }
+
+        return declarations
+    }
+
+    private func parseProperty() -> String {
+        var property = ""
+
+        while position < css.count {
+            let char = peekChar()
+            if char == ":" || char == ";" || char == "}" || char.isWhitespace {
+                break
+            }
+            property.append(advance())
+        }
+
+        return property.trimmingCharacters(in: .whitespaces)
+    }
+
+    private func parseValue() -> String {
+        var value = ""
+        var depth = 0
+
+        while position < css.count {
+            let char = peekChar()
+
+            if char == "(" {
+                depth += 1
+            } else if char == ")" {
+                depth -= 1
+            } else if char == ";" && depth == 0 {
+                break
+            } else if char == "}" && depth == 0 {
+                break
+            }
+
+            value.append(advance())
+        }
+
+        return value.trimmingCharacters(in: .whitespaces)
+    }
+
+    private func parseBlock() -> String {
+        var block = ""
+        var depth = 1
+
+        while position < css.count && depth > 0 {
+            let char = peekChar()
+
+            if char == "{" {
+                depth += 1
+            } else if char == "}" {
+                depth -= 1
+                if depth == 0 { break }
+            }
+
+            block.append(advance())
+        }
+
+        return block
+    }
+
+    private func skipUntilSemicolon() {
+        while position < css.count && peekChar() != ";" && peekChar() != "}" {
+            advance()
+        }
+        if peekChar() == ";" {
+            advance()
+        }
+    }
+
+    private func skipWhitespaceAndComments() {
+        while position < css.count {
+            if isWhitespace(peekChar()) {
+                advance()
+            } else if peekChar() == "/" && position + 1 < css.count && peekChar(offset: 1) == "*" {
+                advance()
+                advance()
+
+                while position + 1 < css.count {
+                    if peekChar() == "*" && peekChar(offset: 1) == "/" {
+                        advance()
+                        advance()
+                        break
+                    }
+                    advance()
+                }
+            } else {
+                break
+            }
+        }
+    }
+
+    private func skipWhitespace() {
+        while position < css.count && isWhitespace(peekChar()) {
+            advance()
+        }
+    }
+
+    private func isWhitespace(_ char: Character) -> Bool {
+        return char.isWhitespace || char == "\n" || char == "\r" || char == "\t"
+    }
+
+    private func parseIdentifier() -> String {
+        var identifier = ""
+
+        while position < css.count && (peekChar().isLetter || peekChar().isNumber || peekChar() == "-" || peekChar() == "_") {
+            identifier.append(advance())
+        }
+
+        return identifier
+    }
+
+    private func peekChar(offset: Int = 0) -> Character {
+        let index = position + offset
+        guard index < css.count else { return Character(UnicodeScalar(0)!) }
+        let idx = css.index(css.startIndex, offsetBy: index)
+        return css[idx]
+    }
+
+    @discardableResult
+    private func consume(_ expected: String) {
+        for char in expected {
+            if position < css.count && peekChar() == char {
+                advance()
+            }
+        }
+    }
+
+    @discardableResult
+    private func advance() -> Character {
+        guard position < css.count else { return Character(UnicodeScalar(0)!) }
+        let idx = css.index(css.startIndex, offsetBy: position)
+        let char = css[idx]
+
+        position += 1
+        if char == "\n" {
+            line += 1
+            column = 1
+        } else {
+            column += 1
+        }
+
+        return char
+    }
+
+    private func currentLocation() -> SourceLocation {
+        return SourceLocation(file: filename, line: line, column: column)
+    }
+}
+</script>
+<script type="text/plain" id="src-htmlparser">import Foundation
+
+public struct SourceLocation: Codable, Hashable {
+    public let file: String
+    public let line: Int
+    public let column: Int
+
+    public init(file: String, line: Int, column: Int) {
+        self.file = file
+        self.line = line
+        self.column = column
+    }
+}
+
+public struct HTMLAttribute {
+    public let name: String
+    public let value: String?
+    public let location: SourceLocation
+
+    public init(name: String, value: String?, location: SourceLocation) {
+        self.name = name
+        self.value = value
+        self.location = location
+    }
+}
+
+public struct HTMLElement {
+    public let tagName: String
+    public let attributes: [HTMLAttribute]
+    public let content: String?
+    public let inlineStyle: String?
+    public let location: SourceLocation
+    public let nestingDepth: Int
+    public let isSelfClosing: Bool
+
+    public init(
+        tagName: String,
+        attributes: [HTMLAttribute],
+        content: String?,
+        inlineStyle: String?,
+        location: SourceLocation,
+        nestingDepth: Int,
+        isSelfClosing: Bool
+    ) {
+        self.tagName = tagName
+        self.attributes = attributes
+        self.content = content
+        self.inlineStyle = inlineStyle
+        self.location = location
+        self.nestingDepth = nestingDepth
+        self.isSelfClosing = isSelfClosing
+    }
+}
+
+public struct StyleBlock {
+    public let content: String
+    public let media: String?
+    public let location: SourceLocation
+    public let scopedSelector: String?
+
+    public init(content: String, media: String?, location: SourceLocation, scopedSelector: String?) {
+        self.content = content
+        self.media = media
+        self.location = location
+        self.scopedSelector = scopedSelector
+    }
+}
+
+public struct HTMLParseResult {
+    public let elements: [HTMLElement]
+    public let styleBlocks: [StyleBlock]
+    public let inlineStyles: [HTMLElement]
+    public let mediaQueries: [String]
+    public let pseudoClasses: [String]
+    public let errors: [ParseError]
+
+    public init(
+        elements: [HTMLElement],
+        styleBlocks: [StyleBlock],
+        inlineStyles: [HTMLElement],
+        mediaQueries: [String],
+        pseudoClasses: [String],
+        errors: [ParseError]
+    ) {
+        self.elements = elements
+        self.styleBlocks = styleBlocks
+        self.inlineStyles = inlineStyles
+        self.mediaQueries = mediaQueries
+        self.pseudoClasses = pseudoClasses
+        self.errors = errors
+    }
+}
+
+public struct ParseError {
+    public let message: String
+    public let location: SourceLocation
+    public let context: String?
+
+    public init(message: String, location: SourceLocation, context: String?) {
+        self.message = message
+        self.location = location
+        self.context = context
+    }
+}
+
+public class HTMLParser {
+    private let html: String
+    private let filename: String
+    private var position: Int = 0
+    private var line: Int = 1
+    private var column: Int = 1
+    private var nestingDepth: Int = 0
+    private var elements: [HTMLElement] = []
+    private var styleBlocks: [StyleBlock] = []
+    private var inlineStyles: [HTMLElement] = []
+    private var mediaQueries: Set<String> = []
+    private var pseudoClasses: Set<String> = []
+    private var errors: [ParseError] = []
+    private let voidElements = Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"])
+
+    public init(html: String, filename: String = "unknown.html") {
+        self.html = html
+        self.filename = filename
+    }
+
+    public func parse() -> HTMLParseResult {
+        while position < html.count {
+            skipWhitespace()
+            if position >= html.count { break }
+
+            if peekChar() == "<" {
+                parseTag()
+            } else {
+                skipTextContent()
+            }
+        }
+
+        return HTMLParseResult(
+            elements: elements,
+            styleBlocks: styleBlocks,
+            inlineStyles: inlineStyles,
+            mediaQueries: Array(mediaQueries).sorted(),
+            pseudoClasses: Array(pseudoClasses).sorted(),
+            errors: errors
+        )
+    }
+
+    private func parseTag() {
+        let startLocation = currentLocation()
+        consume("<")
+
+        if peekChar() == "!" {
+            parseComment()
+            return
+        }
+
+        if peekChar() == "?" {
+            parseProcessingInstruction()
+            return
+        }
+
+        let isClosingTag = peekChar() == "/"
+        if isClosingTag {
+            consume("/")
+            skipWhitespace()
+            let tagName = parseIdentifier()
+            skipWhitespace()
+            if peekChar() == ">" {
+                consume(">")
+                nestingDepth = max(0, nestingDepth - 1)
+            }
+            return
+        }
+
+        let tagName = parseIdentifier()
+        skipWhitespace()
+
+        var attributes: [HTMLAttribute] = []
+        while position < html.count && peekChar() != ">" && peekChar() != "/" {
+            skipWhitespace()
+            if peekChar() == ">" || peekChar() == "/" { break }
+
+            if let attr = parseAttribute() {
+                attributes.append(attr)
+            }
+        }
+
+        let isSelfClosing = peekChar() == "/"
+        if isSelfClosing {
+            consume("/")
+        }
+        consume(">")
+
+        var inlineStyle: String? = nil
+        var contentStart = position
+        if attributes.contains(where: { $0.name.lowercased() == "style" }) {
+            inlineStyle = attributes.first(where: { $0.name.lowercased() == "style" })?.value
+        }
+
+        if inlineStyle != nil {
+            inlineStyles.append(HTMLElement(
+                tagName: tagName,
+                attributes: attributes,
+                content: nil,
+                inlineStyle: inlineStyle,
+                location: startLocation,
+                nestingDepth: nestingDepth,
+                isSelfClosing: isSelfClosing
+            ))
+        }
+
+        let element = HTMLElement(
+            tagName: tagName,
+            attributes: attributes,
+            content: nil,
+            inlineStyle: inlineStyle,
+            location: startLocation,
+            nestingDepth: nestingDepth,
+            isSelfClosing: isSelfClosing
+        )
+        elements.append(element)
+
+        if tagName.lowercased() == "style" {
+            parseStyleBlock(startLocation: startLocation)
+        } else if !isSelfClosing && !voidElements.contains(tagName.lowercased()) {
+            nestingDepth += 1
+        }
+    }
+
+    private func parseStyleBlock(startLocation: SourceLocation) {
+        let contentStart = position
+        var content = ""
+        var depth = 1
+
+        while position < html.count && depth > 0 {
+            if position + 8 < html.count && substring(position, position + 8) == "</style>" {
+                depth -= 1
+                if depth == 0 {
+                    content = substring(contentStart, position)
+                    consume("</style>")
+                    break
+                }
+            }
+            advance()
+        }
+
+        var media: String? = nil
+        if content.contains("@media") {
+            if let mediaMatch = extractMediaQuery(from: content) {
+                media = mediaMatch
+                mediaQueries.insert(mediaMatch)
+            }
+        }
+
+        let styleBlock = StyleBlock(
+            content: content.trimmingCharacters(in: .whitespaces),
+            media: media,
+            location: startLocation,
+            scopedSelector: nil
+        )
+        styleBlocks.append(styleBlock)
+    }
+
+    private func parseAttribute() -> HTMLAttribute? {
+        let startLocation = currentLocation()
+        let name = parseIdentifier()
+
+        if name.isEmpty { return nil }
+
+        skipWhitespace()
+        var value: String? = nil
+
+        if peekChar() == "=" {
+            consume("=")
+            skipWhitespace()
+            value = parseAttributeValue()
+        }
+
+        return HTMLAttribute(name: name, value: value, location: startLocation)
+    }
+
+    private func parseAttributeValue() -> String? {
+        let quoteChar = peekChar()
+
+        if quoteChar == "\"" || quoteChar == "'" {
+            consume(String(quoteChar))
+            var value = ""
+
+            while position < html.count && peekChar() != quoteChar {
+                value.append(advance())
+            }
+
+            if peekChar() == quoteChar {
+                consume(String(quoteChar))
+            } else {
+                errors.append(ParseError(
+                    message: "Unterminated attribute value",
+                    location: currentLocation(),
+                    context: value
+                ))
+            }
+
+            return value
+        } else {
+            var value = ""
+            while position < html.count && !isWhitespace(peekChar()) && peekChar() != ">" && peekChar() != "/" {
+                value.append(advance())
+            }
+            return value.isEmpty ? nil : value
+        }
+    }
+
+    private func parseComment() {
+        consume("!")
+        if peekChar() == "-" {
+            consume("-")
+            if peekChar() == "-" {
+                consume("-")
+            }
+        }
+
+        while position < html.count {
+            if position + 3 < html.count && substring(position, position + 3) == "-->" {
+                consume("-->")
+                break
+            }
+            advance()
+        }
+    }
+
+    private func parseProcessingInstruction() {
+        consume("?")
+        while position < html.count {
+            if peekChar() == "?" && position + 1 < html.count && peekChar(offset: 1) == ">" {
+                consume("?>")
+                break
+            }
+            advance()
+        }
+    }
+
+    private func parseIdentifier() -> String {
+        var identifier = ""
+        while position < html.count && (isIdentifierChar(peekChar())) {
+            identifier.append(advance())
+        }
+        return identifier
+    }
+
+    private func skipTextContent() {
+        while position < html.count && peekChar() != "<" {
+            advance()
+        }
+    }
+
+    private func extractMediaQuery(from css: String) -> String? {
+        let pattern = "@media\\s+([^{]+)"
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: []) else { return nil }
+        let nsString = css as NSString
+        let range = NSRange(location: 0, length: nsString.length)
+
+        if let match = regex.firstMatch(in: css, options: [], range: range) {
+            if let matchRange = Range(match.range(at: 1), in: css) {
+                return String(css[matchRange]).trimmingCharacters(in: .whitespaces)
+            }
+        }
+        return nil
+    }
+
+    private func skipWhitespace() {
+        while position < html.count && isWhitespace(peekChar()) {
+            advance()
+        }
+    }
+
+    private func isWhitespace(_ char: Character) -> Bool {
+        return char.isWhitespace || char == "\n" || char == "\r" || char == "\t"
+    }
+
+    private func isIdentifierChar(_ char: Character) -> Bool {
+        return char.isLetter || char.isNumber || char == "-" || char == "_" || char == ":"
+    }
+
+    private func peekChar(offset: Int = 0) -> Character {
+        let index = position + offset
+        guard index < html.count else { return Character(UnicodeScalar(0)!) }
+        let idx = html.index(html.startIndex, offsetBy: index)
+        return html[idx]
+    }
+
+    @discardableResult
+    private func consume(_ expected: String) {
+        for char in expected {
+            if position < html.count && peekChar() == char {
+                advance()
+            }
+        }
+    }
+
+    @discardableResult
+    private func advance() -> Character {
+        guard position < html.count else { return Character(UnicodeScalar(0)!) }
+        let idx = html.index(html.startIndex, offsetBy: position)
+        let char = html[idx]
+
+        position += 1
+        if char == "\n" {
+            line += 1
+            column = 1
+        } else {
+            column += 1
+        }
+
+        return char
+    }
+
+    private func currentLocation() -> SourceLocation {
+        return SourceLocation(file: filename, line: line, column: column)
+    }
+
+    private func substring(_ start: Int, _ end: Int) -> String {
+        guard start >= 0, end <= html.count, start <= end else { return "" }
+        let startIdx = html.index(html.startIndex, offsetBy: start)
+        let endIdx = html.index(html.startIndex, offsetBy: end)
+        return String(html[startIdx..<endIdx])
+    }
+}
+</script>
+<script type="text/plain" id="src-uor">import Foundation
+
+struct UORPrismSnapshot: Codable, Equatable {
+    let organization: String
+    let sdkName: String
+    let sdkVersion: String
+    let isBeta: Bool
+    let headline: String
+    let subheadline: String
+    let skillPromptLabel: String
+    let cliCommand: String
+    let cliArguments: [String]
+    let stewardship: String
+}
+
+let parsedUORPrism = UORPrismSnapshot(
+    organization: "UOR Foundation",
+    sdkName: "Prism SDK",
+    sdkVersion: "v0.4",
+    isBeta: true,
+    headline: "Your Verifiable Agentic Foundation",
+    subheadline: "Build, ship and run AI applications that just work. From edge to cloud, and beyond.",
+    skillPromptLabel: "TRY AGENT SKILL",
+    cliCommand: "npx prism-code@latest init",
+    cliArguments: ["prism-code@latest", "init"],
+    stewardship: "Stewarded by an independent 501(c)(3)."
+)
+
+// Quick helper to execute or copy the parsed CLI command in Swift
+func buildShellInvocation(_ snapshot: UORPrismSnapshot) -> [String] {
+    ["/usr/bin/env"] + snapshot.cliCommand.split(separator: " ").map(String.init)
+}
+</script>
+<script type="text/plain" id="src-prismbg">.uor-prism-bg {
+  position: relative;
+  min-height: 100vh;
+  background-color: #050608;
+  color: #f4f6fb;
+  overflow-x: hidden;
+}
+
+/* Thin horizontal rainbow/spectral line beneath the top bar */
+.uor-prism-bg::before {
+  content: "";
+  position: sticky;
+  top: 0;
+  display: block;
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 72, 110, 0.85) 0%,
+    rgba(255, 166, 48, 0.9) 22%,
+    rgba(72, 229, 194, 0.85) 48%,
+    rgba(66, 133, 244, 0.95) 74%,
+    rgba(168, 85, 247, 0.85) 100%
+  );
+  z-index: 20;
+}
+
+/* Lower-right radial cyan/blue/prism ambient glow */
+.uor-prism-bg::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at 78% 72%,
+      rgba(56, 189, 248, 0.24) 0%,
+      rgba(37, 99, 235, 0.14) 24%,
+      rgba(5, 6, 8, 0) 56%
+    ),
+    radial-gradient(
+      ellipse at 88% 68%,
+      rgba(251, 146, 60, 0.14) 0%,
+      rgba(236, 72, 153, 0.08) 18%,
+      rgba(5, 6, 8, 0) 42%
+    );
+  z-index: 0;
+}
+
+.uor-prism-bg > * {
+  position: relative;
+  z-index: 1;
+}
+</script>
+<script type="text/plain" id="src-domjs">(() => {
+  const DomTweaker = {
+    rules: [],
+    observer: null,
+
+    addRule(rule) {
+      this.rules.push(rule);
+      this.applyRuleToRoot(rule, document);
+      return this;
+    },
+
+    applyRuleToRoot(rule, root) {
+      if (!rule || !rule.selector) return;
+      const targets = [];
+      if (root instanceof Element && root.matches(rule.selector)) {
+        targets.push(root);
+      }
+      if (root.querySelectorAll) {
+        targets.push(...root.querySelectorAll(rule.selector));
+      }
+
+      for (const el of targets) {
+        if (rule.remove) {
+          el.remove();
+          continue;
+        }
+        if (typeof rule.text === 'string') {
+          el.textContent = rule.text;
+        }
+        if (typeof rule.html === 'string') {
+          el.innerHTML = rule.html;
+        }
+        if (rule.attrs && typeof rule.attrs === 'object') {
+          for (const [k, v] of Object.entries(rule.attrs)) {
+            if (v === null || v === false) el.removeAttribute(k);
+            else el.setAttribute(k, String(v));
+          }
+        }
+        if (Array.isArray(rule.addClass)) {
+          el.classList.add(...rule.addClass);
+        }
+        if (Array.isArray(rule.removeClass)) {
+          el.classList.remove(...rule.removeClass);
+        }
+        if (rule.style && typeof rule.style === 'object') {
+          for (const [prop, val] of Object.entries(rule.style)) {
+            el.style.setProperty(prop, String(val));
+          }
+        }
+        if (typeof rule.transform === 'function') {
+          rule.transform(el);
+        }
+      }
+    },
+
+    runAll(root = document) {
+      for (const rule of this.rules) {
+        this.applyRuleToRoot(rule, root);
+      }
+    },
+
+    watch() {
+      if (this.observer) return this;
+      this.observer = new MutationObserver((mutations) => {
+        for (const m of mutations) {
+          for (const node of m.addedNodes) {
+            if (node.nodeType === Node.ELEMENT_NODE) {
+              this.runAll(node);
+            }
+          }
+        }
+      });
+      this.observer.observe(document.documentElement || document.body, {
+        childList: true,
+        subtree: true
+      });
+      return this;
+    }
+  };
+
+  window.DomTweaker = DomTweaker;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      DomTweaker.runAll(document);
+      DomTweaker.watch();
+    }, { once: true });
+  } else {
+    DomTweaker.runAll(document);
+    DomTweaker.watch();
+  }
+})();
+</script>
+<pre hidden style="display:none" id="src-modc">#include "httpd.h"
+#include "http_protocol.h"
+#include "http_config.h"
+#include "apr_buckets.h"
+#include "apr_strings.h"
+#include "util_filter.h"
+
+#define DOM_TWEAK_FILTER_NAME "DOM_TWEAK_INJECT"
+
+typedef struct {
+    const char *script_url;
+    const char *inline_rules_json;
+    int enabled;
+} dom_tweak_cfg;
+
+static void *create_dir_cfg(apr_pool_t *p, char *dir) {
+    (void)dir;
+    dom_tweak_cfg *cfg = apr_pcalloc(p, sizeof(dom_tweak_cfg));
+    cfg-&gt;script_url = "/assets/dom-tweaker.js";
+    cfg-&gt;inline_rules_json = "[]";
+    cfg-&gt;enabled = 0;
+    return cfg;
+}
+
+static const char *cmd_enable(cmd_parms *cmd, void *mconfig, int flag) {
+    (void)cmd;
+    dom_tweak_cfg *cfg = (dom_tweak_cfg *)mconfig;
+    cfg-&gt;enabled = flag ? 1 : 0;
+    return NULL;
+}
+
+static const char *cmd_script_url(cmd_parms *cmd, void *mconfig, const char *arg) {
+    (void)cmd;
+    dom_tweak_cfg *cfg = (dom_tweak_cfg *)mconfig;
+    cfg-&gt;script_url = arg;
+    return NULL;
+}
+
+static const char *cmd_rules_json(cmd_parms *cmd, void *mconfig, const char *arg) {
+    (void)cmd;
+    dom_tweak_cfg *cfg = (dom_tweak_cfg *)mconfig;
+    cfg-&gt;inline_rules_json = arg;
+    return NULL;
+}
+
+static const command_rec dom_tweak_cmds[] = {
+    AP_INIT_FLAG("DomTweakEnabled", cmd_enable, NULL, OR_ALL,
+                 "Enable or disable automatic DOM tweaker injection (On/Off)"),
+    AP_INIT_TAKE1("DomTweakScriptUrl", cmd_script_url, NULL, OR_ALL,
+                  "URL path to dom-tweaker.js"),
+    AP_INIT_TAKE1("DomTweakRulesJson", cmd_rules_json, NULL, OR_ALL,
+                  "JSON array of initial DomTweaker rules"),
+    { NULL }
+};
+
+static apr_status_t dom_tweak_out_filter(ap_filter_t *f, apr_bucket_brigade *bb) {
+    dom_tweak_cfg *cfg = ap_get_module_config(f-&gt;r-&gt;per_dir_config, &amp;dom_tweak_module);
+
+    if (!cfg || !cfg-&gt;enabled || !f-&gt;r-&gt;content_type ||
+        ap_strcasecmp_match(f-&gt;r-&gt;content_type, "text/html") != 0) {
+        ap_remove_output_filter(f);
+        return ap_pass_brigade(f-&gt;next, bb);
+    }
+
+    /* Ensure Content-Length does not mismatch injected bytes */
+    apr_table_unset(f-&gt;r-&gt;headers_out, "Content-Length");
+
+    const char *snippet = apr_psprintf(
+        f-&gt;r-&gt;pool,
+        "\n&lt;script src=\"%s\" defer&gt;&lt;/script&gt;\n"
+        "&lt;script&gt;(function(){function boot(){if(!window.DomTweaker)return setTimeout(boot,25);"
+        "const rules=%s;for(const r of rules)window.DomTweaker.addRule(r);}"
+        "if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});"
+        "else boot();})();&lt;/script&gt;\n",
+        cfg-&gt;script_url,
+        cfg-&gt;inline_rules_json
+    );
+
+    apr_bucket *b;
+    for (b = APR_BRIGADE_FIRST(bb); b != APR_BRIGADE_SENTINEL(bb); b = APR_BUCKET_NEXT(b)) {
+        if (APR_BUCKET_IS_EOS(b)) {
+            apr_bucket *inj = apr_bucket_pool_create(snippet, strlen(snippet),
+                                                     f-&gt;r-&gt;pool, f-&gt;c-&gt;bucket_alloc);
+            APR_BUCKET_INSERT_BEFORE(b, inj);
+            ap_remove_output_filter(f);
+            break;
+        }
+    }
+
+    return ap_pass_brigade(f-&gt;next, bb);
+}
+
+static void register_hooks(apr_pool_t *p) {
+    (void)p;
+    ap_register_output_filter(DOM_TWEAK_FILTER_NAME, dom_tweak_out_filter,
+                            NULL, AP_FTYPE_CONTENT_SET);
+}
+
+AP_DECLARE_MODULE(dom_tweak) = {
+    STANDARD20_MODULE_STUFF,
+    create_dir_cfg,
+    NULL,
+    NULL,
+    NULL,
+    dom_tweak_cmds,
+    register_hooks
+};
+</pre>
+    <script type="text/plain" id="src-alpha">// SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+// Licensing: see LICENSES/LicenseRef-Sovereign-Leviathan-SL-AGPL3-001.txt; preserve existing contributor notices.
+
+import Foundation
+
+/// Financial alpha mining on the Dylan frame protocol.
+///
+/// Alpha is excess return over a benchmark, as an exact rational
+/// (numerator / denominator, denominator != 0). No floats. No
+/// stochastic approximation. The mining protocol reuses ONLY the four
+/// gated Dylan opcodes; the five held opcodes stay out of the frame
+/// buffer.
+///
+/// Opcode mapping (gated set {0x01, 0x0A, 0x0F, 0x11}):
+///   0x01 hello          — register a mining agent (strategy) on a BEAM node.
+///   0x0A updateAvatarPos — report / update the agent's alpha estimate.
+///   0x0F congestion     — throttle: shed the lowest-alpha reports.
+///   0x11 retireAgent    — retire an agent whose alpha is <= 0.
+///
+/// The held opcode 0x10 spawnAgent is NOT used. Registration goes
+/// through 0x01 hello. Re-admitting 0x10 requires expanding the
+/// chain's allowed set and re-running Link 1.
+
+/// Exact rational alpha: numerator / denominator, denominator != 0.
+/// Sign lives on the numerator. Zero alpha is 0/1.
+public struct AlphaRational: Equatable, Sendable {
+    public let numerator: Int64
+    public let denominator: Int64
+
+    public init?(numerator: Int64, denominator: Int64) {
+        guard denominator != 0 else { return nil }
+        // Normalize sign onto the numerator.
+        if denominator < 0 {
+            self.numerator = -numerator
+            self.denominator = -denominator
+        } else {
+            self.numerator = numerator
+            self.denominator = denominator
+        }
+    }
+
+    public static let zero = AlphaRational(numerator: 0, denominator: 1)!
+
+    /// Positive alpha only. Zero or negative alpha is not mined.
+    public var isPositive: Bool { numerator > 0 }
+
+    /// Compare two alphas exactly, by cross-multiplication.
+    /// a/b < c/d  iff  a*d < c*b  (denominators are positive).
+    public static func < (lhs: AlphaRational, rhs: AlphaRational) -> Bool {
+        // Cross-multiply in Int64. Callers keep magnitudes small enough
+        // that the products do not overflow; see AlphaMiner.admit.
+        lhs.numerator * rhs.denominator < rhs.numerator * lhs.denominator
+    }
+}
+
+/// Alpha payload: 16 bytes, big-endian, matching the frame's
+/// big-endian convention (payload length and CRC are big-endian).
+/// Bytes 0..<8: numerator (Int64, big-endian).
+/// Bytes 8..<16: denominator (Int64, big-endian).
+public enum AlphaPayload {
+    public static let size = 16
+
+    public static func encode(_ alpha: AlphaRational) -> Data {
+        var data = Data(capacity: size)
+        data.append(contentsOf: withUnsafeBytes(of: alpha.numerator.bigEndian, Array.init))
+        data.append(contentsOf: withUnsafeBytes(of: alpha.denominator.bigEndian, Array.init))
+        return data
+    }
+
+    public static func decode(_ data: Data) -> AlphaRational? {
+        guard data.count == size else { return nil }
+        let num = data.subdata(in: 0..<8).withUnsafeBytes { $0.load(as: Int64.self).bigEndian }
+        let den = data.subdata(in: 8..<16).withUnsafeBytes { $0.load(as: Int64.self).bigEndian }
+        return AlphaRational(numerator: num, denominator: den)
+    }
+}
+
+/// A mining agent: one strategy, one 16-byte agentID, one BEAM node.
+public struct AlphaAgent: Sendable {
+    public let agentID: Data
+    public let node: Int
+    public var alpha: AlphaRational
+}
+
+/// The miner. Holds at most one agent per BEAM node (0..2), mirroring
+/// the AgentUIState node registry. Admission rule: an agent is admitted
+/// only with a valid rational alpha; it is retired when its alpha is
+/// <= 0. Congestion sheds the lowest-alpha report first.
+public struct AlphaMiner: Sendable {
+    public private(set) var agents: [Data: AlphaAgent] = [:]
+    public private(set) var retiredCount: Int = 0
+    public private(set) var shedCount: Int = 0
+
+    public init() {}
+
+    /// 0x01 hello: register a mining agent. Ignored when all 3 node
+    /// slots are occupied, or when the agentID is already registered.
+    /// Returns the node index, or nil when not admitted.
+    public mutating func register(agentID: Data, alpha: AlphaRational) -> Int? {
+        guard agentID.count == 16 else { return nil }
+        guard agents[agentID] == nil else { return nil }
+        guard agents.count < 3 else { return nil }
+        let node = (0..<3).first { n in !agents.values.contains { $0.node == n } }!
+        agents[agentID] = AlphaAgent(agentID: agentID, node: node, alpha: alpha)
+        return node
+    }
+
+    /// 0x0A updateAvatarPos: update the agent's alpha estimate from a
+    /// 16-byte AlphaPayload. Ignored when the agent is unregistered or
+    /// the payload does not decode to a valid rational.
+    /// Returns true when the alpha was updated.
+    public mutating func report(agentID: Data, payload: Data) -> Bool {
+        guard var agent = agents[agentID] else { return false }
+        guard let alpha = AlphaPayload.decode(payload) else { return false }
+        agent.alpha = alpha
+        agents[agentID] = agent
+        return true
+    }
+
+    /// 0x0F congestion: shed the lowest-alpha report. Removes the
+    /// agent with the smallest alpha from the mine. Returns the shed
+    /// agentID, or nil when the mine is empty.
+    public mutating func shed() -> Data? {
+        guard let lowest = agents.values.min(by: { $0.alpha < $1.alpha }) else { return nil }
+        agents.removeValue(forKey: lowest.agentID)
+        shedCount += 1
+        return lowest.agentID
+    }
+
+    /// 0x11 retireAgent: retire an agent. The agent is removed and
+    /// counted. Callers retire when the agent's alpha is <= 0.
+    /// Returns true when an agent was retired.
+    public mutating func retire(agentID: Data) -> Bool {
+        guard agents.removeValue(forKey: agentID) != nil else { return false }
+        retiredCount += 1
+        return true
+    }
+
+    /// Mining invariant: every admitted agent has a valid rational
+    /// alpha (denominator != 0, enforced by AlphaRational). Agents
+    /// with alpha <= 0 are retired, not mined.
+    public var mined: [AlphaAgent] {
+        agents.values.filter { $0.alpha.isPositive }.sorted { $0.alpha < $1.alpha }
+    }
+}
+</script>
+    <script type="text/plain" id="src-domconf"><Directory "/var/www/html">
+    Options +FollowSymLinks
+    AllowOverride All
+    AddOutputFilterByType DOM_TWEAK_INJECT text/html
+
+    DomTweakEnabled On
+    DomTweakScriptUrl "/assets/dom-tweaker.js"
+    DomTweakRulesJson '[{"selector":"h1","addClass":["apache-tuned"],"style":{"letterSpacing":"-0.02em"}}]'
+</Directory>
+</script>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        /* ---------- Navigation ---------- */
+        var nav = document.getElementById("topNav");
+        var navToggle = document.getElementById("navToggle");
+        var navMenu = document.getElementById("navMenu");
+        function onScroll() { nav.classList.toggle("scrolled", window.scrollY > 8); }
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+        navToggle.addEventListener("click", function () {
+          var open = navMenu.classList.toggle("open");
+          navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+          navToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+        });
+        Array.prototype.slice.call(navMenu.querySelectorAll("a")).forEach(function (a) {
+          a.addEventListener("click", function () {
+            navMenu.classList.remove("open");
+            navToggle.setAttribute("aria-expanded", "false");
+          });
+        });
+
+        /* ---------- Scroll reveal ---------- */
+        var revealEls = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
+        if (reduced || !("IntersectionObserver" in window)) {
+          revealEls.forEach(function (el) { el.classList.add("in"); });
+        } else {
+          var revealIO = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+              if (e.isIntersecting) { e.target.classList.add("in"); revealIO.unobserve(e.target); }
+            });
+          }, { threshold: 0.1 });
+          revealEls.forEach(function (el) { revealIO.observe(el); });
+        }
+
+        /* ---------- Clipboard ---------- */
+        function copyText(text, btn) {
+          function done() {
+            var old = btn.getAttribute("data-label") || btn.textContent;
+            btn.setAttribute("data-label", old);
+            btn.textContent = "Copied";
+            setTimeout(function () { btn.textContent = old; }, 1600);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, done);
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = text; document.body.appendChild(ta); ta.select();
+            try { document.execCommand("copy"); } catch (e) {}
+            document.body.removeChild(ta); done();
+          }
+        }
+        var cloneCopy = document.getElementById("cloneCopy");
+        cloneCopy.addEventListener("click", function () {
+          copyText(document.getElementById("cloneCmd").textContent.replace(/\s+/g, " ").trim(), cloneCopy);
+        });
+        Array.prototype.slice.call(document.querySelectorAll("[data-copy-text]")).forEach(function (b) {
+          b.addEventListener("click", function () { copyText(b.getAttribute("data-copy-text"), b); });
+        });
+
+        /* ---------- Swift syntax highlighting ---------- */
+        var KEYWORDS = {};
+        ("import struct enum class actor final public private fileprivate internal static func var let guard else return if switch case default for while in await async throws throw try catch nil true false self Self super init deinit extension protocol typealias associatedtype where some any inout override convenience required weak unowned lazy mutating nonmutating indirect rethrows defer break continue fallthrough do repeat as is inout precedencegroup operator willSet didSet get set").split(" ").forEach(function (k) { KEYWORDS[k] = true; });
+
+        function esc(s) {
+          return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        function highlightSwift(src) {
+          var out = "", i = 0, n = src.length;
+          while (i < n) {
+            var c = src.charAt(i);
+            if (c === "/" && src.charAt(i + 1) === "/") {
+              var e = src.indexOf("\n", i);
+              if (e === -1) e = n;
+              out += '<span class="tok-com">' + esc(src.slice(i, e)) + "</span>";
+              i = e; continue;
+            }
+            if (c === "#" && (i === 0 || src.charAt(i - 1) === "\n")) {
+              var e2 = src.indexOf("\n", i);
+              if (e2 === -1) e2 = n;
+              out += '<span class="tok-kw">' + esc(src.slice(i, e2)) + "</span>";
+              i = e2; continue;
+            }
+            if (c === '"') {
+              var j = i + 1;
+              while (j < n) {
+                if (src.charAt(j) === "\\") { j += 2; continue; }
+                if (src.charAt(j) === '"') { j++; break; }
+                j++;
+              }
+              out += '<span class="tok-str">' + esc(src.slice(i, j)) + "</span>";
+              i = j; continue;
+            }
+            if (c === "@" && /[A-Za-z]/.test(src.charAt(i + 1))) {
+              var m = /^@[A-Za-z]+/.exec(src.slice(i));
+              out += '<span class="tok-attr">' + esc(m[0]) + "</span>";
+              i += m[0].length; continue;
+            }
+            if (/[0-9]/.test(c)) {
+              var m2 = /^(0x[0-9A-Fa-f_]+|[0-9][0-9_]*(\.[0-9_]+)?)/.exec(src.slice(i));
+              if (m2) { out += '<span class="tok-num">' + esc(m2[0]) + "</span>"; i += m2[0].length; continue; }
+            }
+            if (/[A-Za-z_]/.test(c)) {
+              var m3 = /^[A-Za-z_][A-Za-z0-9_]*/.exec(src.slice(i));
+              var w = m3[0];
+              if (KEYWORDS[w]) out += '<span class="tok-kw">' + esc(w) + "</span>";
+              else if (/^[A-Z]/.test(w)) out += '<span class="tok-type">' + esc(w) + "</span>";
+              else out += esc(w);
+              i += w.length; continue;
+            }
+            out += esc(c);
+            i++;
+          }
+          return out;
+        }
+
+        /* ---------- Generic highlighting (JS / C / CSS) ---------- */
+        function highlightGeneric(src, keywords, opts) {
+          var KEY = {};
+          keywords.split(" ").forEach(function (k) { KEY[k] = true; });
+          var out = "", i = 0, n = src.length;
+          function lineEnd(from) { var e = src.indexOf("\n", from); return e === -1 ? n : e; }
+          while (i < n) {
+            var c = src.charAt(i);
+            var atLineStart = i === 0 || src.charAt(i - 1) === "\n";
+            if (opts.preproc && c === "#" && atLineStart) {
+              var e0 = lineEnd(i);
+              out += '<span class="tok-kw">' + esc(src.slice(i, e0)) + "</span>";
+              i = e0; continue;
+            }
+            if (c === "/" && src.charAt(i + 1) === "/") {
+              var e1 = lineEnd(i);
+              out += '<span class="tok-com">' + esc(src.slice(i, e1)) + "</span>";
+              i = e1; continue;
+            }
+            if (opts.blockComments && c === "/" && src.charAt(i + 1) === "*") {
+              var e2 = src.indexOf("*/", i + 2);
+              e2 = e2 === -1 ? n : e2 + 2;
+              out += '<span class="tok-com">' + esc(src.slice(i, e2)) + "</span>";
+              i = e2; continue;
+            }
+            if (c === '"' || c === "'" || (opts.template && c === "`")) {
+              var q = c, j = i + 1;
+              while (j < n) {
+                if (src.charAt(j) === "\\") { j += 2; continue; }
+                if (src.charAt(j) === q) { j++; break; }
+                if (q !== "`" && src.charAt(j) === "\n") break;
+                j++;
+              }
+              out += '<span class="tok-str">' + esc(src.slice(i, j)) + "</span>";
+              i = j; continue;
+            }
+            if (/[0-9]/.test(c)) {
+              var m2 = /^(0x[0-9A-Fa-f_]+|[0-9][0-9_]*(\.[0-9_]+)?)/.exec(src.slice(i));
+              if (m2) { out += '<span class="tok-num">' + esc(m2[0]) + "</span>"; i += m2[0].length; continue; }
+            }
+            if (/[A-Za-z_$]/.test(c)) {
+              var m3 = /^[A-Za-z_$][A-Za-z0-9_$]*/.exec(src.slice(i));
+              var w = m3[0];
+              if (KEY[w]) out += '<span class="tok-kw">' + esc(w) + "</span>";
+              else if (/^[A-Z]/.test(w)) out += '<span class="tok-type">' + esc(w) + "</span>";
+              else out += esc(w);
+              i += w.length; continue;
+            }
+            out += esc(c);
+            i++;
+          }
+          return out;
+        }
+        var JS_KEYWORDS = "const let var function return if else for of in new typeof instanceof this window document true false null undefined class extends switch case break continue do while delete void yield async await static get set";
+        var C_KEYWORDS = "include define typedef struct enum union static const void int char long unsigned signed short float double return if else for while do switch case break continue sizeof extern volatile register auto default goto NULL";
+        var CSS_KEYWORDS = "position relative absolute fixed sticky static block inline flex grid hidden none solid content inset pointer-events background background-color color height width top left right bottom display overflow overflow-x overflow-y z-index min-height linear-gradient radial-gradient circle ellipse at deg";
+
+        /* ---------- Source tabs ---------- */
+        var FILES = {
+          frame:  { el: "src-frame",  name: "DylanFrame.swift", lang: "swift" },
+          held:   { el: "src-held",   name: "DylanOpHeld.swift", lang: "swift" },
+          state:  { el: "src-state",  name: "AgentUIState.swift", lang: "swift" },
+          client: { el: "src-client", name: "DylanClient.swift", lang: "swift" },
+          view:   { el: "src-view",   name: "AppleRecreationView.swift", lang: "swift" },
+          alpha:  { el: "src-alpha",  name: "DylanAlphaMining.swift", lang: "swift" },
+          pattern:    { el: "src-pattern",    name: "PatternExtractor.swift", lang: "swift" },
+          css:        { el: "src-css",        name: "CSSParser.swift", lang: "swift" },
+          htmlparser: { el: "src-htmlparser", name: "HTMLParser.swift", lang: "swift" },
+          uor:        { el: "src-uor",        name: "UORPrismSnapshot.swift", lang: "swift" },
+          domjs:      { el: "src-domjs",      name: "DomTweaker.js", lang: "js" },
+          modc:       { el: "src-modc",       name: "mod_dom_tweak.c", lang: "c" },
+          domconf:    { el: "src-domconf",    name: "dom-tweak.conf", lang: "md" },
+          prismbg:    { el: "src-prismbg",    name: "uor-prism-bg.css", lang: "css" },
+          chain1:     { el: "src-chain1",     name: "chain-link-1-frame-contract.md", lang: "md" },
+          chain2:     { el: "src-chain2",     name: "chain-link-2-mainactor-spring-hud.md", lang: "md" },
+          chain3:     { el: "src-chain3",     name: "chain-link-3-metal-mtkview-120fps.md", lang: "md" }
+        };
+        var current = "frame";
+        var codeOut = document.getElementById("codeOut");
+        var codeFname = document.getElementById("codeFname");
+        var codeFsize = document.getElementById("codeFsize");
+        var panel = document.getElementById("panel-src");
+        var tabs = Array.prototype.slice.call(document.querySelectorAll(".tabs button"));
+
+        function rawSource(key) {
+          var t = document.getElementById(FILES[key].el).textContent;
+          return t.replace(/^\n+/, "").replace(/\s+$/, "") + "\n";
+        }
+        function highlightFor(lang, raw) {
+          if (lang === "md") return esc(raw);
+          if (lang === "js") return highlightGeneric(raw, JS_KEYWORDS, { blockComments: true, template: true });
+          if (lang === "c") return highlightGeneric(raw, C_KEYWORDS, { blockComments: true, preproc: true });
+          if (lang === "css") return highlightGeneric(raw, CSS_KEYWORDS, { blockComments: true });
+          return highlightSwift(raw);
+        }
+        function showFile(key) {
+          current = key;
+          var raw = rawSource(key);
+          codeOut.innerHTML = highlightFor(FILES[key].lang, raw);
+          codeFname.textContent = FILES[key].name;
+          var lines = raw.split("\n").length - 1;
+          codeFsize.textContent = lines + " lines · " + new Blob([raw]).size + " bytes";
+          panel.setAttribute("aria-labelledby", "tab-" + key);
+          tabs.forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-file") === key ? "true" : "false"); });
+        }
+        tabs.forEach(function (b) {
+          b.addEventListener("click", function () { showFile(b.getAttribute("data-file")); });
+        });
+        showFile("frame");
+
+        /* Section buttons: open a file in the viewer */
+        Array.prototype.slice.call(document.querySelectorAll("[data-open-file]")).forEach(function (b) {
+          b.addEventListener("click", function () {
+            showFile(b.getAttribute("data-open-file"));
+            panel.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+          });
+        });
+
+        var copyBtn = document.getElementById("copyBtn");
+        copyBtn.addEventListener("click", function () {
+          copyText(rawSource(current), copyBtn);
+        });
+
+        /* ---------- Shared live state (mirrors AgentUIState) ---------- */
+        var seq = 0;
+        var nodes = 3;
+        var congestionLevel = 0;
+        var avatar = { x: 0.5, y: 0.5, vx: 0, vy: 0, tx: 0.5, ty: 0.5 };
+
+        var hudTitle = document.getElementById("hudTitle");
+        var nodesPill = document.getElementById("nodesPill");
+        var congestionPill = document.getElementById("congestionPill");
+        var frameLog = document.getElementById("frameLog");
+        var avatarCanvasEl = document.getElementById("avatarCanvas");
+
+        function hex2(v) { return ("0" + v.toString(16)).slice(-2).toUpperCase(); }
+        function hex4(v) { return ("000" + v.toString(16)).slice(-4).toUpperCase(); }
+        function logFrame(opHex, name, payloadDesc, totalBytes) {
+          seq = (seq + 1) & 0xFFFF;
+          frameLog.innerHTML =
+            '<span class="dim">DYLA</span> op 0x' + opHex + " " + name +
+            ' <span class="dim">· seq</span> 0x' + hex4(seq) +
+            ' <span class="dim">· payload</span> ' + payloadDesc +
+            ' <span class="dim">·</span> ' + totalBytes + ' B on the wire <span class="dim">· CRC ok</span>';
+        }
+
+        /* Mirror the runtime state into the Architecture registry diagram */
+        var vizNodes = document.getElementById("vizNodes");
+        var regCount = document.getElementById("regCount");
+        var slots = [document.getElementById("slot0"), document.getElementById("slot1"), document.getElementById("slot2")];
+        function syncLive() {
+          var bound = Math.max(0, Math.min(nodes, 3));
+          vizNodes.textContent = nodes;
+          regCount.textContent = bound + " / 3 bound";
+          slots.forEach(function (s, i) {
+            if (i < bound) s.classList.add("on"); else s.classList.remove("on");
+          });
+          /* AgentUIState maps the congestion level byte onto canvasOpacity:
+             level 0 -> 1.0, level 255 -> 0.4, linear between. The pump cycles
+             demo levels 0..3, treated here as level bytes 0, 85, 170, 255. */
+          var levelByte = congestionLevel * 85;
+          avatarCanvasEl.style.opacity = (1 - 0.6 * (levelByte / 255)).toFixed(3);
+          if (reduced) drawOrb(0);
+        }
+
+        /* ---------- HUD canvas: particle field + spring avatar ---------- */
+        var canvas = avatarCanvasEl;
+        var ctx = canvas.getContext("2d");
+        var W = 0, H = 0, dpr = 1;
+        var particles = [];
+
+        function resize() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          var r = canvas.getBoundingClientRect();
+          W = r.width; H = r.height;
+          canvas.width = Math.round(W * dpr);
+          canvas.height = Math.round(H * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          if (reduced) draw(0);
+        }
+
+        function seedParticles() {
+          particles = [];
+          var count = Math.max(140, Math.min(520, Math.floor(W * H / 1600)));
+          for (var i = 0; i < count; i++) {
+            particles.push({
+              x: Math.random(), y: Math.random(),
+              r: 0.6 + Math.random() * 1.7,
+              s: 0.2 + Math.random() * 0.8,
+              ph: Math.random() * Math.PI * 2
+            });
+          }
+        }
+
+        function draw(t) {
+          ctx.clearRect(0, 0, W, H);
+          // faint grid, like a window-frame guide
+          ctx.strokeStyle = "rgba(120,160,200,0.07)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (var gx = 1; gx < 8; gx++) { ctx.moveTo(W * gx / 8, 0); ctx.lineTo(W * gx / 8, H); }
+          for (var gy = 1; gy < 5; gy++) { ctx.moveTo(0, H * gy / 5); ctx.lineTo(W, H * gy / 5); }
+          ctx.stroke();
+
+          var ax = avatar.x * W, ay = avatar.y * H;
+          for (var i = 0; i < particles.length; i++) {
+            var p = particles[i];
+            var px = p.x * W, py = p.y * H;
+            var dx = px - ax, dy = py - ay;
+            var d2 = dx * dx + dy * dy;
+            var glow = Math.max(0, 1 - d2 / (240 * 240));
+            var tw = 0.55 + 0.45 * Math.sin(t / 900 * p.s + p.ph);
+            var a = 0.10 + 0.30 * tw + glow * 0.55;
+            ctx.beginPath();
+            ctx.arc(px, py, p.r + glow * 1.6, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(103,232,249," + a.toFixed(3) + ")";
+            ctx.fill();
+          }
+          // avatar core
+          var grad = ctx.createRadialGradient(ax, ay, 0, ax, ay, 34);
+          grad.addColorStop(0, "rgba(165,243,252,0.95)");
+          grad.addColorStop(0.25, "rgba(34,211,238,0.55)");
+          grad.addColorStop(1, "rgba(34,211,238,0)");
+          ctx.beginPath();
+          ctx.arc(ax, ay, 34, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(ax, ay, 5, 0, Math.PI * 2);
+          ctx.fillStyle = "#ecfeff";
+          ctx.fill();
+        }
+
+        var last = 0;
+        function tick(ts) {
+          var dt = Math.min(0.05, last ? (ts - last) / 1000 : 0.016);
+          last = ts;
+          // spring toward target: response 0.35s, dampingFraction 0.86 (as in the SwiftUI animation)
+          var w = 2 * Math.PI / 0.35, z = 0.86;
+          var ax = -2 * z * w * avatar.vx - w * w * (avatar.x - avatar.tx);
+          var ay = -2 * z * w * avatar.vy - w * w * (avatar.y - avatar.ty);
+          avatar.vx += ax * dt; avatar.vy += ay * dt;
+          avatar.x += avatar.vx * dt; avatar.y += avatar.vy * dt;
+          draw(ts);
+          requestAnimationFrame(tick);
+        }
+
+        resize();
+        seedParticles();
+        window.addEventListener("resize", function () { resize(); seedParticles(); resizeOrb(); });
+        if (reduced) { draw(0); } else { requestAnimationFrame(tick); }
+
+        /* ---------- Hero intelligence object: spherical particle geometry ---------- */
+        var orb = document.getElementById("orbCanvas");
+        var octx = orb.getContext("2d");
+        var OW = 0, OH = 0;
+        var spherePts = [], sphereEdges = [];
+        (function buildSphere() {
+          var N = 380, golden = Math.PI * (3 - Math.sqrt(5));
+          for (var i = 0; i < N; i++) {
+            var y = 1 - (i / (N - 1)) * 2;
+            var rad = Math.sqrt(Math.max(0, 1 - y * y));
+            var th = golden * i;
+            spherePts.push({ x: Math.cos(th) * rad, y: y, z: Math.sin(th) * rad });
+          }
+          for (var a = 0; a < N; a++) {
+            for (var b = a + 1; b < N; b++) {
+              var p = spherePts[a], q = spherePts[b];
+              var dx = p.x - q.x, dy = p.y - q.y, dz = p.z - q.z;
+              if (dx * dx + dy * dy + dz * dz < 0.135) sphereEdges.push([a, b]);
+            }
+          }
+        })();
+        var nodeVecs = [spherePts[36], spherePts[168], spherePts[308]];
+        var rotY = 0.6, rotX = 0.42, rotVel = 0;
+        var orbPos = { x: 0, y: 0, z: 1 }, orbVel = { x: 0, y: 0, z: 0 };
+
+        function targetVec() {
+          var lon = (avatar.tx * 2 - 1) * Math.PI;
+          var lat = (0.5 - avatar.ty) * Math.PI * 0.9;
+          return {
+            x: Math.cos(lat) * Math.sin(lon),
+            y: Math.sin(lat),
+            z: Math.cos(lat) * Math.cos(lon)
+          };
+        }
+        function project(p, cx, cy, scale) {
+          var cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+          var x1 = p.x * cosY - p.z * sinY;
+          var z1 = p.x * sinY + p.z * cosY;
+          var cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+          var y2 = p.y * cosX - z1 * sinX;
+          var z2 = p.y * sinX + z1 * cosX;
+          var s = 2.7 / (2.7 - z2);
+          return { x: cx + x1 * scale * s, y: cy - y2 * scale * s, z: z2, s: s };
+        }
+        function mixColor(t, alpha) {
+          // cyan (34,211,238) -> indigo (129,140,248) -> violet (167,139,250)
+          var r, g, b;
+          if (t < 0.5) {
+            var u = t / 0.5;
+            r = 34 + (129 - 34) * u; g = 211 + (140 - 211) * u; b = 238 + (248 - 238) * u;
+          } else {
+            var v = (t - 0.5) / 0.5;
+            r = 129 + (167 - 129) * v; g = 140 + (139 - 140) * v; b = 248 + (250 - 248) * v;
+          }
+          return "rgba(" + Math.round(r) + "," + Math.round(g) + "," + Math.round(b) + "," + alpha.toFixed(3) + ")";
+        }
+
+        function drawOrb(t) {
+          if (!OW) return;
+          octx.clearRect(0, 0, OW, OH);
+          var cx = OW / 2, cy = OH / 2;
+          var scale = Math.min(OW, OH) * 0.335;
+          var proj = new Array(spherePts.length);
+          for (var i = 0; i < spherePts.length; i++) proj[i] = project(spherePts[i], cx, cy, scale);
+
+          // mesh — congestion thins it, as backpressure sheds work
+          var stride = 1 + congestionLevel * 2;
+          octx.lineWidth = 1;
+          for (var e = 0; e < sphereEdges.length; e += stride) {
+            var a = proj[sphereEdges[e][0]], b = proj[sphereEdges[e][1]];
+            var depth = (a.z + b.z + 2) / 4;
+            octx.strokeStyle = mixColor((spherePts[sphereEdges[e][0]].y + 1) / 2, 0.05 + depth * 0.16);
+            octx.beginPath();
+            octx.moveTo(a.x, a.y); octx.lineTo(b.x, b.y);
+            octx.stroke();
+          }
+          // particles
+          for (var j = 0; j < spherePts.length; j++) {
+            var q = proj[j];
+            var d = (q.z + 1) / 2;
+            octx.beginPath();
+            octx.arc(q.x, q.y, 0.7 + d * 1.15, 0, Math.PI * 2);
+            octx.fillStyle = mixColor((spherePts[j].y + 1) / 2, 0.18 + d * 0.6);
+            octx.fill();
+          }
+          // BEAM node markers — brightness follows the live registry
+          var bound = Math.max(0, Math.min(nodes, 3));
+          for (var k = 0; k < 3; k++) {
+            var np = project(nodeVecs[k], cx, cy, scale);
+            if (np.z < -0.15) continue;
+            var active = k < bound;
+            octx.beginPath();
+            octx.arc(np.x, np.y, active ? 4.4 : 2.6, 0, Math.PI * 2);
+            octx.fillStyle = active ? "rgba(165,180,252,0.95)" : "rgba(129,140,248,0.30)";
+            octx.fill();
+            if (active) {
+              octx.beginPath();
+              octx.arc(np.x, np.y, 8.5, 0, Math.PI * 2);
+              octx.strokeStyle = "rgba(129,140,248,0.4)";
+              octx.stroke();
+            }
+          }
+          // avatar target — live state, spring-driven, drawn in warm white/amber
+          var ap = project(orbPos, cx, cy, scale);
+          if (ap.z > -0.35) {
+            var pulse = reduced ? 0 : 0.5 + 0.5 * Math.sin(t / 620);
+            var grad = octx.createRadialGradient(ap.x, ap.y, 0, ap.x, ap.y, 30);
+            grad.addColorStop(0, "rgba(255,244,214,0.95)");
+            grad.addColorStop(0.3, "rgba(217,164,65,0.5)");
+            grad.addColorStop(1, "rgba(217,164,65,0)");
+            octx.beginPath();
+            octx.arc(ap.x, ap.y, 30, 0, Math.PI * 2);
+            octx.fillStyle = grad;
+            octx.fill();
+            octx.beginPath();
+            octx.arc(ap.x, ap.y, 3.6, 0, Math.PI * 2);
+            octx.fillStyle = "#FFF7E0";
+            octx.fill();
+            octx.beginPath();
+            octx.arc(ap.x, ap.y, 10 + pulse * 4, 0, Math.PI * 2);
+            octx.strokeStyle = "rgba(217,164,65," + (0.35 + pulse * 0.25).toFixed(3) + ")";
+            octx.stroke();
+          }
+        }
+
+        function resizeOrb() {
+          var r = orb.getBoundingClientRect();
+          OW = r.width; OH = r.height;
+          var d = Math.min(window.devicePixelRatio || 1, 2);
+          orb.width = Math.round(OW * d);
+          orb.height = Math.round(OH * d);
+          octx.setTransform(d, 0, 0, d, 0, 0);
+          if (reduced) drawOrb(0);
+        }
+
+        var orbLast = 0, orbVisible = true;
+        function orbTick(ts) {
+          var dt = Math.min(0.05, orbLast ? (ts - orbLast) / 1000 : 0.016);
+          orbLast = ts;
+          if (orbVisible) {
+            rotVel *= Math.pow(0.12, dt); // drag inertia decays
+            rotY += (0.07 + rotVel) * dt; // slow ambient rotation
+            // spring the avatar node across the sphere: response 0.35, damping 0.86
+            var tv = targetVec();
+            var w = 2 * Math.PI / 0.35, z = 0.86;
+            ["x", "y", "z"].forEach(function (axis) {
+              var acc = -2 * z * w * orbVel[axis] - w * w * (orbPos[axis] - tv[axis]);
+              orbVel[axis] += acc * dt;
+              orbPos[axis] += orbVel[axis] * dt;
+            });
+            var len = Math.sqrt(orbPos.x * orbPos.x + orbPos.y * orbPos.y + orbPos.z * orbPos.z) || 1;
+            orbPos.x /= len; orbPos.y /= len; orbPos.z /= len;
+            drawOrb(ts);
+          }
+          requestAnimationFrame(orbTick);
+        }
+        if ("IntersectionObserver" in window) {
+          new IntersectionObserver(function (entries) {
+            orbVisible = entries[0].isIntersecting;
+          }, { threshold: 0.02 }).observe(orb);
+        }
+
+        /* Drag rotates; a click places the avatar target via a 0x0A frame */
+        var drag = null;
+        orb.addEventListener("pointerdown", function (ev) {
+          drag = { x: ev.clientX, y: ev.clientY, moved: 0 };
+        });
+        orb.addEventListener("pointermove", function (ev) {
+          if (!drag) return;
+          var dx = ev.clientX - drag.x;
+          drag.moved += Math.abs(dx) + Math.abs(ev.clientY - drag.y);
+          rotVel = dx * 0.004;
+          rotY += dx * 0.005;
+          drag.x = ev.clientX; drag.y = ev.clientY;
+        });
+        orb.addEventListener("pointerup", function (ev) {
+          if (drag && drag.moved < 6) {
+            var r = orb.getBoundingClientRect();
+            var nx = (ev.clientX - r.left - r.width / 2) / (Math.min(r.width, r.height) * 0.335);
+            var ny = (ev.clientY - r.top - r.height / 2) / (Math.min(r.width, r.height) * 0.335);
+            var tx = Math.max(0.03, Math.min(0.97, nx * 0.5 + 0.5));
+            var ty = Math.max(0.03, Math.min(0.97, ny * 0.5 + 0.5));
+            applyMove(tx, ty);
+          }
+          drag = null;
+        });
+        orb.addEventListener("pointerleave", function () { drag = null; });
+
+        resizeOrb();
+        if (reduced) { drawOrb(0); } else { requestAnimationFrame(orbTick); }
+
+        /* ---------- Frame pump ---------- */
+        var titles = ["Dylan · Apple Recreation", "sovereign-finance — front end", "Dylan Workshop — BEAM live"];
+        var titleIdx = 0;
+
+        function applyMove(tx, ty) {
+          avatar.tx = tx;
+          avatar.ty = ty;
+          logFrame("0A", "updateAvatarPos", "8 B (point " + tx.toFixed(2) + ", " + ty.toFixed(2) + ")", 38);
+        }
+
+        var actions = {
+          hello: function () {
+            logFrame("01", "hello", "0 B", 30);
+          },
+          move: function () {
+            applyMove(0.15 + Math.random() * 0.7, 0.2 + Math.random() * 0.6);
+          },
+          title: function () {
+            titleIdx = (titleIdx + 1) % titles.length;
+            hudTitle.textContent = titles[titleIdx];
+            logFrame("0B", "setTitle", (titles[titleIdx].length) + ' B ("' + titles[titleIdx] + '")', 30 + titles[titleIdx].length);
+          },
+          spawn: function () {
+            nodes++;
+            nodesPill.textContent = "BEAM nodes " + nodes;
+            logFrame("10", "spawnAgent", "0 B", 30);
+            syncLive();
+          },
+          retire: function () {
+            if (nodes > 0) nodes--;
+            nodesPill.textContent = "BEAM nodes " + nodes;
+            logFrame("11", "retireAgent", "0 B", 30);
+            syncLive();
+          },
+          congestion: function () {
+            congestionLevel = (congestionLevel + 1) % 4;
+            if (congestionLevel === 0) {
+              congestionPill.className = "congestion-pill";
+            } else {
+              congestionPill.className = "congestion-pill on";
+              congestionPill.textContent = "congestion " + congestionLevel;
+            }
+            logFrame("0F", "congestion", "1 B (level " + congestionLevel + ") · emitted by DylanClient", 31);
+            syncLive();
+          }
+        };
+
+        Array.prototype.slice.call(document.querySelectorAll(".pump-buttons button")).forEach(function (b) {
+          b.addEventListener("click", function () {
+            var fn = actions[b.getAttribute("data-op")];
+            if (fn) fn();
+          });
+        });
+
+        syncLive();
+      })();
+    </script>
+  </body>
+</html>
