@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" width="800" height="300">
+  <rect width="800" height="300" fill="#0a0a0a"/>
+  <text x="400" y="40" text-anchor="middle" fill="#e0e0e0" font-family="monospace" font-size="22">Double-Entry Conservation</text>
+  <rect x="50" y="80" width="200" height="150" fill="#1a1a1a" stroke="#4a9eff" stroke-width="2"/>
+  <text x="150" y="160" text-anchor="middle" fill="#4a9eff" font-family="monospace" font-size="18">Debit</text>
+  <text x="150" y="190" text-anchor="middle" fill="#a0a0a0" font-family="monospace" font-size="14">−x</text>
+  <rect x="550" y="80" width="200" height="150" fill="#1a1a1a" stroke="#51cf66" stroke-width="2"/>
+  <text x="650" y="160" text-anchor="middle" fill="#51cf66" font-family="monospace" font-size="18">Credit</text>
+  <text x="650" y="190" text-anchor="middle" fill="#a0a0a0" font-family="monospace" font-size="14">+x</text>
+  <line x1="250" y1="155" x2="550" y2="155" stroke="#ffd43b" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="400" y="145" text-anchor="middle" fill="#ffd43b" font-family="monospace" font-size="14">transfer x</text>
+  <text x="400" y="260" text-anchor="middle" fill="#e0e0e0" font-family="monospace" font-size="16">V(B') = V(B)</text>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#ffd43b"/>
+    </marker>
+  </defs>
+</svg>

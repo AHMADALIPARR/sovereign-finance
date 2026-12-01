@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400">
+  <rect width="800" height="400" fill="#0a0a0a"/>
+  <text x="400" y="40" text-anchor="middle" fill="#e0e0e0" font-family="monospace" font-size="24">Rational Field Operations</text>
+  <text x="100" y="100" fill="#a0a0a0" font-family="monospace" font-size="16">x = a/b</text>
+  <text x="100" y="130" fill="#a0a0a0" font-family="monospace" font-size="16">y = c/d</text>
+  <line x1="200" y1="115" x2="300" y2="115" stroke="#4a9eff" stroke-width="2"/>
+  <text x="350" y="120" fill="#4a9eff" font-family="monospace" font-size="16">+</text>
+  <text x="450" y="120" fill="#e0e0e0" font-family="monospace" font-size="16">(ad + bc)/bd</text>
+  <line x1="200" y1="180" x2="300" y2="180" stroke="#ff6b6b" stroke-width="2"/>
+  <text x="350" y="185" fill="#ff6b6b" font-family="monospace" font-size="16">−</text>
+  <text x="450" y="185" fill="#e0e0e0" font-family="monospace" font-size="16">(ad − bc)/bd</text>
+  <line x1="200" y1="245" x2="300" y2="245" stroke="#51cf66" stroke-width="2"/>
+  <text x="350" y="250" fill="#51cf66" font-family="monospace" font-size="16">×</text>
+  <text x="450" y="250" fill="#e0e0e0" font-family="monospace" font-size="16">(ac)/bd</text>
+  <line x1="200" y1="310" x2="300" y2="310" stroke="#ffd43b" stroke-width="2"/>
+  <text x="350" y="315" fill="#ffd43b" font-family="monospace" font-size="16">÷</text>
+  <text x="450" y="315" fill="#e0e0e0" font-family="monospace" font-size="16">(ad)/bc</text>
+  <text x="400" y="370" text-anchor="middle" fill="#888" font-family="monospace" font-size="14">Equality: ad = bc</text>
+</svg>

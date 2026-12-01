@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400">
+  <rect width="800" height="400" fill="#0a0a0a"/>
+  <text x="400" y="40" text-anchor="middle" fill="#e0e0e0" font-family="monospace" font-size="22">Capital Accumulation A_n = P(1+r)^n</text>
+  <polyline points="50,350 150,320 250,280 350,220 450,150 550,80 650,30" fill="none" stroke="#4a9eff" stroke-width="3"/>
+  <text x="60" y="370" fill="#a0a0a0" font-family="monospace" font-size="12">n=0</text>
+  <text x="140" y="340" fill="#a0a0a0" font-family="monospace" font-size="12">1</text>
+  <text x="240" y="300" fill="#a0a0a0" font-family="monospace" font-size="12">2</text>
+  <text x="340" y="240" fill="#a0a0a0" font-family="monospace" font-size="12">3</text>
+  <text x="440" y="170" fill="#a0a0a0" font-family="monospace" font-size="12">4</text>
+  <text x="540" y="100" fill="#a0a0a0" font-family="monospace" font-size="12">5</text>
+  <text x="640" y="50" fill="#a0a0a0" font-family="monospace" font-size="12">6</text>
+  <text x="400" y="390" text-anchor="middle" fill="#888" font-family="monospace" font-size="14">Multiplicative composition across intervals</text>
+</svg>

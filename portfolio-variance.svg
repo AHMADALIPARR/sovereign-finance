@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 350" width="800" height="350">
+  <rect width="800" height="350" fill="#0a0a0a"/>
+  <text x="400" y="40" text-anchor="middle" fill="#e0e0e0" font-family="monospace" font-size="22">Portfolio Variance Quadratic Form</text>
+  <text x="100" y="120" fill="#a0a0a0" font-family="monospace" font-size="16">w = (w₁, w₂)</text>
+  <text x="100" y="160" fill="#a0a0a0" font-family="monospace" font-size="16">Σ = [[σ₁², ρσ₁σ₂], [ρσ₁σ₂, σ₂²]]</text>
+  <text x="100" y="220" fill="#4a9eff" font-family="monospace" font-size="18">V(w) = wᵀ Σ w</text>
+  <text x="100" y="260" fill="#e0e0e0" font-family="monospace" font-size="16">= w₁²σ₁² + w₂²σ₂² + 2 w₁ w₂ ρ σ₁ σ₂</text>
+  <text x="400" y="320" text-anchor="middle" fill="#888" font-family="monospace" font-size="14">Positive semidefinite for ρ ∈ [-1,1]</text>
+</svg>

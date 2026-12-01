@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" width="800" height="300">
+  <rect width="800" height="300" fill="#0a0a0a"/>
+  <text x="400" y="40" text-anchor="middle" fill="#e0e0e0" font-family="monospace" font-size="22">Shannon Entropy H(P) = -∑ pᵢ log₂ pᵢ</text>
+  <text x="80" y="120" fill="#51cf66" font-family="monospace" font-size="16">Uniform n=2: H=1</text>
+  <text x="80" y="160" fill="#4a9eff" font-family="monospace" font-size="16">Uniform n=4: H=2</text>
+  <text x="80" y="200" fill="#ffd43b" font-family="monospace" font-size="16">Uniform n=8: H=3</text>
+  <text x="80" y="240" fill="#ff6b6b" font-family="monospace" font-size="16">Certain: H=0</text>
+  <text x="500" y="180" fill="#a0a0a0" font-family="monospace" font-size="16">bits of uncertainty</text>
+</svg>
