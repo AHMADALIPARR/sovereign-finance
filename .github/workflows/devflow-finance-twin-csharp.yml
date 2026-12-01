@@ -1,0 +1,27 @@
+name: devflow-finance-twin-csharp
+
+on:
+  push:
+    paths:
+      - "devflow-finance-twin-csharp/**"
+      - ".github/workflows/devflow-finance-twin-csharp.yml"
+  pull_request:
+    paths:
+      - "devflow-finance-twin-csharp/**"
+      - ".github/workflows/devflow-finance-twin-csharp.yml"
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: devflow-finance-twin-csharp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Build
+        run: dotnet build -m:1 --configuration Release
+      - name: Test
+        run: dotnet test -m:1 --configuration Release --no-build --verbosity normal
