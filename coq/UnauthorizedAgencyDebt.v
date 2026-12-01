@@ -22,7 +22,7 @@
  * theorems are claimed as kernel-checked.
  *)
 
-Require Import Arith Lia List.
+Require Import Arith Lia List Strings.String.
 Import ListNotations.
 
 (* ------------------------------------------------------------------ *)
@@ -172,7 +172,7 @@ Definition liability_of (p : PerformedOp) : PerformedOp := p.
 
 Theorem uad_015_duplicate_liability_prevention :
   forall (ops : list PerformedOp) (f : PerformedOp -> bool),
-    length (map liability_of (filter f ops)) = length (filter f ops).
+    List.length (map liability_of (filter f ops)) = List.length (filter f ops).
 Proof.
   induction ops as [| p rest IH]; intros f.
   - reflexivity.
@@ -216,7 +216,7 @@ Theorem uad_004_revocation_enforcement :
   forall (a : Agent) (o : Operation) (auth : Authorization) (t : Time),
     auth_revoked auth = true -> ~ Authorized a o auth t.
 Proof.
-  intros a o auth t Hrev [Hag [Hin [Hgr [Hlt [Hrev2 Hcon]]]]]].
+  intros a o auth t Hrev [Hag [Hin [Hgr [Hlt [Hrev2 Hcon]]]]].
   rewrite Hrev in Hrev2. discriminate Hrev2.
 Qed.
 
@@ -226,7 +226,7 @@ Theorem uad_005_authorization_expiration :
   forall (a : Agent) (o : Operation) (auth : Authorization) (t : Time),
     auth_expires auth <= t -> ~ Authorized a o auth t.
 Proof.
-  intros a o auth t Hexp [Hag [Hin [Hgr [Hlt [Hrev Hcon]]]]]].
+  intros a o auth t Hexp [Hag [Hin [Hgr [Hlt [Hrev Hcon]]]]].
   lia.
 Qed.
 
@@ -235,7 +235,7 @@ Theorem uad_009_silence_not_authorization :
   forall (a : Agent) (o : Operation) (auth : Authorization) (t : Time),
     auth_scope auth = [] -> ~ Authorized a o auth t.
 Proof.
-  intros a o auth t Hscope [Hag [Hin [Hgr [Hlt [Hrev Hcon]]]]]].
+  intros a o auth t Hscope [Hag [Hin [Hgr [Hlt [Hrev Hcon]]]]].
   rewrite Hscope in Hin. destruct Hin.
 Qed.
 

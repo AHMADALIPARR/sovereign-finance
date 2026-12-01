@@ -421,7 +421,7 @@ A gamble pays `b:1` with probability `p` and loses the stake with probability `q
 
 ### `coq/UnauthorizedAgencyDebt.v` — Unauthorized Agency Debt, double-entry agency accounting (UAD-001–UAD-025)
 
-Unauthorized Agency Debt: capability does not constitute authorization. Defines the authorization relation, delegation validity, and the UAD ledger. Proves UAD-013 double-entry conservation (`opened = settled + outstanding`), UAD-014 subledger conservation (single and summed), UAD-015 duplicate liability prevention, and the authorization soundness, scope containment, delegation non-expansion, revocation, expiration, silence, unauthorized-transition, and concurrency theorems. Text-verified only here (coqc wiped 2026-12-01); re-check with `coqc` before claiming kernel-checked.
+Unauthorized Agency Debt: capability does not constitute authorization. Defines the authorization relation, delegation validity, and the UAD ledger. Proves UAD-013 double-entry conservation (`opened = settled + outstanding`), UAD-014 subledger conservation (single and summed), UAD-015 duplicate liability prevention, and the authorization soundness, scope containment, delegation non-expansion, revocation, expiration, silence, unauthorized-transition, and concurrency theorems. Kernel-checked: coqc 8.18.0 exit 0, 12 theorems, Print Assumptions closed under the global context (no axioms). Fixed 2026-12-01: added `Strings.String` import, qualified `List.length` (String.length shadowed it), removed one extra `]` from three intro patterns.
 
 ### `coq/FabricationSafetyDebt.v` — Fabrication Safety Debt calculus (350 lines)
 
@@ -1062,7 +1062,7 @@ SnapKitty Prolog proofs. The rules `thermal_window_ordered/2` and `five_pass/1` 
 
 ### `prolog/unauthorized_agency.pl` — Unauthorized Agency Debt, authority/delegation/scope reasoning
 
-Unauthorized Agency Debt: capability does not constitute authorization. Closed-world authorization facts and rules: `authorized/4`, `authorized_via_delegation/4`, `authorized_any/4`, `uad/4`, `scope_contains/2`, `delegation_valid/4`, `trans_dep/2`, `exposed/3`, and the `uad_ledger/3` / `uad_conserved/3` accounting. Negative verification fixtures are synthetic (they demonstrate rejection/liability), not claims about actual repository incidents. Text-verified only here (swipl wiped 2026-12-01); re-check with `swipl` before claiming run.
+Unauthorized Agency Debt: capability does not constitute authorization. Closed-world authorization facts and rules: `authorized/4`, `authorized_via_delegation/4`, `authorized_any/4`, `uad/4`, `scope_contains/2`, `delegation_valid/4`, `trans_dep/2`, `exposed/3`, and the `uad_ledger/3` / `uad_conserved/3` accounting. Negative verification fixtures are synthetic (they demonstrate rejection/liability), not claims about actual repository incidents. Verified: swipl consults exit 0; queries return the expected results (write and install are UAD in read-only scope, read is authorized). Two warnings only (a multibyte character, a singleton `Delegator` variable).
 
 ### `smt/Solvency.smt2` / `smt/Exposure.smt2` — SMT constraints
 
@@ -1070,7 +1070,7 @@ Solvency and Exposure constraints. Each must return exactly `unsat` under z3.
 
 ### `smt/UnauthorizedAgency.smt2` — Unauthorized Agency Debt, SMT counterexamples
 
-Unauthorized Agency Debt: capability does not constitute authorization. Encodes the authorization model and asks z3 for (1) an unauthorized transition (expected SAT), (2) a scope-expansion counterexample (expected SAT), and (3) proof that a correctly-authorized operation cannot be UAD (expected UNSAT). Text-verified only here (z3 wiped 2026-12-01); re-check with `z3` before claiming run.
+Unauthorized Agency Debt: capability does not constitute authorization. Encodes the authorization model and asks z3 for (1) an unauthorized transition (expected SAT), (2) a scope-expansion counterexample (expected SAT), and (3) proof that a correctly-authorized operation cannot be UAD (expected UNSAT). Verified: z3 returns sat, sat, unsat, as expected.
 
 ### `c/sf026_ops.c` — SF-026 operations (C)
 
