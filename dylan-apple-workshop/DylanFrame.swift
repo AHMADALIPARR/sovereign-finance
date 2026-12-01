@@ -6,12 +6,7 @@ import Foundation
 public enum DylanOp: UInt8, Sendable {
     case hello = 0x01
     case updateAvatarPos = 0x0A
-    case setTitle = 0x0B
-    case setAgentCount = 0x0C
-    case drawWindowFrame = 0x0D
-    case synthesizeGlass = 0x0E
     case congestion = 0x0F
-    case spawnAgent = 0x10
     case retireAgent = 0x11
 }
 
