@@ -1,0 +1,2438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Sovereign Finance — Resume</title>
+<style>
+:root{--bg:#0B0B0B;--surface:#111111;--text:#F5F5F5;--secondary:#999999;--muted:#666666;--border:rgba(255,255,255,.08);--cyan:#22d3ee;--indigo:#818cf8;--violet:#a78bfa;--amber:#d9a441;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue","Segoe UI",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+html{color-scheme:dark;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;font-size:16px}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px 120px}
+.topbar{position:sticky;top:0;background:rgba(11,11,11,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);z-index:10}
+.topbar .inner{max-width:1280px;margin:0 auto;padding:14px 24px;display:flex;gap:18px;align-items:center}
+.topbar a.brand{color:var(--text);font-weight:700;letter-spacing:.02em}
+.topbar a.back{color:var(--secondary);font-size:14px}
+h1{font-size:44px;line-height:1.1;margin:48px 0 8px;letter-spacing:-.02em}
+h2{font-size:28px;margin:72px 0 12px;letter-spacing:-.01em;border-top:1px solid var(--border);padding-top:32px}
+h3{font-size:20px;margin:40px 0 8px}
+h4{font-size:16px;margin:28px 0 6px;color:var(--text)}
+p{color:var(--text);margin:10px 0}
+p,li{max-width:78ch}
+li{margin:4px 0}
+code{font-family:var(--mono);font-size:.86em;background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:1px 5px}
+pre{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;font-size:13px;line-height:1.5}
+.tbl-wrap{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--surface);color:var(--text)}
+td{color:var(--text)}
+td code{font-size:12.5px}
+hr{border:none;border-top:1px solid var(--border);margin:48px 0}
+img{max-width:100%}
+.lede{color:var(--secondary);font-size:18px}
+.meta{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="inner"><a class="brand" href="index.html">Dylan &mdash; Native Intelligence Architecture</a><a class="back" href="index.html">&larr; Back to workshop</a><a class="back" href="https://github.com/AHMADALIPARR/sovereign-finance">Repository</a></div></header>
+<main class="wrap">
+<h1>SOVEREIGN FINANCE</h1>
+<p>Exact arithmetic · Constructive mathematics · Financial computation · Algebraic modeling</p>
+<p>Financial computation as machine-checked exact arithmetic. Rational money, conservation-checked ledgers, and a proof-debt ledger that records every obligation as data. No floats. No stochastic approximation as foundation.</p>
+<p><a href="https://www.gnu.org/licenses/agpl-3.0"><img alt="License: AGPL v3" src="https://img.shields.io/badge/License-AGPL%20v3-blue.svg"></a> <a href="https://leanprover.github.io/"><img alt="Lean" src="https://img.shields.io/badge/Lean-4.19.0-blue"></a> <a href="https://coq.inria.fr/"><img alt="Coq" src="https://img.shields.io/badge/Coq-8.18+-blue"></a> <a href="https://www.haskell.org/"><img alt="Haskell" src="https://img.shields.io/badge/Haskell-GHC-blue"></a></p>
+<p>Live front end: https://ahmadaliparr.github.io/sovereign-finance/ (GitHub Pages; activation in progress at time of writing, checked 2026-12-01 — the page returns 404 until Pages is enabled).</p>
+<p>The repository contains:</p>
+<ul>
+<li>Coq developments of the core finance identities over exact Q (conservation, double-entry, settlement, pricing, parity, variance, Kelly);</li>
+<li>Lean developments in core Lean only, no Mathlib (transfer, HKDSL, stochastic calculus, martingales, risk measures, SF-024–SF-026);</li>
+<li>Haskell contracts and checks over exact Rational;</li>
+<li>K (ngn/k) money, ledger and holographic modules with an executed transcript;</li>
+<li>the HKDSL / ParrFolio / QuantumCircuitDebt statement libraries and the proof-debt ledger (6,050 entries);</li>
+<li>the Mythos compiler, the voxel front end, and the Dylan Apple Workshop (Swift frame protocol + alpha mining);</li>
+<li>ports: partition/entropy across five languages, a C# twin, and a Haskell proof backend.</li>
+</ul>
+<h2>Contents</h2>
+<ul>
+<li><a href="#1-status-at-a-glance">1. Status at a glance</a></li>
+<li><a href="#2-repository-layout">2. Repository layout</a></li>
+<li><a href="#3-mathematical-foundations">3. Mathematical foundations</a></li>
+<li><a href="#4-architecture">4. Architecture</a></li>
+<li><a href="#5-coq-developments-coq">5. Coq developments (<code>coq/</code>)</a></li>
+<li><a href="#6-lean-developments-lean">6. Lean developments (<code>lean/</code>)</a></li>
+<li><a href="#7-haskell-haskell">7. Haskell (<code>haskell/</code>)</a></li>
+<li><a href="#8-k-k">8. K (<code>k/</code>)</a></li>
+<li><a href="#9-hkdsl-parrfolio-quantumcircuitdebt-hkdsl">9. HKDSL, ParrFolio, QuantumCircuitDebt (<code>hkdsl/</code>)</a></li>
+<li><a href="#10-proof-debt-ledger-audit">10. Proof debt ledger (<code>audit/</code>)</a></li>
+<li><a href="#11-mythos-compiler-mythos-compiler">11. Mythos compiler (<code>mythos-compiler/</code>)</a></li>
+<li><a href="#12-front-end-voxel--dylan-apple-workshop">12. Front end (<code>voxel/</code> + <code>dylan-apple-workshop/</code>)</a></li>
+<li><a href="#13-ports-quantabeta-core-port-devflow-finance-twin-csharp-assertica">13. Ports (<code>quantabeta-core-port/</code>, <code>devflow-finance-twin-csharp/</code>, <code>assertica/</code>)</a></li>
+<li><a href="#14-build--verification">14. Build &amp; verification</a></li>
+<li><a href="#15-tests">15. Tests</a></li>
+<li><a href="#16-known-issues">16. Known issues</a></li>
+<li><a href="#17-limitations">17. Limitations</a></li>
+<li><a href="#18-design-philosophy">18. Design philosophy</a></li>
+<li><a href="#19-documentation-index">19. Documentation index</a></li>
+<li><a href="#20-license">20. License</a></li>
+</ul>
+<h2>1. Status at a glance</h2>
+<div class="tbl-wrap"><table><thead><tr>
+<th>Item</th>
+<th>State</th>
+<th>Evidence</th>
+</tr></thead><tbody>
+<tr>
+<td>Files</td>
+<td>311 tracked, 60,996 lines, 5,863,574 bytes</td>
+<td><code>git ls-files</code>, main <code>25833d7</code></td>
+</tr>
+<tr>
+<td>Proof debt</td>
+<td>6,050 total / 6,027 open / 23 closed</td>
+<td><code>audit/proof-debt.jsonl</code></td>
+</tr>
+<tr>
+<td>SF-020 (K ledger)</td>
+<td>Closed</td>
+<td>38 checks PASS on Ahmad's ngn/k, exit 0; <code>k/sf-020-ngnk-transcript.txt</code></td>
+</tr>
+<tr>
+<td>SF-021 (Haskell contracts)</td>
+<td>Closed</td>
+<td>37 checks PASS via <code>runghc</code>, exit 0; <code>haskell/CheckContracts.hs</code></td>
+</tr>
+<tr>
+<td>Coq (12 files)</td>
+<td>Compiled by <code>verify.sh</code></td>
+<td><code>coqc -Q coq SovereignFinance</code></td>
+</tr>
+<tr>
+<td>Lean (5 of 12 in gate)</td>
+<td>Compiled by <code>verify.sh</code></td>
+<td><code>lean lean/Transfer.lean</code>, <code>HKDSL.lean</code>, <code>SF024.lean</code>, <code>SF025.lean</code>, <code>SF026.lean</code></td>
+</tr>
+<tr>
+<td>Lean sorry in this repo</td>
+<td>0</td>
+<td><code>audit/lean-sorry-probe-2026-12-01.md</code></td>
+</tr>
+<tr>
+<td>QuantumCircuitDebt</td>
+<td>5,000 open defs, compiles exit 0</td>
+<td><code>hkdsl/QuantumCircuitDebt.lean</code>, core Lean v4.19.0</td>
+</tr>
+<tr>
+<td>Mythos compiler tests</td>
+<td>18/18 PASS</td>
+<td><code>mythos-compiler/tests/</code></td>
+</tr>
+<tr>
+<td>Voxel recall</td>
+<td>Compiles, runs exit 0, 6 RECALL lines</td>
+<td><code>voxel/hb_octree_recall.c</code></td>
+</tr>
+<tr>
+<td>Dylan chain</td>
+<td>Link 1 PASS, Link 2 PASS, Link 3 FAIL_GATE_3</td>
+<td><code>dylan-apple-workshop/chain-link-*.md</code></td>
+</tr>
+<tr>
+<td><code>verify.sh</code> zero-python gate</td>
+<td>FAILS</td>
+<td><code>mythos-compiler/</code> contains <code>.py</code> files (see §16)</td>
+</tr>
+<tr>
+<td>GitHub Pages</td>
+<td>Activation in progress</td>
+<td>https://ahmadaliparr.github.io/sovereign-finance/ returns 404 at time of writing</td>
+</tr>
+</tbody></table></div>
+<h2>2. Repository layout</h2>
+<p>311 files at <code>main</code> <code>25833d7</code>. Every path below is in the tree (<code>git ls-files</code>).</p>
+<div class="tbl-wrap"><table><thead><tr>
+<th>Directory</th>
+<th>Files</th>
+<th>Contents</th>
+</tr></thead><tbody>
+<tr>
+<td><code>coq/</code></td>
+<td>12</td>
+<td>Machine-checked finance over exact Q</td>
+</tr>
+<tr>
+<td><code>lean/</code></td>
+<td>12</td>
+<td>Core-Lean developments, no Mathlib</td>
+</tr>
+<tr>
+<td><code>haskell/</code></td>
+<td>8</td>
+<td>Contracts and checks over exact Rational</td>
+</tr>
+<tr>
+<td><code>k/</code></td>
+<td>6</td>
+<td>ngn/k money, ledger, holographic + SF-020 transcript</td>
+</tr>
+<tr>
+<td><code>hkdsl/</code></td>
+<td>19</td>
+<td>ParrFolio, QAL, SnapKitty, Mythos, QuantumCircuitDebt</td>
+</tr>
+<tr>
+<td><code>audit/</code></td>
+<td>33</td>
+<td>Proof-debt ledger, reports, receipts</td>
+</tr>
+<tr>
+<td><code>mythos-compiler/</code></td>
+<td>22</td>
+<td>Python recursive mathematical compiler</td>
+</tr>
+<tr>
+<td><code>voxel/</code></td>
+<td>4</td>
+<td>Heartbeat octree voxel recall + SSE streamer</td>
+</tr>
+<tr>
+<td><code>dylan-apple-workshop/</code></td>
+<td>17</td>
+<td>Swift frame protocol, parser/extractor, alpha mining, chain contracts</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/</code></td>
+<td>93</td>
+<td>Partition + entropy across Coq, Haskell, OCaml, Scala, V</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/</code></td>
+<td>53</td>
+<td>C# twin (solution, bench, workflows)</td>
+</tr>
+<tr>
+<td><code>assertica/</code></td>
+<td>8</td>
+<td>Haskell proof backend</td>
+</tr>
+<tr>
+<td><code>treasury/</code></td>
+<td>3</td>
+<td>Treasury zk circuit + Lean bridge</td>
+</tr>
+<tr>
+<td><code>smt/</code></td>
+<td>2</td>
+<td>Solvency, Exposure (both expect <code>unsat</code>)</td>
+</tr>
+<tr>
+<td><code>prolog/</code></td>
+<td>2</td>
+<td>SnapKitty proofs, checks</td>
+</tr>
+<tr>
+<td><code>c/</code></td>
+<td>1</td>
+<td><code>sf026_ops.c</code></td>
+</tr>
+<tr>
+<td><code>pq/</code></td>
+<td>2</td>
+<td>Post-quantum twin</td>
+</tr>
+<tr>
+<td><code>imports/</code></td>
+<td>2</td>
+<td>Devflow COBOL + SQL schema</td>
+</tr>
+<tr>
+<td><code>.github/workflows/</code></td>
+<td>2</td>
+<td>devflow + quantabeta CI</td>
+</tr>
+<tr>
+<td>Root</td>
+<td>10</td>
+<td><code>LICENSE</code>, <code>Makefile</code>, <code>README.md</code>, <code>verify.sh</code>, <code>lean-toolchain</code>, 5 SVGs</td>
+</tr>
+</tbody></table></div>
+<h3>2.1 Complete file inventory (311 files)</h3>
+<p>Every tracked file in the tree, with language and line count. Binary files are marked <code>binary</code> (no meaningful line count).</p>
+<div class="tbl-wrap"><table><thead><tr>
+<th>Path</th>
+<th>Language</th>
+<th style="text-align:right">Lines</th>
+</tr></thead><tbody>
+<tr>
+<td><code>.github/workflows/devflow-finance-twin-csharp.yml</code></td>
+<td>YAML</td>
+<td style="text-align:right">31</td>
+</tr>
+<tr>
+<td><code>.github/workflows/quantabeta-core-port.yml</code></td>
+<td>YAML</td>
+<td style="text-align:right">101</td>
+</tr>
+<tr>
+<td><code>LICENSE</code></td>
+<td>License text</td>
+<td style="text-align:right">661</td>
+</tr>
+<tr>
+<td><code>Makefile</code></td>
+<td>Make</td>
+<td style="text-align:right">44</td>
+</tr>
+<tr>
+<td><code>README.md</code></td>
+<td>Markdown</td>
+<td style="text-align:right">476</td>
+</tr>
+<tr>
+<td><code>assertica/CONTRIBUTING.md</code></td>
+<td>Markdown</td>
+<td style="text-align:right">674</td>
+</tr>
+<tr>
+<td><code>assertica/LICENSE</code></td>
+<td>License text</td>
+<td style="text-align:right">23</td>
+</tr>
+<tr>
+<td><code>assertica/SECURITY.md</code></td>
+<td>Markdown</td>
+<td style="text-align:right">560</td>
+</tr>
+<tr>
+<td><code>assertica/assertica.cabal</code></td>
+<td>Cabal</td>
+<td style="text-align:right">100</td>
+</tr>
+<tr>
+<td><code>assertica/src/Assertica/Backend/CodeGen.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">262</td>
+</tr>
+<tr>
+<td><code>assertica/src/Assertica/Backend/Emit.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">191</td>
+</tr>
+<tr>
+<td><code>assertica/src/Assertica/Backend/ProofCompiler.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">217</td>
+</tr>
+<tr>
+<td><code>assertica/src/Assertica/Backend/TermCompiler.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">214</td>
+</tr>
+<tr>
+<td><code>audit/DEBT-LEDGER.md</code></td>
+<td>Markdown</td>
+<td style="text-align:right">183</td>
+</tr>
+<tr>
+<td><code>audit/HKDSL-MATHLIB-REPORT.md</code></td>
+<td>Markdown</td>
+<td style="text-align:right">147</td>
+</tr>
+<tr>
+<td><code>audit/MythosDebtRecovery.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">433</td>
+</tr>
+<tr>
+<td><code>audit/ProofDebtAudit.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">158</td>
+</tr>
+<tr>
+<td><code>audit/assumptions.jsonl</code></td>
+<td>JSONL</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td><code>audit/inventory.md</code></td>
+<td>Markdown</td>
+<td style="text-align:right">96</td>
+</tr>
+<tr>
+<td><code>audit/lean-line-audit-2026-11-30.md</code></td>
+<td>Markdown</td>
+<td style="text-align:right">106</td>
+</tr>
+<tr>
+<td><code>audit/lean-sorry-probe-2026-12-01.md</code></td>
+<td>Markdown</td>
+<td style="text-align:right">68</td>
+</tr>
+<tr>
+<td><code>audit/lean-vs-mathlib-2026-11-30.md</code></td>
+<td>Markdown</td>
+<td style="text-align:right">98</td>
+</tr>
+<tr>
+<td><code>audit/license-check.md</code></td>
+<td>Markdown</td>
+<td style="text-align:right">38</td>
+</tr>
+<tr>
+<td><code>audit/proof-debt.jsonl</code></td>
+<td>JSONL</td>
+<td style="text-align:right">6050</td>
+</tr>
+<tr>
+<td><code>audit/receipts/pf-lemmas.json</code></td>
+<td>JSON</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>audit/receipts/qsum_app.json</code></td>
+<td>JSON</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>audit/receipts/sf-004.json</code></td>
+<td>JSON</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>audit/receipts/sf-006.json</code></td>
+<td>JSON</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>audit/receipts/sf-009.json</code></td>
+<td>JSON</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>audit/receipts/sf-010.json</code></td>
+<td>JSON</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>audit/receipts/sf-011.json</code></td>
+<td>JSON</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>audit/receipts/sf-012.json</code></td>
+<td>JSON</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>audit/receipts/sf-013.json</code></td>
+<td>JSON</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>audit/receipts/sf-014.json</code></td>
+<td>JSON</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>audit/receipts/sf-023.json</code></td>
+<td>JSON</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>audit/receipts/sf-024.json</code></td>
+<td>JSON</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>audit/receipts/sf-025-parrpapers-mathlib.json</code></td>
+<td>JSON</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>audit/receipts/sf-025-qal-mathlib.json</code></td>
+<td>JSON</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>audit/receipts/sf-025.json</code></td>
+<td>JSON</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>audit/receipts/sf-026-prolog-seal.json</code></td>
+<td>JSON</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>audit/receipts/sf-026-refutations.json</code></td>
+<td>JSON</td>
+<td style="text-align:right">109</td>
+</tr>
+<tr>
+<td><code>audit/receipts/sf-026-snapkitty-mathlib.json</code></td>
+<td>JSON</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>audit/receipts/sf-026.json</code></td>
+<td>JSON</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>audit/receipts/sf-parrfolio-algebra.json</code></td>
+<td>JSON</td>
+<td style="text-align:right">16</td>
+</tr>
+<tr>
+<td><code>audit/receipts/sf-placeholder-carveout.json</code></td>
+<td>JSON</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><code>audit/theorem-registry.jsonl</code></td>
+<td>JSONL</td>
+<td style="text-align:right">160</td>
+</tr>
+<tr>
+<td><code>c/sf026_ops.c</code></td>
+<td>C11</td>
+<td style="text-align:right">259</td>
+</tr>
+<tr>
+<td><code>compound-growth.svg</code></td>
+<td>SVG</td>
+<td style="text-align:right">12</td>
+</tr>
+<tr>
+<td><code>coq/BondPricing.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">173</td>
+</tr>
+<tr>
+<td><code>coq/CompoundInterest.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">142</td>
+</tr>
+<tr>
+<td><code>coq/DoubleEntry.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">48</td>
+</tr>
+<tr>
+<td><code>coq/HolographicLedger.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">344</td>
+</tr>
+<tr>
+<td><code>coq/KellyCriterion.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">686</td>
+</tr>
+<tr>
+<td><code>coq/LedgerConservation.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">66</td>
+</tr>
+<tr>
+<td><code>coq/NetPresentValue.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">114</td>
+</tr>
+<tr>
+<td><code>coq/NoArbitrage.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">41</td>
+</tr>
+<tr>
+<td><code>coq/PortfolioVariance.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">635</td>
+</tr>
+<tr>
+<td><code>coq/PutCallParity.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">147</td>
+</tr>
+<tr>
+<td><code>coq/RoundingBounds.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">154</td>
+</tr>
+<tr>
+<td><code>coq/Settlement.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">96</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/.github/workflows/dotnet.yml</code></td>
+<td>YAML</td>
+<td style="text-align:right">18</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/.gitignore</code></td>
+<td>Gitignore</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/DevflowFinanceTwin.sln</code></td>
+<td>Solution</td>
+<td style="text-align:right">52</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/README.md</code></td>
+<td>Markdown</td>
+<td style="text-align:right">122</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/bench/DevflowFinanceTwin.Bench/DevflowFinanceTwin.Bench.csproj</code></td>
+<td>C# project</td>
+<td style="text-align:right">20</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/bench/DevflowFinanceTwin.Bench/Program.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">251</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/excluded/finance-csharp/LedgerGateway.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">175</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/excluded/finance-csharp/README.md</code></td>
+<td>Markdown</td>
+<td style="text-align:right">22</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/excluded/finance-csharp/RtpRailAdapter.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">94</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/global.json</code></td>
+<td>JSON</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin.Cli/DevflowFinanceTwin.Cli.csproj</code></td>
+<td>C# project</td>
+<td style="text-align:right">14</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin.Cli/Program.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">189</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/AccountRegistry.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">66</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/BankSandbox.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">79</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/CryptographicAuditLayer.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">100</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/DevflowFinanceTwin.csproj</code></td>
+<td>C# project</td>
+<td style="text-align:right">9</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Cobol/Achrtrn.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">228</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Cobol/LedgerPost.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">51</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Cobol/Ledgwycb.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">41</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Cobol/WormBridge.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">41</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Pli/TreasuryLedger.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">99</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Pli/TreasuryRecords.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">52</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Rpgle/EodDriver.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">92</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Rpgle/JsonExtractField.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">49</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Rpgle/LedgwyRpg.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">57</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Rpgle/LedrevSrv.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">231</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Scala/BuildSettings.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">24</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Scala/TreasuryPipeline.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">169</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Scala/TreasuryZio.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">172</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/FinanceTwinEngine.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">404</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Integration/NandAlu.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">131</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Integration/SystemPipeline.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">377</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Isa.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">38</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/LedgerReplay.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">25</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/NandDag.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">89</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/NandVm.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">87</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/PyJson.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">110</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/QuantumAbstractionLayer.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">87</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Sha256Compress.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">40</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Sovereign/Ledger/Event.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">394</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Sovereign/Ledger/Io.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">187</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Sovereign/Ledger/LedgerEngine.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">417</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Sovereign/Ledger/Serialization.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">226</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Wasm/RuntimeWat.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">204</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Wasm/WasmMemory.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">33</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Wasm/WormFrameWat.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">60</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/WormStorageEngine.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">286</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/tests/DevflowFinanceTwin.Tests/DevflowFinanceTwin.Tests.csproj</code></td>
+<td>C# project</td>
+<td style="text-align:right">27</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/tests/DevflowFinanceTwin.Tests/EdgeTests.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">474</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/tests/DevflowFinanceTwin.Tests/FinanceAndWasmTests.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">127</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/tests/DevflowFinanceTwin.Tests/SovereignLedgerTests.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">332</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/tests/DevflowFinanceTwin.Tests/StackTests.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">370</td>
+</tr>
+<tr>
+<td><code>devflow-finance-twin-csharp/tests/DevflowFinanceTwin.Tests/SystemPipelineTests.cs</code></td>
+<td>C#</td>
+<td style="text-align:right">217</td>
+</tr>
+<tr>
+<td><code>double-entry.svg</code></td>
+<td>SVG</td>
+<td style="text-align:right">36</td>
+</tr>
+<tr>
+<td><code>dylan-apple-workshop/AgentUIState.swift</code></td>
+<td>Swift</td>
+<td style="text-align:right">83</td>
+</tr>
+<tr>
+<td><code>dylan-apple-workshop/AppleRecreationView.swift</code></td>
+<td>Swift</td>
+<td style="text-align:right">149</td>
+</tr>
+<tr>
+<td><code>dylan-apple-workshop/CSSParser.swift</code></td>
+<td>Swift</td>
+<td style="text-align:right">506</td>
+</tr>
+<tr>
+<td><code>dylan-apple-workshop/DomTweaker.js</code></td>
+<td>JavaScript</td>
+<td style="text-align:right">92</td>
+</tr>
+<tr>
+<td><code>dylan-apple-workshop/DylanAlphaMining.swift</code></td>
+<td>Swift</td>
+<td style="text-align:right">145</td>
+</tr>
+<tr>
+<td><code>dylan-apple-workshop/DylanClient.swift</code></td>
+<td>Swift</td>
+<td style="text-align:right">44</td>
+</tr>
+<tr>
+<td><code>dylan-apple-workshop/DylanFrame.swift</code></td>
+<td>Swift</td>
+<td style="text-align:right">91</td>
+</tr>
+<tr>
+<td><code>dylan-apple-workshop/DylanOpHeld.swift</code></td>
+<td>Swift</td>
+<td style="text-align:right">22</td>
+</tr>
+<tr>
+<td><code>dylan-apple-workshop/HTMLParser.swift</code></td>
+<td>Swift</td>
+<td style="text-align:right">427</td>
+</tr>
+<tr>
+<td><code>dylan-apple-workshop/PatternExtractor.swift</code></td>
+<td>Swift</td>
+<td style="text-align:right">399</td>
+</tr>
+<tr>
+<td><code>dylan-apple-workshop/UORPrismSnapshot.swift</code></td>
+<td>Swift</td>
+<td style="text-align:right">32</td>
+</tr>
+<tr>
+<td><code>dylan-apple-workshop/chain-link-1-frame-contract.md</code></td>
+<td>Markdown</td>
+<td style="text-align:right">55</td>
+</tr>
+<tr>
+<td><code>dylan-apple-workshop/chain-link-2-mainactor-spring-hud.md</code></td>
+<td>Markdown</td>
+<td style="text-align:right">45</td>
+</tr>
+<tr>
+<td><code>dylan-apple-workshop/chain-link-3-metal-mtkview-120fps.md</code></td>
+<td>Markdown</td>
+<td style="text-align:right">66</td>
+</tr>
+<tr>
+<td><code>dylan-apple-workshop/dom-tweak.conf</code></td>
+<td>Config</td>
+<td style="text-align:right">9</td>
+</tr>
+<tr>
+<td><code>dylan-apple-workshop/mod_dom_tweak.c</code></td>
+<td>C11</td>
+<td style="text-align:right">107</td>
+</tr>
+<tr>
+<td><code>dylan-apple-workshop/uor-prism-bg.css</code></td>
+<td>CSS</td>
+<td style="text-align:right">53</td>
+</tr>
+<tr>
+<td><code>entropy.svg</code></td>
+<td>SVG</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td><code>haskell/Check.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">148</td>
+</tr>
+<tr>
+<td><code>haskell/CheckContracts.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">21</td>
+</tr>
+<tr>
+<td><code>haskell/Contracts.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">306</td>
+</tr>
+<tr>
+<td><code>haskell/Currency.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">13</td>
+</tr>
+<tr>
+<td><code>haskell/HoloLedger.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">67</td>
+</tr>
+<tr>
+<td><code>haskell/Ledger.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">25</td>
+</tr>
+<tr>
+<td><code>haskell/SFOperators.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">148</td>
+</tr>
+<tr>
+<td><code>haskell/Settlement.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">15</td>
+</tr>
+<tr>
+<td><code>hkdsl/BooleE7GKN.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">263</td>
+</tr>
+<tr>
+<td><code>hkdsl/L500_L510_Proofs.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">106</td>
+</tr>
+<tr>
+<td><code>hkdsl/Mythos.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">384</td>
+</tr>
+<tr>
+<td><code>hkdsl/Mythos14R.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">41</td>
+</tr>
+<tr>
+<td><code>hkdsl/ParrFolio.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">902</td>
+</tr>
+<tr>
+<td><code>hkdsl/ParrFolioAlgebra.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">1430</td>
+</tr>
+<tr>
+<td><code>hkdsl/ParrFolioAlgebra.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">407</td>
+</tr>
+<tr>
+<td><code>hkdsl/ParrFolioAlgebraModel.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">4019</td>
+</tr>
+<tr>
+<td><code>hkdsl/ParrFolioModel.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">3787</td>
+</tr>
+<tr>
+<td><code>hkdsl/ParrFolioPFInstance.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">326</td>
+</tr>
+<tr>
+<td><code>hkdsl/ParrFolioTypeclass.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">279</td>
+</tr>
+<tr>
+<td><code>hkdsl/ParrPapers.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">282</td>
+</tr>
+<tr>
+<td><code>hkdsl/QAL.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">630</td>
+</tr>
+<tr>
+<td><code>hkdsl/QuantumCircuitDebt.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">5055</td>
+</tr>
+<tr>
+<td><code>hkdsl/ReadmeProofDebt.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">582</td>
+</tr>
+<tr>
+<td><code>hkdsl/RiemannHypothesisDebt.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">117</td>
+</tr>
+<tr>
+<td><code>hkdsl/SnapKittyProofs.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">242</td>
+</tr>
+<tr>
+<td><code>hkdsl/T7Rat.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">18</td>
+</tr>
+<tr>
+<td><code>hkdsl/snapkitty_proofs.pl</code></td>
+<td>Prolog</td>
+<td style="text-align:right">188</td>
+</tr>
+<tr>
+<td><code>imports/devflow/cobol/ACHRTRN.cbl</code></td>
+<td>COBOL</td>
+<td style="text-align:right">394</td>
+</tr>
+<tr>
+<td><code>imports/devflow/schema/schema-extended.sql</code></td>
+<td>SQL</td>
+<td style="text-align:right">58</td>
+</tr>
+<tr>
+<td><code>k/binary.k</code></td>
+<td>K (ngn/k)</td>
+<td style="text-align:right">370</td>
+</tr>
+<tr>
+<td><code>k/holographic.k</code></td>
+<td>K (ngn/k)</td>
+<td style="text-align:right">44</td>
+</tr>
+<tr>
+<td><code>k/ledger.k</code></td>
+<td>K (ngn/k)</td>
+<td style="text-align:right">20</td>
+</tr>
+<tr>
+<td><code>k/money.k</code></td>
+<td>K (ngn/k)</td>
+<td style="text-align:right">36</td>
+</tr>
+<tr>
+<td><code>k/sf-020-ngnk-checks.k</code></td>
+<td>K (ngn/k)</td>
+<td style="text-align:right">66</td>
+</tr>
+<tr>
+<td><code>k/sf-020-ngnk-transcript.txt</code></td>
+<td>Text</td>
+<td style="text-align:right">172</td>
+</tr>
+<tr>
+<td><code>lean-toolchain</code></td>
+<td>Toolchain pin</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td><code>lean/BlackScholes.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">143</td>
+</tr>
+<tr>
+<td><code>lean/ConvexPortfolio.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">224</td>
+</tr>
+<tr>
+<td><code>lean/Evolve.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">25</td>
+</tr>
+<tr>
+<td><code>lean/HKDSL.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">377</td>
+</tr>
+<tr>
+<td><code>lean/ItoCalculus.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">479</td>
+</tr>
+<tr>
+<td><code>lean/Martingale.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">628</td>
+</tr>
+<tr>
+<td><code>lean/RiskMeasures.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">405</td>
+</tr>
+<tr>
+<td><code>lean/SF024.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">26</td>
+</tr>
+<tr>
+<td><code>lean/SF025.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">185</td>
+</tr>
+<tr>
+<td><code>lean/SF026.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">930</td>
+</tr>
+<tr>
+<td><code>lean/Transfer.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">17</td>
+</tr>
+<tr>
+<td><code>lean/mythos-isolated/MythosCryptanalysis_HoleProof.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">170</td>
+</tr>
+<tr>
+<td><code>mythos-compiler/lean/corpus/AlgebraIdentities.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">15</td>
+</tr>
+<tr>
+<td><code>mythos-compiler/lean/corpus/PolynomialFamilies.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">18</td>
+</tr>
+<tr>
+<td><code>mythos-compiler/lean/corpus/RationalChecks.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">9</td>
+</tr>
+<tr>
+<td><code>mythos-compiler/lean/synthesized/MythosSynthesized.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">36</td>
+</tr>
+<tr>
+<td><code>mythos-compiler/pyproject.toml</code></td>
+<td>TOML</td>
+<td style="text-align:right">17</td>
+</tr>
+<tr>
+<td><code>mythos-compiler/src/__init__.py</code></td>
+<td>Python</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td><code>mythos-compiler/src/admission.py</code></td>
+<td>Python</td>
+<td style="text-align:right">128</td>
+</tr>
+<tr>
+<td><code>mythos-compiler/src/checkpoint_store.py</code></td>
+<td>Python</td>
+<td style="text-align:right">124</td>
+</tr>
+<tr>
+<td><code>mythos-compiler/src/compiler.py</code></td>
+<td>Python</td>
+<td style="text-align:right">245</td>
+</tr>
+<tr>
+<td><code>mythos-compiler/src/dependency_graph.py</code></td>
+<td>Python</td>
+<td style="text-align:right">127</td>
+</tr>
+<tr>
+<td><code>mythos-compiler/src/kernel_verifier.py</code></td>
+<td>Python</td>
+<td style="text-align:right">111</td>
+</tr>
+<tr>
+<td><code>mythos-compiler/src/lean_codegen.py</code></td>
+<td>Python</td>
+<td style="text-align:right">100</td>
+</tr>
+<tr>
+<td><code>mythos-compiler/src/lean_parser.py</code></td>
+<td>Python</td>
+<td style="text-align:right">297</td>
+</tr>
+<tr>
+<td><code>mythos-compiler/src/numerical_engine.py</code></td>
+<td>Python</td>
+<td style="text-align:right">279</td>
+</tr>
+<tr>
+<td><code>mythos-compiler/src/recursive_lemmas.py</code></td>
+<td>Python</td>
+<td style="text-align:right">294</td>
+</tr>
+<tr>
+<td><code>mythos-compiler/src/semantic_compressor.py</code></td>
+<td>Python</td>
+<td style="text-align:right">160</td>
+</tr>
+<tr>
+<td><code>mythos-compiler/src/symbolic_engine.py</code></td>
+<td>Python</td>
+<td style="text-align:right">515</td>
+</tr>
+<tr>
+<td><code>mythos-compiler/tests/test_admission.py</code></td>
+<td>Python</td>
+<td style="text-align:right">71</td>
+</tr>
+<tr>
+<td><code>mythos-compiler/tests/test_numerical_engine.py</code></td>
+<td>Python</td>
+<td style="text-align:right">54</td>
+</tr>
+<tr>
+<td><code>mythos-compiler/tests/test_recursive_lemmas.py</code></td>
+<td>Python</td>
+<td style="text-align:right">86</td>
+</tr>
+<tr>
+<td><code>mythos-compiler/tests/test_semantic_compressor.py</code></td>
+<td>Python</td>
+<td style="text-align:right">42</td>
+</tr>
+<tr>
+<td><code>mythos-compiler/tests/test_symbolic_engine.py</code></td>
+<td>Python</td>
+<td style="text-align:right">58</td>
+</tr>
+<tr>
+<td><code>portfolio-variance.svg</code></td>
+<td>SVG</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td><code>pq/Makefile</code></td>
+<td>Make</td>
+<td style="text-align:right">11</td>
+</tr>
+<tr>
+<td><code>pq/pq_twin.c</code></td>
+<td>C11</td>
+<td style="text-align:right">74</td>
+</tr>
+<tr>
+<td><code>prolog/checks.pl</code></td>
+<td>Prolog</td>
+<td style="text-align:right">96</td>
+</tr>
+<tr>
+<td><code>prolog/snapkitty_proofs.pl</code></td>
+<td>Prolog</td>
+<td style="text-align:right">202</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/.gitignore</code></td>
+<td>Gitignore</td>
+<td style="text-align:right">16</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/README.md</code></td>
+<td>Markdown</td>
+<td style="text-align:right">86</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/coq/Backtest.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">81</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/coq/EntropyBridge.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">59</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/coq/FactorSynthesis.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">73</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/coq/Features.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">88</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/coq/Hecke.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">64</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/coq/InvariantSearch.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">157</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/coq/Main.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">13</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/coq/Makefile</code></td>
+<td>Make</td>
+<td style="text-align:right">19</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/coq/Mpfr.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">94</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/coq/Partition.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">36</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/coq/QBStr.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">46</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/coq/QSeries.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">73</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/coq/Sha256.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">91</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/coq/Tests.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">134</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/coq/TrueEntropy.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">78</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/coq/Validation.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">128</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/coq/VerifiedEntropy.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">94</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/coq/Worm.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">102</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/haskell/app/Main.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">12</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/haskell/cabal.project</code></td>
+<td>Cabal</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/haskell/quantabeta-core-port.cabal</code></td>
+<td>Cabal</td>
+<td style="text-align:right">54</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/haskell/src/Logic/EntropyBridge.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">60</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/haskell/src/Logic/FactorSynthesis.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">80</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/haskell/src/QuantaBeta/Core/Backtest.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">102</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/haskell/src/QuantaBeta/Core/Features.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">95</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/haskell/src/QuantaBeta/Core/RustFmt.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">40</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/haskell/src/QuantaBeta/Core/Worm.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">87</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/haskell/src/Quantabeta/InvariantSearch.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">106</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/haskell/src/Quantabeta/Validation.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">45</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/haskell/src/RamanujanOps/Hecke.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">73</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/haskell/src/RamanujanOps/Partition.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">29</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/haskell/src/RamanujanOps/QSeries.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">50</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/haskell/src/TrueEntropy.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">69</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/haskell/src/TrueEntropy/Mpfr.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">99</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/haskell/src/Verified/Entropy.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">113</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/haskell/src/Verified/Entropy_checked.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">114</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/haskell/test/Main.hs</code></td>
+<td>Haskell</td>
+<td style="text-align:right">102</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/ocaml/Makefile</code></td>
+<td>Make</td>
+<td style="text-align:right">24</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/ocaml/backtest.ml</code></td>
+<td>OCaml</td>
+<td style="text-align:right">70</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/ocaml/bigint.ml</code></td>
+<td>OCaml</td>
+<td style="text-align:right">275</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/ocaml/entropy_bridge.ml</code></td>
+<td>OCaml</td>
+<td style="text-align:right">48</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/ocaml/factor_synthesis.ml</code></td>
+<td>OCaml</td>
+<td style="text-align:right">50</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/ocaml/features.ml</code></td>
+<td>OCaml</td>
+<td style="text-align:right">76</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/ocaml/hecke.ml</code></td>
+<td>OCaml</td>
+<td style="text-align:right">43</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/ocaml/invariant_search.ml</code></td>
+<td>OCaml</td>
+<td style="text-align:right">101</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/ocaml/main.ml</code></td>
+<td>OCaml</td>
+<td style="text-align:right">7</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/ocaml/mpfr.ml</code></td>
+<td>OCaml</td>
+<td style="text-align:right">86</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/ocaml/partition.ml</code></td>
+<td>OCaml</td>
+<td style="text-align:right">28</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/ocaml/qseries.ml</code></td>
+<td>OCaml</td>
+<td style="text-align:right">50</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/ocaml/rational.ml</code></td>
+<td>OCaml</td>
+<td style="text-align:right">42</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/ocaml/sha256.ml</code></td>
+<td>OCaml</td>
+<td style="text-align:right">61</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/ocaml/test_main.ml</code></td>
+<td>OCaml</td>
+<td style="text-align:right">86</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/ocaml/true_entropy.ml</code></td>
+<td>OCaml</td>
+<td style="text-align:right">53</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/ocaml/validation.ml</code></td>
+<td>OCaml</td>
+<td style="text-align:right">29</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/ocaml/verified_entropy.ml</code></td>
+<td>OCaml</td>
+<td style="text-align:right">68</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/ocaml/worm.ml</code></td>
+<td>OCaml</td>
+<td style="text-align:right">55</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/scala/project.scala</code></td>
+<td>Scala</td>
+<td style="text-align:right">5</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/scala/src/Backtest.scala</code></td>
+<td>Scala</td>
+<td style="text-align:right">68</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/scala/src/EntropyBridge.scala</code></td>
+<td>Scala</td>
+<td style="text-align:right">45</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/scala/src/FactorSynthesis.scala</code></td>
+<td>Scala</td>
+<td style="text-align:right">62</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/scala/src/Features.scala</code></td>
+<td>Scala</td>
+<td style="text-align:right">78</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/scala/src/Hecke.scala</code></td>
+<td>Scala</td>
+<td style="text-align:right">52</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/scala/src/InvariantSearch.scala</code></td>
+<td>Scala</td>
+<td style="text-align:right">98</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/scala/src/Main.scala</code></td>
+<td>Scala</td>
+<td style="text-align:right">9</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/scala/src/Mpfr.scala</code></td>
+<td>Scala</td>
+<td style="text-align:right">89</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/scala/src/Partition.scala</code></td>
+<td>Scala</td>
+<td style="text-align:right">25</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/scala/src/QSeries.scala</code></td>
+<td>Scala</td>
+<td style="text-align:right">56</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/scala/src/Rational.scala</code></td>
+<td>Scala</td>
+<td style="text-align:right">39</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/scala/src/RustFmt.scala</code></td>
+<td>Scala</td>
+<td style="text-align:right">14</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/scala/src/TrueEntropy.scala</code></td>
+<td>Scala</td>
+<td style="text-align:right">58</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/scala/src/Validation.scala</code></td>
+<td>Scala</td>
+<td style="text-align:right">38</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/scala/src/VerifiedEntropy.scala</code></td>
+<td>Scala</td>
+<td style="text-align:right">71</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/scala/src/Worm.scala</code></td>
+<td>Scala</td>
+<td style="text-align:right">60</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/scala/test/QuantaBetaSuite.test.scala</code></td>
+<td>Scala test</td>
+<td style="text-align:right">87</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/v/main.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">9</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/v/quantabeta/backtest.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">113</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/v/quantabeta/entropy_bridge.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">87</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/v/quantabeta/factor_synthesis.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">85</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/v/quantabeta/features.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">114</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/v/quantabeta/hecke.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">75</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/v/quantabeta/invariant_search.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">190</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/v/quantabeta/mpfr.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">158</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/v/quantabeta/partition.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">33</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/v/quantabeta/qseries.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">72</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/v/quantabeta/quantabeta_test.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">135</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/v/quantabeta/rational.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">114</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/v/quantabeta/true_entropy.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">81</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/v/quantabeta/validation.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">62</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/v/quantabeta/verified_entropy.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">107</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/v/quantabeta/worm.v</code></td>
+<td>Coq</td>
+<td style="text-align:right">88</td>
+</tr>
+<tr>
+<td><code>quantabeta-core-port/v/v.mod</code></td>
+<td>V module</td>
+<td style="text-align:right">7</td>
+</tr>
+<tr>
+<td><code>rational-operations.svg</code></td>
+<td>SVG</td>
+<td style="text-align:right">39</td>
+</tr>
+<tr>
+<td><code>smt/Exposure.smt2</code></td>
+<td>SMT-LIB 2</td>
+<td style="text-align:right">15</td>
+</tr>
+<tr>
+<td><code>smt/Solvency.smt2</code></td>
+<td>SMT-LIB 2</td>
+<td style="text-align:right">22</td>
+</tr>
+<tr>
+<td><code>treasury/zk/circuits/unlambda_circuit.circom</code></td>
+<td>Circom</td>
+<td style="text-align:right">941</td>
+</tr>
+<tr>
+<td><code>treasury/zk/upstream-lean/BridgeCorrectness.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">263</td>
+</tr>
+<tr>
+<td><code>treasury/zk/upstream-lean/WorkflowStream.lean</code></td>
+<td>Lean 4</td>
+<td style="text-align:right">209</td>
+</tr>
+<tr>
+<td><code>verify.sh</code></td>
+<td>Shell</td>
+<td style="text-align:right">60</td>
+</tr>
+<tr>
+<td><code>voxel/ecg-waveform.jpg</code></td>
+<td>JPEG</td>
+<td style="text-align:right">binary</td>
+</tr>
+<tr>
+<td><code>voxel/hb_octree_recall.c</code></td>
+<td>C11</td>
+<td style="text-align:right">62</td>
+</tr>
+<tr>
+<td><code>voxel/hb_sse_streamer.c</code></td>
+<td>C11</td>
+<td style="text-align:right">240</td>
+</tr>
+<tr>
+<td><code>voxel/octree-diagram.jpg</code></td>
+<td>JPEG</td>
+<td style="text-align:right">binary</td>
+</tr>
+</tbody></table></div>
+<h2>3. Mathematical foundations</h2>
+<p>Money is exact rational arithmetic. No floats anywhere in the finance core.</p>
+<div class="tbl-wrap"><table><thead><tr>
+<th>Identity</th>
+<th>Statement</th>
+<th>File</th>
+</tr></thead><tbody>
+<tr>
+<td>Conservation</td>
+<td><code>V(B') = V(B)</code></td>
+<td><code>coq/LedgerConservation.v</code>, <code>coq/DoubleEntry.v</code></td>
+</tr>
+<tr>
+<td>Transfer</td>
+<td><code>T(a,b,x) = (a-x, b+x)</code></td>
+<td><code>lean/Transfer.lean</code></td>
+</tr>
+<tr>
+<td>Compound interest</td>
+<td><code>A_n = P(1+r)^n</code></td>
+<td><code>coq/CompoundInterest.v</code></td>
+</tr>
+<tr>
+<td>Discounted value</td>
+<td><code>PV = Σ C_t d^t</code>, <code>d = 1/(1+r)</code></td>
+<td><code>coq/NetPresentValue.v</code></td>
+</tr>
+<tr>
+<td>Bond pricing</td>
+<td><code>B = Σ C/(1+y)^t + F/(1+y)^n</code></td>
+<td><code>coq/BondPricing.v</code></td>
+</tr>
+<tr>
+<td>Put-call parity</td>
+<td><code>C_T - P_T = S_T - K</code></td>
+<td><code>coq/PutCallParity.v</code>, <code>coq/NoArbitrage.v</code></td>
+</tr>
+<tr>
+<td>Portfolio variance</td>
+<td><code>V(w) = wᵀΣw</code></td>
+<td><code>coq/PortfolioVariance.v</code></td>
+</tr>
+<tr>
+<td>Kelly fraction</td>
+<td><code>f* = (bp-q)/b</code></td>
+<td><code>coq/KellyCriterion.v</code></td>
+</tr>
+<tr>
+<td>Holographic ledger</td>
+<td><code>O = S + U</code></td>
+<td><code>coq/HolographicLedger.v</code></td>
+</tr>
+<tr>
+<td>Rounding</td>
+<td>Q <code>+</code>, <code>-</code>, <code>×</code> then <code>÷</code> introduce zero rounding error</td>
+<td><code>coq/RoundingBounds.v</code></td>
+</tr>
+</tbody></table></div>
+<p>The rational representation separates mathematical value from decimal presentation. Quantities retain their algebraic relationships through a sequence of calculations before conversion into a currency-specific presentation. Normalization is by GCD with sign on the denominator.</p>
+<h2>4. Architecture</h2>
+<p>Four layers, each independently checkable:</p>
+<ul>
+<li><strong>Carriers.</strong> Exact Q (Coq, Haskell, K), Int (Lean transfer), finite discrete spaces (Lean stochastic calculus). No floats in the finance core.</li>
+<li><strong>Conservation.</strong> Every transfer, settlement batch, journal and sub-ledger preserves its total. A balanced transaction sums to zero; a ledger of balanced transactions sums to zero.</li>
+<li><strong>Proof debt.</strong> Every obligation is a record in <code>audit/proof-debt.jsonl</code> with an id, a status and a file. Open debt is data, not prose. Nothing closes by attestation — only by a kernel-checked proof with zero <code>sorry</code>/<code>Admitted</code> and no unverified axioms in <code>#print axioms</code>.</li>
+<li><strong>Front end.</strong> The voxel recall renderer and the Dylan Apple Workshop. The front end is a Muse link / GitHub Pages page, not HTML in this repo's source tree except as the Pages export. C and Swift go on GitHub; HTML never does, unless Pages is used.</li>
+</ul>
+<h2>5. Coq developments (<code>coq/</code>)</h2>
+<p>12 files. Compiled by <code>verify.sh</code> with <code>coqc -Q coq SovereignFinance</code>. No <code>sorry</code>/<code>admit</code>/<code>Admitted</code>/<code>Axiom</code> in any of them (gate).</p>
+<h3>5.1 <code>coq/LedgerConservation.v</code> — transfer conservation and no-overdraft</h3>
+<p>A transfer of <code>x</code> from one account to another preserves the aggregate <code>V(B)</code>. No-overdraft: a transfer that would take an account negative is not admitted.</p>
+<h3>5.2 <code>coq/DoubleEntry.v</code> — a balanced transaction sums to zero</h3>
+<p>A balanced transaction sums to zero; a ledger of balanced transactions sums to zero. Amounts are exact Q.</p>
+<h3>5.3 <code>coq/HolographicLedger.v</code> — double-entry ledger for proof debt</h3>
+<p>A double-entry ledger for Reimann-Operator proof debt, built on the sovereign-finance Q machinery. Any sub-ledger of balanced transactions satisfies the same conservation as the whole (<code>O = S + U</code>).</p>
+<h3>5.4 <code>coq/Settlement.v</code> — a batch of settlement steps conserves the total</h3>
+<p>One step moves <code>x</code> from the first account to the second (transfer). A batch of steps conserves the total.</p>
+<h3>5.5 <code>coq/RoundingBounds.v</code> — exactness</h3>
+<p>Q addition, subtraction and multiplication-by-then-division introduce zero rounding error. There is no rounding in Q. A cents-rounding bound (floor to 1/100 with error &lt; 1/100) is open proof debt, not proved here.</p>
+<h3>5.6 <code>coq/NoArbitrage.v</code> — FX round-trip and put-call parity identities over Q</h3>
+<p>These are identities, not market claims: if the FX product is 1, a round trip returns the starting amount; if C is defined by parity, <code>C - P</code> equals the discounted forward.</p>
+<h3>5.7 <code>coq/CompoundInterest.v</code> — compound interest over exact Q (SF-010)</h3>
+<p>A balance compounds by <code>a_{n+1} = a_n <em> (1 + r)</code>; the closed form is <code>a </em> (1 + r)^n</code>. The power is a nat-recursive <code>qpow</code>, with a proved bridge to the stdlib <code>Qpower</code>.</p>
+<h3>5.8 <code>coq/NetPresentValue.v</code> — net present value over exact Q (SF-011)</h3>
+<p>NPV is the finite sum of discounted cash flows: a flow <code>(t, cf)</code> contributes <code>cf / (1 + r)^t</code>. The empty sum is zero; NPV adds over concatenated flow lists.</p>
+<h3>5.9 <code>coq/BondPricing.v</code> — coupon-bond pricing over exact Q (SF-012)</h3>
+<p>A bond paying coupon C at each of n periods and principal F at maturity is worth the sum of the discounted coupons plus the discounted principal. The geometric closed form is proved.</p>
+<h3>5.10 <code>coq/PutCallParity.v</code> — discounted European put-call parity over Q (SF-009)</h3>
+<p>The bare identity <code>C - P = S - K*d</code> is proved in <code>NoArbitrage.v</code>; this file supplies the model: what the discount factor <code>d</code> is, why it is the inverse of compounding, and the payoff replication argument.</p>
+<h3>5.11 <code>coq/PortfolioVariance.v</code> — covariance expansion and portfolio variance over exact Q (SF-013)</h3>
+<p>Assets are functions <code>X i s</code> (asset i, state s) over a finite list of states; expectation is the uniform finite mean. Covariance expands; portfolio variance is <code>wᵀΣw</code>.</p>
+<h3>5.12 <code>coq/KellyCriterion.v</code> — Kelly criterion over exact Q and over R (SF-014)</h3>
+<p>A gamble pays <code>b:1</code> with probability <code>p</code> and loses the stake with probability <code>q = 1 - p</code>. The Kelly fraction <code>f<em> = (b</em>p - q)/b</code> is the unconstrained optimum of the log-growth objective.</p>
+<h2>6. Lean developments (<code>lean/</code>)</h2>
+<p>12 files. Core Lean only, no Mathlib (<code>lean-toolchain</code> is <code>leanprover/lean4:v4.19.0</code>). <code>verify.sh</code> compiles 5 of them (see §14); the other 7 are not in the gate.</p>
+<h3>6.1 <code>lean/Transfer.lean</code> — transfer conservation and no-overdraft over Int (17 lines)</h3>
+<p>Transfer conservation and no-overdraft over Int. In the <code>verify.sh</code> gate.</p>
+<h3>6.2 <code>lean/HKDSL.lean</code> — Ahmad's handwritten HK-DSL mathematics, T1–T8, validity, NAND kernel (377 lines)</h3>
+<p>Handwritten HK-DSL mathematics (T1–T8, validity, NAND kernel). In the <code>verify.sh</code> gate.</p>
+<h3>6.3 <code>lean/SF024.lean</code> — T7 rational identity, SF-024 (26 lines)</h3>
+<p>T7 rational identity (SF-024). In the <code>verify.sh</code> gate.</p>
+<h3>6.4 <code>lean/SF025.lean</code> — QAL + ParrPapers provable fragments, SF-025 (185 lines)</h3>
+<p>QAL + ParrPapers provable fragments (SF-025). In the <code>verify.sh</code> gate. The 7 QAL <code>True</code>-placeholder claims are open proof debt (see §16).</p>
+<h3>6.5 <code>lean/SF026.lean</code> — Mythos + SnapKittyProofs + BooleE7GKN provable fragments, SF-026 (930 lines)</h3>
+<p>Mythos + SnapKittyProofs + BooleE7GKN provable fragments (SF-026). In the <code>verify.sh</code> gate. 63 theorems, <code>#print axioms</code> shows standard axioms only (propext, Quot.sound, Classical.choice, Lean.ofReduceBool), no <code>sorryAx</code>.</p>
+<h3>6.6 <code>lean/BlackScholes.lean</code> — Black-Scholes pricing assumptions and the one-period binomial model (143 lines)</h3>
+<p>Black-Scholes pricing assumptions and the one-period binomial model, in core Lean only. Not in the <code>verify.sh</code> gate.</p>
+<h3>6.7 <code>lean/ConvexPortfolio.lean</code> — convex portfolio admissibility on a finite space (224 lines)</h3>
+<p>Convex portfolio admissibility on a finite space, in core Lean only. Not in the <code>verify.sh</code> gate.</p>
+<h3>6.8 <code>lean/Evolve.lean</code> — state-transition iteration and invariant preservation (25 lines)</h3>
+<p>State-transition iteration and invariant preservation. Not in the <code>verify.sh</code> gate.</p>
+<h3>6.9 <code>lean/ItoCalculus.lean</code> — discrete stochastic integration and a discrete Itô formula (479 lines)</h3>
+<p>Discrete stochastic integration and a discrete Itô formula, in core Lean only. Not in the <code>verify.sh</code> gate.</p>
+<h3>6.10 <code>lean/Martingale.lean</code> — finite probability, filtrations, conditional expectation, discrete martingales (628 lines)</h3>
+<p>Finite probability, filtrations, conditional expectation, and discrete martingales, in core Lean only. Not in the <code>verify.sh</code> gate.</p>
+<h3>6.11 <code>lean/RiskMeasures.lean</code> — monetary and coherent risk measures on a finite space (405 lines)</h3>
+<p>Monetary and coherent risk measures on a finite space, in core Lean only. Not in the <code>verify.sh</code> gate.</p>
+<h3>6.12 <code>lean/mythos-isolated/MythosCryptanalysis_HoleProof.lean</code> — Mythos cryptanalysis hole proof (isolated)</h3>
+<p>Mythos cryptanalysis hole proof, kept isolated under <code>lean/mythos-isolated/</code>. Not in the <code>verify.sh</code> gate.</p>
+<h2>7. Haskell (<code>haskell/</code>)</h2>
+<p>8 files. Exact Rational throughout. No floats.</p>
+<h3>7.1 <code>haskell/Currency.hs</code> — exact money as Rational (13 lines)</h3>
+<p>Exact money as Rational. No floats.</p>
+<h3>7.2 <code>haskell/Ledger.hs</code> — double-entry (25 lines)</h3>
+<p>A transaction is balanced iff its amounts sum to zero; a ledger of balanced transactions sums to zero.</p>
+<h3>7.3 <code>haskell/Settlement.hs</code> — settlement conserves the total (15 lines)</h3>
+<p>A batch of settlement steps conserves the total.</p>
+<h3>7.4 <code>haskell/HoloLedger.hs</code> — the holographic ledger (67 lines)</h3>
+<p>Any sub-ledger of balanced transactions sums to zero; proof-debt accounting in exact Rational.</p>
+<h3>7.5 <code>haskell/Contracts.hs</code> — compositional financial contracts over exact Rational (306 lines)</h3>
+<p>Compositional financial contracts over exact Rational. SF-021 closed against this file (37 checks, see §1).</p>
+<h3>7.6 <code>haskell/CheckContracts.hs</code> — executable checks of the SF-021 contract properties (21 lines)</h3>
+<p>Executable checks of the SF-021 contract properties over exact Rational. Run with <code>runghc CheckContracts.hs</code>. 37 checks PASS.</p>
+<h3>7.7 <code>haskell/Check.hs</code> — executable checks of the tranche-1 statements over exact Rational (148 lines)</h3>
+<p>Executable checks of the tranche-1 statements over exact Rational. Run with <code>runghc haskell/Check.hs</code>. Run by <code>verify.sh</code>.</p>
+<h3>7.8 <code>haskell/SFOperators.hs</code> — computational operators for SF-024–SF-026 (148 lines)</h3>
+<p>Computational operators for SF-024–SF-026.</p>
+<h2>8. K (<code>k/</code>)</h2>
+<p>6 files. Host is ngn/k. Persistent bytes are big-endian, not host endianness.</p>
+<h3>8.1 <code>k/money.k</code> — exact rational money (Q) in KCL (36 lines)</h3>
+<p>Exact rational money (Q) in KCL (ngn/k).</p>
+<h3>8.2 <code>k/ledger.k</code> — double-entry and settlement in KCL (20 lines)</h3>
+<p>Double-entry and settlement in KCL (ngn/k).</p>
+<h3>8.3 <code>k/holographic.k</code> — the holographic ledger in KCL (44 lines)</h3>
+<p>The holographic ledger in KCL (ngn/k).</p>
+<h3>8.4 <code>k/binary.k</code> — canonical big-endian binary contract, KSB+ layer 0 (370 lines)</h3>
+<p>Canonical big-endian binary contract. Host int64 has no null distinct from -2^63; 0N is that bit pattern.</p>
+<h3>8.5 <code>k/sf-020-ngnk-checks.k</code> — executable ngn/k checks for money/ledger/holographic (66 lines)</h3>
+<p>Executable ngn/k checks for money/ledger/holographic. SF-020 closed against this file (38 checks, see §1).</p>
+<h3>8.6 <code>k/sf-020-ngnk-transcript.txt</code> — SF-020 ngn/k execution transcript (172 lines)</h3>
+<p>SF-020 ngn/k execution transcript (Ahmad's own ngn/k, <code>/workspace/bin/k</code>, 2026-11-30 16:33:35 PST): 38 named checks PASS, "SF-020: PASS", exit 0.</p>
+<h2>9. HKDSL, ParrFolio, QuantumCircuitDebt (<code>hkdsl/</code>)</h2>
+<p>19 files, 19,058 lines. Statement libraries and open debt. An <code>axiom</code>, a <code>sorry</code>, or a claim stored as data proves nothing; these files record statements as <code>def</code> Props, not proofs.</p>
+<h3>9.1 <code>hkdsl/ParrFolio.lean</code> — 470 ParrFolio statements as <code>def</code> Props (902 lines)</h3>
+<p>470 lemmas recorded as <code>def</code> Prop statements, not proved. Compiles core Lean v4.19.0 exit 0, zero <code>sorry</code>. Uses <code>axiom PF: Type</code> + <code>List PF → Prop</code> predicates (axioms introduce vocabulary only, prove nothing). Ledger: 470 PF entries, all open.</p>
+<h3>9.2 <code>hkdsl/ParrFolioAlgebra.lean</code> — 500 ParrFolioAlgebra statements as <code>def</code> Props (1,430 lines)</h3>
+<p>The 500 ParrFabricationDebt statements as <code>def</code> Props (open debt). Compiles exit 0, 0 errors, 0 warnings, 0 theorems, 0 <code>sorry</code>. The earlier trivial-model version (500 theorems proved in a trivial model) was carved out; the trivial model is gone.</p>
+<h3>9.3 <code>hkdsl/ParrFolioAlgebra.v</code> — Coq/Rocq spec (407 lines)</h3>
+<p>Coq/Rocq spec. <code>coqc</code> 8.18.0 exit 0, 11 lemmas all Qed, 0 <code>Axiom</code> commands, 0 <code>Admitted</code> commands. Caveat: all 11 lemmas depend on the file's 71 Parameters + 49 Hypotheses.</p>
+<h3>9.4 <code>hkdsl/QuantumCircuitDebt.lean</code> — 5,000 quantum-circuit obligations (5,055 lines)</h3>
+<p>5,000 open defs <code>QC_Debt_000001</code>..<code>005000</code>. <code>inductive</code> QCDebtKind (8 kinds) + QCBlocker (5) + <code>structure QCObligation</code> with <code>discharged: Bool</code> (false = open). Circuits generated recursively (gate, or seq/par of two subcircuits). Zero axiom declarations, zero <code>sorry</code>, zero theorems. Core Lean v4.19.0 exit 0, 0 errors, 0 warnings. Tranche 1 of the 800-million-line directive; the per-file Lean stack limit is ~5,000 defs.</p>
+<h3>9.5 <code>hkdsl/ParrFolioModel.lean</code> / <code>hkdsl/ParrFolioAlgebraModel.lean</code> — models (3,787 / 4,019 lines)</h3>
+<p>ParrFolio and ParrFolioAlgebra models. The trivial model was carved out of <code>ParrFolioAlgebra.lean</code>; these model files are the model side.</p>
+<h3>9.6 <code>hkdsl/QAL.lean</code> / <code>hkdsl/ParrPapers.lean</code> / <code>hkdsl/Mythos.lean</code> / <code>hkdsl/SnapKittyProofs.lean</code> / <code>hkdsl/BooleE7GKN.lean</code> — QAL, ParrPapers, Mythos, SnapKitty, Boole</h3>
+<p>QAL (630 lines), ParrPapers (282), Mythos (384), SnapKittyProofs (242), BooleE7GKN (263). Provable fragments live in <code>lean/SF025.lean</code> and <code>lean/SF026.lean</code>; the 7 QAL <code>True</code>-placeholder claims and the SnapKitty/Boole refutations are open debt (see §16).</p>
+<h3>9.7 <code>hkdsl/ReadmeProofDebt.lean</code> / <code>hkdsl/ParrFolioTypeclass.lean</code> / <code>hkdsl/ParrFolioPFInstance.lean</code> / <code>hkdsl/T7Rat.lean</code> / <code>hkdsl/Mythos14R.lean</code> / <code>hkdsl/L500_L510_Proofs.lean</code> / <code>hkdsl/RiemannHypothesisDebt.lean</code> / <code>hkdsl/snapkitty_proofs.pl</code></h3>
+<p>README proof debt (582 lines), ParrFolio typeclass (279), ParrFolio PF instance (326), T7 rational (18), Mythos14R (41), L500/L510 proofs (106), Riemann-hypothesis debt (117), SnapKitty Prolog proofs (188). The Riemann-hypothesis debt file records the RH family (50 RH-DEBT entries in the ledger).</p>
+<h2>10. Proof debt ledger (<code>audit/</code>)</h2>
+<p>33 files. The ledger is the record. Nothing closes by attestation.</p>
+<h3>10.1 <code>audit/proof-debt.jsonl</code> — the ledger (6,050 entries)</h3>
+<p>The ledger. 6,050 total / 6,027 open / 23 closed. Compact JSON, one entry per line (<code>{"id":"SF-021",...}</code>). Open by prefix: SF 7, PF 470, README 500, RH 50, QC 5,000. A Python <code>json.dumps</code> rewrite with default separators reformats the whole file — edit only the target line, re-serializing with <code>separators=(',', ':')</code> and <code>ensure_ascii=False</code>.</p>
+<h3>10.2 <code>audit/DEBT-LEDGER.md</code> — the ledger in prose</h3>
+<p>The ledger rendered as a document, with totals matching <code>proof-debt.jsonl</code>.</p>
+<h3>10.3 <code>audit/theorem-registry.jsonl</code> / <code>audit/assumptions.jsonl</code> — registry and assumptions</h3>
+<p>Theorem registry and assumptions, as JSONL. Assumptions are recorded, not hidden.</p>
+<h3>10.4 <code>audit/lean-sorry-probe-2026-12-01.md</code> — Lean sorry probe (68 lines)</h3>
+<p>Probed 119 Lean files (standalone 33, Reimann-Operator 86). Real <code>sorry</code> terms: 3, real <code>admit</code>: 0. Standalone 33/33 closed. The 3 sorries are all in Reimann-Operator (<code>lean/RiemannDiracOperator.lean:99,151</code>, <code>research/red-functor/apd-64/failure-modes/GradingSimpStall.lean:23</code>).</p>
+<h3>10.5 <code>audit/receipts/</code> — verification receipts (21 JSON files)</h3>
+<p>Receipts for SF-004, SF-006, SF-009–SF-014, SF-023–SF-026, ParrFolio lemmas, ParrFolioAlgebra, the placeholder carve-out, <code>qsum_app</code>, and the SF-025/SF-026 Mathlib/Prolog seals and refutations. Each receipt names its file, toolchain, verification command, exit code and SHA-256.</p>
+<h3>10.6 <code>audit/HKDSL-MATHLIB-REPORT.md</code> / <code>audit/lean-vs-mathlib-2026-11-30.md</code> / <code>audit/lean-line-audit-2026-11-30.md</code> / <code>audit/license-check.md</code> / <code>audit/inventory.md</code></h3>
+<p>HKDSL-vs-Mathlib report, Lean-vs-Mathlib comparison, Lean line audit, license check (AGPLv3 only), and the repository inventory.</p>
+<h3>10.7 <code>audit/MythosDebtRecovery.lean</code> / <code>audit/ProofDebtAudit.lean</code></h3>
+<p>Mythos debt recovery and the proof-debt audit, in Lean.</p>
+<h2>11. Mythos compiler (<code>mythos-compiler/</code>)</h2>
+<p>22 files. Python. Tests 18/18 PASS, exit 0. <strong>The <code>verify.sh</code> zero-python gate FAILS because these <code>.py</code> files are present</strong> (see §16). Added by explicit instruction; the gate was not disabled.</p>
+<h3>11.1 <code>mythos-compiler/pyproject.toml</code> — project metadata</h3>
+<p>Project metadata. The project wants sympy&gt;=1.13, numpy&gt;=2.0; the tests ran on host sympy 1.12 / numpy 1.26.4.</p>
+<h3>11.2 <code>mythos-compiler/src/__init__.py</code> — package init</h3>
+<p>MYTHOS: SymPy x NumPy x Lean 4 Recursive Mathematical Compiler.</p>
+<h3>11.3 <code>mythos-compiler/src/admission.py</code> — strict frontend admission barrier</h3>
+<p>Strict frontend admission barrier for verified mathematical artifacts.</p>
+<h3>11.4 <code>mythos-compiler/src/checkpoint_store.py</code> — checkpointing and resumption</h3>
+<p>Resource-aware checkpointing, canonical JSONL serialization, and resumption state.</p>
+<h3>11.5 <code>mythos-compiler/src/compiler.py</code> — 15-state recursive compiler orchestrator</h3>
+<p>MYTHOS 15-state recursive mathematical compiler orchestrator.</p>
+<h3>11.6 <code>mythos-compiler/src/dependency_graph.py</code> — dependency graph</h3>
+<p>Dependency graph construction, Tarjan cycle detection, and topological ordering.</p>
+<h3>11.7 <code>mythos-compiler/src/kernel_verifier.py</code> — Lean 4 backend verification</h3>
+<p>Lean 4 backend capability discovery and authentic kernel verification.</p>
+<h3>11.8 <code>mythos-compiler/src/lean_codegen.py</code> — Lean 4 code generator</h3>
+<p>Lean 4 structured code generator without <code>sorry</code>, <code>admit</code>, or ungrounded axioms.</p>
+<h3>11.9 <code>mythos-compiler/src/lean_parser.py</code> — Lean 4 source acquisition</h3>
+<p>Recursive Lean 4 source acquisition, SHA-256 hashing, declaration parsing, and dependency extraction.</p>
+<h3>11.10 <code>mythos-compiler/src/numerical_engine.py</code> — numerical evaluation</h3>
+<p>NumPy numerical evaluation, matrix verification, and deterministic counterexample search.</p>
+<h3>11.11 <code>mythos-compiler/src/recursive_lemmas.py</code> — recursive lemma compiler</h3>
+<p>Recursive lemma compiler with memoization, cycle detection, and decreasing measure.</p>
+<h3>11.12 <code>mythos-compiler/src/semantic_compressor.py</code> — semantic compression</h3>
+<p>Semantic compression: generalize theorem families and map every original proposition.</p>
+<h3>11.13 <code>mythos-compiler/src/symbolic_engine.py</code> — symbolic synthesis</h3>
+<p>SymPy-based symbolic synthesis, normalization, and residual verification engine.</p>
+<h3>11.14 <code>mythos-compiler/tests/</code> — 5 test suites, 18/18 PASS</h3>
+<p><code>test_admission.py</code>, <code>test_numerical_engine.py</code>, <code>test_recursive_lemmas.py</code>, <code>test_semantic_compressor.py</code>, <code>test_symbolic_engine.py</code>. 18/18 PASS, exit 0.</p>
+<h3>11.15 <code>mythos-compiler/lean/corpus/</code> + <code>mythos-compiler/lean/synthesized/</code> — Lean corpus and output</h3>
+<p><code>AlgebraIdentities.lean</code>, <code>PolynomialFamilies.lean</code>, <code>RationalChecks.lean</code>, and the synthesized <code>MythosSynthesized.lean</code>. The corpus files are as pasted (<code>false_freshman_dream</code> is intentionally false; the synthesized file is a generated snapshot).</p>
+<h2>12. Front end (<code>voxel/</code> + <code>dylan-apple-workshop/</code>)</h2>
+<p>No HTML on GitHub. The front end is a Muse link / GitHub Pages page. C and Swift go on GitHub; HTML never does, unless Pages is used. Live front end: https://ahmadaliparr.github.io/sovereign-finance/ (activation in progress, see §1).</p>
+<h3>12.1 <code>voxel/hb_octree_recall.c</code> — heartbeat voxel recall (C11)</h3>
+<p>Heartbeat voxel recall. Synthesizes voxels on a 32×32×32 grid, prints <code>RECALL</code> lines (step, amp, voxel, trit, key). Compiles with <code>gcc -O3 -std=c11</code>, runs exit 0, 6 RECALL lines.</p>
+<h3>12.2 <code>voxel/hb_sse_streamer.c</code> — SSE streamer (C11, POSIX)</h3>
+<p>Zero-dependency C11 POSIX HTTP/1.1 SSE streamer. Binds <code>127.0.0.1:8088</code>, serves <code>/events</code> as <code>text/event-stream</code>, broadcasts each JSONL beat from <code>hb_octree_recall</code>. Compiles with <code>gcc -O3 -std=c11 -pthread</code>.</p>
+<p>Run order:</p>
+<pre><code>gcc -O3 -std=c11 voxel/hb_octree_recall.c -o hb_octree_recall
+gcc -O3 -std=c11 -pthread voxel/hb_sse_streamer.c -o hb_sse_streamer
+./hb_sse_streamer 8088 ./hb_octree_recall</code></pre>
+<h3>12.3 <code>voxel/octree-diagram.jpg</code> / <code>voxel/ecg-waveform.jpg</code> — diagrams</h3>
+<p>Octree diagram (1320×711) and ECG waveform (1320×893).</p>
+<h3>12.4 <code>dylan-apple-workshop/</code> — Dylan Apple Workshop (17 files)</h3>
+<p>Swift frame protocol, parser/extractor, UOR Prism snapshot, DOM tweaking, alpha mining, and the enforcement-chain contracts. License header on the Dylan files: <code>SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001</code>.</p>
+<h4>12.4.1 <code>dylan-apple-workshop/DylanFrame.swift</code> — frame, pruned to 4 opcodes (3,410 bytes)</h4>
+<p>Frame, pruned to exactly 4 opcodes: <code>0x01</code> hello, <code>0x0A</code> updateAvatarPos, <code>0x0F</code> congestion, <code>0x11</code> retireAgent. Magic <code>DYLA</code> (0x44 0x59 0x4C 0x41), 16-byte agentID, 26-byte header, CRC-32 big-endian. <code>decode</code> rejects bad magic, short data, CRC mismatch.</p>
+<h4>12.4.2 <code>dylan-apple-workshop/DylanOpHeld.swift</code> — 5 held opcodes, out of the frame buffer (1,033 bytes)</h4>
+<p>The 5 removed opcodes, saved and HELD: <code>0x0B</code> setTitle, <code>0x0C</code> setAgentCount, <code>0x0D</code> drawWindowFrame, <code>0x0E</code> synthesizeGlass, <code>0x10</code> spawnAgent. They are not part of the frame pipeline. Re-admitting any of them requires expanding the chain's allowed set and re-running Link 1.</p>
+<h4>12.4.3 <code>dylan-apple-workshop/AgentUIState.swift</code> — @MainActor HUD state (3,607 bytes)</h4>
+<p><code>@MainActor</code> struct with <code>avatarTarget</code>, <code>canvasOpacity</code>, <code>windowTitle</code>, <code>activeAgentsCount</code>, and the agentID → node 0..2 registry (register on hello, max 3; lookup on updateAvatarPos/congestion; release on retireAgent). <code>apply(frame)</code> handles all 4 opcodes. Congestion throttles <code>canvasOpacity</code> (level 0 → 1.0, 255 → 0.4).</p>
+<h4>12.4.4 <code>dylan-apple-workshop/DylanClient.swift</code> — BEAM client (1,304 bytes)</h4>
+<p>BEAM client. Builds frames, including <code>congestion(_:)</code> (1-byte level payload, CRC-checked on decode).</p>
+<h4>12.4.5 <code>dylan-apple-workshop/AppleRecreationView.swift</code> — Apple recreation view (5,032 bytes)</h4>
+<p>Apple recreation view. MTKView, 65,536 particles, 120 fps, <code>bgra8Unorm</code>, <code>.hudWindow</code> behind-window glass, @MainActor spring state (response 0.35, damping 0.86).</p>
+<h4>12.4.6 <code>dylan-apple-workshop/DylanAlphaMining.swift</code> — financial alpha mining on the opcodes (6,300 bytes)</h4>
+<p>Alpha is excess return over a benchmark, as an exact rational (Int64 numerator/denominator, denominator != 0). No floats. Uses only the 4 gated opcodes: <code>0x01</code> hello (register a mining agent, max 3 nodes), <code>0x0A</code> updateAvatarPos (report alpha, 16-byte payload = numerator + denominator, Int64 big-endian), <code>0x0F</code> congestion (shed the lowest-alpha report), <code>0x11</code> retireAgent (retire, alpha &lt;= 0). Held <code>0x10</code> spawnAgent is NOT used. <strong>Hard rule: never reintroduce Float/Double, 0x10, or 0x0B–0x0E into this file.</strong></p>
+<h4>12.4.7 <code>dylan-apple-workshop/PatternExtractor.swift</code> / <code>CSSParser.swift</code> / <code>HTMLParser.swift</code> — parser and extractor</h4>
+<p>Pattern extractor (14,926 bytes), CSS parser (14,202 bytes), HTML parser (12,566 bytes). Two fixes, both verified by test: the CSS hex pattern is longest-first with a lookahead (<code>#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])</code>), and the DOM style-block end-tag uses an 8-character substring to match <code>&lt;/style&gt;</code>.</p>
+<h4>12.4.8 <code>dylan-apple-workshop/UORPrismSnapshot.swift</code> / <code>uor-prism-bg.css</code> — UOR Prism snapshot</h4>
+<p>UOR Prism snapshot (1,058 bytes): Codable struct of the parsed UOR Foundation / Prism SDK screenshot (org, SDK v0.4 beta, headline, subheadline, TRY AGENT SKILL, CLI <code>npx prism-code@latest init</code>, 501(c)(3) stewardship). Background CSS (1,083 bytes): <code>#050608</code>, sticky 2px rainbow spectral line, lower-right radial cyan/blue glow.</p>
+<h4>12.4.9 <code>dylan-apple-workshop/DomTweaker.js</code> / <code>mod_dom_tweak.c</code> / <code>dom-tweak.conf</code> — DOM tweaking</h4>
+<p>DOM rules engine + MutationObserver (2,490 bytes, exposes <code>window.DomTweaker</code>). Apache output-filter module (3,446 bytes, <code>DOM_TWEAK_INJECT</code>, directives <code>DomTweakEnabled</code>/<code>DomTweakScriptUrl</code>/<code>DomTweakRulesJson</code>). Apache config (323 bytes, <code>Directory /var/www/html</code>, filter on <code>text/html</code>, one h1 rule). Apache was not installed on the host; the <code>apxs</code> build was stopped by Ahmad's order and is not done.</p>
+<h4>12.4.10 <code>dylan-apple-workshop/chain-link-1-frame-contract.md</code> — Link 1, PASS</h4>
+<p>Frame Contract Table for the 4 allowed opcodes, plus the 5 REJECTs (now superseded — the 5 opcodes were stripped and the contract rewritten to PASS, zero REJECT).</p>
+<h4>12.4.11 <code>dylan-apple-workshop/chain-link-2-mainactor-spring-hud.md</code> — Link 2, PASS</h4>
+<p>@MainActor state, spring 0.35/0.86 at both sites, <code>.hudWindow</code> + behind-window blending, all 4 opcode bindings concrete.</p>
+<h4>12.4.12 <code>dylan-apple-workshop/chain-link-3-metal-mtkview-120fps.md</code> — Link 3, FAIL_GATE_3</h4>
+<p>HALT. Rules 1 and 4 pass (65,536 buffer, <code>bgra8Unorm</code>, 120 fps, zero TODO, zero external deps). Rules 2 and 3 fail: <code>AvatarRenderer.draw()</code> only presents the drawable — it never reads <code>state.avatarTarget</code>, never writes the particles buffer, never dispatches a compute or render pass, and there is no congestion frame-step/sub-step shedding in the render path. Link 4 did not run. Unblocking needs new Metal implementation (a compute kernel writing <code>avatarTarget</code> into the 65,536-particle buffer + congestion shed keeping frame time inside 8.333 ms).</p>
+<h2>13. Ports (<code>quantabeta-core-port/</code>, <code>devflow-finance-twin-csharp/</code>, <code>assertica/</code>)</h2>
+<h3>13.1 <code>quantabeta-core-port/</code> — partition + entropy, five languages (93 files)</h3>
+<p>Ports of <a href="https://github.com/SNAPKITTYWEST/quantabeta-core">SNAPKITTYWEST/quantabeta-core</a> (Rust crates, <code>haskell/</code>, <code>lean/</code>, <code>logic/</code>) to Haskell, Scala, Coq, OCaml and V. Source: <code>quantabeta-core-port/README.md</code>. Every module below is ported to every language; the Coq header names the Rust/Lean/Prolog source it ports.</p>
+<p>Build / test per language (from <code>quantabeta-core-port/README.md</code>): Haskell <code>cabal build all --enable-tests &amp;&amp; cabal test all</code> (GHC 9.6, Cabal); Scala <code>scala-cli test .</code> (Scala 3.3, JDK only, munit); Coq <code>make</code> (Coq 8.20, stdlib only, checks every proof and Example); OCaml <code>make all &amp;&amp; make test</code> (compiler + bundled <code>unix</code>); V <code>v test quantabeta</code> (V 0.5.2, vlib only). CI: <code>.github/workflows/quantabeta-core-port.yml</code>, scoped to this folder.</p>
+<h4>13.1.1 Partition — Ramanujan partition congruences (port of <code>crates/ramanujan-ops/src/partition.rs</code>)</h4>
+<ul>
+<li><code>quantabeta-core-port/coq/Partition.v</code> (36 lines) — <code>p(5k+4) = 0 (mod 5)</code>, <code>p(7k+5) = 0 (mod 7)</code>, proved as <code>verify_5_spec</code> / <code>verify_7_spec</code>.</li>
+<li><code>quantabeta-core-port/haskell/src/RamanujanOps/Partition.hs</code> (29 lines)</li>
+<li><code>quantabeta-core-port/ocaml/partition.ml</code> (28 lines)</li>
+<li><code>quantabeta-core-port/scala/src/Partition.scala</code> (25 lines)</li>
+<li><code>quantabeta-core-port/v/quantabeta/partition.v</code> (33 lines)</li>
+</ul>
+<h4>13.1.2 Hecke — Hecke operators on q-expansions (port of <code>crates/ramanujan-ops/src/hecke.rs</code>)</h4>
+<ul>
+<li><code>quantabeta-core-port/coq/Hecke.v</code> (64 lines) — Hecke operators <code>T_n</code> on q-expansions, exact Z coefficients.</li>
+<li><code>quantabeta-core-port/haskell/src/RamanujanOps/Hecke.hs</code> (73 lines)</li>
+<li><code>quantabeta-core-port/ocaml/hecke.ml</code> (43 lines)</li>
+<li><code>quantabeta-core-port/scala/src/Hecke.scala</code> (52 lines)</li>
+<li><code>quantabeta-core-port/v/quantabeta/hecke.v</code> (75 lines)</li>
+</ul>
+<h4>13.1.3 QSeries — q-series and Rogers-Ramanujan identities (port of <code>crates/ramanujan-ops/src/qseries.rs</code>)</h4>
+<ul>
+<li><code>quantabeta-core-port/coq/QSeries.v</code> (73 lines) — q-series and Rogers-Ramanujan identities, exact rational arithmetic (Q, kept reduced).</li>
+<li><code>quantabeta-core-port/haskell/src/RamanujanOps/QSeries.hs</code> (50 lines)</li>
+<li><code>quantabeta-core-port/ocaml/qseries.ml</code> (50 lines)</li>
+<li><code>quantabeta-core-port/scala/src/QSeries.scala</code> (56 lines)</li>
+<li><code>quantabeta-core-port/v/quantabeta/qseries.v</code> (72 lines)</li>
+</ul>
+<h4>13.1.4 Features — symbolic feature algebra, Layer 1 (port of <code>crates/quantabeta-core/src/features.rs</code>)</h4>
+<ul>
+<li><code>quantabeta-core-port/coq/Features.v</code> (88 lines) — Layer 1: symbolic feature algebra, exact Z / Q arithmetic.</li>
+<li><code>quantabeta-core-port/haskell/src/QuantaBeta/Core/Features.hs</code> (95 lines)</li>
+<li><code>quantabeta-core-port/ocaml/features.ml</code> (76 lines)</li>
+<li><code>quantabeta-core-port/scala/src/Features.scala</code> (78 lines)</li>
+<li><code>quantabeta-core-port/v/quantabeta/features.v</code> (114 lines)</li>
+</ul>
+<h4>13.1.5 Backtest — deterministic backtest engine, Layer 4 (port of <code>crates/quantabeta-core/src/backtest.rs</code>)</h4>
+<ul>
+<li><code>quantabeta-core-port/coq/Backtest.v</code> (81 lines) — Layer 4: deterministic backtest engine, integer ticks, Lamport logical clock.</li>
+<li><code>quantabeta-core-port/haskell/src/QuantaBeta/Core/Backtest.hs</code> (102 lines)</li>
+<li><code>quantabeta-core-port/ocaml/backtest.ml</code> (70 lines)</li>
+<li><code>quantabeta-core-port/scala/src/Backtest.scala</code> (68 lines)</li>
+<li><code>quantabeta-core-port/v/quantabeta/backtest.v</code> (113 lines)</li>
+</ul>
+<h4>13.1.6 Worm — Bifrost WORM factor registry, Layer 6 (port of <code>crates/quantabeta-core/src/worm.rs</code>)</h4>
+<ul>
+<li><code>quantabeta-core-port/coq/Worm.v</code> (102 lines) — Layer 6: Bifrost WORM factor registry, SHA-256 chain. Coq has no wall clock, so the UNIX timestamp is an argument.</li>
+<li><code>quantabeta-core-port/haskell/src/QuantaBeta/Core/Worm.hs</code> (87 lines)</li>
+<li><code>quantabeta-core-port/ocaml/worm.ml</code> (55 lines)</li>
+<li><code>quantabeta-core-port/scala/src/Worm.scala</code> (60 lines)</li>
+<li><code>quantabeta-core-port/v/quantabeta/worm.v</code> (88 lines)</li>
+</ul>
+<h4>13.1.7 TrueEntropy — Shannon entropy (port of <code>crates/true-entropy/src/lib.rs</code>)</h4>
+<ul>
+<li><code>quantabeta-core-port/coq/TrueEntropy.v</code> (78 lines) — <code>H(P) = log2(N) - (1/N) <em> sum(c_i </em> log2(c_i))</code> at <code>prec_bits</code> with MPFR-style rounding. Results are <code>option</code> only because <code>Mpfr.log2</code> carries a bounded Ziv loop.</li>
+<li><code>quantabeta-core-port/haskell/src/TrueEntropy.hs</code> (69 lines)</li>
+<li><code>quantabeta-core-port/ocaml/true_entropy.ml</code> (53 lines)</li>
+<li><code>quantabeta-core-port/scala/src/TrueEntropy.scala</code> (58 lines)</li>
+<li><code>quantabeta-core-port/v/quantabeta/true_entropy.v</code> (81 lines)</li>
+</ul>
+<h4>13.1.8 VerifiedEntropy — symbolic entropy (port of <code>haskell/src/Verified/Entropy.hs</code>)</h4>
+<ul>
+<li><code>quantabeta-core-port/coq/VerifiedEntropy.v</code> (94 lines) — symbolic entropy, rational log intervals, WORM serialization, partition numbers. <code>option</code> where the source raises an error or does not terminate.</li>
+<li><code>quantabeta-core-port/haskell/src/Verified/Entropy.hs</code> (113 lines) — kept byte-for-byte; does not compile (<code>Data.List</code> does not export <code>toList</code>).</li>
+<li><code>quantabeta-core-port/haskell/src/Verified/Entropy_checked.hs</code> (114 lines) — the build uses this; it imports <code>toList</code> from <code>Data.Foldable</code>.</li>
+<li><code>quantabeta-core-port/ocaml/verified_entropy.ml</code> (68 lines)</li>
+<li><code>quantabeta-core-port/scala/src/VerifiedEntropy.scala</code> (71 lines)</li>
+<li><code>quantabeta-core-port/v/quantabeta/verified_entropy.v</code> (107 lines)</li>
+</ul>
+<h4>13.1.9 Mpfr — MPFR-style binary floating point (port of <code>crates/true-entropy</code>, <code>rug::Float</code>)</h4>
+<ul>
+<li><code>quantabeta-core-port/coq/Mpfr.v</code> (94 lines) — values are exact rationals representable in <code>p</code> significand bits; each operation is computed exactly then rounded once. <code>log2</code> is correctly rounded (Ziv loop).</li>
+<li><code>quantabeta-core-port/haskell/src/TrueEntropy/Mpfr.hs</code> (99 lines)</li>
+<li><code>quantabeta-core-port/ocaml/mpfr.ml</code> (86 lines)</li>
+<li><code>quantabeta-core-port/scala/src/Mpfr.scala</code> (89 lines)</li>
+<li><code>quantabeta-core-port/v/quantabeta/mpfr.v</code> (158 lines)</li>
+</ul>
+<h4>13.1.10 EntropyBridge — entropy bridge (port of <code>logic/entropy.pl</code>)</h4>
+<ul>
+<li><code>quantabeta-core-port/coq/EntropyBridge.v</code> (59 lines) — <code>bifrost_call(rust_entropy, ...)</code> is served by the TrueEntropy port at 256 bits. <code>ledge_audit/2</code> and <code>get_time/1</code> have no counterpart here.</li>
+<li><code>quantabeta-core-port/haskell/src/Logic/EntropyBridge.hs</code> (60 lines)</li>
+<li><code>quantabeta-core-port/ocaml/entropy_bridge.ml</code> (48 lines)</li>
+<li><code>quantabeta-core-port/scala/src/EntropyBridge.scala</code> (45 lines)</li>
+<li><code>quantabeta-core-port/v/quantabeta/entropy_bridge.v</code> (87 lines)</li>
+</ul>
+<h4>13.1.11 FactorSynthesis — factor synthesis, Layer 3 (port of <code>logic/factor_synthesis.pl</code>)</h4>
+<ul>
+<li><code>quantabeta-core-port/coq/FactorSynthesis.v</code> (73 lines) — Layer 3: factor synthesis. The DCG <code>rust_feature//1</code> is used in the generation direction. <code>term_hash/2</code> is SWI-Prolog's internal term hash, so the factor carries the hash as an argument.</li>
+<li><code>quantabeta-core-port/haskell/src/Logic/FactorSynthesis.hs</code> (80 lines)</li>
+<li><code>quantabeta-core-port/ocaml/factor_synthesis.ml</code> (50 lines)</li>
+<li><code>quantabeta-core-port/scala/src/FactorSynthesis.scala</code> (62 lines)</li>
+<li><code>quantabeta-core-port/v/quantabeta/factor_synthesis.v</code> (85 lines)</li>
+</ul>
+<h4>13.1.12 InvariantSearch — arithmetic invariant search, Layer 2 (port of <code>haskell/src/Quantabeta/InvariantSearch.hs</code>)</h4>
+<ul>
+<li><code>quantabeta-core-port/coq/InvariantSearch.v</code> (157 lines) — Layer 2: arithmetic invariant search. Haskell <code>Int</code> -&gt; <code>Z</code>; <code>Rational</code> -&gt; <code>Q</code>; <code>Double</code> -&gt; Coq primitive float. <code>option</code> where the source raises an error.</li>
+<li><code>quantabeta-core-port/haskell/src/Quantabeta/InvariantSearch.hs</code> (106 lines)</li>
+<li><code>quantabeta-core-port/ocaml/invariant_search.ml</code> (101 lines)</li>
+<li><code>quantabeta-core-port/scala/src/InvariantSearch.scala</code> (98 lines)</li>
+<li><code>quantabeta-core-port/v/quantabeta/invariant_search.v</code> (190 lines)</li>
+</ul>
+<h4>13.1.13 Validation — formal validation, Layer 5 (port of <code>lean/Quantabeta/Validation.lean</code>)</h4>
+<ul>
+<li><code>quantabeta-core-port/coq/Validation.v</code> (128 lines) — Layer 5: formal validation. Coq stdlib only (the source imports Mathlib). The source's <code>axiom ramanujan_partition_congruence_5</code> is replaced by a proof for <code>k &lt;= 50</code> with real partition numbers; <code>axiom deligne_hecke_bound</code> is false as stated and <code>deligne_hecke_bound_false</code> proves its negation; <code>theorem trivially_robust_increasing</code> is false as stated and <code>trivially_robust_increasing_false</code> proves its negation.</li>
+<li><code>quantabeta-core-port/haskell/src/Quantabeta/Validation.hs</code> (45 lines)</li>
+<li><code>quantabeta-core-port/ocaml/validation.ml</code> (29 lines)</li>
+<li><code>quantabeta-core-port/scala/src/Validation.scala</code> (38 lines)</li>
+<li><code>quantabeta-core-port/v/quantabeta/validation.v</code> (62 lines)</li>
+</ul>
+<h4>13.1.14 Main — entry point (port of <code>crates/quantabeta-backtest/src/main.rs</code>)</h4>
+<ul>
+<li><code>quantabeta-core-port/coq/Main.v</code> (13 lines) — Coq has no executable entry point; the two lines <code>main</code> prints are kept as a value.</li>
+<li><code>quantabeta-core-port/haskell/app/Main.hs</code> (12 lines)</li>
+<li><code>quantabeta-core-port/ocaml/main.ml</code> (7 lines)</li>
+<li><code>quantabeta-core-port/scala/src/Main.scala</code> (9 lines)</li>
+<li><code>quantabeta-core-port/v/main.v</code> (9 lines)</li>
+</ul>
+<h4>13.1.15 Tests — every source test ported to every language</h4>
+<ul>
+<li><code>quantabeta-core-port/coq/Tests.v</code> (134 lines) — ports of the <code>#[cfg(test)]</code> modules, the plunit tests, and <code>phi_approx_property</code>, as Coq Examples checked by <code>coqc</code>.</li>
+<li><code>quantabeta-core-port/haskell/test/Main.hs</code> (102 lines, tasty)</li>
+<li><code>quantabeta-core-port/ocaml/test_main.ml</code> (86 lines)</li>
+<li><code>quantabeta-core-port/scala/test/QuantaBetaSuite.test.scala</code> (87 lines, munit)</li>
+<li><code>quantabeta-core-port/v/quantabeta/quantabeta_test.v</code> (135 lines)</li>
+</ul>
+<h4>13.1.16 Support — strings, hashing, big integers, rationals</h4>
+<ul>
+<li><code>quantabeta-core-port/coq/QBStr.v</code> (46 lines) — decimal rendering of Z / Q (<code>rug</code> Display) and string helpers, Coq stdlib only.</li>
+<li><code>quantabeta-core-port/coq/Sha256.v</code> (91 lines) — SHA-256 (FIPS 180-4) over the bytes of a Coq string, lowercase hex output, stdlib only.</li>
+<li><code>quantabeta-core-port/haskell/src/QuantaBeta/Core/RustFmt.hs</code> (40 lines)</li>
+<li><code>quantabeta-core-port/ocaml/bigint.ml</code> (275 lines)</li>
+<li><code>quantabeta-core-port/ocaml/rational.ml</code> (42 lines)</li>
+<li><code>quantabeta-core-port/ocaml/sha256.ml</code> (61 lines)</li>
+<li><code>quantabeta-core-port/scala/src/Rational.scala</code> (39 lines)</li>
+<li><code>quantabeta-core-port/scala/src/RustFmt.scala</code> (14 lines)</li>
+<li><code>quantabeta-core-port/v/quantabeta/rational.v</code> (114 lines)</li>
+</ul>
+<h4>13.1.17 Build and docs</h4>
+<ul>
+<li><code>quantabeta-core-port/README.md</code> (86 lines) — the port's own README (what is ported, number model, behaviour kept as written, not ported).</li>
+<li><code>quantabeta-core-port/.gitignore</code> (16 lines)</li>
+<li><code>quantabeta-core-port/coq/Makefile</code> (19 lines)</li>
+<li><code>quantabeta-core-port/ocaml/Makefile</code> (24 lines)</li>
+<li><code>quantabeta-core-port/haskell/cabal.project</code> (2 lines)</li>
+<li><code>quantabeta-core-port/haskell/quantabeta-core-port.cabal</code> (54 lines)</li>
+<li><code>quantabeta-core-port/scala/project.scala</code> (5 lines)</li>
+<li><code>quantabeta-core-port/v/v.mod</code> (7 lines)</li>
+</ul>
+<p>Behaviour kept as written (from <code>quantabeta-core-port/README.md</code>): <code>logic/entropy.pl</code> <code>partition_numbers/2</code> reads <code>nth0(I - Penta, Acc)</code> from an accumulator that is newest-first, so it does not return the partition numbers for <code>N &gt;= 3</code>; the ports compute what the clauses compute. Where the source panics, raises or does not terminate, the Haskell, Scala, OCaml and V ports raise an error; the Coq port returns <code>None</code>.</p>
+<h3>13.2 <code>devflow-finance-twin-csharp/</code> — C# twin (53 files)</h3>
+<p>C# port of the finance-twin sources from <code>SNAPKITTYWEST/devflow-finance-twin</code>. A .NET 8 class library, a console CLI/sandbox, and an xUnit test project. Source: <code>devflow-finance-twin-csharp/README.md</code>. Build and test (requires the .NET 8 SDK): <code>dotnet build -m:1</code>, <code>dotnet test -m:1</code>. CI: <code>.github/workflows/devflow-finance-twin-csharp.yml</code>.</p>
+<h4>13.2.1 Root</h4>
+<ul>
+<li><code>devflow-finance-twin-csharp/DevflowFinanceTwin.sln</code> (52 lines)</li>
+<li><code>devflow-finance-twin-csharp/README.md</code> (122 lines)</li>
+<li><code>devflow-finance-twin-csharp/global.json</code> (6 lines)</li>
+<li><code>devflow-finance-twin-csharp/.gitignore</code> (4 lines)</li>
+<li><code>devflow-finance-twin-csharp/.github/workflows/dotnet.yml</code> (18 lines)</li>
+</ul>
+<h4>13.2.2 Finance twin core</h4>
+<ul>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/FinanceTwinEngine.cs</code> (404 lines) — <code>FinanceTwinEngine</code> / <code>Money</code> / <code>RateLimiter</code>: <code>CREATE_ACCOUNT</code>, <code>POST_TRANSACTION</code>, <code>CREATE_INVOICE</code>, <code>RECORD_PAYMENT</code>, <code>CREATE_OBLIGATION</code>, <code>APPROVE_TRANSACTION</code>, <code>REJECT_TRANSACTION</code>, <code>REVERSE_TRANSACTION</code>. Money is quantized to 4 decimal places with <code>MidpointRounding.ToEven</code>.</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/AccountRegistry.cs</code> (66 lines)</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/BankSandbox.cs</code> (79 lines) — treasury/customer sample posted through the engine.</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/CryptographicAuditLayer.cs</code> (100 lines) — SHA-256 decision seals and chain verification.</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/WormStorageEngine.cs</code> (286 lines) — append-only JSONL SHA-256 prev-hash chain.</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/QuantumAbstractionLayer.cs</code> (87 lines) — SHA3-256 entropy, QAOA-style weight adjustment, random bytes, hashing.</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Sha256Compress.cs</code> (40 lines)</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/LedgerReplay.cs</code> (25 lines)</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/NandDag.cs</code> (89 lines)</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/NandVm.cs</code> (87 lines)</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Isa.cs</code> (38 lines)</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/PyJson.cs</code> (110 lines)</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/DevflowFinanceTwin.csproj</code> (9 lines)</li>
+</ul>
+<h4>13.2.3 Finance / Cobol</h4>
+<ul>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Cobol/Achrtrn.cs</code> (228 lines)</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Cobol/LedgerPost.cs</code> (51 lines)</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Cobol/Ledgwycb.cs</code> (41 lines)</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Cobol/WormBridge.cs</code> (41 lines)</li>
+</ul>
+<h4>13.2.4 Finance / Pli</h4>
+<ul>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Pli/TreasuryLedger.cs</code> (99 lines)</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Pli/TreasuryRecords.cs</code> (52 lines)</li>
+</ul>
+<h4>13.2.5 Finance / Rpgle</h4>
+<ul>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Rpgle/EodDriver.cs</code> (92 lines)</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Rpgle/JsonExtractField.cs</code> (49 lines)</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Rpgle/LedgwyRpg.cs</code> (57 lines)</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Rpgle/LedrevSrv.cs</code> (231 lines)</li>
+</ul>
+<h4>13.2.6 Finance / Scala</h4>
+<ul>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Scala/BuildSettings.cs</code> (24 lines)</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Scala/TreasuryPipeline.cs</code> (169 lines)</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Scala/TreasuryZio.cs</code> (172 lines)</li>
+</ul>
+<h4>13.2.7 Integration</h4>
+<ul>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Integration/NandAlu.cs</code> (131 lines)</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Integration/SystemPipeline.cs</code> (377 lines)</li>
+</ul>
+<h4>13.2.8 Sovereign / Ledger</h4>
+<ul>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Sovereign/Ledger/Event.cs</code> (394 lines)</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Sovereign/Ledger/Io.cs</code> (187 lines)</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Sovereign/Ledger/LedgerEngine.cs</code> (417 lines)</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Sovereign/Ledger/Serialization.cs</code> (226 lines)</li>
+</ul>
+<h4>13.2.9 Wasm</h4>
+<ul>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Wasm/RuntimeWat.cs</code> (204 lines)</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Wasm/WasmMemory.cs</code> (33 lines)</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin/Wasm/WormFrameWat.cs</code> (60 lines)</li>
+</ul>
+<h4>13.2.10 CLI</h4>
+<ul>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin.Cli/Program.cs</code> (189 lines)</li>
+<li><code>devflow-finance-twin-csharp/src/DevflowFinanceTwin.Cli/DevflowFinanceTwin.Cli.csproj</code> (14 lines)</li>
+</ul>
+<h4>13.2.11 Bench</h4>
+<ul>
+<li><code>devflow-finance-twin-csharp/bench/DevflowFinanceTwin.Bench/Program.cs</code> (251 lines)</li>
+<li><code>devflow-finance-twin-csharp/bench/DevflowFinanceTwin.Bench/DevflowFinanceTwin.Bench.csproj</code> (20 lines)</li>
+</ul>
+<h4>13.2.12 Tests (xUnit)</h4>
+<ul>
+<li><code>devflow-finance-twin-csharp/tests/DevflowFinanceTwin.Tests/EdgeTests.cs</code> (474 lines)</li>
+<li><code>devflow-finance-twin-csharp/tests/DevflowFinanceTwin.Tests/FinanceAndWasmTests.cs</code> (127 lines)</li>
+<li><code>devflow-finance-twin-csharp/tests/DevflowFinanceTwin.Tests/SovereignLedgerTests.cs</code> (332 lines)</li>
+<li><code>devflow-finance-twin-csharp/tests/DevflowFinanceTwin.Tests/StackTests.cs</code> (370 lines)</li>
+<li><code>devflow-finance-twin-csharp/tests/DevflowFinanceTwin.Tests/SystemPipelineTests.cs</code> (217 lines)</li>
+<li><code>devflow-finance-twin-csharp/tests/DevflowFinanceTwin.Tests/DevflowFinanceTwin.Tests.csproj</code> (27 lines)</li>
+</ul>
+<h4>13.2.13 Excluded</h4>
+<ul>
+<li><code>devflow-finance-twin-csharp/excluded/finance-csharp/LedgerGateway.cs</code> (175 lines)</li>
+<li><code>devflow-finance-twin-csharp/excluded/finance-csharp/RtpRailAdapter.cs</code> (94 lines)</li>
+<li><code>devflow-finance-twin-csharp/excluded/finance-csharp/README.md</code> (22 lines)</li>
+</ul>
+<h3>13.3 <code>assertica/</code> — Haskell proof backend (8 files)</h3>
+<ul>
+<li><code>assertica/assertica.cabal</code> (100 lines)</li>
+<li><code>assertica/CONTRIBUTING.md</code> (674 lines)</li>
+<li><code>assertica/SECURITY.md</code> (560 lines)</li>
+<li><code>assertica/LICENSE</code> (23 lines)</li>
+<li><code>assertica/src/Assertica/Backend/CodeGen.hs</code> (262 lines)</li>
+<li><code>assertica/src/Assertica/Backend/Emit.hs</code> (191 lines)</li>
+<li><code>assertica/src/Assertica/Backend/ProofCompiler.hs</code> (217 lines)</li>
+<li><code>assertica/src/Assertica/Backend/TermCompiler.hs</code> (214 lines)</li>
+</ul>
+<p>The <code>port/assertica</code> branch holds 12 files / 4,796 lines not in <code>main</code> (Core modules + <code>TypeCompiler.hs</code>); it is not merged and not deleted.</p>
+<h2>14. Build &amp; verification</h2>
+<h3>14.1 <code>verify.sh</code> — tranche-1 gate (60 lines)</h3>
+<pre><code>./verify.sh</code></pre>
+<p>Steps, in order: zero-python gate (fails if any <code>.py</code> file exists — currently FAILS, see §16); sorry/admit gate over <code>coq/</code>, <code>lean/</code>, <code>haskell/</code>, <code>k/</code> (greps <code>sorry|admit|Admitted|Axiom</code>, ignoring <code>OPEN</code>); Coq (12 files, <code>coqc -Q coq SovereignFinance</code>); Lean (5 files); Haskell (<code>runghc Check.hs</code>); Prolog (<code>swipl -s checks.pl -g run_checks -t halt</code>); SMT (<code>z3</code> on both files, each must return exactly <code>unsat</code>); then it prints the open/closed obligation counts from <code>audit/proof-debt.jsonl</code>. Exit 0 only if every step passes. Nothing is claimed green unless it ran.</p>
+<h3>14.2 <code>Makefile</code> — targets (44 lines)</h3>
+<p><code>make verify</code> (coq + lean + haskell + prolog + smt), <code>make coq</code>, <code>make lean</code>, <code>make haskell</code>, <code>make prolog</code>, <code>make smt</code>, <code>make clean</code> (removes <code>coq/<em>.vo</code>, <code></em>.vos</code>, <code><em>.vok</code>, <code></em>.glob</code>, aux files), <code>make sf026-ops</code> (compiles <code>c/sf026_ops.c</code> with <code>gcc -O2 -Wall -Wextra -Werror</code>, runs it, expects <code>TOTAL=48</code>, <code>MLDSA_SLHDSA_AVAILABLE=0</code>, <code>FULL_ADMISSION=0</code>, <code>DENIAL_PRESERVES_STATE=1</code>, <code>SF026_PQ_OK=1</code>).</p>
+<h3>14.3 <code>lean-toolchain</code> — Lean pin (1 line)</h3>
+<p><code>leanprover/lean4:v4.19.0</code>. Use the direct lean binary (e.g. <code>~/.elan/toolchains/leanprover--lean4---v4.19.0/bin/lean</code>), not <code>lake env lean</code> (hangs on env setup). <code>lean</code>/<code>lake</code> are not on PATH by default.</p>
+<h3>14.4 Toolchain prerequisites</h3>
+<p>Coq 8.18+, GHC (<code>runghc</code> at <code>~/.ghcup/bin/runghc</code>, GHC 9.4.7), ngn/k (for <code>k/sf-020-ngnk-checks.k</code>), z3 4.8.12, swipl 9.0.4, gcc. Swift does not compile on this host (no <code>swiftc</code> on Linux); Swift verification is source audit only.</p>
+<h2>15. Tests</h2>
+<h3>15.1 <code>prolog/checks.pl</code> — Prolog checks</h3>
+<p>Prolog checks, run by <code>verify.sh</code> (<code>swipl -s checks.pl -g run_checks -t halt</code>).</p>
+<h3>15.2 <code>prolog/snapkitty_proofs.pl</code> — SnapKitty Prolog proofs</h3>
+<p>SnapKitty Prolog proofs. The rules <code>thermal_window_ordered/2</code> and <code>five_pass/1</code> call undefined predicates and the <code>prime_seal_32</code> fact states a false pasted value; all three are recorded as KNOWN-BROKEN in <code>prolog/checks.pl</code>, not repaired.</p>
+<h3>15.3 <code>smt/Solvency.smt2</code> / <code>smt/Exposure.smt2</code> — SMT constraints</h3>
+<p>Solvency and Exposure constraints. Each must return exactly <code>unsat</code> under z3.</p>
+<h3>15.4 <code>c/sf026_ops.c</code> — SF-026 operations (C)</h3>
+<p>SF-026 operations in C. Built by <code>make sf026-ops</code> (see §14.2).</p>
+<h3>15.5 <code>pq/Makefile</code> / <code>pq/pq_twin.c</code> — post-quantum twin</h3>
+<p>Post-quantum twin (Makefile + C). <code>MLDSA_SLHDSA_AVAILABLE=0</code> in the <code>sf026-ops</code> output (see §14.2).</p>
+<h3>15.6 <code>treasury/zk/</code> — treasury zk</h3>
+<p><code>treasury/zk/circuits/unlambda_circuit.circom</code>, <code>treasury/zk/upstream-lean/BridgeCorrectness.lean</code>, <code>treasury/zk/upstream-lean/WorkflowStream.lean</code>.</p>
+<h3>15.7 <code>.github/workflows/</code> — CI</h3>
+<p><code>devflow-finance-twin-csharp.yml</code> and <code>quantabeta-core-port.yml</code>. There is no root CI workflow for the Coq/Lean/Haskell/K core; <code>verify.sh</code> is the gate, run locally.</p>
+<h2>16. Known issues</h2>
+<ul>
+<li><strong><code>verify.sh</code> zero-python gate FAILS.</strong> <code>mythos-compiler/</code> contains <code>.py</code> files. Added by explicit instruction; the gate was not disabled. The gate and the tree disagree.</li>
+<li><strong>Lean gate covers 5 of 12 <code>lean/</code> files.</strong> <code>BlackScholes.lean</code>, <code>ItoCalculus.lean</code>, <code>Martingale.lean</code>, <code>ConvexPortfolio.lean</code>, <code>RiskMeasures.lean</code>, <code>Evolve.lean</code> and <code>lean/mythos-isolated/MythosCryptanalysis_HoleProof.lean</code> are not compiled by <code>verify.sh</code>.</li>
+<li><strong>Dylan Link 3 FAIL_GATE_3.</strong> <code>AvatarRenderer.draw()</code> never reads <code>state.avatarTarget</code>, never writes the 65,536-particle buffer, never dispatches a compute or render pass, and there is no congestion frame-step shedding. Needs new Metal implementation. Link 4 did not run.</li>
+<li><strong>SF-026 Prolog defects.</strong> <code>thermal_window/2</code> shape ambiguous, <code>artifact/1</code> undefined. Needs Ahmad's spec.</li>
+<li><strong>SF-025 QAL claims.</strong> 7 <code>True</code>-placeholder claims, informal quantum-biology as stated. Needs Ahmad's spec.</li>
+<li><strong>Cents-rounding bound open.</strong> Floor to 1/100 with error &lt; 1/100 is open proof debt in <code>coq/RoundingBounds.v</code>, not proved.</li>
+<li><strong>GitHub Pages not yet live.</strong> https://ahmadaliparr.github.io/sovereign-finance/ returns 404 at time of writing. Activation is in progress.</li>
+<li><strong><code>port/assertica</code> branch holds unique work.</strong> 3 commits, 12 files / 4,796 lines not in <code>main</code>. Not merged, not deleted.</li>
+<li><strong>"Rolex" is undefined.</strong> The quantum-circuit directive references "tearing out Rolex"; no definition was given.</li>
+</ul>
+<h2>17. Limitations</h2>
+<ul>
+<li><strong>PF 470 + ParrFolioAlgebra 500 + QC 5,000 + RH 50 + README 500 are open debt by design.</strong> Not closable under current axioms/spec. Do not claim them closed.</li>
+<li><strong>SF-015–SF-019 continuous cases.</strong> Discrete/finite parts are kernel-checked; the continuous cases need Mathlib MeasureTheory/Probability, which is not in core Lean.</li>
+<li><strong>RH-DEBT 50.</strong> 18 open conjectures are unsolved (RH, Lindelöf, zero-density, Li/Lagarias/Robin/Nyman-Beurling/Franel-Landau/de Bruijn-Newman/Weil criteria). 32 need analytic number theory infrastructure absent from core Lean.</li>
+<li><strong>The 3 <code>sorry</code> terms in Reimann-Operator</strong> (<code>lean/RiemannDiracOperator.lean:99,151</code>, <code>research/red-functor/apd-64/failure-modes/GradingSimpStall.lean:23</code>) are not closable as stated. 0 in this repo.</li>
+<li><strong>Swift does not compile on this host.</strong> All Swift verification is source audit only.</li>
+<li><strong>The 800-million-line quantum-circuit directive is not produced.</strong> Tranche 1 is 5,000 items. The per-file Lean stack limit is ~5,000 defs. Do not claim 800 million.</li>
+</ul>
+<h2>18. Design philosophy</h2>
+<ul>
+<li><strong>Exact first.</strong> Money is rational. No floats in the finance core. A result counts only when the build, test or pipeline actually ran, with raw output, receipts, hashes or green CI to show for it.</li>
+<li><strong>Conservation, not approximation.</strong> Every transfer, settlement, journal and sub-ledger preserves its total. Stochastic approximation is never the foundation.</li>
+<li><strong>Proof debt is a ledger, not prose.</strong> Every obligation is a record with an id, a status and a file. Open debt is data. An obligation closes only by a kernel-checked proof with zero <code>sorry</code>/<code>Admitted</code> and no unverified axioms in <code>#print axioms</code> — never by author attestation.</li>
+<li><strong>Core only, by choice.</strong> The Lean track is core Lean, no Mathlib import. That is deliberate foundation-building, not duplication.</li>
+<li><strong>Read the code first.</strong> A README is a resume, never the source of truth. Every claim in this document traces to a file in the tree.</li>
+<li><strong>No AI contributions except what Ahmad approves.</strong> This repo is a ledger for AI debt. No AI may contribute to it except Ahmad himself and what he explicitly approves.</li>
+</ul>
+<h2>19. Documentation index</h2>
+<div class="tbl-wrap"><table><thead><tr>
+<th>Document</th>
+<th>What it is</th>
+</tr></thead><tbody>
+<tr>
+<td><code>README.md</code> (this file)</td>
+<td>Production resume. Numbered sections, every file labeled.</td>
+</tr>
+<tr>
+<td><code>audit/DEBT-LEDGER.md</code></td>
+<td>The proof-debt ledger in prose.</td>
+</tr>
+<tr>
+<td><code>audit/proof-debt.jsonl</code></td>
+<td>The ledger as data (6,050 entries).</td>
+</tr>
+<tr>
+<td><code>audit/lean-sorry-probe-2026-12-01.md</code></td>
+<td>Lean sorry probe (119 files, 3 real sorries, all in Reimann-Operator).</td>
+</tr>
+<tr>
+<td><code>audit/inventory.md</code></td>
+<td>Repository inventory.</td>
+</tr>
+<tr>
+<td><code>verify.sh</code></td>
+<td>Tranche-1 verification gate.</td>
+</tr>
+<tr>
+<td><code>Makefile</code></td>
+<td>Build targets.</td>
+</tr>
+<tr>
+<td><code>dylan-apple-workshop/chain-link-*.md</code></td>
+<td>Enforcement-chain contracts (Link 1 PASS, Link 2 PASS, Link 3 FAIL_GATE_3).</td>
+</tr>
+<tr>
+<td><code>k/sf-020-ngnk-transcript.txt</code></td>
+<td>SF-020 ngn/k execution transcript.</td>
+</tr>
+</tbody></table></div>
+<h2>20. License</h2>
+<p>GNU Affero General Public License, Version 3 (<code>LICENSE</code>).</p>
+<p>All identities remain valid under the substitution of any ordered field for ℚ. The machine-checked developments instantiate the field with rationals and, where required by Lean's classical real numbers, with the reals.</p>
+<p>File headers: AGPL-3.0-only (<code>SPDX-License-Identifier: AGPL-3.0-only</code>, <code>Copyright (C) 2026 AHMADALIPARR</code>) on every file that can take one. The Dylan files carry <code>SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001</code>.</p>
+</main>
+</body>
+</html>
