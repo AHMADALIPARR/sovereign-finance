@@ -14,8 +14,9 @@ Hashes are `sha256sum <path>` (php is not installed on this host).
 - Closed by Mathlib repairs (2026-11-30): 3 (SF-025-QAL-MATHLIB, SF-025-PARRPAPERS-MATHLIB, SF-026-SNAPKITTY-MATHLIB)
 - Added 2026-12-01: 500 README-debt obligations (README-DEBT-001–README-DEBT-500), all open, in `hkdsl/ReadmeProofDebt.lean`
 - Added 2026-12-01: 50 Riemann-hypothesis obligations (RH-DEBT-001–RH-DEBT-050), all open, in `hkdsl/RiemannHypothesisDebt.lean`
-- Open now: 1029 (SF-015–SF-021, SF-025, SF-026, plus 470 Parr-Folio lemmas PF-aaaaa–PF-aeeee, plus 500 README-debt obligations README-DEBT-001–README-DEBT-500, plus 50 RH obligations RH-DEBT-001–RH-DEBT-050)
-- Closed total: 21 of 1050
+- Added 2026-12-01: 5000 quantum-circuit proof-debt obligations (QC-DEBT-000001–QC-DEBT-005000), all open, in `hkdsl/QuantumCircuitDebt.lean` (recursive: circuits built from gates by seq/par composition; debt recurses into subcircuits)
+- Open now: 6029 (SF-015–SF-021, SF-025, SF-026, plus 470 Parr-Folio lemmas PF-aaaaa–PF-aeeee, plus 500 README-debt obligations README-DEBT-001–README-DEBT-500, plus 50 RH obligations RH-DEBT-001–RH-DEBT-050, plus 5000 quantum-circuit obligations QC-DEBT-000001–QC-DEBT-005000)
+- Closed total: 21 of 6050
 
 The SF-015–SF-021 set is unchanged at 7. SF-024 closed with the
 T7 rational identity; SF-025 and SF-026 stay open with partial
