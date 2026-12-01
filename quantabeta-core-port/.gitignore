@@ -1,0 +1,16 @@
+haskell/dist-newstyle/
+scala/.scala-build/
+scala/.bsp/
+ocaml/_build/
+ocaml/*.cm[ioxt]
+ocaml/*.cmti
+ocaml/*.o
+ocaml/test_main
+coq/*.vo
+coq/*.vok
+coq/*.vos
+coq/*.glob
+coq/.*.aux
+coq/.lia.cache
+v/quantabeta
+v/*_test
