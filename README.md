@@ -568,10 +568,107 @@ Closed obligations include SF-004 (`coq/Settlement.v` — `qsettle_batch_conserv
 
 Open items remain for `lean/BlackScholes.lean`, `lean/ItoCalculus.lean`, `lean/Martingale.lean`, `lean/ConvexPortfolio.lean`, `lean/RiskMeasures.lean`, and portions of the ParrFolio and quantum-circuit debt recorded in `hkdsl/`.
 
+## Extended algebraic properties and cross-references
+
+### Rational field additional identities
+
+The carrier $\mathbb{Q}$ supports the ordered field axioms. Absolute value and ordering are constructive on the integer representatives:
+
+$$
+|x| = \frac{|a|}{|b|},\qquad x \le y \iff ad - bc \le 0
+$$
+
+when signs are normalized. These are recorded in `coq/RoundingBounds.v` (14 theorems/lemmas, closed) and mirrored in `haskell/Currency.hs`.
+
+Cancellation of common factors preserves equality classes. The Coq development records:
+
+- addition cancellation: $(x + y) - y = x$
+- multiplication cancellation for nonzero multipliers
+- zero-transfer error bounds
+
+All closed under the global context as listed in `audit/DEBT-LEDGER.md`.
+
+### Holographic ledger composition
+
+`coq/HolographicLedger.v` (344 lines, 19 theorems/lemmas, closed) records multiple sub-ledgers:
+
+- Reimann seed 13/6/7
+- HK-DSL sub-ledger 17/17/0
+- SF-024 1/1/0
+- SF-025 42/12/30
+- SF-026 76/68/8
+
+Union of sub-ledgers recovers the aggregate while each remains balanced. The corresponding Haskell mirror is `haskell/HoloLedger.hs` (67 lines, checks PASS).
+
+### Compound interest closed form and recurrence
+
+`coq/CompoundInterest.v` (142 lines, 13 theorems/lemmas, closed) records both the recurrence
+
+$$
+A_{n+1} = A_n (1+r)
+$$
+
+and the closed form
+
+$$
+A_n = P (1+r)^n
+$$
+
+Negative tests in the debt ledger confirm that the closed form is not simple interest. Receipt: `audit/receipts/sf-010.json`.
+
+### Net present value linearity
+
+`coq/NetPresentValue.v` (114 lines, 10 theorems/lemmas, closed) records:
+
+$$
+\mathrm{npv}(C + D) = \mathrm{npv}(C) + \mathrm{npv}(D)
+$$
+
+and scaling. The negative test shows NPV is not the undiscounted sum at nonzero rate. Receipt: `audit/receipts/sf-011.json`.
+
+### Portfolio variance expansion
+
+`coq/PortfolioVariance.v` (635 lines, 38 theorems/lemmas, closed) expands the quadratic form and records that cross terms matter. The negative test in the ledger shows a diagonal-only sum fails to equal the full variance for two identical unit-weight assets. Receipt: `audit/receipts/sf-013.json`.
+
+### Kelly criterion boundaries
+
+`coq/KellyCriterion.v` (686 lines, 19 theorems/lemmas) records the interior optimum and boundary behavior. The real part depends on the four standard Coq.Reals axioms listed in the debt ledger. Receipt: `audit/receipts/sf-014.json`.
+
+### Cross-language consistency table
+
+| Identity | Coq | Lean | Haskell | K |
+|---|---|---|---|---|
+| Rational addition | `coq/RoundingBounds.v` | — | `haskell/Currency.hs` | `k/money.k` |
+| Transfer conservation | `coq/LedgerConservation.v` | `lean/Transfer.lean` | `haskell/Settlement.hs` | `k/ledger.k` |
+| Double-entry balance | `coq/DoubleEntry.v` | — | `haskell/Ledger.hs` | `k/ledger.k` |
+| Holographic composition | `coq/HolographicLedger.v` | — | `haskell/HoloLedger.hs` | `k/holographic.k` |
+| Compound closed form | `coq/CompoundInterest.v` | — | — | — |
+| NPV linearity | `coq/NetPresentValue.v` | — | — | — |
+| Bond price | `coq/BondPricing.v` | — | — | — |
+| Put-call parity | `coq/PutCallParity.v` | `lean/BlackScholes.lean` (open) | — | — |
+| Portfolio variance | `coq/PortfolioVariance.v` | `lean/ConvexPortfolio.lean` (open) | — | — |
+| Kelly optimum | `coq/KellyCriterion.v` | — | — | — |
+
+### Open proof-debt items (from `audit/DEBT-LEDGER.md`)
+
+| Obligation | File | Recorded theorem count | Status |
+|---|---|---|---|
+| Black-Scholes | `lean/BlackScholes.lean` | 5 | open |
+| Itô calculus | `lean/ItoCalculus.lean` | 26 | open |
+| Martingales | `lean/Martingale.lean` | 43 | open |
+| Convex portfolios | `lean/ConvexPortfolio.lean` | 14 | open |
+| Risk measures | `lean/RiskMeasures.lean` | 26 | open |
+| ParrFolio lemmas | `hkdsl/ParrFolio.lean` | 470 defs | open |
+| Quantum-circuit debt | `hkdsl/QuantumCircuitDebt.lean` | 5000 | open |
+
+### Receipts recorded under `audit/receipts/`
+
+Real files include `sf-004.json`, `sf-006.json`, `sf-009.json` through `sf-014.json`, `sf-023.json`, `sf-024.json`, `sf-025.json`, `sf-026.json`, `pf-lemmas.json`, `qsum_app.json`, and additional Mathlib and Prolog seals. Each records the specific theorem name, file, and negative test where present.
+
 All identities remain valid under the substitution of any ordered field for $\mathbb{Q}$. The machine-checked developments instantiate the field with rationals and, where required by Lean’s classical real numbers, with the reals.
 
 ## License
 
 GNU Affero General Public License, Version 3.
 
-Documentation extent: extended mathematical reference with real file-path audit. Mathematical illustrations are explanatory derivations.
+Documentation extent: extended mathematical reference with real file-path audit and additional algebraic expansions. Mathematical illustrations are explanatory derivations.
