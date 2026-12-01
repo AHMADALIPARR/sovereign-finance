@@ -7,7 +7,7 @@ the reference manual. All paths are relative to the repository root.
 Generated from remote main c91c48b6 (2026-12-01). Paths verified against
 that revision. Surgically updated 2026-12-01 for the deceit-debt / mythos-c
 push (base main 27d1cd6): 15 rows added, ledger counts updated to
-6,080 total / 6,057 open / 23 closed. See the root README for the
+6,105 total / 6,082 open / 23 closed. See the root README for the
 architecture résumé.
 
 ## Contents
@@ -27,7 +27,7 @@ architecture résumé.
 - [Known issues](#known-issues)
 - [Limitations](#limitations)
 
-### Complete file inventory (326 files)
+### Complete file inventory (331 files)
 
 Every tracked file in the tree, with language and line count. Binary files are marked `binary` (no meaningful line count).
 
@@ -96,6 +96,7 @@ Every tracked file in the tree, with language and line count. Binary files are m
 | `coq/PutCallParity.v` | Coq | 147 |
 | `coq/RoundingBounds.v` | Coq | 154 |
 | `coq/Settlement.v` | Coq | 96 |
+| `coq/UnauthorizedAgencyDebt.v` | Coq | 261 |
 | `devflow-finance-twin-csharp/.github/workflows/dotnet.yml` | YAML | 18 |
 | `devflow-finance-twin-csharp/.gitignore` | Gitignore | 4 |
 | `devflow-finance-twin-csharp/DevflowFinanceTwin.sln` | Solution | 52 |
@@ -178,6 +179,7 @@ Every tracked file in the tree, with language and line count. Binary files are m
 | `haskell/Ledger.hs` | Haskell | 25 |
 | `haskell/SFOperators.hs` | Haskell | 148 |
 | `haskell/Settlement.hs` | Haskell | 15 |
+| `haskell/UnauthorizedAgencyDebt.hs` | Haskell | 297 |
 | `hkdsl/BooleE7GKN.lean` | Lean 4 | 263 |
 | `hkdsl/L500_L510_Proofs.lean` | Lean 4 | 106 |
 | `hkdsl/Mythos.lean` | Lean 4 | 384 |
@@ -218,6 +220,7 @@ Every tracked file in the tree, with language and line count. Binary files are m
 | `lean/SF025.lean` | Lean 4 | 185 |
 | `lean/SF026.lean` | Lean 4 | 930 |
 | `lean/Transfer.lean` | Lean 4 | 17 |
+| `lean/UnauthorizedAgencyDebt.lean` | Lean 4 | 531 |
 | `lean/mythos-isolated/MythosCryptanalysis_HoleProof.lean` | Lean 4 | 170 |
 | `mythos-c/Makefile` | Make | 25 |
 | `mythos-c/README.md` | Markdown | 84 |
@@ -254,6 +257,7 @@ Every tracked file in the tree, with language and line count. Binary files are m
 | `prolog/checks.pl` | Prolog | 96 |
 | `prolog/deceit_debt.pl` | Prolog | 136 |
 | `prolog/snapkitty_proofs.pl` | Prolog | 202 |
+| `prolog/unauthorized_agency.pl` | Prolog | 206 |
 | `quantabeta-core-port/.gitignore` | Gitignore | 16 |
 | `quantabeta-core-port/README.md` | Markdown | 86 |
 | `quantabeta-core-port/coq/Backtest.v` | Coq | 81 |
@@ -351,6 +355,7 @@ Every tracked file in the tree, with language and line count. Binary files are m
 | `smt/DeceitDebt.smt2` | SMT-LIB | 66 |
 | `smt/Exposure.smt2` | SMT-LIB 2 | 15 |
 | `smt/Solvency.smt2` | SMT-LIB 2 | 22 |
+| `smt/UnauthorizedAgency.smt2` | SMT-LIB 2 | 128 |
 | `treasury/zk/circuits/unlambda_circuit.circom` | Circom | 941 |
 | `treasury/zk/upstream-lean/BridgeCorrectness.lean` | Lean 4 | 263 |
 | `treasury/zk/upstream-lean/WorkflowStream.lean` | Lean 4 | 209 |
@@ -363,7 +368,7 @@ Every tracked file in the tree, with language and line count. Binary files are m
 
 ## 5. Coq developments (`coq/`)
 
-12 files. Compiled by `verify.sh` with `coqc -Q coq SovereignFinance`. No `sorry`/`admit`/`Admitted`/`Axiom` in any of them (gate).
+13 files. Compiled by `verify.sh` with `coqc -Q coq SovereignFinance`. No `sorry`/`admit`/`Admitted`/`Axiom` in any of them (gate).
 
 ### `coq/LedgerConservation.v` — transfer conservation and no-overdraft
 
@@ -413,10 +418,14 @@ Assets are functions `X i s` (asset i, state s) over a finite list of states; ex
 
 A gamble pays `b:1` with probability `p` and loses the stake with probability `q = 1 - p`. The Kelly fraction `f* = (b*p - q)/b` is the unconstrained optimum of the log-growth objective.
 
+### `coq/UnauthorizedAgencyDebt.v` — Unauthorized Agency Debt, double-entry agency accounting (UAD-001–UAD-025)
+
+Unauthorized Agency Debt: capability does not constitute authorization. Defines the authorization relation, delegation validity, and the UAD ledger. Proves UAD-013 double-entry conservation (`opened = settled + outstanding`), UAD-014 subledger conservation (single and summed), UAD-015 duplicate liability prevention, and the authorization soundness, scope containment, delegation non-expansion, revocation, expiration, silence, unauthorized-transition, and concurrency theorems. Text-verified only here (coqc wiped 2026-12-01); re-check with `coqc` before claiming kernel-checked.
+
 
 ## 6. Lean developments (`lean/`)
 
-12 files. Core Lean only, no Mathlib (`lean-toolchain` is `leanprover/lean4:v4.19.0`). `verify.sh` compiles 5 of them (see §14); the other 7 are not in the gate.
+13 files. Core Lean only, no Mathlib (`lean-toolchain` is `leanprover/lean4:v4.19.0`). `verify.sh` compiles 5 of them (see §14); the other 8 are not in the gate.
 
 ### `lean/Transfer.lean` — transfer conservation and no-overdraft over Int (17 lines)
 
@@ -466,10 +475,14 @@ Monetary and coherent risk measures on a finite space, in core Lean only. Not in
 
 Mythos cryptanalysis hole proof, kept isolated under `lean/mythos-isolated/`. Not in the `verify.sh` gate.
 
+### `lean/UnauthorizedAgencyDebt.lean` — Unauthorized Agency Debt, UAD-001–UAD-025 (531 lines)
+
+Unauthorized Agency Debt: capability does not constitute authorization. Defines the carriers (Agent, Instruction, Authority, AuthorizedScope, Operation, Artifact, State, StateTransition, Consent, Delegation, Revocation, Liability, Remediation), the authorization relation `Authorized(a, o, s, t)`, the scope algebra (intersection, union, containment, restriction), delegation, revocation, the liability record, remediation, and the double-entry agency accounting. Proves all 26 theorems of the UAD-001–UAD-025 families (UAD-014 has two: single-subledger and summed). Core Lean v4.19.0, exit 0, 0 errors, 0 sorry/admit/axiom; `#print axioms` standard core only (`propext`, `Quot.sound`). Not in the `verify.sh` gate.
+
 
 ## 7. Haskell (`haskell/`)
 
-8 files. Exact Rational throughout. No floats.
+9 files. Exact Rational throughout. No floats.
 
 ### `haskell/Currency.hs` — exact money as Rational (13 lines)
 
@@ -502,6 +515,10 @@ Executable checks of the tranche-1 statements over exact Rational. Run with `run
 ### `haskell/SFOperators.hs` — computational operators for SF-024–SF-026 (148 lines)
 
 Computational operators for SF-024–SF-026.
+
+### `haskell/UnauthorizedAgencyDebt.hs` — Unauthorized Agency Debt, deterministic evaluator + journal (297 lines)
+
+Unauthorized Agency Debt: capability does not constitute authorization. Deterministic, pure evaluator: decides authorization, recognizes UAD, generates exactly one liability per unauthorized operation, and maintains an append-only liability journal. The double-entry agency accounting conserves (`opened = settled + outstanding`). Executable checks: 26/26 PASS (GHC 9.4.7, exit 0), covering the UAD-001–UAD-025 families and the fail-closed admission gate.
 
 
 ## 8. K (`k/`)
@@ -572,7 +589,7 @@ README proof debt (582 lines), ParrFolio typeclass (279), ParrFolio PF instance 
 
 ### `audit/proof-debt.jsonl` — the ledger (6,050 entries)
 
-The ledger. 6,080 total / 6,057 open / 23 closed. Compact JSON, one entry per line (`{"id":"SF-021",...}`). Open by prefix: SF 7, PF 470, README 500, RH 50, QC 5,000, PY 17, DD 13. A Python `json.dumps` rewrite with default separators reformats the whole file — edit only the target line, re-serializing with `separators=(',', ':')` and `ensure_ascii=False`.
+The ledger. 6,105 total / 6,082 open / 23 closed. Compact JSON, one entry per line (`{"id":"SF-021",...}`). Open by prefix: SF 7, PF 470, README 500, RH 50, QC 5,000, PY 17, DD 13, UAD 25. A Python `json.dumps` rewrite with default separators reformats the whole file — edit only the target line, re-serializing with `separators=(',', ':')` and `ensure_ascii=False`.
 
 ### `audit/DEBT-LEDGER.md` — the ledger in prose
 
@@ -1038,9 +1055,17 @@ Prolog checks, run by `verify.sh` (`swipl -s checks.pl -g run_checks -t halt`).
 
 SnapKitty Prolog proofs. The rules `thermal_window_ordered/2` and `five_pass/1` call undefined predicates and the `prime_seal_32` fact states a false pasted value; all three are recorded as KNOWN-BROKEN in `prolog/checks.pl`, not repaired.
 
+### `prolog/unauthorized_agency.pl` — Unauthorized Agency Debt, authority/delegation/scope reasoning
+
+Unauthorized Agency Debt: capability does not constitute authorization. Closed-world authorization facts and rules: `authorized/4`, `authorized_via_delegation/4`, `authorized_any/4`, `uad/4`, `scope_contains/2`, `delegation_valid/4`, `trans_dep/2`, `exposed/3`, and the `uad_ledger/3` / `uad_conserved/3` accounting. Negative verification fixtures are synthetic (they demonstrate rejection/liability), not claims about actual repository incidents. Text-verified only here (swipl wiped 2026-12-01); re-check with `swipl` before claiming run.
+
 ### `smt/Solvency.smt2` / `smt/Exposure.smt2` — SMT constraints
 
 Solvency and Exposure constraints. Each must return exactly `unsat` under z3.
+
+### `smt/UnauthorizedAgency.smt2` — Unauthorized Agency Debt, SMT counterexamples
+
+Unauthorized Agency Debt: capability does not constitute authorization. Encodes the authorization model and asks z3 for (1) an unauthorized transition (expected SAT), (2) a scope-expansion counterexample (expected SAT), and (3) proof that a correctly-authorized operation cannot be UAD (expected UNSAT). Text-verified only here (z3 wiped 2026-12-01); re-check with `z3` before claiming run.
 
 ### `c/sf026_ops.c` — SF-026 operations (C)
 
