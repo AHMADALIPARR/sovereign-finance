@@ -31,3 +31,71 @@ jobs:
         run: cabal test all -j1 --test-show-details=direct
       - name: Run quantabeta-backtest
         run: cabal run quantabeta-backtest -v0
+
+  scala:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: quantabeta-core-port/scala
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: VirtusLab/scala-cli-setup@v1
+      - name: Build
+        run: scala-cli compile .
+      - name: Test
+        run: scala-cli test .
+      - name: Run quantabeta-backtest
+        run: scala-cli run . --main-class quantabeta.quantabetaBacktest
+
+  ocaml:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: quantabeta-core-port/ocaml
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install OCaml (distro compiler, no opam packages)
+        run: sudo apt-get update && sudo apt-get install -y ocaml
+      - name: Build
+        run: make -j1 all
+      - name: Test
+        run: make test
+      - name: Run quantabeta-backtest
+        run: ./quantabeta-backtest
+
+  v:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: quantabeta-core-port/v
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install V 0.5.2 (vlib only)
+        run: |
+          curl -fsSL https://github.com/vlang/v/releases/download/0.5.2/v_linux.zip -o /tmp/v_linux.zip
+          unzip -q /tmp/v_linux.zip -d "$HOME"
+          "$HOME/v/v" version
+      - name: Test
+        run: '"$HOME/v/v" -stats test quantabeta'
+      - name: Build and run quantabeta-backtest
+        run: |
+          "$HOME/v/v" -o quantabeta-backtest .
+          ./quantabeta-backtest
+
+  coq:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: quantabeta-core-port/coq
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and check proofs and Examples (Coq 8.20.1, stdlib only)
+        run: |
+          chmod -R a+w .
+          docker run --rm -v "$PWD":/work -w /work coqorg/coq:8.20.1 make -j1 all
+      - name: Check for Admitted / admit / Axiom
+        run: '! grep -nE "Admitted|admit\.|^Axiom|^Parameter" *.v'
