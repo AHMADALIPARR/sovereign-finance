@@ -1,3 +1,8 @@
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
+[![Lean](https://img.shields.io/badge/Lean-4-blue)](https://leanprover.github.io/)
+[![Coq](https://img.shields.io/badge/Coq-8.18+-blue)](https://coq.inria.fr/)
+[![Haskell](https://img.shields.io/badge/Haskell-GHC-blue)](https://www.haskell.org/)
+
 # SOVEREIGN FINANCE
 
 Exact arithmetic · Constructive mathematics · Financial computation · Algebraic modeling
