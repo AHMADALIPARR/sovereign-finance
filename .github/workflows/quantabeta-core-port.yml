@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+name: quantabeta-core-port
+
+on:
+  push:
+    paths:
+      - "quantabeta-core-port/**"
+      - ".github/workflows/quantabeta-core-port.yml"
+  pull_request:
+    paths:
+      - "quantabeta-core-port/**"
+      - ".github/workflows/quantabeta-core-port.yml"
+
+jobs:
+  haskell:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: quantabeta-core-port/haskell
+    steps:
+      - uses: actions/checkout@v4
+      - uses: haskell-actions/setup@v2
+        with:
+          ghc-version: "9.6.6"
+          cabal-version: "3.12.1.0"
+      - name: Build
+        run: |
+          cabal update
+          cabal build all -j1 --enable-tests
+      - name: Test
+        run: cabal test all -j1 --test-show-details=direct
+      - name: Run quantabeta-backtest
+        run: cabal run quantabeta-backtest -v0
