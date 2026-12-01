@@ -66,3 +66,22 @@ jobs:
         run: make test
       - name: Run quantabeta-backtest
         run: ./quantabeta-backtest
+
+  v:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: quantabeta-core-port/v
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install V 0.5.2 (vlib only)
+        run: |
+          curl -fsSL https://github.com/vlang/v/releases/download/0.5.2/v_linux.zip -o /tmp/v_linux.zip
+          unzip -q /tmp/v_linux.zip -d "$HOME"
+          "$HOME/v/v" version
+      - name: Test
+        run: '"$HOME/v/v" -stats test quantabeta'
+      - name: Build and run quantabeta-backtest
+        run: |
+          "$HOME/v/v" -o quantabeta-backtest .
+          ./quantabeta-backtest

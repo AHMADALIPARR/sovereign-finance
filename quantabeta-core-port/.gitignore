@@ -12,5 +12,5 @@ coq/*.vos
 coq/*.glob
 coq/.*.aux
 coq/.lia.cache
-v/quantabeta
-v/*_test
+ocaml/quantabeta-backtest
+v/quantabeta-backtest
