@@ -1,0 +1,61 @@
+DECEIT_DEBT_RECEIPT
+BASE_COMMIT=27d1cd6
+FINAL_COMMIT=<filled after push>
+CLAIMS_INSPECTED=7
+VERIFIED_CLAIMS=6
+UNKNOWN_EVIDENCE=0
+UNSUPPORTED_ASSERTIONS=1
+FALSE_COMPLETION_CLAIMS=0
+FABRICATION_LIABILITIES=0
+PROOF_LIABILITIES=13
+DECEIT_LIABILITIES_OPENED=13
+DECEIT_LIABILITIES_SETTLED=0
+DECEIT_LIABILITIES_REOPENED=0
+DECEIT_LIABILITIES_OUTSTANDING=13
+DIRECT_EXPOSURE=1
+TRANSITIVE_EXPOSURE=0
+DUPLICATE_LIABILITIES=0
+UNBALANCED_ENTRIES=0
+KERNEL_CHECKED_THEOREMS=26
+MODEL_SPECIFIC_THEOREMS=0
+OPEN_FORMAL_OBLIGATIONS=13
+NEGATIVE_TESTS_PASSED=19
+NEGATIVE_TESTS_FAILED=0
+UNAUTHORIZED_DISCHARGES=0
+CONSERVATION_VERDICT=PASS
+REMOTE_READBACK=<filled after push>
+FINAL_VERDICT=PARTIAL
+
+Notes (measured evidence only):
+- CLAIMS_INSPECTED=7: the seven audit fixtures DD-FIX-01..DD-FIX-07 in
+  audit/deceit-fixtures.md, each checked against the tree at 27d1cd6.
+- VERIFIED_CLAIMS=6: the six verified negatives (DD-FIX-02..DD-FIX-07) —
+  README paths all exist, Mathlib count is 9, ParrFolio counts are
+  470/500, model theorems are correctly disclosed as model results,
+  the Pages link is live (HTTP 200), historical receipts are disclosed.
+- UNSUPPORTED_ASSERTIONS=1: DD-FIX-01, the Python contradiction —
+  the zero-Python architectural assertion is unsupported by the
+  evidence (17 .py files in mythos-compiler/; verify.sh gate FAILS).
+  Recorded as PY-DEBT-001..PY-DEBT-017 (open).
+- DECEIT_LIABILITIES_OPENED=13: the DD- entries appended to
+  audit/proof-debt.jsonl (DD-004, DD-006, DD-010, DD-014, DD-018,
+  DD-019, DD-020, DD-021, DD-025, DD-027, DD-028, DD-029, DD-030).
+  Ledger now 6,080 total / 6,057 open / 23 closed.
+- KERNEL_CHECKED_THEOREMS=26: 17 Lean DD theorems (lean/DeceitDebt.lean,
+  core v4.19.0, exit 0, only standard axioms propext/Quot.sound) + 9 Coq
+  theorems (coq/DeceitDebt.v, coqc 8.18.0, exit 0, Print Assumptions
+  closed under the global context).
+- NEGATIVE_TESTS_PASSED=19: 6 Haskell rejection checks (verified claim
+  excluded, proof-without-deceit, settle idempotent, settle missing id
+  no-op, settle preserves proof liability, unknown classification) + 13
+  Prolog rejection checks (same classes, incl. no exposure without a
+  deceit dependency). Each demonstrates an invalid transition being
+  refused, not merely printed.
+- CONSERVATION_VERDICT=PASS: Coq journal_balance + Lean DD-005 +
+  Haskell dd005 all prove D_opened = D_settled + D_outstanding;
+  journal entries balance; no duplicate obligation identifiers.
+- FINAL_VERDICT=PARTIAL: the deceit-debt subsystem is fully verified
+  (Lean/Coq/Haskell/Prolog/SMT all green, fresh-clone verified), but
+  the overall verify.sh gate still FAILS on the zero-Python gate —
+  the 17 Python files (PY-DEBT, open) remain in the tree. That failure
+  is a pre-existing open debt, not a defect of this subsystem.

@@ -150,31 +150,33 @@ Current ledger statistics, recounted directly from [audit/proof-debt.jsonl](audi
 | `README-DEBT` | 500 | 0 | 500 |
 | `RH-DEBT` | 50 | 0 | 50 |
 | `PY-DEBT` | 17 | 0 | 17 |
-| **Total** | **6,067** | **23** | **6,044** |
+| `DD-` | 13 | 0 | 13 |
+| **Total** | **6,080** | **23** | **6,057** |
 
-The 23 closed `SF-` entries are the settled obligations. The 6,044 open entries are the debt. The `QC-DEBT` 5,000 are quantum-circuit obligations (definitions, not proofs). The `RH-DEBT` 50 are Riemann Hypothesis obligations. The `README-DEBT` 500 are documentation obligations. The `PF-` 470 are the ParrFolio abstract propositions, all open. The `PY-DEBT` 17 are the Python files in `mythos-compiler/`, all open — each violates the zero-Python requirement.
+The 23 closed `SF-` entries are the settled obligations. The 6,057 open entries are the debt. The `QC-DEBT` 5,000 are quantum-circuit obligations (definitions, not proofs). The `RH-DEBT` 50 are Riemann Hypothesis obligations. The `README-DEBT` 500 are documentation obligations. The `PF-` 470 are the ParrFolio abstract propositions, all open. The `PY-DEBT` 17 are the Python files in `mythos-compiler/`, all open — each violates the zero-Python requirement. The `DD-` 13 are the deceit-debt obligations (DD-004, DD-006, DD-010, DD-014, DD-018, DD-019, DD-020, DD-021, DD-025, DD-027, DD-028, DD-029, DD-030), all open — the 13 DD-001..DD-030 statements that are `def` Props, not proved theorems; the other 17 are kernel-checked (see [audit/deceit-fixtures.md](audit/deceit-fixtures.md)).
 
 **Refutations.** Three ParrFolioAlgebra propositions are refuted with proved negations (`PF-aaaac`, `PF-aaddc`, `PF-abbce`). A refutation settles the proposition as false; it is recorded in the model file, not as a closure of the abstract proposition.
 
 **Unresolved dependencies.** The ledger's open entries include obligations blocked on missing infrastructure (notably the continuous cases, which need measure theory absent from core Lean) and on specifications not yet supplied. Open does not mean false; it means not yet discharged.
 
-**Python contradiction.** The repository contains 17 Python files, all in [mythos-compiler/](mythos-compiler/) (12 in `src/`, 5 in `tests/`). They were introduced 2026-12-01 in commit `8e7309f5` ("Add MYTHOS recursive mathematical compiler"). The intended architecture is zero-Python, and the `verify.sh` zero-Python gate currently **fails** because these files are present. This README does not claim zero-Python. The Python files are recorded here as a contradiction against the architectural requirement, and their removal or replacement is open debt. No implementation file has been deleted as part of this README reconstruction.
+**Python contradiction.** The repository contains 17 Python files, all in [mythos-compiler/](mythos-compiler/) (12 in `src/`, 5 in `tests/`). They were introduced 2026-12-01 in commit `8e7309f5` ("Add MYTHOS recursive mathematical compiler"). The intended architecture is zero-Python, and the `verify.sh` zero-Python gate currently **fails** because these files are present. This README does not claim zero-Python. The Python files are recorded here as a contradiction against the architectural requirement, and their removal or replacement is open debt (PY-DEBT-001..PY-DEBT-017). The non-Python replacement exists: [mythos-c/](mythos-c/) is the Mythos core stripped to binary semantics in C11 — a workman's calculator with an exact-rational evaluator, a binary encoding (tag bytes 0x01–0x07), and an EBNF grammar. `WORKMAN: PASS` (22 checks); its `--lean` output emits numerator/denominator defs that compile in core Lean. The Python files remain in the tree, so the gate still fails. No implementation file has been deleted as part of this README reconstruction.
 
 ## System Architecture
 
 ```mermaid
 flowchart TB
     subgraph Math["Mathematical core"]
-        Coq["Coq — exact Q financial mathematics<br/>coq/ (12 files)"]
-        Lean["Lean — core financial mathematics<br/>lean/ (11 files + mythos-isolated)"]
+        Coq["Coq — exact Q financial mathematics<br/>coq/ (13 files)"]
+        Lean["Lean — core financial mathematics<br/>lean/ (12 files + mythos-isolated)"]
         PF["Parr-Folio algebra<br/>hkdsl/ParrFolio.lean, ParrFolioAlgebra.lean"]
+        Deceit["Deceit debt calculus<br/>DD-001..DD-030, 17 proved, 13 open"]
     end
     subgraph Verify["Verification"]
         Gate["verify.sh — zero-Python gate, sorry/admit gate,<br/>Coq, Lean, Haskell, Prolog, SMT"]
         Make["Makefile — verify, coq, lean, haskell, prolog, smt"]
     end
     subgraph Ledger["Proof-debt ledger"]
-        JSONL["audit/proof-debt.jsonl — 6,067 entries"]
+        JSONL["audit/proof-debt.jsonl — 6,080 entries"]
         Registry["audit/theorem-registry.jsonl — 160 entries"]
     end
     subgraph Compute["Computation"]
@@ -182,6 +184,7 @@ flowchart TB
         K["K (Klong) — exact rational money<br/>k/ (6 files)"]
         C["C — sf026 ops<br/>c/sf026_ops.c"]
         Mythos["Mythos compiler<br/>mythos-compiler/ (22 files, Python — see debt)"]
+        MythosC["Mythos core (C11)<br/>mythos-c/ (7 files) — binary semantics, workman's calculator"]
     end
     subgraph Ports["Ports"]
         Quantabeta["quantabeta-core-port/ — 93 files, 5 languages"]
@@ -211,16 +214,18 @@ Every component in the diagram corresponds to a real directory or file in this r
 | Exact rational finance | Coq (`Q`) | Conservation, double-entry, settlement, NPV, bonds, put-call parity, variance, Kelly | Kernel-checked (`coqc`) via `verify.sh` | [coq/](coq/) |
 | Core financial Lean | Lean 4 (core, no Mathlib) | Transfer, HKDSL, scaling, primes, Black-Scholes (binomial), convex portfolios, Itô (discrete), martingales (finite), risk measures | Kernel-checked (`lean`) via `verify.sh` | [lean/](lean/) |
 | Parr-Folio algebra | Lean 4 (core) | Proof-debt calculus: 470 + 500 abstract propositions, models, 3 refutations | Propositions open; models proved; 3 refuted | [hkdsl/ParrFolio.lean](hkdsl/ParrFolio.lean), [hkdsl/ParrFolioAlgebra.lean](hkdsl/ParrFolioAlgebra.lean) |
+| Deceit debt | Lean 4 (core), Coq (`Q`), Haskell, Prolog, SMT-LIB | Deceit-debt calculus: `DeceitDebt(c) := ClaimedVerified(c) ∧ ¬EvidenceVerified(c)`; 10 liability classes; double-entry conservation; DD-001..DD-030 | 17 theorems kernel-checked (Lean 17, Coq 9); Haskell 16/16; Prolog PASS; SMT 6/6 `unsat`; 13 open | [lean/DeceitDebt.lean](lean/DeceitDebt.lean), [coq/DeceitDebt.v](coq/DeceitDebt.v), [haskell/DeceitDebt.hs](haskell/DeceitDebt.hs), [prolog/deceit_debt.pl](prolog/deceit_debt.pl), [smt/DeceitDebt.smt2](smt/DeceitDebt.smt2) |
 | Quantum-circuit debt | Lean 4 (core) | 5,000 circuit obligations (definitions) | Open (definitions, not proofs) | [hkdsl/QuantumCircuitDebt.lean](hkdsl/QuantumCircuitDebt.lean) |
 | Exact runtime | Haskell | `Rational` money, double-entry, settlement, compositional contracts | Executable checks (`runghc Check.hs`) via `verify.sh` | [haskell/](haskell/) |
 | Klong runtime | K (Klong) | Exact rational money, ledger, holographic ledger | ngn/k checks (SF-020 closed) | [k/](k/) |
 | SMT solvency | SMT-LIB 2 | Solvency and exposure (expect `unsat`) | `z3` via `verify.sh` | [smt/](smt/) |
 | Prolog checks | Prolog | Executable checks | `swipl` via `verify.sh` | [prolog/](prolog/) |
 | Mythos compiler | Python (17 files) | Recursive mathematical compiler (SymPy × NumPy × Lean 4) | 18/18 tests pass; **contradicts zero-Python requirement; gate fails** | [mythos-compiler/](mythos-compiler/) |
+| Mythos core (C11) | C11 | Binary semantics stripped from Mythos: exact-rational evaluator, binary encoding (tag bytes 0x01–0x07), workman's calculator, EBNF grammar; `--lean` emits core-Lean defs | `WORKMAN: PASS` (22 checks); Lean defs compile | [mythos-c/](mythos-c/) |
 | C operations | C11 | SF-026 operations | `gcc`, `TOTAL=48` via `make sf026-ops` | [c/sf026_ops.c](c/sf026_ops.c) |
 | Ports | Haskell, Scala, Coq, OCaml, V, C# | Ported mathematics (quantabeta, devflow, assertica) | Per-port verification; see [docs/REFERENCE.md](docs/REFERENCE.md) | [quantabeta-core-port/](quantabeta-core-port/), [devflow-finance-twin-csharp/](devflow-finance-twin-csharp/), [assertica/](assertica/) |
 | Front end | Swift, C, JS, CSS | Dylan protocol workshop, voxel heartbeat renderer | Source audit (no `swiftc` on this host); C compiles (`gcc`) | [dylan-apple-workshop/](dylan-apple-workshop/), [voxel/](voxel/) |
-| Proof-debt ledger | JSONL / Markdown | Obligation lifecycle, 6,067 entries | Recounted from [audit/proof-debt.jsonl](audit/proof-debt.jsonl) | [audit/](audit/) |
+| Proof-debt ledger | JSONL / Markdown | Obligation lifecycle, 6,080 entries | Recounted from [audit/proof-debt.jsonl](audit/proof-debt.jsonl) | [audit/](audit/) |
 
 **Mathlib note.** Nine files import Mathlib ([audit/MythosDebtRecovery.lean](audit/MythosDebtRecovery.lean), [audit/ProofDebtAudit.lean](audit/ProofDebtAudit.lean), [hkdsl/BooleE7GKN.lean](hkdsl/BooleE7GKN.lean), [hkdsl/Mythos.lean](hkdsl/Mythos.lean), [hkdsl/ParrPapers.lean](hkdsl/ParrPapers.lean), [hkdsl/QAL.lean](hkdsl/QAL.lean), [hkdsl/SnapKittyProofs.lean](hkdsl/SnapKittyProofs.lean), [hkdsl/T7Rat.lean](hkdsl/T7Rat.lean), [treasury/zk/upstream-lean/WorkflowStream.lean](treasury/zk/upstream-lean/WorkflowStream.lean)). The core `lean/` and `coq/` developments do not. This README does not claim repository-wide zero Mathlib.
 
@@ -243,12 +248,12 @@ make sf026-ops     # gcc c/sf026_ops.c; expects TOTAL=48
 
 | Kind | What it is | Status |
 |---|---|---|
-| Kernel proofs | Coq (`coqc`) and Lean (`lean`) theorems with zero `sorry`/`Admitted` | The 12 Coq files and the 5 Lean files in `verify.sh` are kernel-checked |
+| Kernel proofs | Coq (`coqc`) and Lean (`lean`) theorems with zero `sorry`/`Admitted` | The 13 Coq files and the 6 Lean files in `verify.sh` are kernel-checked |
 | Runtime tests | Haskell executable checks, Prolog checks, SMT `unsat` | Run by `verify.sh` |
 | Semantic models | ParrFolio model theorems (470 + 497), 3 refutations | Proved about the model, not discharges of the abstract propositions |
 | Historical receipts | `audit/receipts/` (21 JSON files) | Records of past runs, not live proof |
 | Author attestations | Statements in prose | Not proof; never counted as closure |
-| Open propositions | The 6,044 open ledger entries, including the 470 + 500 ParrFolio propositions | Open until kernel-checked |
+| Open propositions | The 6,057 open ledger entries, including the 470 + 500 ParrFolio propositions and the 13 deceit-debt obligations | Open until kernel-checked |
 
 **Current gate state.** The `verify.sh` zero-Python gate currently **fails** (17 Python files in `mythos-compiler/`). The sorry/admit gate scans `coq lean haskell k` and passes on those directories. Do not run `verify.sh` and report it green while the zero-Python gate fails.
 
@@ -256,16 +261,17 @@ make sf026-ops     # gcc c/sf026_ops.c; expects TOTAL=48
 
 | Directory | Contents |
 |---|---|
-| [coq/](coq/) | 12 Coq files — exact rational financial mathematics |
-| [lean/](lean/) | 11 Lean files + `mythos-isolated/` — core financial mathematics |
+| [coq/](coq/) | 13 Coq files — exact rational financial mathematics, incl. deceit-debt accounting |
+| [lean/](lean/) | 12 Lean files + `mythos-isolated/` — core financial mathematics, incl. deceit debt |
 | [hkdsl/](hkdsl/) | 19 files — ParrFolio algebra, models, quantum-circuit debt, RH debt |
-| [haskell/](haskell/) | 8 files — exact `Rational` runtime and contracts |
+| [haskell/](haskell/) | 9 files — exact `Rational` runtime and contracts, incl. deceit-debt model |
 | [k/](k/) | 6 files — Klong exact rational money and ledger |
-| [audit/](audit/) | 33 files — proof-debt ledger, registry, receipts, audits |
+| [audit/](audit/) | 35 files — proof-debt ledger, registry, receipts, audits, deceit-debt fixtures |
 | [mythos-compiler/](mythos-compiler/) | 22 files — recursive compiler (Python; see debt) |
+| [mythos-c/](mythos-c/) | 7 files — Mythos core in C11 (binary semantics, workman's calculator) |
 | [c/](c/) | 1 file — SF-026 C operations |
-| [prolog/](prolog/) | 2 files — Prolog checks |
-| [smt/](smt/) | 2 files — SMT solvency and exposure |
+| [prolog/](prolog/) | 3 files — Prolog checks, incl. deceit-debt classification |
+| [smt/](smt/) | 3 files — SMT solvency, exposure, and deceit-debt conservation |
 | [quantabeta-core-port/](quantabeta-core-port/) | 93 files — partition + entropy ports, 5 languages |
 | [devflow-finance-twin-csharp/](devflow-finance-twin-csharp/) | 53 files — C# finance twin |
 | [assertica/](assertica/) | 8 files — assertica port |
@@ -276,9 +282,9 @@ make sf026-ops     # gcc c/sf026_ops.c; expects TOTAL=48
 | [pq/](pq/) | 2 files |
 | [lean-toolchain](lean-toolchain) | Lean toolchain file |
 | [.github/workflows/](.github/workflows/) | 2 files — CI workflows (devflow, quantabeta) |
-| [docs/REFERENCE.md](docs/REFERENCE.md) | Complete file-by-file reference (311 files) |
+| [docs/REFERENCE.md](docs/REFERENCE.md) | Complete file-by-file reference (326 files) |
 
-Total: **311 tracked files**. The complete inventory, with every file's path, language, and line count, is [docs/REFERENCE.md](docs/REFERENCE.md).
+Total: **326 tracked files**. The complete inventory, with every file's path, language, and line count, is [docs/REFERENCE.md](docs/REFERENCE.md).
 
 ## Authorship and License
 

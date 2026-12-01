@@ -10,6 +10,7 @@
 % (A third, prime_seal_32, was fixed 2026-11-30: the fact now states the
 % true product and is checked as a PASS below.)
 :- use_module(snapkitty_proofs).
+:- use_module(deceit_debt).
 
 :- dynamic failures/1.
 failures(0).
@@ -85,6 +86,54 @@ run_checks :-
     expect_error('five_pass calls undefined artifact/1',
         snapkitty_proofs:five_pass(_),
         error(existence_error(procedure, snapkitty_proofs:artifact/1), _)),
+    % Deceit debt (deceit_debt.pl). DD-002, DD-026, DD-001, DD-003,
+    % DD-005, DD-008, DD-012, DD-013, DD-015, DD-016, DD-030.
+    check('dd002 verified claim has no deceit debt',
+          \+ deceit_debt:deceit_debt(c1)),
+    check('dd026 unknown evidence is deceit debt',
+          deceit_debt:deceit_debt(c2)),
+    check('dd026 unknown is unknown kind not known',
+          deceit_debt:deceit_debt_unknown(c2)),
+    check('dd026 unknown is not known kind',
+          \+ deceit_debt:deceit_debt_known(c2)),
+    check('dd026 unsupported is known deceit debt',
+          deceit_debt:deceit_debt_known(c3)),
+    check('dd002/026 not-claimed unknown has no deceit debt',
+          \+ deceit_debt:deceit_debt(c4)),
+    check('dd003 proof debt independent: c2 has both deceit and proof',
+          deceit_debt:deceit_debt(c2)),
+    check('dd003 proof debt independent: c2 has proof debt',
+          deceit_debt:proof_debt(c2)),
+    check('dd003 proof debt without deceit: c5 has proof debt only',
+          deceit_debt:proof_debt(c5)),
+    check('dd003 proof debt without deceit: c5 has no deceit debt',
+          \+ deceit_debt:deceit_debt(c5)),
+    check('dd015 direct dependency exposes',
+          deceit_debt:exposed(c4, 2)),
+    check('dd015 transitive dependency exposes',
+          deceit_debt:exposed(c6, 3)),
+    check('dd015 no exposure without deceit dependency',
+          \+ deceit_debt:exposed(c1, 2)),
+    check('dd016 dedup preserves membership',
+          (deceit_debt:dedup([1, 2, 1, 3, 2], D), D = [1, 2, 3])),
+    check('dd005 ledger conserves',
+          deceit_debt:conserved([
+              liability(l1, c2, e1, deceit, pending),
+              liability(l2, c2, e1, proof, pending),
+              liability(l4, c1, e3, proof, settled)])),
+    check('dd008 settle is idempotent',
+          (deceit_debt:settle([
+              liability(l1, c2, e1, deceit, pending)], l1, Once),
+           deceit_debt:settle(Once, l1, Twice), Once = Twice)),
+    check('dd012 settle missing id is a no-op',
+          (deceit_debt:settle([
+              liability(l1, c2, e1, deceit, pending)], missing, Same),
+           Same = [liability(l1, c2, e1, deceit, pending)])),
+    check('dd013 settle preserves proof liability pending',
+          (deceit_debt:settle([
+              liability(l1, c2, e1, deceit, pending),
+              liability(l2, c2, e1, proof, pending)], l1, Settled),
+           member(liability(l2, c2, e1, proof, pending), Settled))),
     % prime_seal_32 fact states the true product (fixed 2026-11-30).
     snapkitty_proofs:prime_seal_32(Fact),
     product_list(L, True),

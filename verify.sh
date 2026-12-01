@@ -22,7 +22,7 @@ if grep -rnE '\b(sorry|admit|Admitted|Axiom)\b' coq lean haskell k --include='*.
 else echo "ok: no sorry/admit"; fi
 
 step "coq"
-for f in LedgerConservation DoubleEntry HolographicLedger Settlement RoundingBounds NoArbitrage CompoundInterest NetPresentValue BondPricing PutCallParity PortfolioVariance KellyCriterion; do
+for f in LedgerConservation DoubleEntry HolographicLedger Settlement RoundingBounds NoArbitrage CompoundInterest NetPresentValue BondPricing PutCallParity PortfolioVariance KellyCriterion DeceitDebt; do
   coqc -Q coq SovereignFinance "coq/$f.v"
   echo "ok: coq/$f.v"
 done
@@ -38,15 +38,18 @@ lean lean/SF025.lean
 echo "ok: lean/SF025.lean"
 lean lean/SF026.lean
 echo "ok: lean/SF026.lean"
+lean lean/DeceitDebt.lean
+echo "ok: lean/DeceitDebt.lean"
 
 step "haskell"
 (cd haskell && runghc Check.hs)
+(cd haskell && runghc DeceitDebt.hs)
 
 step "prolog"
 (cd prolog && swipl -s checks.pl -g run_checks -t halt)
 
 step "smt"
-for f in Solvency Exposure; do
+for f in Solvency Exposure DeceitDebt; do
   out="$(z3 "smt/$f.smt2")"
   echo "smt/$f.smt2: $(echo "$out" | tr '\n' ' ')"
   if printf '%s\n' "$out" | grep -qv '^unsat$'; then echo "FAIL: expected only unsat"; fail=1; fi

@@ -1,0 +1,30 @@
+(* grammar.ebnf — the workman's calculator grammar.
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Copyright (C) 2026 AHMADALIPARR
+ *
+ * A line is one expression. Numbers are exact rationals: an integer, or
+ * an integer '/' an integer (for example 3/4). No floats, no variables,
+ * no functions. Division by zero and overflow are errors.
+ *)
+
+program   = expr ;
+expr      = term , { ( '+' | '-' ) , term } ;
+term      = factor , { ( '*' | '/' ) , factor } ;
+factor    = power ;
+power     = atom , [ '^' , power ] ;
+atom      = number | '(' , expr , ')' | '-' , atom ;
+number    = integer , [ '/' , integer ] ;
+integer   = digit , { digit } ;
+digit     = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' ;
+
+(* Notes.
+ * - '^' is right-associative: 2^3^2 = 2^(3^2) = 512.
+ * - A '/' after an integer is part of a rational literal only when an
+ *   integer follows it; otherwise it is the division operator.
+ *   So "3/4" is the literal 3/4, while "3 / 4" is 3 divided by 4.
+ *   Both evaluate to the same value.
+ * - Unary '-' binds tighter than '^' is not the rule here: "-2^2" parses
+ *   as (-2)^2 = 4, because '-' is part of atom and power is atom '^' power.
+ * - The parser emits Mythos binary form (see mythos.h): a post-order
+ *   stream of tagged nodes. The evaluator consumes only those bytes.
+ *)

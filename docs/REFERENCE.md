@@ -5,7 +5,10 @@ This document preserves the detailed inventory and per-file documentation
 from the root README. The root README is the concise résumé; this is
 the reference manual. All paths are relative to the repository root.
 Generated from remote main c91c48b6 (2026-12-01). Paths verified against
-that revision. See the root README for the architecture résumé.
+that revision. Surgically updated 2026-12-01 for the deceit-debt / mythos-c
+push (base main 27d1cd6): 15 rows added, ledger counts updated to
+6,080 total / 6,057 open / 23 closed. See the root README for the
+architecture résumé.
 
 ## Contents
 
@@ -24,7 +27,7 @@ that revision. See the root README for the architecture résumé.
 - [Known issues](#known-issues)
 - [Limitations](#limitations)
 
-### Complete file inventory (311 files)
+### Complete file inventory (326 files)
 
 Every tracked file in the tree, with language and line count. Binary files are marked `binary` (no meaningful line count).
 
@@ -34,7 +37,7 @@ Every tracked file in the tree, with language and line count. Binary files are m
 | `.github/workflows/quantabeta-core-port.yml` | YAML | 101 |
 | `LICENSE` | License text | 661 |
 | `Makefile` | Make | 44 |
-| `README.md` | Markdown | 476 |
+| `README.md` | Markdown | 295 |
 | `assertica/CONTRIBUTING.md` | Markdown | 674 |
 | `assertica/LICENSE` | License text | 23 |
 | `assertica/SECURITY.md` | Markdown | 560 |
@@ -44,16 +47,18 @@ Every tracked file in the tree, with language and line count. Binary files are m
 | `assertica/src/Assertica/Backend/ProofCompiler.hs` | Haskell | 217 |
 | `assertica/src/Assertica/Backend/TermCompiler.hs` | Haskell | 214 |
 | `audit/DEBT-LEDGER.md` | Markdown | 183 |
+| `audit/DECEIT-DEBT.md` | Markdown | 105 |
 | `audit/HKDSL-MATHLIB-REPORT.md` | Markdown | 147 |
 | `audit/MythosDebtRecovery.lean` | Lean 4 | 433 |
 | `audit/ProofDebtAudit.lean` | Lean 4 | 158 |
 | `audit/assumptions.jsonl` | JSONL | 6 |
+| `audit/deceit-fixtures.md` | Markdown | 139 |
 | `audit/inventory.md` | Markdown | 96 |
 | `audit/lean-line-audit-2026-11-30.md` | Markdown | 106 |
 | `audit/lean-sorry-probe-2026-12-01.md` | Markdown | 68 |
 | `audit/lean-vs-mathlib-2026-11-30.md` | Markdown | 98 |
 | `audit/license-check.md` | Markdown | 38 |
-| `audit/proof-debt.jsonl` | JSONL | 6050 |
+| `audit/proof-debt.jsonl` | JSONL | 6080 |
 | `audit/receipts/pf-lemmas.json` | JSON | 0 |
 | `audit/receipts/qsum_app.json` | JSON | 0 |
 | `audit/receipts/sf-004.json` | JSON | 0 |
@@ -80,6 +85,7 @@ Every tracked file in the tree, with language and line count. Binary files are m
 | `compound-growth.svg` | SVG | 12 |
 | `coq/BondPricing.v` | Coq | 173 |
 | `coq/CompoundInterest.v` | Coq | 142 |
+| `coq/DeceitDebt.v` | Coq | 252 |
 | `coq/DoubleEntry.v` | Coq | 48 |
 | `coq/HolographicLedger.v` | Coq | 344 |
 | `coq/KellyCriterion.v` | Coq | 686 |
@@ -143,6 +149,7 @@ Every tracked file in the tree, with language and line count. Binary files are m
 | `devflow-finance-twin-csharp/tests/DevflowFinanceTwin.Tests/SovereignLedgerTests.cs` | C# | 332 |
 | `devflow-finance-twin-csharp/tests/DevflowFinanceTwin.Tests/StackTests.cs` | C# | 370 |
 | `devflow-finance-twin-csharp/tests/DevflowFinanceTwin.Tests/SystemPipelineTests.cs` | C# | 217 |
+| `docs/REFERENCE.md` | Markdown | 1066 |
 | `double-entry.svg` | SVG | 36 |
 | `dylan-apple-workshop/AgentUIState.swift` | Swift | 83 |
 | `dylan-apple-workshop/AppleRecreationView.swift` | Swift | 149 |
@@ -166,6 +173,7 @@ Every tracked file in the tree, with language and line count. Binary files are m
 | `haskell/CheckContracts.hs` | Haskell | 21 |
 | `haskell/Contracts.hs` | Haskell | 306 |
 | `haskell/Currency.hs` | Haskell | 13 |
+| `haskell/DeceitDebt.hs` | Haskell | 258 |
 | `haskell/HoloLedger.hs` | Haskell | 67 |
 | `haskell/Ledger.hs` | Haskell | 25 |
 | `haskell/SFOperators.hs` | Haskell | 148 |
@@ -200,6 +208,7 @@ Every tracked file in the tree, with language and line count. Binary files are m
 | `lean-toolchain` | Toolchain pin | 1 |
 | `lean/BlackScholes.lean` | Lean 4 | 143 |
 | `lean/ConvexPortfolio.lean` | Lean 4 | 224 |
+| `lean/DeceitDebt.lean` | Lean 4 | 561 |
 | `lean/Evolve.lean` | Lean 4 | 25 |
 | `lean/HKDSL.lean` | Lean 4 | 377 |
 | `lean/ItoCalculus.lean` | Lean 4 | 479 |
@@ -210,6 +219,13 @@ Every tracked file in the tree, with language and line count. Binary files are m
 | `lean/SF026.lean` | Lean 4 | 930 |
 | `lean/Transfer.lean` | Lean 4 | 17 |
 | `lean/mythos-isolated/MythosCryptanalysis_HoleProof.lean` | Lean 4 | 170 |
+| `mythos-c/Makefile` | Make | 25 |
+| `mythos-c/README.md` | Markdown | 84 |
+| `mythos-c/grammar.ebnf` | EBNF | 30 |
+| `mythos-c/mythos.c` | C | 209 |
+| `mythos-c/mythos.h` | C | 65 |
+| `mythos-c/test_workman.sh` | Shell | 84 |
+| `mythos-c/workman.c` | C | 245 |
 | `mythos-compiler/lean/corpus/AlgebraIdentities.lean` | Lean 4 | 15 |
 | `mythos-compiler/lean/corpus/PolynomialFamilies.lean` | Lean 4 | 18 |
 | `mythos-compiler/lean/corpus/RationalChecks.lean` | Lean 4 | 9 |
@@ -236,6 +252,7 @@ Every tracked file in the tree, with language and line count. Binary files are m
 | `pq/Makefile` | Make | 11 |
 | `pq/pq_twin.c` | C11 | 74 |
 | `prolog/checks.pl` | Prolog | 96 |
+| `prolog/deceit_debt.pl` | Prolog | 136 |
 | `prolog/snapkitty_proofs.pl` | Prolog | 202 |
 | `quantabeta-core-port/.gitignore` | Gitignore | 16 |
 | `quantabeta-core-port/README.md` | Markdown | 86 |
@@ -331,6 +348,7 @@ Every tracked file in the tree, with language and line count. Binary files are m
 | `quantabeta-core-port/v/quantabeta/worm.v` | Coq | 88 |
 | `quantabeta-core-port/v/v.mod` | V module | 7 |
 | `rational-operations.svg` | SVG | 39 |
+| `smt/DeceitDebt.smt2` | SMT-LIB | 66 |
 | `smt/Exposure.smt2` | SMT-LIB 2 | 15 |
 | `smt/Solvency.smt2` | SMT-LIB 2 | 22 |
 | `treasury/zk/circuits/unlambda_circuit.circom` | Circom | 941 |
@@ -554,7 +572,7 @@ README proof debt (582 lines), ParrFolio typeclass (279), ParrFolio PF instance 
 
 ### `audit/proof-debt.jsonl` — the ledger (6,050 entries)
 
-The ledger. 6,050 total / 6,027 open / 23 closed. Compact JSON, one entry per line (`{"id":"SF-021",...}`). Open by prefix: SF 7, PF 470, README 500, RH 50, QC 5,000. A Python `json.dumps` rewrite with default separators reformats the whole file — edit only the target line, re-serializing with `separators=(',', ':')` and `ensure_ascii=False`.
+The ledger. 6,080 total / 6,057 open / 23 closed. Compact JSON, one entry per line (`{"id":"SF-021",...}`). Open by prefix: SF 7, PF 470, README 500, RH 50, QC 5,000, PY 17, DD 13. A Python `json.dumps` rewrite with default separators reformats the whole file — edit only the target line, re-serializing with `separators=(',', ':')` and `ensure_ascii=False`.
 
 ### `audit/DEBT-LEDGER.md` — the ledger in prose
 
