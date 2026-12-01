@@ -44,6 +44,12 @@ try
         return BankSandbox.Run(probe);
     }
 
+    if (command == "PIPELINE" || command == "pipeline")
+    {
+        var dir = Opt(argsList, "--dir", "pipeline-run");
+        return RunPipeline(dir);
+    }
+
     var storage = new WormStorageEngine(storagePath);
     var twin = new FinanceTwinEngine(storage);
 
@@ -130,9 +136,10 @@ catch (Exception e)
 static void PrintHelp()
 {
     Console.WriteLine("Devflow Finance Twin — Sovereign Deterministic Finance Engine");
-    Console.WriteLine("Commands: CREATE_ACCOUNT, POST_TRANSACTION, CREATE_INVOICE, VERIFY_HISTORY, STATUS, SANDBOX");
+    Console.WriteLine("Commands: CREATE_ACCOUNT, POST_TRANSACTION, CREATE_INVOICE, VERIFY_HISTORY, STATUS, SANDBOX, PIPELINE");
     Console.WriteLine("Options: --storage <path>  (default: ledger.worm)");
     Console.WriteLine("SANDBOX [--probe-rejection]");
+    Console.WriteLine("PIPELINE [--dir <empty dir>]  (twin + WORM + audit + WAT + NAND + COBOL/RPGLE/Scala/PL/I + sovereign ledger)");
 }
 
 static string Req(List<string> a, string name)
@@ -153,4 +160,30 @@ static string Head(object o)
 {
     var s = Convert.ToString(o) ?? "";
     return s.Length <= 16 ? s : s.Substring(0, 16);
+}
+
+static int RunPipeline(string dir)
+{
+    var p = new DevflowFinanceTwin.Integration.SystemPipeline(dir);
+    p.CreateAccount("TREASURY", 1000m);
+    p.CreateAccount("CUSTOMER", 0m);
+    p.CreateAccount("VENDOR", 0m);
+    p.Transfer("TX-1", "TREASURY", "CUSTOMER", 250.5m);
+    p.Transfer("TX-2", "CUSTOMER", "VENDOR", 125m);
+    p.Transfer("TX-3", "TREASURY", "VENDOR", 10.0001m);
+    p.Reverse("TX-3");
+    foreach (var kv in p.Twin.ListAccounts())
+        Console.WriteLine($"  {kv.Key,-10} {kv.Value}");
+    var r = p.Verify();
+    Console.WriteLine($"WORM records: {r.WormRecords}  seals: {r.Seals}  sovereign events: {r.SovereignEvents}");
+    Console.WriteLine($"Scala blocks: {r.ScalaBlocks}  PL/I blocks: {r.PliBlocks}  journal transactions: {r.JournalTransactions}");
+    Console.WriteLine($"Total balance: {Money.Format(r.TotalBalance)}  opened: {Money.Format(r.TotalOpened)}");
+    var sealErr = p.SealSovereign();
+    if (!r.Ok || sealErr != null)
+    {
+        Console.Error.WriteLine($"PIPELINE FAILED: {r} {sealErr?.Message}");
+        return 1;
+    }
+    Console.WriteLine("PIPELINE VERIFIED: all chains, replay, seals and conservation invariants hold.");
+    return 0;
 }
