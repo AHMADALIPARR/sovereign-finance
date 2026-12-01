@@ -246,6 +246,8 @@ gcc -O3 -std=c11 voxel/hb_octree_recall.c -o hb_octree_recall
 
 Then open the Muse workshop link. The Dylan Apple Workshop code lives in `dylan-apple-workshop/` on GitHub (16 files): the Dylan frame (`AppleRecreationView.swift`, `DylanClient.swift`, `DylanFrame.swift`, `AgentUIState.swift`, `DylanOpHeld.swift`), the parser and extractor (`PatternExtractor.swift`, `CSSParser.swift`, `HTMLParser.swift`), the UOR Prism snapshot (`UORPrismSnapshot.swift`, `uor-prism-bg.css`), DOM tweaking (`DomTweaker.js`, `mod_dom_tweak.c`, `dom-tweak.conf`), and the enforcement-chain contracts (`chain-link-1-frame-contract.md`, `chain-link-2-mainactor-spring-hud.md`, `chain-link-3-metal-mtkview-120fps.md`).
 
+`DylanFrame.swift` is pruned to 4 opcodes (0x01 hello, 0x0A updateAvatarPos, 0x0F congestion, 0x11 retireAgent). The 5 removed opcodes (0x0B setTitle, 0x0C setAgentCount, 0x0D drawWindowFrame, 0x0E synthesizeGlass, 0x10 spawnAgent) are held in `DylanOpHeld.swift`, out of the frame buffer. `AgentUIState.swift` is the @MainActor HUD state; `apply(frame)` handles all 4 opcodes. Enforcement chain: Link 1 PASS, Link 2 PASS, Link 3 FAIL_GATE_3 — `AvatarRenderer.draw()` never reads `state.avatarTarget`, never writes the 65,536-particle buffer, and never dispatches a compute or render pass, and there is no congestion frame-step shedding; Link 4 did not run.
+
 ## Complete real file-path tree
 
 All paths below are present in the repository tree (310 total). Listing is by directory.
