@@ -50,3 +50,19 @@ jobs:
         run: scala-cli test .
       - name: Run quantabeta-backtest
         run: scala-cli run . --main-class quantabeta.quantabetaBacktest
+
+  ocaml:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: quantabeta-core-port/ocaml
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install OCaml (distro compiler, no opam packages)
+        run: sudo apt-get update && sudo apt-get install -y ocaml-nox
+      - name: Build
+        run: make -j1 all
+      - name: Test
+        run: make test
+      - name: Run quantabeta-backtest
+        run: ./quantabeta-backtest
