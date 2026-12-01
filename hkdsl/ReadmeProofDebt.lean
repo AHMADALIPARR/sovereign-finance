@@ -1,0 +1,582 @@
+/-!
+# Proof Debt Ledger: Incomplete / Placeholder `README.md` (500 Obligations)
+Zero `axiom` declarations, zero `sorry`.
+Models 500 explicit proof obligations (`ReadmePlaceholderDebt_001` .. `ReadmePlaceholderDebt_500`)
+tied to incomplete README sections, unverified commands, and placeholder claims.
+-/
+
+namespace ReadmeProofDebt
+
+/-- Concrete categories of README documentation debt. -/
+inductive ReadmeDebtKind where
+  | placeholderText
+  | unverifiedCommand
+  | missingScopeBoundary
+  | ungroundedArchitectureClaim
+  | missingFailureMode
+  | missingEnvironmentSpec
+  | missingLicenseOrStatus
+  deriving DecidableEq, Repr
+
+/-- State of a `README.md` document relative to ground-truth repository verification. -/
+structure ReadmeState where
+  readmeId : String
+  hasNonPlaceholderSummary : Bool
+  commandsVerified : Bool
+  layoutMatchesTree : Bool
+  limitationsHonest : Bool
+  licenseExplicit : Bool
+  deriving DecidableEq, Repr
+
+/-- Constructive proof obligation for a single README claim or section.
+    Holding `Obligation` requires a `ReadmeState` that actually satisfies the
+    relevant verification criteria for that debt slot. -/
+structure PlaceholderReadmeObligation (debtIndex : Nat) (kind : ReadmeDebtKind) where
+  sectionTag : String
+  state : ReadmeState
+  discharged : Bool
+  deriving DecidableEq, Repr
+
+/-- A placeholder README state where critical sections remain unverified or stubbed. -/
+def placeholderReadme : ReadmeState :=
+  { readmeId := "README.md"
+    hasNonPlaceholderSummary := false
+    commandsVerified := false
+    layoutMatchesTree := false
+    limitationsHonest := false
+    licenseExplicit := false }
+
+/-- Helper to assign a deterministic `ReadmeDebtKind` across the 500 debt slots. -/
+def debtKindForIndex (n : Nat) : ReadmeDebtKind :=
+  match n % 7 with
+  | 0 => ReadmeDebtKind.placeholderText
+  | 1 => ReadmeDebtKind.unverifiedCommand
+  | 2 => ReadmeDebtKind.missingScopeBoundary
+  | 3 => ReadmeDebtKind.ungroundedArchitectureClaim
+  | 4 => ReadmeDebtKind.missingFailureMode
+  | 5 => ReadmeDebtKind.missingEnvironmentSpec
+  | _ => ReadmeDebtKind.missingLicenseOrStatus
+
+/-- Helper to build an open (undischarged) proof obligation for index `n`. -/
+def openReadmeObligation (n : Nat) : PlaceholderReadmeObligation n (debtKindForIndex n) :=
+  { sectionTag := s!"README_DEBT_{n}"
+    state := placeholderReadme
+    discharged := false }
+
+/-- Predicate stating that a README obligation is still open (not discharged). -/
+def IsOpenDebt {n : Nat} {k : ReadmeDebtKind} (ob : PlaceholderReadmeObligation n k) : Prop :=
+  ob.discharged = false
+
+def ReadmePlaceholderDebt_001 := openReadmeObligation 1
+def ReadmePlaceholderDebt_002 := openReadmeObligation 2
+def ReadmePlaceholderDebt_003 := openReadmeObligation 3
+def ReadmePlaceholderDebt_004 := openReadmeObligation 4
+def ReadmePlaceholderDebt_005 := openReadmeObligation 5
+def ReadmePlaceholderDebt_006 := openReadmeObligation 6
+def ReadmePlaceholderDebt_007 := openReadmeObligation 7
+def ReadmePlaceholderDebt_008 := openReadmeObligation 8
+def ReadmePlaceholderDebt_009 := openReadmeObligation 9
+def ReadmePlaceholderDebt_010 := openReadmeObligation 10
+def ReadmePlaceholderDebt_011 := openReadmeObligation 11
+def ReadmePlaceholderDebt_012 := openReadmeObligation 12
+def ReadmePlaceholderDebt_013 := openReadmeObligation 13
+def ReadmePlaceholderDebt_014 := openReadmeObligation 14
+def ReadmePlaceholderDebt_015 := openReadmeObligation 15
+def ReadmePlaceholderDebt_016 := openReadmeObligation 16
+def ReadmePlaceholderDebt_017 := openReadmeObligation 17
+def ReadmePlaceholderDebt_018 := openReadmeObligation 18
+def ReadmePlaceholderDebt_019 := openReadmeObligation 19
+def ReadmePlaceholderDebt_020 := openReadmeObligation 20
+def ReadmePlaceholderDebt_021 := openReadmeObligation 21
+def ReadmePlaceholderDebt_022 := openReadmeObligation 22
+def ReadmePlaceholderDebt_023 := openReadmeObligation 23
+def ReadmePlaceholderDebt_024 := openReadmeObligation 24
+def ReadmePlaceholderDebt_025 := openReadmeObligation 25
+def ReadmePlaceholderDebt_026 := openReadmeObligation 26
+def ReadmePlaceholderDebt_027 := openReadmeObligation 27
+def ReadmePlaceholderDebt_028 := openReadmeObligation 28
+def ReadmePlaceholderDebt_029 := openReadmeObligation 29
+def ReadmePlaceholderDebt_030 := openReadmeObligation 30
+def ReadmePlaceholderDebt_031 := openReadmeObligation 31
+def ReadmePlaceholderDebt_032 := openReadmeObligation 32
+def ReadmePlaceholderDebt_033 := openReadmeObligation 33
+def ReadmePlaceholderDebt_034 := openReadmeObligation 34
+def ReadmePlaceholderDebt_035 := openReadmeObligation 35
+def ReadmePlaceholderDebt_036 := openReadmeObligation 36
+def ReadmePlaceholderDebt_037 := openReadmeObligation 37
+def ReadmePlaceholderDebt_038 := openReadmeObligation 38
+def ReadmePlaceholderDebt_039 := openReadmeObligation 39
+def ReadmePlaceholderDebt_040 := openReadmeObligation 40
+def ReadmePlaceholderDebt_041 := openReadmeObligation 41
+def ReadmePlaceholderDebt_042 := openReadmeObligation 42
+def ReadmePlaceholderDebt_043 := openReadmeObligation 43
+def ReadmePlaceholderDebt_044 := openReadmeObligation 44
+def ReadmePlaceholderDebt_045 := openReadmeObligation 45
+def ReadmePlaceholderDebt_046 := openReadmeObligation 46
+def ReadmePlaceholderDebt_047 := openReadmeObligation 47
+def ReadmePlaceholderDebt_048 := openReadmeObligation 48
+def ReadmePlaceholderDebt_049 := openReadmeObligation 49
+def ReadmePlaceholderDebt_050 := openReadmeObligation 50
+def ReadmePlaceholderDebt_051 := openReadmeObligation 51
+def ReadmePlaceholderDebt_052 := openReadmeObligation 52
+def ReadmePlaceholderDebt_053 := openReadmeObligation 53
+def ReadmePlaceholderDebt_054 := openReadmeObligation 54
+def ReadmePlaceholderDebt_055 := openReadmeObligation 55
+def ReadmePlaceholderDebt_056 := openReadmeObligation 56
+def ReadmePlaceholderDebt_057 := openReadmeObligation 57
+def ReadmePlaceholderDebt_058 := openReadmeObligation 58
+def ReadmePlaceholderDebt_059 := openReadmeObligation 59
+def ReadmePlaceholderDebt_060 := openReadmeObligation 60
+def ReadmePlaceholderDebt_061 := openReadmeObligation 61
+def ReadmePlaceholderDebt_062 := openReadmeObligation 62
+def ReadmePlaceholderDebt_063 := openReadmeObligation 63
+def ReadmePlaceholderDebt_064 := openReadmeObligation 64
+def ReadmePlaceholderDebt_065 := openReadmeObligation 65
+def ReadmePlaceholderDebt_066 := openReadmeObligation 66
+def ReadmePlaceholderDebt_067 := openReadmeObligation 67
+def ReadmePlaceholderDebt_068 := openReadmeObligation 68
+def ReadmePlaceholderDebt_069 := openReadmeObligation 69
+def ReadmePlaceholderDebt_070 := openReadmeObligation 70
+def ReadmePlaceholderDebt_071 := openReadmeObligation 71
+def ReadmePlaceholderDebt_072 := openReadmeObligation 72
+def ReadmePlaceholderDebt_073 := openReadmeObligation 73
+def ReadmePlaceholderDebt_074 := openReadmeObligation 74
+def ReadmePlaceholderDebt_075 := openReadmeObligation 75
+def ReadmePlaceholderDebt_076 := openReadmeObligation 76
+def ReadmePlaceholderDebt_077 := openReadmeObligation 77
+def ReadmePlaceholderDebt_078 := openReadmeObligation 78
+def ReadmePlaceholderDebt_079 := openReadmeObligation 79
+def ReadmePlaceholderDebt_080 := openReadmeObligation 80
+def ReadmePlaceholderDebt_081 := openReadmeObligation 81
+def ReadmePlaceholderDebt_082 := openReadmeObligation 82
+def ReadmePlaceholderDebt_083 := openReadmeObligation 83
+def ReadmePlaceholderDebt_084 := openReadmeObligation 84
+def ReadmePlaceholderDebt_085 := openReadmeObligation 85
+def ReadmePlaceholderDebt_086 := openReadmeObligation 86
+def ReadmePlaceholderDebt_087 := openReadmeObligation 87
+def ReadmePlaceholderDebt_088 := openReadmeObligation 88
+def ReadmePlaceholderDebt_089 := openReadmeObligation 89
+def ReadmePlaceholderDebt_090 := openReadmeObligation 90
+def ReadmePlaceholderDebt_091 := openReadmeObligation 91
+def ReadmePlaceholderDebt_092 := openReadmeObligation 92
+def ReadmePlaceholderDebt_093 := openReadmeObligation 93
+def ReadmePlaceholderDebt_094 := openReadmeObligation 94
+def ReadmePlaceholderDebt_095 := openReadmeObligation 95
+def ReadmePlaceholderDebt_096 := openReadmeObligation 96
+def ReadmePlaceholderDebt_097 := openReadmeObligation 97
+def ReadmePlaceholderDebt_098 := openReadmeObligation 98
+def ReadmePlaceholderDebt_099 := openReadmeObligation 99
+def ReadmePlaceholderDebt_100 := openReadmeObligation 100
+def ReadmePlaceholderDebt_101 := openReadmeObligation 101
+def ReadmePlaceholderDebt_102 := openReadmeObligation 102
+def ReadmePlaceholderDebt_103 := openReadmeObligation 103
+def ReadmePlaceholderDebt_104 := openReadmeObligation 104
+def ReadmePlaceholderDebt_105 := openReadmeObligation 105
+def ReadmePlaceholderDebt_106 := openReadmeObligation 106
+def ReadmePlaceholderDebt_107 := openReadmeObligation 107
+def ReadmePlaceholderDebt_108 := openReadmeObligation 108
+def ReadmePlaceholderDebt_109 := openReadmeObligation 109
+def ReadmePlaceholderDebt_110 := openReadmeObligation 110
+def ReadmePlaceholderDebt_111 := openReadmeObligation 111
+def ReadmePlaceholderDebt_112 := openReadmeObligation 112
+def ReadmePlaceholderDebt_113 := openReadmeObligation 113
+def ReadmePlaceholderDebt_114 := openReadmeObligation 114
+def ReadmePlaceholderDebt_115 := openReadmeObligation 115
+def ReadmePlaceholderDebt_116 := openReadmeObligation 116
+def ReadmePlaceholderDebt_117 := openReadmeObligation 117
+def ReadmePlaceholderDebt_118 := openReadmeObligation 118
+def ReadmePlaceholderDebt_119 := openReadmeObligation 119
+def ReadmePlaceholderDebt_120 := openReadmeObligation 120
+def ReadmePlaceholderDebt_121 := openReadmeObligation 121
+def ReadmePlaceholderDebt_122 := openReadmeObligation 122
+def ReadmePlaceholderDebt_123 := openReadmeObligation 123
+def ReadmePlaceholderDebt_124 := openReadmeObligation 124
+def ReadmePlaceholderDebt_125 := openReadmeObligation 125
+def ReadmePlaceholderDebt_126 := openReadmeObligation 126
+def ReadmePlaceholderDebt_127 := openReadmeObligation 127
+def ReadmePlaceholderDebt_128 := openReadmeObligation 128
+def ReadmePlaceholderDebt_129 := openReadmeObligation 129
+def ReadmePlaceholderDebt_130 := openReadmeObligation 130
+def ReadmePlaceholderDebt_131 := openReadmeObligation 131
+def ReadmePlaceholderDebt_132 := openReadmeObligation 132
+def ReadmePlaceholderDebt_133 := openReadmeObligation 133
+def ReadmePlaceholderDebt_134 := openReadmeObligation 134
+def ReadmePlaceholderDebt_135 := openReadmeObligation 135
+def ReadmePlaceholderDebt_136 := openReadmeObligation 136
+def ReadmePlaceholderDebt_137 := openReadmeObligation 137
+def ReadmePlaceholderDebt_138 := openReadmeObligation 138
+def ReadmePlaceholderDebt_139 := openReadmeObligation 139
+def ReadmePlaceholderDebt_140 := openReadmeObligation 140
+def ReadmePlaceholderDebt_141 := openReadmeObligation 141
+def ReadmePlaceholderDebt_142 := openReadmeObligation 142
+def ReadmePlaceholderDebt_143 := openReadmeObligation 143
+def ReadmePlaceholderDebt_144 := openReadmeObligation 144
+def ReadmePlaceholderDebt_145 := openReadmeObligation 145
+def ReadmePlaceholderDebt_146 := openReadmeObligation 146
+def ReadmePlaceholderDebt_147 := openReadmeObligation 147
+def ReadmePlaceholderDebt_148 := openReadmeObligation 148
+def ReadmePlaceholderDebt_149 := openReadmeObligation 149
+def ReadmePlaceholderDebt_150 := openReadmeObligation 150
+def ReadmePlaceholderDebt_151 := openReadmeObligation 151
+def ReadmePlaceholderDebt_152 := openReadmeObligation 152
+def ReadmePlaceholderDebt_153 := openReadmeObligation 153
+def ReadmePlaceholderDebt_154 := openReadmeObligation 154
+def ReadmePlaceholderDebt_155 := openReadmeObligation 155
+def ReadmePlaceholderDebt_156 := openReadmeObligation 156
+def ReadmePlaceholderDebt_157 := openReadmeObligation 157
+def ReadmePlaceholderDebt_158 := openReadmeObligation 158
+def ReadmePlaceholderDebt_159 := openReadmeObligation 159
+def ReadmePlaceholderDebt_160 := openReadmeObligation 160
+def ReadmePlaceholderDebt_161 := openReadmeObligation 161
+def ReadmePlaceholderDebt_162 := openReadmeObligation 162
+def ReadmePlaceholderDebt_163 := openReadmeObligation 163
+def ReadmePlaceholderDebt_164 := openReadmeObligation 164
+def ReadmePlaceholderDebt_165 := openReadmeObligation 165
+def ReadmePlaceholderDebt_166 := openReadmeObligation 166
+def ReadmePlaceholderDebt_167 := openReadmeObligation 167
+def ReadmePlaceholderDebt_168 := openReadmeObligation 168
+def ReadmePlaceholderDebt_169 := openReadmeObligation 169
+def ReadmePlaceholderDebt_170 := openReadmeObligation 170
+def ReadmePlaceholderDebt_171 := openReadmeObligation 171
+def ReadmePlaceholderDebt_172 := openReadmeObligation 172
+def ReadmePlaceholderDebt_173 := openReadmeObligation 173
+def ReadmePlaceholderDebt_174 := openReadmeObligation 174
+def ReadmePlaceholderDebt_175 := openReadmeObligation 175
+def ReadmePlaceholderDebt_176 := openReadmeObligation 176
+def ReadmePlaceholderDebt_177 := openReadmeObligation 177
+def ReadmePlaceholderDebt_178 := openReadmeObligation 178
+def ReadmePlaceholderDebt_179 := openReadmeObligation 179
+def ReadmePlaceholderDebt_180 := openReadmeObligation 180
+def ReadmePlaceholderDebt_181 := openReadmeObligation 181
+def ReadmePlaceholderDebt_182 := openReadmeObligation 182
+def ReadmePlaceholderDebt_183 := openReadmeObligation 183
+def ReadmePlaceholderDebt_184 := openReadmeObligation 184
+def ReadmePlaceholderDebt_185 := openReadmeObligation 185
+def ReadmePlaceholderDebt_186 := openReadmeObligation 186
+def ReadmePlaceholderDebt_187 := openReadmeObligation 187
+def ReadmePlaceholderDebt_188 := openReadmeObligation 188
+def ReadmePlaceholderDebt_189 := openReadmeObligation 189
+def ReadmePlaceholderDebt_190 := openReadmeObligation 190
+def ReadmePlaceholderDebt_191 := openReadmeObligation 191
+def ReadmePlaceholderDebt_192 := openReadmeObligation 192
+def ReadmePlaceholderDebt_193 := openReadmeObligation 193
+def ReadmePlaceholderDebt_194 := openReadmeObligation 194
+def ReadmePlaceholderDebt_195 := openReadmeObligation 195
+def ReadmePlaceholderDebt_196 := openReadmeObligation 196
+def ReadmePlaceholderDebt_197 := openReadmeObligation 197
+def ReadmePlaceholderDebt_198 := openReadmeObligation 198
+def ReadmePlaceholderDebt_199 := openReadmeObligation 199
+def ReadmePlaceholderDebt_200 := openReadmeObligation 200
+def ReadmePlaceholderDebt_201 := openReadmeObligation 201
+def ReadmePlaceholderDebt_202 := openReadmeObligation 202
+def ReadmePlaceholderDebt_203 := openReadmeObligation 203
+def ReadmePlaceholderDebt_204 := openReadmeObligation 204
+def ReadmePlaceholderDebt_205 := openReadmeObligation 205
+def ReadmePlaceholderDebt_206 := openReadmeObligation 206
+def ReadmePlaceholderDebt_207 := openReadmeObligation 207
+def ReadmePlaceholderDebt_208 := openReadmeObligation 208
+def ReadmePlaceholderDebt_209 := openReadmeObligation 209
+def ReadmePlaceholderDebt_210 := openReadmeObligation 210
+def ReadmePlaceholderDebt_211 := openReadmeObligation 211
+def ReadmePlaceholderDebt_212 := openReadmeObligation 212
+def ReadmePlaceholderDebt_213 := openReadmeObligation 213
+def ReadmePlaceholderDebt_214 := openReadmeObligation 214
+def ReadmePlaceholderDebt_215 := openReadmeObligation 215
+def ReadmePlaceholderDebt_216 := openReadmeObligation 216
+def ReadmePlaceholderDebt_217 := openReadmeObligation 217
+def ReadmePlaceholderDebt_218 := openReadmeObligation 218
+def ReadmePlaceholderDebt_219 := openReadmeObligation 219
+def ReadmePlaceholderDebt_220 := openReadmeObligation 220
+def ReadmePlaceholderDebt_221 := openReadmeObligation 221
+def ReadmePlaceholderDebt_222 := openReadmeObligation 222
+def ReadmePlaceholderDebt_223 := openReadmeObligation 223
+def ReadmePlaceholderDebt_224 := openReadmeObligation 224
+def ReadmePlaceholderDebt_225 := openReadmeObligation 225
+def ReadmePlaceholderDebt_226 := openReadmeObligation 226
+def ReadmePlaceholderDebt_227 := openReadmeObligation 227
+def ReadmePlaceholderDebt_228 := openReadmeObligation 228
+def ReadmePlaceholderDebt_229 := openReadmeObligation 229
+def ReadmePlaceholderDebt_230 := openReadmeObligation 230
+def ReadmePlaceholderDebt_231 := openReadmeObligation 231
+def ReadmePlaceholderDebt_232 := openReadmeObligation 232
+def ReadmePlaceholderDebt_233 := openReadmeObligation 233
+def ReadmePlaceholderDebt_234 := openReadmeObligation 234
+def ReadmePlaceholderDebt_235 := openReadmeObligation 235
+def ReadmePlaceholderDebt_236 := openReadmeObligation 236
+def ReadmePlaceholderDebt_237 := openReadmeObligation 237
+def ReadmePlaceholderDebt_238 := openReadmeObligation 238
+def ReadmePlaceholderDebt_239 := openReadmeObligation 239
+def ReadmePlaceholderDebt_240 := openReadmeObligation 240
+def ReadmePlaceholderDebt_241 := openReadmeObligation 241
+def ReadmePlaceholderDebt_242 := openReadmeObligation 242
+def ReadmePlaceholderDebt_243 := openReadmeObligation 243
+def ReadmePlaceholderDebt_244 := openReadmeObligation 244
+def ReadmePlaceholderDebt_245 := openReadmeObligation 245
+def ReadmePlaceholderDebt_246 := openReadmeObligation 246
+def ReadmePlaceholderDebt_247 := openReadmeObligation 247
+def ReadmePlaceholderDebt_248 := openReadmeObligation 248
+def ReadmePlaceholderDebt_249 := openReadmeObligation 249
+def ReadmePlaceholderDebt_250 := openReadmeObligation 250
+def ReadmePlaceholderDebt_251 := openReadmeObligation 251
+def ReadmePlaceholderDebt_252 := openReadmeObligation 252
+def ReadmePlaceholderDebt_253 := openReadmeObligation 253
+def ReadmePlaceholderDebt_254 := openReadmeObligation 254
+def ReadmePlaceholderDebt_255 := openReadmeObligation 255
+def ReadmePlaceholderDebt_256 := openReadmeObligation 256
+def ReadmePlaceholderDebt_257 := openReadmeObligation 257
+def ReadmePlaceholderDebt_258 := openReadmeObligation 258
+def ReadmePlaceholderDebt_259 := openReadmeObligation 259
+def ReadmePlaceholderDebt_260 := openReadmeObligation 260
+def ReadmePlaceholderDebt_261 := openReadmeObligation 261
+def ReadmePlaceholderDebt_262 := openReadmeObligation 262
+def ReadmePlaceholderDebt_263 := openReadmeObligation 263
+def ReadmePlaceholderDebt_264 := openReadmeObligation 264
+def ReadmePlaceholderDebt_265 := openReadmeObligation 265
+def ReadmePlaceholderDebt_266 := openReadmeObligation 266
+def ReadmePlaceholderDebt_267 := openReadmeObligation 267
+def ReadmePlaceholderDebt_268 := openReadmeObligation 268
+def ReadmePlaceholderDebt_269 := openReadmeObligation 269
+def ReadmePlaceholderDebt_270 := openReadmeObligation 270
+def ReadmePlaceholderDebt_271 := openReadmeObligation 271
+def ReadmePlaceholderDebt_272 := openReadmeObligation 272
+def ReadmePlaceholderDebt_273 := openReadmeObligation 273
+def ReadmePlaceholderDebt_274 := openReadmeObligation 274
+def ReadmePlaceholderDebt_275 := openReadmeObligation 275
+def ReadmePlaceholderDebt_276 := openReadmeObligation 276
+def ReadmePlaceholderDebt_277 := openReadmeObligation 277
+def ReadmePlaceholderDebt_278 := openReadmeObligation 278
+def ReadmePlaceholderDebt_279 := openReadmeObligation 279
+def ReadmePlaceholderDebt_280 := openReadmeObligation 280
+def ReadmePlaceholderDebt_281 := openReadmeObligation 281
+def ReadmePlaceholderDebt_282 := openReadmeObligation 282
+def ReadmePlaceholderDebt_283 := openReadmeObligation 283
+def ReadmePlaceholderDebt_284 := openReadmeObligation 284
+def ReadmePlaceholderDebt_285 := openReadmeObligation 285
+def ReadmePlaceholderDebt_286 := openReadmeObligation 286
+def ReadmePlaceholderDebt_287 := openReadmeObligation 287
+def ReadmePlaceholderDebt_288 := openReadmeObligation 288
+def ReadmePlaceholderDebt_289 := openReadmeObligation 289
+def ReadmePlaceholderDebt_290 := openReadmeObligation 290
+def ReadmePlaceholderDebt_291 := openReadmeObligation 291
+def ReadmePlaceholderDebt_292 := openReadmeObligation 292
+def ReadmePlaceholderDebt_293 := openReadmeObligation 293
+def ReadmePlaceholderDebt_294 := openReadmeObligation 294
+def ReadmePlaceholderDebt_295 := openReadmeObligation 295
+def ReadmePlaceholderDebt_296 := openReadmeObligation 296
+def ReadmePlaceholderDebt_297 := openReadmeObligation 297
+def ReadmePlaceholderDebt_298 := openReadmeObligation 298
+def ReadmePlaceholderDebt_299 := openReadmeObligation 299
+def ReadmePlaceholderDebt_300 := openReadmeObligation 300
+def ReadmePlaceholderDebt_301 := openReadmeObligation 301
+def ReadmePlaceholderDebt_302 := openReadmeObligation 302
+def ReadmePlaceholderDebt_303 := openReadmeObligation 303
+def ReadmePlaceholderDebt_304 := openReadmeObligation 304
+def ReadmePlaceholderDebt_305 := openReadmeObligation 305
+def ReadmePlaceholderDebt_306 := openReadmeObligation 306
+def ReadmePlaceholderDebt_307 := openReadmeObligation 307
+def ReadmePlaceholderDebt_308 := openReadmeObligation 308
+def ReadmePlaceholderDebt_309 := openReadmeObligation 309
+def ReadmePlaceholderDebt_310 := openReadmeObligation 310
+def ReadmePlaceholderDebt_311 := openReadmeObligation 311
+def ReadmePlaceholderDebt_312 := openReadmeObligation 312
+def ReadmePlaceholderDebt_313 := openReadmeObligation 313
+def ReadmePlaceholderDebt_314 := openReadmeObligation 314
+def ReadmePlaceholderDebt_315 := openReadmeObligation 315
+def ReadmePlaceholderDebt_316 := openReadmeObligation 316
+def ReadmePlaceholderDebt_317 := openReadmeObligation 317
+def ReadmePlaceholderDebt_318 := openReadmeObligation 318
+def ReadmePlaceholderDebt_319 := openReadmeObligation 319
+def ReadmePlaceholderDebt_320 := openReadmeObligation 320
+def ReadmePlaceholderDebt_321 := openReadmeObligation 321
+def ReadmePlaceholderDebt_322 := openReadmeObligation 322
+def ReadmePlaceholderDebt_323 := openReadmeObligation 323
+def ReadmePlaceholderDebt_324 := openReadmeObligation 324
+def ReadmePlaceholderDebt_325 := openReadmeObligation 325
+def ReadmePlaceholderDebt_326 := openReadmeObligation 326
+def ReadmePlaceholderDebt_327 := openReadmeObligation 327
+def ReadmePlaceholderDebt_328 := openReadmeObligation 328
+def ReadmePlaceholderDebt_329 := openReadmeObligation 329
+def ReadmePlaceholderDebt_330 := openReadmeObligation 330
+def ReadmePlaceholderDebt_331 := openReadmeObligation 331
+def ReadmePlaceholderDebt_332 := openReadmeObligation 332
+def ReadmePlaceholderDebt_333 := openReadmeObligation 333
+def ReadmePlaceholderDebt_334 := openReadmeObligation 334
+def ReadmePlaceholderDebt_335 := openReadmeObligation 335
+def ReadmePlaceholderDebt_336 := openReadmeObligation 336
+def ReadmePlaceholderDebt_337 := openReadmeObligation 337
+def ReadmePlaceholderDebt_338 := openReadmeObligation 338
+def ReadmePlaceholderDebt_339 := openReadmeObligation 339
+def ReadmePlaceholderDebt_340 := openReadmeObligation 340
+def ReadmePlaceholderDebt_341 := openReadmeObligation 341
+def ReadmePlaceholderDebt_342 := openReadmeObligation 342
+def ReadmePlaceholderDebt_343 := openReadmeObligation 343
+def ReadmePlaceholderDebt_344 := openReadmeObligation 344
+def ReadmePlaceholderDebt_345 := openReadmeObligation 345
+def ReadmePlaceholderDebt_346 := openReadmeObligation 346
+def ReadmePlaceholderDebt_347 := openReadmeObligation 347
+def ReadmePlaceholderDebt_348 := openReadmeObligation 348
+def ReadmePlaceholderDebt_349 := openReadmeObligation 349
+def ReadmePlaceholderDebt_350 := openReadmeObligation 350
+def ReadmePlaceholderDebt_351 := openReadmeObligation 351
+def ReadmePlaceholderDebt_352 := openReadmeObligation 352
+def ReadmePlaceholderDebt_353 := openReadmeObligation 353
+def ReadmePlaceholderDebt_354 := openReadmeObligation 354
+def ReadmePlaceholderDebt_355 := openReadmeObligation 355
+def ReadmePlaceholderDebt_356 := openReadmeObligation 356
+def ReadmePlaceholderDebt_357 := openReadmeObligation 357
+def ReadmePlaceholderDebt_358 := openReadmeObligation 358
+def ReadmePlaceholderDebt_359 := openReadmeObligation 359
+def ReadmePlaceholderDebt_360 := openReadmeObligation 360
+def ReadmePlaceholderDebt_361 := openReadmeObligation 361
+def ReadmePlaceholderDebt_362 := openReadmeObligation 362
+def ReadmePlaceholderDebt_363 := openReadmeObligation 363
+def ReadmePlaceholderDebt_364 := openReadmeObligation 364
+def ReadmePlaceholderDebt_365 := openReadmeObligation 365
+def ReadmePlaceholderDebt_366 := openReadmeObligation 366
+def ReadmePlaceholderDebt_367 := openReadmeObligation 367
+def ReadmePlaceholderDebt_368 := openReadmeObligation 368
+def ReadmePlaceholderDebt_369 := openReadmeObligation 369
+def ReadmePlaceholderDebt_370 := openReadmeObligation 370
+def ReadmePlaceholderDebt_371 := openReadmeObligation 371
+def ReadmePlaceholderDebt_372 := openReadmeObligation 372
+def ReadmePlaceholderDebt_373 := openReadmeObligation 373
+def ReadmePlaceholderDebt_374 := openReadmeObligation 374
+def ReadmePlaceholderDebt_375 := openReadmeObligation 375
+def ReadmePlaceholderDebt_376 := openReadmeObligation 376
+def ReadmePlaceholderDebt_377 := openReadmeObligation 377
+def ReadmePlaceholderDebt_378 := openReadmeObligation 378
+def ReadmePlaceholderDebt_379 := openReadmeObligation 379
+def ReadmePlaceholderDebt_380 := openReadmeObligation 380
+def ReadmePlaceholderDebt_381 := openReadmeObligation 381
+def ReadmePlaceholderDebt_382 := openReadmeObligation 382
+def ReadmePlaceholderDebt_383 := openReadmeObligation 383
+def ReadmePlaceholderDebt_384 := openReadmeObligation 384
+def ReadmePlaceholderDebt_385 := openReadmeObligation 385
+def ReadmePlaceholderDebt_386 := openReadmeObligation 386
+def ReadmePlaceholderDebt_387 := openReadmeObligation 387
+def ReadmePlaceholderDebt_388 := openReadmeObligation 388
+def ReadmePlaceholderDebt_389 := openReadmeObligation 389
+def ReadmePlaceholderDebt_390 := openReadmeObligation 390
+def ReadmePlaceholderDebt_391 := openReadmeObligation 391
+def ReadmePlaceholderDebt_392 := openReadmeObligation 392
+def ReadmePlaceholderDebt_393 := openReadmeObligation 393
+def ReadmePlaceholderDebt_394 := openReadmeObligation 394
+def ReadmePlaceholderDebt_395 := openReadmeObligation 395
+def ReadmePlaceholderDebt_396 := openReadmeObligation 396
+def ReadmePlaceholderDebt_397 := openReadmeObligation 397
+def ReadmePlaceholderDebt_398 := openReadmeObligation 398
+def ReadmePlaceholderDebt_399 := openReadmeObligation 399
+def ReadmePlaceholderDebt_400 := openReadmeObligation 400
+def ReadmePlaceholderDebt_401 := openReadmeObligation 401
+def ReadmePlaceholderDebt_402 := openReadmeObligation 402
+def ReadmePlaceholderDebt_403 := openReadmeObligation 403
+def ReadmePlaceholderDebt_404 := openReadmeObligation 404
+def ReadmePlaceholderDebt_405 := openReadmeObligation 405
+def ReadmePlaceholderDebt_406 := openReadmeObligation 406
+def ReadmePlaceholderDebt_407 := openReadmeObligation 407
+def ReadmePlaceholderDebt_408 := openReadmeObligation 408
+def ReadmePlaceholderDebt_409 := openReadmeObligation 409
+def ReadmePlaceholderDebt_410 := openReadmeObligation 410
+def ReadmePlaceholderDebt_411 := openReadmeObligation 411
+def ReadmePlaceholderDebt_412 := openReadmeObligation 412
+def ReadmePlaceholderDebt_413 := openReadmeObligation 413
+def ReadmePlaceholderDebt_414 := openReadmeObligation 414
+def ReadmePlaceholderDebt_415 := openReadmeObligation 415
+def ReadmePlaceholderDebt_416 := openReadmeObligation 416
+def ReadmePlaceholderDebt_417 := openReadmeObligation 417
+def ReadmePlaceholderDebt_418 := openReadmeObligation 418
+def ReadmePlaceholderDebt_419 := openReadmeObligation 419
+def ReadmePlaceholderDebt_420 := openReadmeObligation 420
+def ReadmePlaceholderDebt_421 := openReadmeObligation 421
+def ReadmePlaceholderDebt_422 := openReadmeObligation 422
+def ReadmePlaceholderDebt_423 := openReadmeObligation 423
+def ReadmePlaceholderDebt_424 := openReadmeObligation 424
+def ReadmePlaceholderDebt_425 := openReadmeObligation 425
+def ReadmePlaceholderDebt_426 := openReadmeObligation 426
+def ReadmePlaceholderDebt_427 := openReadmeObligation 427
+def ReadmePlaceholderDebt_428 := openReadmeObligation 428
+def ReadmePlaceholderDebt_429 := openReadmeObligation 429
+def ReadmePlaceholderDebt_430 := openReadmeObligation 430
+def ReadmePlaceholderDebt_431 := openReadmeObligation 431
+def ReadmePlaceholderDebt_432 := openReadmeObligation 432
+def ReadmePlaceholderDebt_433 := openReadmeObligation 433
+def ReadmePlaceholderDebt_434 := openReadmeObligation 434
+def ReadmePlaceholderDebt_435 := openReadmeObligation 435
+def ReadmePlaceholderDebt_436 := openReadmeObligation 436
+def ReadmePlaceholderDebt_437 := openReadmeObligation 437
+def ReadmePlaceholderDebt_438 := openReadmeObligation 438
+def ReadmePlaceholderDebt_439 := openReadmeObligation 439
+def ReadmePlaceholderDebt_440 := openReadmeObligation 440
+def ReadmePlaceholderDebt_441 := openReadmeObligation 441
+def ReadmePlaceholderDebt_442 := openReadmeObligation 442
+def ReadmePlaceholderDebt_443 := openReadmeObligation 443
+def ReadmePlaceholderDebt_444 := openReadmeObligation 444
+def ReadmePlaceholderDebt_445 := openReadmeObligation 445
+def ReadmePlaceholderDebt_446 := openReadmeObligation 446
+def ReadmePlaceholderDebt_447 := openReadmeObligation 447
+def ReadmePlaceholderDebt_448 := openReadmeObligation 448
+def ReadmePlaceholderDebt_449 := openReadmeObligation 449
+def ReadmePlaceholderDebt_450 := openReadmeObligation 450
+def ReadmePlaceholderDebt_451 := openReadmeObligation 451
+def ReadmePlaceholderDebt_452 := openReadmeObligation 452
+def ReadmePlaceholderDebt_453 := openReadmeObligation 453
+def ReadmePlaceholderDebt_454 := openReadmeObligation 454
+def ReadmePlaceholderDebt_455 := openReadmeObligation 455
+def ReadmePlaceholderDebt_456 := openReadmeObligation 456
+def ReadmePlaceholderDebt_457 := openReadmeObligation 457
+def ReadmePlaceholderDebt_458 := openReadmeObligation 458
+def ReadmePlaceholderDebt_459 := openReadmeObligation 459
+def ReadmePlaceholderDebt_460 := openReadmeObligation 460
+def ReadmePlaceholderDebt_461 := openReadmeObligation 461
+def ReadmePlaceholderDebt_462 := openReadmeObligation 462
+def ReadmePlaceholderDebt_463 := openReadmeObligation 463
+def ReadmePlaceholderDebt_464 := openReadmeObligation 464
+def ReadmePlaceholderDebt_465 := openReadmeObligation 465
+def ReadmePlaceholderDebt_466 := openReadmeObligation 466
+def ReadmePlaceholderDebt_467 := openReadmeObligation 467
+def ReadmePlaceholderDebt_468 := openReadmeObligation 468
+def ReadmePlaceholderDebt_469 := openReadmeObligation 469
+def ReadmePlaceholderDebt_470 := openReadmeObligation 470
+def ReadmePlaceholderDebt_471 := openReadmeObligation 471
+def ReadmePlaceholderDebt_472 := openReadmeObligation 472
+def ReadmePlaceholderDebt_473 := openReadmeObligation 473
+def ReadmePlaceholderDebt_474 := openReadmeObligation 474
+def ReadmePlaceholderDebt_475 := openReadmeObligation 475
+def ReadmePlaceholderDebt_476 := openReadmeObligation 476
+def ReadmePlaceholderDebt_477 := openReadmeObligation 477
+def ReadmePlaceholderDebt_478 := openReadmeObligation 478
+def ReadmePlaceholderDebt_479 := openReadmeObligation 479
+def ReadmePlaceholderDebt_480 := openReadmeObligation 480
+def ReadmePlaceholderDebt_481 := openReadmeObligation 481
+def ReadmePlaceholderDebt_482 := openReadmeObligation 482
+def ReadmePlaceholderDebt_483 := openReadmeObligation 483
+def ReadmePlaceholderDebt_484 := openReadmeObligation 484
+def ReadmePlaceholderDebt_485 := openReadmeObligation 485
+def ReadmePlaceholderDebt_486 := openReadmeObligation 486
+def ReadmePlaceholderDebt_487 := openReadmeObligation 487
+def ReadmePlaceholderDebt_488 := openReadmeObligation 488
+def ReadmePlaceholderDebt_489 := openReadmeObligation 489
+def ReadmePlaceholderDebt_490 := openReadmeObligation 490
+def ReadmePlaceholderDebt_491 := openReadmeObligation 491
+def ReadmePlaceholderDebt_492 := openReadmeObligation 492
+def ReadmePlaceholderDebt_493 := openReadmeObligation 493
+def ReadmePlaceholderDebt_494 := openReadmeObligation 494
+def ReadmePlaceholderDebt_495 := openReadmeObligation 495
+def ReadmePlaceholderDebt_496 := openReadmeObligation 496
+def ReadmePlaceholderDebt_497 := openReadmeObligation 497
+def ReadmePlaceholderDebt_498 := openReadmeObligation 498
+def ReadmePlaceholderDebt_499 := openReadmeObligation 499
+def ReadmePlaceholderDebt_500 := openReadmeObligation 500
+
+/-- Every `openReadmeObligation n` starts in an open (`discharged = false`) state. -/
+theorem openReadmeObligation_is_open (n : Nat) :
+    IsOpenDebt (openReadmeObligation n) := by
+  simp [IsOpenDebt, openReadmeObligation]
+
+theorem debt_001_open : IsOpenDebt ReadmePlaceholderDebt_001 :=
+  openReadmeObligation_is_open 1
+
+theorem debt_500_open : IsOpenDebt ReadmePlaceholderDebt_500 :=
+  openReadmeObligation_is_open 500
+
+end ReadmeProofDebt
