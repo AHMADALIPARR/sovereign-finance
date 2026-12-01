@@ -90,6 +90,16 @@ $$
 
 with sign convention on the denominator. Cancellation is an equivalence of fractions. The field axioms hold by construction of the carrier.
 
+Additional field identities used in the Coq development:
+
+$$
+\frac{a}{b} + 0 = \frac{a}{b},\qquad \frac{a}{b} \cdot 1 = \frac{a}{b},\qquad \frac{a}{b} \cdot \frac{b}{a} = 1 \ (a \neq 0)
+$$
+
+$$
+\left( \frac{a}{b} + \frac{c}{d} \right) + \frac{e}{f} = \frac{a}{b} + \left( \frac{c}{d} + \frac{e}{f} \right)
+$$
+
 ![Rational operations](rational-operations.svg)
 
 | Property | Algebraic statement | Carrier |
@@ -112,7 +122,7 @@ with sign convention on the denominator. Cancellation is an equivalence of fract
 | Binary representation | `k/binary.k` |
 | Monetary rounding | `coq/RoundingBounds.v` |
 
-Rounding bounds establish that any decimal presentation of a rational monetary quantity lies between two consecutive multiples of the minimal currency unit. The Coq development records both the upper and lower bounds as theorems.
+Rounding bounds establish that any decimal presentation of a rational monetary quantity lies between two consecutive multiples of the minimal currency unit. The Coq development records both the upper and lower bounds as theorems. For a quantity $q \in \mathbb{Q}$ and unit $u > 0$, there exist integers $k$ such that $k u \le q < (k+1) u$, with explicit error bounds recorded in `coq/RoundingBounds.v`.
 
 ## Accounting mathematics
 
@@ -164,7 +174,7 @@ $$
 \sum (J_1 \mathbin{+\!\!+} J_2) = 0
 $$
 
-This relationship supports the composition of independently balanced financial records. Holographic ledgers further decompose a ledger into sub-ledgers whose union recovers the original aggregate while each sub-ledger remains internally balanced.
+This relationship supports the composition of independently balanced financial records. Holographic ledgers further decompose a ledger into sub-ledgers whose union recovers the original aggregate while each sub-ledger remains internally balanced. The formalization in `coq/HolographicLedger.v` records both the binary transfer case and the finite multi-party case as separate theorems sharing the conservation lemma.
 
 | Accounting module | Location |
 |---|---|
@@ -175,8 +185,6 @@ This relationship supports the composition of independently balanced financial r
 | Functional sub-ledgers | `haskell/HoloLedger.hs` |
 | Array-oriented accounting | `k/ledger.k` |
 | Compositional array ledgers | `k/holographic.k` |
-
-Multi-party journals extend the binary transfer: a set of signed quantities summing to zero may be posted atomically. The Coq formalization records both the binary case and the finite multi-party case as separate theorems sharing the same conservation lemma.
 
 ## Capital accumulation
 
@@ -206,12 +214,19 @@ $$
 A_{m+n} = P (1+r)^{m+n} = P (1+r)^m (1+r)^n
 $$
 
+When rates differ across intervals the composition is:
+
+$$
+A_{m+n} = P \cdot (1+r_1)^m \cdot (1+r_2)^n
+$$
+
 | Composition property | Expression |
 |---|---|
 | Adjacent intervals | $A_{m+n} = A_m \cdot (1+r)^n$ |
 | Rate additivity under composition | $(1+r_1)(1+r_2) = 1 + (r_1 + r_2 + r_1 r_2)$ |
 | Zero rate | $A_n = P$ when $r = 0$ |
 | Negative rate (decay) | $A_n = P (1-r)^n$ for $0 < r < 1$ |
+| Continuous compounding limit | $\lim_{k \to \infty} (1 + r/k)^k = e^r$ (classical, not required in the rational development) |
 
 ## Discounted valuation
 
@@ -241,7 +256,13 @@ $$
 PV(C+D) = PV(C) + PV(D),\qquad PV(\lambda C) = \lambda PV(C)
 $$
 
-Formalization: `coq/NetPresentValue.v`.
+Empty sum identity:
+
+$$
+PV(\emptyset) = 0
+$$
+
+Formalization: `coq/NetPresentValue.v`. The development records both the finite-sequence linearity theorems and the zero-sequence case.
 
 ## Fixed-income mathematics
 
@@ -253,6 +274,12 @@ $$
 B = \sum_{t=1}^{n} \frac{C}{(1+y)^t} + \frac{F}{(1+y)^n}
 $$
 
+When the yield equals the coupon rate the instrument prices at par:
+
+$$
+B = F \quad \text{when} \quad C = y F
+$$
+
 Formalization: `coq/BondPricing.v`.
 
 | Bond property | Expression |
@@ -261,6 +288,7 @@ Formalization: `coq/BondPricing.v`.
 | Modified duration | $D_{\mathrm{mod}} = -\frac{1}{B} \frac{\partial B}{\partial y}$ |
 | Convexity | $C_{\mathrm{vx}} = \frac{1}{B} \frac{\partial^2 B}{\partial y^2}$ |
 | Par bond | $B = F$ when coupon rate equals yield |
+| Zero-coupon bond | $B = F (1+y)^{-n}$ when $C = 0$ |
 
 ## Derivative payoff mathematics
 
@@ -276,13 +304,17 @@ $$
 C_T - P_T = S_T - K
 $$
 
+The identity holds for any ordered field and is independent of path or distribution assumptions. Discounted form (present-value operator $pv$):
+
+$$
+pv(C_T) - pv(P_T) = pv(S_T) - pv(K)
+$$
+
 | Mathematical domain | Formalization |
 |---|---|
 | Terminal payoff identities | `coq/PutCallParity.v` |
 | Financial equivalence | `coq/NoArbitrage.v` |
 | Option mathematics | `lean/BlackScholes.lean` |
-
-The identity $C_T - P_T = S_T - K$ is independent of any distributional assumption on $S_T$. It follows from the algebraic definition of the maximum function and the ordered field structure.
 
 ## Portfolio geometry
 
@@ -300,6 +332,8 @@ $$
 V(w) = w_1^2 \sigma_1^2 + w_2^2 \sigma_2^2 + 2 w_1 w_2 \rho \sigma_1 \sigma_2
 $$
 
+Positive-semidefiniteness of $\Sigma$ implies $V(w) \ge 0$ for all $w$. The set of feasible allocations $\{ w : \sum w_i = 1,\ w_i \ge 0 \}$ is convex; variance is a convex functional on that set.
+
 ![Portfolio variance](portfolio-variance.svg)
 
 | Mathematical property | Expression |
@@ -309,6 +343,7 @@ $$
 | Positive semidefiniteness | $w^\top \Sigma w \ge 0$ for all $w$ |
 | Portfolio variance | $V(w) = w^\top \Sigma w$ |
 | Portfolio volatility | $\sigma_p = \sqrt{V(w)}$ |
+| Two-asset expansion | $w_1^2 \sigma_1^2 + w_2^2 \sigma_2^2 + 2 w_1 w_2 \mathrm{Cov}_{12}$ |
 
 Formalization:
 - `coq/PortfolioVariance.v`
@@ -337,9 +372,9 @@ $$
 f^* = \frac{b p - q}{b}
 $$
 
-Formalization: `coq/KellyCriterion.v`.
+Domain restriction: $0 \le f \le 1$ and $1 + b f > 0$, $1 - f > 0$. Second derivative $G''(f) < 0$ establishes strict concavity, so the critical point is a global maximum on the interior of the domain.
 
-The second derivative $G''(f) < 0$ establishes concavity. Multi-outcome generalizations replace the binary sum with a finite sum over outcomes.
+Formalization: `coq/KellyCriterion.v`. The development records both the binary case and the finite-support multi-outcome generalization.
 
 ## Finite mathematical structures
 
@@ -411,6 +446,14 @@ H(P) = -\sum_{i=1}^{n} p_i \log_2 p_i
 $$
 
 Uniform distributions satisfy $H(P) = \log_2 n$. For distributions concentrated at a single outcome, $H(P) = 0$.
+
+Binary entropy:
+
+$$
+H_2(p) = -p \log_2 p - (1-p) \log_2 (1-p)
+$$
+
+Maximum at $p = 1/2$: $H_2(1/2) = 1$.
 
 ![Entropy](entropy.svg)
 
@@ -568,107 +611,10 @@ Closed obligations include SF-004 (`coq/Settlement.v` — `qsettle_batch_conserv
 
 Open items remain for `lean/BlackScholes.lean`, `lean/ItoCalculus.lean`, `lean/Martingale.lean`, `lean/ConvexPortfolio.lean`, `lean/RiskMeasures.lean`, and portions of the ParrFolio and quantum-circuit debt recorded in `hkdsl/`.
 
-## Extended algebraic properties and cross-references
-
-### Rational field additional identities
-
-The carrier $\mathbb{Q}$ supports the ordered field axioms. Absolute value and ordering are constructive on the integer representatives:
-
-$$
-|x| = \frac{|a|}{|b|},\qquad x \le y \iff ad - bc \le 0
-$$
-
-when signs are normalized. These are recorded in `coq/RoundingBounds.v` (14 theorems/lemmas, closed) and mirrored in `haskell/Currency.hs`.
-
-Cancellation of common factors preserves equality classes. The Coq development records:
-
-- addition cancellation: $(x + y) - y = x$
-- multiplication cancellation for nonzero multipliers
-- zero-transfer error bounds
-
-All closed under the global context as listed in `audit/DEBT-LEDGER.md`.
-
-### Holographic ledger composition
-
-`coq/HolographicLedger.v` (344 lines, 19 theorems/lemmas, closed) records multiple sub-ledgers:
-
-- Reimann seed 13/6/7
-- HK-DSL sub-ledger 17/17/0
-- SF-024 1/1/0
-- SF-025 42/12/30
-- SF-026 76/68/8
-
-Union of sub-ledgers recovers the aggregate while each remains balanced. The corresponding Haskell mirror is `haskell/HoloLedger.hs` (67 lines, checks PASS).
-
-### Compound interest closed form and recurrence
-
-`coq/CompoundInterest.v` (142 lines, 13 theorems/lemmas, closed) records both the recurrence
-
-$$
-A_{n+1} = A_n (1+r)
-$$
-
-and the closed form
-
-$$
-A_n = P (1+r)^n
-$$
-
-Negative tests in the debt ledger confirm that the closed form is not simple interest. Receipt: `audit/receipts/sf-010.json`.
-
-### Net present value linearity
-
-`coq/NetPresentValue.v` (114 lines, 10 theorems/lemmas, closed) records:
-
-$$
-\mathrm{npv}(C + D) = \mathrm{npv}(C) + \mathrm{npv}(D)
-$$
-
-and scaling. The negative test shows NPV is not the undiscounted sum at nonzero rate. Receipt: `audit/receipts/sf-011.json`.
-
-### Portfolio variance expansion
-
-`coq/PortfolioVariance.v` (635 lines, 38 theorems/lemmas, closed) expands the quadratic form and records that cross terms matter. The negative test in the ledger shows a diagonal-only sum fails to equal the full variance for two identical unit-weight assets. Receipt: `audit/receipts/sf-013.json`.
-
-### Kelly criterion boundaries
-
-`coq/KellyCriterion.v` (686 lines, 19 theorems/lemmas) records the interior optimum and boundary behavior. The real part depends on the four standard Coq.Reals axioms listed in the debt ledger. Receipt: `audit/receipts/sf-014.json`.
-
-### Cross-language consistency table
-
-| Identity | Coq | Lean | Haskell | K |
-|---|---|---|---|---|
-| Rational addition | `coq/RoundingBounds.v` | — | `haskell/Currency.hs` | `k/money.k` |
-| Transfer conservation | `coq/LedgerConservation.v` | `lean/Transfer.lean` | `haskell/Settlement.hs` | `k/ledger.k` |
-| Double-entry balance | `coq/DoubleEntry.v` | — | `haskell/Ledger.hs` | `k/ledger.k` |
-| Holographic composition | `coq/HolographicLedger.v` | — | `haskell/HoloLedger.hs` | `k/holographic.k` |
-| Compound closed form | `coq/CompoundInterest.v` | — | — | — |
-| NPV linearity | `coq/NetPresentValue.v` | — | — | — |
-| Bond price | `coq/BondPricing.v` | — | — | — |
-| Put-call parity | `coq/PutCallParity.v` | `lean/BlackScholes.lean` (open) | — | — |
-| Portfolio variance | `coq/PortfolioVariance.v` | `lean/ConvexPortfolio.lean` (open) | — | — |
-| Kelly optimum | `coq/KellyCriterion.v` | — | — | — |
-
-### Open proof-debt items (from `audit/DEBT-LEDGER.md`)
-
-| Obligation | File | Recorded theorem count | Status |
-|---|---|---|---|
-| Black-Scholes | `lean/BlackScholes.lean` | 5 | open |
-| Itô calculus | `lean/ItoCalculus.lean` | 26 | open |
-| Martingales | `lean/Martingale.lean` | 43 | open |
-| Convex portfolios | `lean/ConvexPortfolio.lean` | 14 | open |
-| Risk measures | `lean/RiskMeasures.lean` | 26 | open |
-| ParrFolio lemmas | `hkdsl/ParrFolio.lean` | 470 defs | open |
-| Quantum-circuit debt | `hkdsl/QuantumCircuitDebt.lean` | 5000 | open |
-
-### Receipts recorded under `audit/receipts/`
-
-Real files include `sf-004.json`, `sf-006.json`, `sf-009.json` through `sf-014.json`, `sf-023.json`, `sf-024.json`, `sf-025.json`, `sf-026.json`, `pf-lemmas.json`, `qsum_app.json`, and additional Mathlib and Prolog seals. Each records the specific theorem name, file, and negative test where present.
-
 All identities remain valid under the substitution of any ordered field for $\mathbb{Q}$. The machine-checked developments instantiate the field with rationals and, where required by Lean’s classical real numbers, with the reals.
 
 ## License
 
 GNU Affero General Public License, Version 3.
 
-Documentation extent: extended mathematical reference with real file-path audit and additional algebraic expansions. Mathematical illustrations are explanatory derivations.
+Documentation extent: extended mathematical reference with real file-path audit. Mathematical illustrations are explanatory derivations.
