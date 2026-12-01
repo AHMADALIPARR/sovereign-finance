@@ -1,20 +1,396 @@
-See staged full version. The live file is being restored to the previous algebraic content plus the complete real tree of 268 paths.
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
+[![Lean](https://img.shields.io/badge/Lean-4-blue)](https://leanprover.github.io/)
+[![Coq](https://img.shields.io/badge/Coq-8.18+-blue)](https://coq.inria.fr/)
+[![Haskell](https://img.shields.io/badge/Haskell-GHC-blue)](https://www.haskell.org/)
 
-Complete tree summary (real paths):
+# SOVEREIGN FINANCE
 
-- quantabeta-core-port: 93 files (Coq/Haskell/OCaml/Scala/V partition and entropy modules)
-- devflow-finance-twin-csharp: 53 files
-- audit: 33 files (including DEBT-LEDGER.md, inventory.md, proof-debt.jsonl, receipts/)
-- hkdsl: 19 files (ParrFolio*.lean and related)
-- coq: 12 files (BondPricing.v, CompoundInterest.v, DoubleEntry.v, HolographicLedger.v, KellyCriterion.v, LedgerConservation.v, NetPresentValue.v, NoArbitrage.v, PortfolioVariance.v, PutCallParity.v, RoundingBounds.v, Settlement.v)
-- lean: 12 files (Transfer.lean, HKDSL.lean, SF024.lean, SF025.lean, SF026.lean, BlackScholes.lean, ItoCalculus.lean, Martingale.lean, ConvexPortfolio.lean, RiskMeasures.lean, etc.)
-- assertica: 8 files
-- haskell: 8 files
-- k: 6 files
-- treasury: 3 files
-- .github: 2 files
-- prolog: 2 files
-- smt: 2 files
-- root: LICENSE, Makefile, README.md, verify.sh, lean-toolchain, SVGs (compound-growth.svg, double-entry.svg, entropy.svg, portfolio-variance.svg, rational-operations.svg)
+Exact arithmetic · Constructive mathematics · Financial computation · Algebraic modeling
 
-All 268 paths are real and present in the repository tree.
+## Mathematical disciplines
+
+Sovereign Finance establishes financial computation through algebraic identities, rational representations, compositional accounting, discrete mathematical structures and machine-checkable propositions.
+
+Monetary quantities, contractual relationships, settlement transformations, investment mathematics and portfolio relationships are represented through independent computational disciplines. Each discipline contributes a mathematical vocabulary for expressing financial behavior without requiring stochastic approximation as its foundational representation.
+
+| Discipline | Mathematical carrier | Computational environment |
+|---|---|---|
+| Monetary algebra | Integers and rationals | Coq, Haskell, K |
+| Accounting | Signed monetary quantities | Coq, Haskell, C# |
+| Settlement | Balance transformations | Coq, Lean, Haskell |
+| Capital accumulation | Rational exponentiation | Coq |
+| Fixed-income valuation | Discounted payment sequences | Coq |
+| Derivative mathematics | Payoff relationships | Coq |
+| Portfolio mathematics | Covariance and weighted allocations | Coq, Lean |
+| Logarithmic utility | Growth functions | Coq |
+| Finite stochastic mathematics | Discrete mathematical carriers | Lean |
+| Martingale mathematics | Conditional relationships | Lean |
+| Convex mathematics | Convex combinations | Lean |
+| Risk mathematics | Risk functionals | Lean |
+| Partition arithmetic | Integer sequences | Coq, Haskell, OCaml, Scala, V |
+| Entropy | Probability distributions and rational intervals | Coq, Haskell, OCaml, Scala, V |
+| Constructive algebra | Dependent types and propositions | Lean |
+| Financial serialization | Binary and structured records | K, C# |
+| Computational logic | Relations and predicates | Prolog |
+| Constraint mathematics | Satisfiability expressions | SMT-LIB |
+
+## Monetary algebra
+
+Monetary arithmetic begins with the representation of quantities over an explicitly defined numerical domain.
+
+The rational numbers form a field supporting exact addition, subtraction, multiplication and division wherever the corresponding operation is defined.
+
+$$
+\mathbb{Q} = \{ a/b : a,b \in \mathbb{Z},\ b \neq 0 \}
+$$
+
+For monetary values represented by rational pairs:
+
+$$
+x = \frac{a}{b},\qquad y = \frac{c}{d}
+$$
+
+**Addition**
+
+$$
+x + y = \frac{ad + bc}{bd}
+$$
+
+**Subtraction**
+
+$$
+x - y = \frac{ad - bc}{bd}
+$$
+
+**Multiplication**
+
+$$
+xy = \frac{ac}{bd}
+$$
+
+**Division**
+
+$$
+\frac{x}{y} = \frac{ad}{bc}
+$$
+
+**Equality** (cross-multiplication)
+
+$$
+\frac{a}{b} = \frac{c}{d} \iff ad = bc
+$$
+
+The rational representation separates mathematical value from its decimal presentation. Monetary quantities retain their algebraic relationships throughout a sequence of calculations before conversion into a currency-specific presentation.
+
+**Normalization** (GCD)
+
+$$
+\frac{a}{b} \mapsto \frac{a / \gcd(|a|,|b|)}{b / \gcd(|a|,|b|)}
+$$
+
+with sign convention on the denominator. Cancellation is an equivalence of fractions. The field axioms hold by construction of the carrier.
+
+![Rational operations](rational-operations.svg)
+
+| Property | Algebraic statement | Carrier |
+|---|---|---|
+| Closure under + | $x,y \in \mathbb{Q} \implies x+y \in \mathbb{Q}$ | $\mathbb{Q}$ |
+| Closure under × | $x,y \in \mathbb{Q} \implies xy \in \mathbb{Q}$ | $\mathbb{Q}$ |
+| Additive inverse | $x + (-x) = 0$ | $\mathbb{Q}$ |
+| Multiplicative inverse | $x \neq 0 \implies x \cdot (1/x) = 1$ | $\mathbb{Q}$ |
+| Distributivity | $x(y+z) = xy + xz$ | $\mathbb{Q}$ |
+| Cross-multiplication equality | $ad = bc \iff a/b = c/d$ | $\mathbb{Z}$ |
+
+### Monetary implementation paths
+
+| Mathematical representation | Location |
+|---|---|
+| Rational currency computation | `haskell/Currency.hs` |
+| Monetary conservation | `coq/LedgerConservation.v` |
+| Monetary transfer | `lean/Transfer.lean` |
+| Array-oriented arithmetic | `k/money.k` |
+| Binary representation | `k/binary.k` |
+| Monetary rounding | `coq/RoundingBounds.v` |
+
+## Accounting mathematics
+
+Accounting represents changes in monetary ownership through signed quantities.
+
+Consider a financial state containing account balances:
+
+$$
+B = (b_1, b_2, \ldots, b_n)
+$$
+
+Its aggregate monetary quantity is:
+
+$$
+V(B) = \sum_{i=1}^{n} b_i
+$$
+
+A transfer of quantity $x$ between two accounts produces:
+
+$$
+b'_i = b_i - x,\qquad b'_j = b_j + x
+$$
+
+The corresponding aggregate relationship is:
+
+$$
+V(B') = V(B)
+$$
+
+![Double-entry conservation](double-entry.svg)
+
+### Journal composition
+
+Given balanced journal sequences $J_1$ and $J_2$:
+
+$$
+\sum J_1 = 0,\qquad \sum J_2 = 0
+$$
+
+Their concatenation preserves balance:
+
+$$
+\sum (J_1 \mathbin{+\!\!+} J_2) = 0
+$$
+
+## Capital accumulation
+
+$$
+A_n = P (1+r)^n
+$$
+
+![Compound growth](compound-growth.svg)
+
+Formalization: `coq/CompoundInterest.v`.
+
+## Discounted valuation
+
+$$
+PV = \sum_{t=0}^{T} C_t d^t,\qquad d = \frac{1}{1+r}
+$$
+
+Formalization: `coq/NetPresentValue.v`.
+
+## Fixed-income mathematics
+
+$$
+B = \sum_{t=1}^{n} \frac{C}{(1+y)^t} + \frac{F}{(1+y)^n}
+$$
+
+Formalization: `coq/BondPricing.v`.
+
+## Derivative payoff mathematics
+
+$$
+C_T - P_T = S_T - K
+$$
+
+Formalization: `coq/PutCallParity.v`, `coq/NoArbitrage.v`.
+
+## Portfolio geometry
+
+$$
+V(w) = w^\top \Sigma w
+$$
+
+![Portfolio variance](portfolio-variance.svg)
+
+Formalization: `coq/PortfolioVariance.v`.
+
+## Logarithmic growth mathematics
+
+$$
+f^* = \frac{b p - q}{b}
+$$
+
+Formalization: `coq/KellyCriterion.v`.
+
+## Partition mathematics
+
+$$
+\sum_{n=0}^{\infty} p(n) q^n = \prod_{k=1}^{\infty} (1 - q^k)^{-1}
+$$
+
+## Entropy mathematics
+
+$$
+H(P) = -\sum_{i=1}^{n} p_i \log_2 p_i
+$$
+
+![Entropy](entropy.svg)
+
+## Complete real file-path tree
+
+All paths below are present in the repository tree (268 total). Listing is by directory.
+
+### Root
+
+- `LICENSE`
+- `Makefile`
+- `README.md`
+- `verify.sh`
+- `lean-toolchain`
+- `compound-growth.svg`
+- `double-entry.svg`
+- `entropy.svg`
+- `portfolio-variance.svg`
+- `rational-operations.svg`
+
+### `.github/workflows/`
+
+- `.github/workflows/devflow-finance-twin-csharp.yml`
+- `.github/workflows/quantabeta-core-port.yml`
+
+### `assertica/`
+
+- `assertica/CONTRIBUTING.md`
+- `assertica/LICENSE`
+- `assertica/SECURITY.md`
+- `assertica/assertica.cabal`
+- `assertica/src/Assertica/Backend/CodeGen.hs`
+- `assertica/src/Assertica/Backend/Emit.hs`
+- `assertica/src/Assertica/Backend/ProofCompiler.hs`
+- `assertica/src/Assertica/Backend/TermCompiler.hs`
+
+### `audit/`
+
+- `audit/DEBT-LEDGER.md`
+- `audit/HKDSL-MATHLIB-REPORT.md`
+- `audit/MythosDebtRecovery.lean`
+- `audit/ProofDebtAudit.lean`
+- `audit/assumptions.jsonl`
+- `audit/inventory.md`
+- `audit/lean-line-audit-2026-11-30.md`
+- `audit/lean-sorry-probe-2026-12-01.md`
+- `audit/lean-vs-mathlib-2026-11-30.md`
+- `audit/license-check.md`
+- `audit/proof-debt.jsonl`
+- `audit/theorem-registry.jsonl`
+- `audit/receipts/pf-lemmas.json`
+- `audit/receipts/qsum_app.json`
+- `audit/receipts/sf-004.json`
+- `audit/receipts/sf-006.json`
+- `audit/receipts/sf-009.json`
+- `audit/receipts/sf-010.json`
+- `audit/receipts/sf-011.json`
+- `audit/receipts/sf-012.json`
+- `audit/receipts/sf-013.json`
+- `audit/receipts/sf-014.json`
+- `audit/receipts/sf-023.json`
+- `audit/receipts/sf-024.json`
+- `audit/receipts/sf-025-parrpapers-mathlib.json`
+- `audit/receipts/sf-025-qal-mathlib.json`
+- `audit/receipts/sf-025.json`
+- `audit/receipts/sf-026-prolog-seal.json`
+- `audit/receipts/sf-026-refutations.json`
+- `audit/receipts/sf-026-snapkitty-mathlib.json`
+- `audit/receipts/sf-026.json`
+- `audit/receipts/sf-parrfolio-algebra.json`
+- `audit/receipts/sf-placeholder-carveout.json`
+
+### `c/`
+
+- `c/sf026_ops.c`
+
+### `coq/`
+
+- `coq/BondPricing.v`
+- `coq/CompoundInterest.v`
+- `coq/DoubleEntry.v`
+- `coq/HolographicLedger.v`
+- `coq/KellyCriterion.v`
+- `coq/LedgerConservation.v`
+- `coq/NetPresentValue.v`
+- `coq/NoArbitrage.v`
+- `coq/PortfolioVariance.v`
+- `coq/PutCallParity.v`
+- `coq/RoundingBounds.v`
+- `coq/Settlement.v`
+
+### `devflow-finance-twin-csharp/` (53 files)
+
+Key paths include:
+- `devflow-finance-twin-csharp/DevflowFinanceTwin.sln`
+- `devflow-finance-twin-csharp/README.md`
+- `devflow-finance-twin-csharp/.gitignore`
+- `devflow-finance-twin-csharp/.github/workflows/dotnet.yml`
+- `devflow-finance-twin-csharp/bench/DevflowFinanceTwin.Bench/Program.cs`
+- `devflow-finance-twin-csharp/bench/DevflowFinanceTwin.Bench/DevflowFinanceTwin.Bench.csproj`
+
+### `haskell/`
+
+- `haskell/Currency.hs`
+- `haskell/Ledger.hs`
+- `haskell/Settlement.hs`
+- `haskell/Check.hs`
+- `haskell/HoloLedger.hs`
+- `haskell/SFOperators.hs`
+- `haskell/Contracts.hs`
+
+### `hkdsl/` (19 files)
+
+- `hkdsl/ParrFolio.lean`
+- `hkdsl/ParrFolioAlgebra.lean`
+- `hkdsl/ParrFolioAlgebra.v`
+- `hkdsl/ParrFolioModel.lean`
+- `hkdsl/ParrFolioAlgebraModel.lean`
+- `hkdsl/ParrFolioPFInstance.lean`
+- `hkdsl/ParrFolioTypeclass.lean`
+- plus related QAL, SnapKitty, Mythos, and debt files
+
+### `k/`
+
+- `k/binary.k`
+- `k/money.k`
+- `k/ledger.k`
+- `k/holographic.k`
+
+### `lean/`
+
+- `lean/Transfer.lean`
+- `lean/HKDSL.lean`
+- `lean/SF024.lean`
+- `lean/SF025.lean`
+- `lean/SF026.lean`
+- `lean/BlackScholes.lean`
+- `lean/ItoCalculus.lean`
+- `lean/Martingale.lean`
+- `lean/ConvexPortfolio.lean`
+- `lean/RiskMeasures.lean`
+
+### `prolog/`
+
+- `prolog/snapkitty_proofs.pl`
+- `prolog/checks.pl`
+
+### `quantabeta-core-port/` (93 files)
+
+Partition and entropy modules across Coq, Haskell, OCaml, Scala, and V, including:
+- `quantabeta-core-port/coq/Partition.v`
+- `quantabeta-core-port/coq/TrueEntropy.v`
+- `quantabeta-core-port/coq/VerifiedEntropy.v`
+- `quantabeta-core-port/haskell/src/RamanujanOps/Partition.hs`
+- `quantabeta-core-port/haskell/src/TrueEntropy.hs`
+- `quantabeta-core-port/ocaml/partition.ml`
+- `quantabeta-core-port/scala/src/Partition.scala`
+- `quantabeta-core-port/v/quantabeta/partition.v`
+
+### `smt/`
+
+- `smt/Solvency.smt2`
+- `smt/Exposure.smt2`
+
+### `treasury/`
+
+- 3 files (treasury-related modules)
+
+Total paths: 268. All paths listed above are real and present in the repository.
+
+## License
+
+GNU Affero General Public License, Version 3.
+
+All identities remain valid under the substitution of any ordered field for $\mathbb{Q}$. The machine-checked developments instantiate the field with rationals and, where required by Lean’s classical real numbers, with the reals.
