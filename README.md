@@ -222,9 +222,33 @@ $$
 
 ![Entropy](entropy.svg)
 
+## Front end
+
+The front end is a Muse link (the workshop), not HTML on GitHub. No HTML goes on GitHub — C can, HTML never does, unless Pages is used.
+
+The front end is the Heartbeat Octree Voxel Recall Renderer: a Three.js page that renders the voxel recall live. Beats stream in from the local SSE streamer; the seeded memory anchors light at load. The renderer shows Step, Amp, and Trit in the HUD, with a recall log of each beat.
+
+The code that feeds it lives in `voxel/` on GitHub:
+
+| File | What it is |
+|---|---|
+| `voxel/hb_octree_recall.c` | C11 heartbeat voxel recall — synthesizes voxels on a 32×32×32 grid, prints `RECALL` lines (step, amp, voxel, trit, key). Compiles with `gcc -O3 -std=c11`, runs exit 0, 6 RECALL lines. |
+| `voxel/hb_sse_streamer.c` | Zero-dependency C11 POSIX HTTP/1.1 SSE streamer. Binds `127.0.0.1:8088`, serves `/events` as `text/event-stream`, broadcasts each JSONL beat from `hb_octree_recall`. Compiles with `gcc -O3 -std=c11 -pthread`. |
+| `voxel/octree-diagram.jpg` | Octree diagram. |
+| `voxel/ecg-waveform.jpg` | ECG waveform. |
+
+Run order:
+
+```
+gcc -O3 -std=c11 voxel/hb_octree_recall.c -o hb_octree_recall
+./hb_sse_streamer 8088 ./hb_octree_recall
+```
+
+Then open the Muse workshop link. The Swift front-end code (`AppleRecreationView`, `DylanClient`, `DylanFrame`, `PatternExtractor`) stays local — it is not pushed to GitHub.
+
 ## Complete real file-path tree
 
-All paths below are present in the repository tree (268 total). Listing is by directory.
+All paths below are present in the repository tree (294 total). Listing is by directory.
 
 ### Root
 
@@ -329,6 +353,7 @@ Key paths include:
 - `haskell/HoloLedger.hs`
 - `haskell/SFOperators.hs`
 - `haskell/Contracts.hs`
+- `haskell/CheckContracts.hs`
 
 ### `hkdsl/` (19 files)
 
@@ -347,6 +372,8 @@ Key paths include:
 - `k/money.k`
 - `k/ledger.k`
 - `k/holographic.k`
+- `k/sf-020-ngnk-checks.k`
+- `k/sf-020-ngnk-transcript.txt`
 
 ### `lean/`
 
@@ -360,6 +387,31 @@ Key paths include:
 - `lean/Martingale.lean`
 - `lean/ConvexPortfolio.lean`
 - `lean/RiskMeasures.lean`
+
+### `mythos-compiler/` (22 files)
+
+- `mythos-compiler/pyproject.toml`
+- `mythos-compiler/src/__init__.py`
+- `mythos-compiler/src/admission.py`
+- `mythos-compiler/src/checkpoint_store.py`
+- `mythos-compiler/src/compiler.py`
+- `mythos-compiler/src/dependency_graph.py`
+- `mythos-compiler/src/kernel_verifier.py`
+- `mythos-compiler/src/lean_codegen.py`
+- `mythos-compiler/src/lean_parser.py`
+- `mythos-compiler/src/numerical_engine.py`
+- `mythos-compiler/src/recursive_lemmas.py`
+- `mythos-compiler/src/semantic_compressor.py`
+- `mythos-compiler/src/symbolic_engine.py`
+- `mythos-compiler/tests/test_admission.py`
+- `mythos-compiler/tests/test_numerical_engine.py`
+- `mythos-compiler/tests/test_recursive_lemmas.py`
+- `mythos-compiler/tests/test_semantic_compressor.py`
+- `mythos-compiler/tests/test_symbolic_engine.py`
+- `mythos-compiler/lean/corpus/AlgebraIdentities.lean`
+- `mythos-compiler/lean/corpus/PolynomialFamilies.lean`
+- `mythos-compiler/lean/corpus/RationalChecks.lean`
+- `mythos-compiler/lean/synthesized/MythosSynthesized.lean`
 
 ### `prolog/`
 
@@ -387,7 +439,14 @@ Partition and entropy modules across Coq, Haskell, OCaml, Scala, and V, includin
 
 - 3 files (treasury-related modules)
 
-Total paths: 268. All paths listed above are real and present in the repository.
+### `voxel/`
+
+- `voxel/hb_octree_recall.c`
+- `voxel/hb_sse_streamer.c`
+- `voxel/octree-diagram.jpg`
+- `voxel/ecg-waveform.jpg`
+
+Total paths: 294. All paths listed above are real and present in the repository.
 
 ## License
 
