@@ -487,6 +487,21 @@ def v36_seal : MythosTrustSeal := {}
 theorem v36_complete :
     v36_seal.version = 36 ∨ v36_seal.total_primes = 55 := by native_decide
 
+/-- Refutation of the email's Mythos trust-scalar component as stated.
+    The email's comment claims Σ_{p in mythos} 1/p^2 = 0.000214, so
+    S_mythos(2) = 0.461751 + 0.000214 = 0.461965. The exact sum is
+    1490017066541734824227462224933568330682983103419 /
+    6891144228946892047013231242517161535408425805109049 ≈ 0.00021622,
+    so the true total is 0.461967, not 0.461965. Cross-multiplied, the
+    claimed equality would be mythosNum * 1000000 = 214 * mythosDenom;
+    it is false (the left side is strictly greater). -/
+def mythosDenom : Nat := mythos_primes.foldl (fun acc p => acc * p^2) 1
+
+def mythosNum : Nat := mythos_primes.foldl (fun acc p => acc + mythosDenom / p^2) 0
+
+theorem mythos_trust_scalar_refuted :
+    mythosNum * 1000000 ≠ 214 * mythosDenom := by native_decide
+
 end Mythos
 
 namespace SnapKittyProofs
@@ -579,6 +594,23 @@ theorem no_reuse (r : LinearResource A) (_h : r.consumed = false) :
 
 def ValidGate (_i _j : Fin 6) : Prop :=
   True
+
+/-- Refutation of the email's gate_entropy_zero as stated.
+    The email claims: ∀ i : Fin 6, ∃! j : Fin 6, ValidGate i j
+    (∃! unfolded below, since core Lean v4.19.0 has no ExistsUnique).
+    But ValidGate is True for every (i, j), so for i = 0 both j = 0
+    and j = 1 are valid, contradicting uniqueness. The email's
+    "proof" (fun _ _ => rfl for ∀ y, ValidGate i y → y = i) does not
+    typecheck: y is an arbitrary Fin 6, not definitionally i. -/
+theorem gate_entropy_zero_refuted :
+    ¬ ∀ i : Fin 6, ∃ j : Fin 6, ValidGate i j ∧ ∀ y : Fin 6, ValidGate i y → y = j := by
+  intro h
+  obtain ⟨j, _hj, huniq⟩ := h 0
+  have h0 : ValidGate 0 0 := True.intro
+  have h1 : ValidGate 0 1 := True.intro
+  have e0 : (0 : Fin 6) = j := huniq 0 h0
+  have e1 : (1 : Fin 6) = j := huniq 1 h1
+  exact Nat.zero_ne_one (congrArg Fin.val (e0.trans e1.symm))
 
 
 -- ============================================================

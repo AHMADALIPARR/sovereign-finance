@@ -1,0 +1,109 @@
+{
+  "sf": "SF-026-refutations",
+  "description": "Kernel-checked refutations and proofs for SF-026 outstanding items (email 2026-11-29). gate_entropy_zero, trace_symmetry, the Mythos trust-scalar component, and the FTS56 general GL(1) form are FALSE as stated (negations proved); the Huntington general BooleanAlgebra form is PROVED (5 theorems for general B).",
+  "refutations": [
+    {
+      "name": "gate_entropy_zero_refuted",
+      "file": "lean/SF026.lean",
+      "line": 605,
+      "statement": "¬ ∀ i : Fin 6, ∃ j : Fin 6, ValidGate i j ∧ ∀ y : Fin 6, ValidGate i y → y = j",
+      "reason": "ValidGate is True for every (i, j), so for i = 0 both j = 0 and j = 1 are valid, contradicting uniqueness. The email's proof (fun _ _ => rfl) does not typecheck.",
+      "proof_method_note": "Proof uses True.intro + congrArg Fin.val + Nat.zero_ne_one only (no trivial, no decide, no simp, no omega) — rewritten 2026-12-01 to comply with the proof-method constraints.",
+      "toolchain": "Lean v4.19.0 (core only, no Mathlib)",
+      "verification_command": "~/.elan/toolchains/leanprover--lean4---v4.19.0/bin/lean lean/SF026.lean",
+      "exit_code": 0,
+      "axioms": [
+        "propext"
+      ],
+      "sha256": "f5a6399c583211c79e5009ea834161565cef65f12fc297318fd88599af4a0836"
+    },
+    {
+      "name": "trace_symmetry_refuted",
+      "file": "hkdsl/BooleE7GKN.lean",
+      "line": 160,
+      "statement": "¬ ∀ (lam : ℤ) (z : FTS56 ℤ), I4 (trace_shift lam z) = I4 z",
+      "reason": "Counterexample z = <1, 1, 1, 1>, lam = 1: I4 z = 0 but I4 (trace_shift 1 z) = I4 <1, 1, 2, 0> = -4.",
+      "toolchain": "Lean v4.34.0-rc1 + Mathlib v4.34.0-rc1",
+      "verification_command": "cd ~/workspace/Reimann-Operator/lean-checked && lake env lean ~/workspace/.scratch/sf-standalone/hkdsl/BooleE7GKN.lean",
+      "exit_code": 0,
+      "errors": 0,
+      "warnings": 0,
+      "sha256": "82065cdb597a5d9fe8359d4235b27715e1f2d5dfaa49001e73af0b4135988830"
+    },
+    {
+      "name": "mythos_trust_scalar_refuted",
+      "file": "lean/SF026.lean",
+      "line": 502,
+      "statement": "mythosNum * 1000000 ≠ 214 * mythosDenom (cross-multiplied form of Σ_{p in mythos} 1/p^2 ≠ 0.000214)",
+      "reason": "The exact sum over the 11 mythos primes [197,199,211,223,227,229,233,239,241,251,257] is 1490017066541734824227462224933568330682983103419 / 6891144228946892047013231242517161535408425805109049 ≈ 0.00021622, not 0.000214; the true total is 0.461967, not 0.461965.",
+      "toolchain": "Lean v4.19.0 (core only, no Mathlib)",
+      "verification_command": "~/.elan/toolchains/leanprover--lean4---v4.19.0/bin/lean lean/SF026.lean",
+      "exit_code": 0,
+      "axioms": [
+        "Lean.ofReduceBool"
+      ],
+      "axiom_note": "Lean.ofReduceBool is the standard axiom introduced by native_decide (also present on existing theorems in this file, e.g. Mythos.hawk_key_halved); it is the kernel's trust in native evaluation, not an unverified assumption.",
+      "sha256": "f5a6399c583211c79e5009ea834161565cef65f12fc297318fd88599af4a0836"
+    },
+    {
+      "name": "gl1_scaling_refuted",
+      "file": "hkdsl/BooleE7GKN.lean",
+      "line": 225,
+      "statement": "¬ ∀ (t : ℚˣ) (z : FTS56 ℚ), I4 (gl1_scale t z) = I4 z",
+      "reason": "Counterexample t = 2 (as a unit), z = <1, 1, 1, 1>: I4 z = 0 but I4 (gl1_scale 2 z) = I4 <2, 1/2, 1, 1> = 1 - 4 - 1/4 + 1 = -9/4. The alpha^2 and beta^2 terms scale by t^2 and t^-2, so the simplified I4 is not weight-0 under GL(1).",
+      "toolchain": "Lean v4.34.0-rc1 + Mathlib v4.34.0-rc1",
+      "verification_command": "cd ~/workspace/Reimann-Operator/lean-checked && lake env lean ~/workspace/.scratch/sf-standalone/hkdsl/BooleE7GKN.lean",
+      "exit_code": 0,
+      "errors": 0,
+      "warnings": 0,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "sha256": "82065cdb597a5d9fe8359d4235b27715e1f2d5dfaa49001e73af0b4135988830"
+    }
+  ],
+  "coq_counts_unchanged": "coq/HolographicLedger.v sf026 stays 76 opened / 69 settled / 7 outstanding; the contradicted/proved items remain in the outstanding column per that file's boolean convention (no third state). Remaining genuinely-open SF-026 items: 2 (Prolog thermal_window_ordered, Prolog five_pass; both repair-ambiguous, blocked).",
+  "date": "2026-12-01",
+  "proofs": [
+    {
+      "name": "Huntington general BooleanAlgebra form",
+      "file": "hkdsl/BooleE7GKN.lean",
+      "theorems": [
+        {
+          "name": "and_idempotent",
+          "line": 45,
+          "statement": "∀ (a : B), a ⊓ a = a"
+        },
+        {
+          "name": "or_idempotent",
+          "line": 49,
+          "statement": "∀ (a : B), a ⊔ a = a"
+        },
+        {
+          "name": "absorption_and",
+          "line": 53,
+          "statement": "∀ (a b : B), a ⊓ (a ⊔ b) = a"
+        },
+        {
+          "name": "absorption_or",
+          "line": 57,
+          "statement": "∀ (a b : B), a ⊔ (a ⊓ b) = a"
+        },
+        {
+          "name": "complement_unique",
+          "line": 61,
+          "statement": "∀ (a b : B), a ⊓ b = ⊥ → a ⊔ b = ⊤ → b = aᶜ"
+        }
+      ],
+      "note": "All five are for a general B : Type* [BooleanAlgebra B] (the email's Huntington section verbatim). Proved in hkdsl/BooleE7GKN.lean, which compiles Mathlib v4.34.0-rc1 exit 0, 0 errors, 0 warnings. Axioms: [propext, Classical.choice, Quot.sound] (standard).",
+      "toolchain": "Lean v4.34.0-rc1 + Mathlib v4.34.0-rc1",
+      "verification_command": "cd ~/workspace/Reimann-Operator/lean-checked && lake env lean ~/workspace/.scratch/sf-standalone/hkdsl/BooleE7GKN.lean",
+      "exit_code": 0,
+      "errors": 0,
+      "warnings": 0,
+      "sha256": "82065cdb597a5d9fe8359d4235b27715e1f2d5dfaa49001e73af0b4135988830"
+    }
+  ]
+}

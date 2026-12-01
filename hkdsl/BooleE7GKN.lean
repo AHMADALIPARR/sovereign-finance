@@ -152,6 +152,18 @@ def trace_shift (lam : R) (z : FTS56 R) : FTS56 R :=
 -- close the obligation. -/
 -- (Recorded as open proof debt in audit/proof-debt.jsonl SF-026; NOT proved here.)
 
+/-- E7 Generator 1: Trace symmetry — REFUTED for this simplified trace-level I4.
+    Counterexample (R = ℤ): z = ⟨1, 1, 1, 1⟩, lam = 1.
+    I4 z = 1*1*1*1 - 1^2*1^2 - 1^2*1^2 + 1^2*1^2 = 0,
+    but I4 (trace_shift 1 z) = I4 ⟨1, 1, 2, 0⟩
+      = 1*1*2*0 - 1^2*0^2 - 1^2*2^2 + 2^2*0^2 = -4. -/
+theorem trace_symmetry_refuted :
+    ¬ ∀ (lam : ℤ) (z : FTS56 ℤ), I4 (trace_shift lam z) = I4 z := by
+  intro h
+  have h1 := h 1 ⟨1, 1, 1, 1⟩
+  simp only [I4, trace_shift] at h1
+  norm_num at h1
+
 -- ── Generator 2: Z/2 Symplectic Swap ────────────────────────────────────
 /-- Symplectic swap: (alpha, beta, X, Y) -> (-beta, -alpha, -Y, -X) -/
 def swap (z : FTS56 R) : FTS56 R :=
@@ -202,6 +214,20 @@ def gl1_scale (t : Rˣ) (z : FTS56 R) : FTS56 R :=
 -- carry the right weights. This placeholder records the fact and does
 -- not close the obligation. -/
 -- (Recorded as open proof debt in audit/proof-debt.jsonl SF-026; NOT proved here.)
+
+/-- E7 Generator 4: GL(1) scaling — REFUTED for this simplified trace-level I4.
+    Counterexample (R = ℚ): t = 2 (as a unit), z = ⟨1, 1, 1, 1⟩.
+    I4 z = 0, but I4 (gl1_scale 2 z) = I4 ⟨2, 1/2, 1, 1⟩
+      = 2*(1/2)*1*1 - 2^2*1^2 - (1/2)^2*1^2 + 1^2*1^2
+      = 1 - 4 - 1/4 + 1 = -9/4 ≠ 0.
+    The alpha^2 and beta^2 terms scale by t^2 and t^{-2}, so the
+    simplified I4 is not weight-0 under GL(1). -/
+theorem gl1_scaling_refuted :
+    ¬ ∀ (t : ℚˣ) (z : FTS56 ℚ), I4 (gl1_scale t z) = I4 z := by
+  intro h
+  have h1 := h ⟨2, 1/2, by norm_num, by norm_num⟩ ⟨1, 1, 1, 1⟩
+  simp only [I4, gl1_scale] at h1
+  norm_num at h1
 
 end E7_Generators
 
