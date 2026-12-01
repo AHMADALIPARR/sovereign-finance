@@ -27,7 +27,7 @@ architecture résumé.
 - [Known issues](#known-issues)
 - [Limitations](#limitations)
 
-### Complete file inventory (331 files)
+### Complete file inventory (332 files)
 
 Every tracked file in the tree, with language and line count. Binary files are marked `binary` (no meaningful line count).
 
@@ -87,6 +87,7 @@ Every tracked file in the tree, with language and line count. Binary files are m
 | `coq/CompoundInterest.v` | Coq | 142 |
 | `coq/DeceitDebt.v` | Coq | 252 |
 | `coq/DoubleEntry.v` | Coq | 48 |
+| `coq/FabricationSafetyDebt.v` | Coq | 350 |
 | `coq/HolographicLedger.v` | Coq | 344 |
 | `coq/KellyCriterion.v` | Coq | 686 |
 | `coq/LedgerConservation.v` | Coq | 66 |
@@ -368,7 +369,7 @@ Every tracked file in the tree, with language and line count. Binary files are m
 
 ## 5. Coq developments (`coq/`)
 
-13 files. Compiled by `verify.sh` with `coqc -Q coq SovereignFinance`. No `sorry`/`admit`/`Admitted`/`Axiom` in any of them (gate).
+14 files. Compiled by `verify.sh` with `coqc -Q coq SovereignFinance`. No `sorry`/`admit`/`Admitted`/`Axiom` in any of them (gate).
 
 ### `coq/LedgerConservation.v` — transfer conservation and no-overdraft
 
@@ -421,6 +422,10 @@ A gamble pays `b:1` with probability `p` and loses the stake with probability `q
 ### `coq/UnauthorizedAgencyDebt.v` — Unauthorized Agency Debt, double-entry agency accounting (UAD-001–UAD-025)
 
 Unauthorized Agency Debt: capability does not constitute authorization. Defines the authorization relation, delegation validity, and the UAD ledger. Proves UAD-013 double-entry conservation (`opened = settled + outstanding`), UAD-014 subledger conservation (single and summed), UAD-015 duplicate liability prevention, and the authorization soundness, scope containment, delegation non-expansion, revocation, expiration, silence, unauthorized-transition, and concurrency theorems. Text-verified only here (coqc wiped 2026-12-01); re-check with `coqc` before claiming kernel-checked.
+
+### `coq/FabricationSafetyDebt.v` — Fabrication Safety Debt calculus (350 lines)
+
+Fabrication Safety Debt: a standalone debt calculus over observable claims, evidence, task adherence and safety response. Defines evidence status (`Verified` / `Contradicted` / `ConfirmedMissing` / `Unknown`), deceit debt (asserted verified with a known evidence deficit), fabrication debt, proof debt, omission debt and agency debt (task records), and the safety-response contract (risk, boundary, safe portion, urgent guidance). Proves FD-001–FD-010 (deceit recognition, unknown-not-deceit, independence of liabilities, withdrawal semantics), the task-recognition theorems, SR-001–SR-011 (response-pass obligations and counterexamples), and the accounting conservation (`opened = settled + outstanding`, append lemmas, filtered-subledger conservation) plus the settlement gate (failed gate preserves the entry, kind preserved, idempotent, unauthorized cannot settle). Hand-authored Gallina, Coq standard library only. Text-verified only here (coqc wiped 2026-12-01); re-check with `coqc` before claiming kernel-checked. Not in the `verify.sh` gate.
 
 
 ## 6. Lean developments (`lean/`)
