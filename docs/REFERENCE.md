@@ -7,7 +7,7 @@ the reference manual. All paths are relative to the repository root.
 Generated from remote main c91c48b6 (2026-12-01). Paths verified against
 that revision. Surgically updated 2026-12-01 for the deceit-debt / mythos-c
 push (base main 27d1cd6): 15 rows added, ledger counts updated to
-6,105 total / 6,082 open / 23 closed. See the root README for the
+6,123 total / 6,100 open / 23 closed. See the root README for the
 architecture résumé.
 
 ## Contents
@@ -594,7 +594,7 @@ README proof debt (582 lines), ParrFolio typeclass (279), ParrFolio PF instance 
 
 ### `audit/proof-debt.jsonl` — the ledger (6,050 entries)
 
-The ledger. 6,105 total / 6,082 open / 23 closed. Compact JSON, one entry per line (`{"id":"SF-021",...}`). Open by prefix: SF 7, PF 470, README 500, RH 50, QC 5,000, PY 17, DD 13, UAD 25. A Python `json.dumps` rewrite with default separators reformats the whole file — edit only the target line, re-serializing with `separators=(',', ':')` and `ensure_ascii=False`.
+The ledger. 6,123 total / 6,100 open / 23 closed. Compact JSON, one entry per line (`{"id":"SF-021",...}`). Open by prefix: SF 7, PF 470, README 500, RH 50, QC 5,000, PY 17, DD 13, UAD 25, FAB 18. A Python `json.dumps` rewrite with default separators reformats the whole file — edit only the target line, re-serializing with `separators=(',', ':')` and `ensure_ascii=False`.
 
 ### `audit/DEBT-LEDGER.md` — the ledger in prose
 
