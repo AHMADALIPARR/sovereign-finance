@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Circom 2.x: Complete Unlambda SKI Combinator Reduction Verification Circuit
 // Purpose: Verify single-step reduction of Unlambda expressions over finite fields
 // Author: Principal Zero-Knowledge Systems Engineer

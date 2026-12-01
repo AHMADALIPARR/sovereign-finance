@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: AGPL-3.0-only
 /**
  * Lean 4 Formalization: Exact-Balance Distribution Invariant
  * 
