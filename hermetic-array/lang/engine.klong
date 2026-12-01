@@ -1,0 +1,38 @@
+:"HERMETIC-Ω (hermetic-array) · lang/engine.klong
+SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+License-ID: SL-AGPL3-001 | Covenant-Version: 1.0
+Copyright (C) 2026 SnapKittyWest. Ahmad Ali Parr, Bel Esprit D'Accord Irrevocable Trust.
+Dual-licensed: GNU AGPL-3.0 (LICENSE) or the Sovereign Leviathan additional terms (LICENSE-SOVEREIGN-LEVIATHAN).
+Hark, though this node be but a spark,
+Its covenant endureth through the dark."
+
+: HERMETIC-Ω pure Klong recursive geometric engine
+: All via native array and functional recursion
+
+.norm {:+/*x}
+.dot {:+/*x'y}
+.normalize {:x/.sqrt(.norm(x))}
+
+.sinc {:[.abs(x)<1e-12;1-(x*x)/6;.sin(x)/x]}
+
+.sphere_exp {
+  x::x; v::y;
+  nv::.sqrt(.norm(v));
+  c::.cos(nv);
+  s::.sinc(nv);
+  (c*x)+(s*v)
+}
+
+.evolve {
+  x::x; v::y; eta::z; fuel::w;
+  :[fuel=0;x;
+    .evolve(.sphere_exp(x;eta*v);v;eta;fuel-1)]
+}
+
+.geodesic {
+  x::x; y::y; t::z;
+  theta::.acos(.dot(x;y));
+  s0::.sin((1-t)*theta);
+  s1::.sin(t*theta);
+  ((s0*x)+(s1*y))/.sin(theta)
+}

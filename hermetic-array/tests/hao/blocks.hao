@@ -1,0 +1,54 @@
+# HERMETIC-Ω (hermetic-array) · tests/hao/blocks.hao
+# SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+# License-ID: SL-AGPL3-001 | Covenant-Version: 1.0
+# Copyright (C) 2026 SnapKittyWest. Ahmad Ali Parr, Bel Esprit D'Accord Irrevocable Trust.
+# Dual-licensed: GNU AGPL-3.0 (LICENSE) or the Sovereign Leviathan additional terms (LICENSE-SOVEREIGN-LEVIATHAN).
+# Hark, though this node be but a spark,
+# Its covenant endureth through the dark.
+
+# HERMETIC ARRAY Ω (HAΩ)
+# Copyright (C) 2026 AHMAD ALI PARR
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+# Blocks: functions with 𝕩 𝕨 𝕊 (or APL ⍵ ⍺ ∇), guards, closures, ↩.
+Fact ← {𝕩 ≤ 1 ? 1 ⋄ 𝕩 × 𝕊 𝕩 - 1}
+Fact 10
+Fib ← {⍵ < 2 ? ⍵ ⋄ (∇ ⍵ - 1) + ∇ ⍵ - 2}
+Fib¨ ↕12
+Gcd ← {𝕩 = 0 ? 𝕨 ⋄ 𝕩 Gcd 𝕩 | 𝕨}
+48 Gcd 18
+# multi-line block with local names
+Stats ← {
+  n ← ≠ 𝕩
+  mean ← (+´ 𝕩) ÷ n
+  var ← (+´ (𝕩 - mean) ⋆ 2) ÷ n
+  ⟨n, mean, var⟩
+}
+Stats 2 4 4 4 5 5 7 9
+# closures: a counter that keeps its state in an outer name
+count ← 0
+Tick ← {count ↩ count + 𝕩}
+Tick 5
+Tick 2
+count
+# a subject block runs where it stands
+{a ← 3 ⋄ b ← 4 ⋄ √ (a × a) + b × b}
+# a block returning a block (currying)
+Adder ← {n ← 𝕩 ⋄ {𝕩 + n}}
+add5 ← Adder 5
+Add5 10
+# assignment inside an expression
+1 + z ← 41
+z

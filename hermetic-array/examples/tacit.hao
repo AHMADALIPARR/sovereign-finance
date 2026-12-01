@@ -1,0 +1,54 @@
+# HERMETIC-Ω (hermetic-array) · examples/tacit.hao
+# SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+# License-ID: SL-AGPL3-001 | Covenant-Version: 1.0
+# Copyright (C) 2026 SnapKittyWest. Ahmad Ali Parr, Bel Esprit D'Accord Irrevocable Trust.
+# Dual-licensed: GNU AGPL-3.0 (LICENSE) or the Sovereign Leviathan additional terms (LICENSE-SOVEREIGN-LEVIATHAN).
+# Hark, though this node be but a spark,
+# Its covenant endureth through the dark.
+
+# HERMETIC ARRAY Ω (HAΩ)
+# Copyright (C) 2026 AHMAD ALI PARR
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+# HAΩ example: trains and tacit (point-free) functions.
+# Run: bin-ccomp/hao-lang examples/tacit.hao
+# A sequence of functions ending in a function is a train:
+#   (F G H) x  is  (F x) G (H x)       a fork
+#   (G H) x    is  G (H x)             an atop
+
+Mean ← +´ ÷ ≠                 # sum divided by count
+Mean 1 2 3 4 10
+
+Center ← ⊢ - Mean             # subtract the mean from each item
+Center 1 2 3 4 10
+
+Variance ← Mean (×˜ Center)   # mean of the squared deviations
+Variance 1 2 3 4 10
+
+Rms ← √ Mean∘(×˜)             # atop: square root of (Mean ∘ square)
+Rms 3 4
+
+Unit ← ⊢ ÷ ‖                  # normalise with the engine norm glyph
+Unit 1‿2‿2
+
+Poly ← +´ ⊣ × ⊢ ⋆ ↕∘≠∘⊣       # coefficients Poly x: 1 + 2x + 3x²
+1‿2‿3 Poly 2
+
+⍝ Modifiers build functions from functions
+Pairs ← +⌜˜                   # addition table of a vector with itself
+Pairs 1 2 3
+Incr ← 1⊸+                    # bind a left argument
+Incr¨ ⟨1, 2‿3⟩
+(×´ 1⊸+∘↕) 5                  # 5 factorial: product of 1+range

@@ -1,0 +1,1 @@
+tests/hao/err_kcond_arity.hao:28:1: syntax error: ':[' needs condition;then;else (an odd number of at least 3 clauses), got 2

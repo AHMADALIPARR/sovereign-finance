@@ -1,0 +1,63 @@
+# HERMETIC-Ω (hermetic-array) · tests/hao/hao_glyphs.hao
+# SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+# License-ID: SL-AGPL3-001 | Covenant-Version: 1.0
+# Copyright (C) 2026 SnapKittyWest. Ahmad Ali Parr, Bel Esprit D'Accord Irrevocable Trust.
+# Dual-licensed: GNU AGPL-3.0 (LICENSE) or the Sovereign Leviathan additional terms (LICENSE-SOVEREIGN-LEVIATHAN).
+# Hark, though this node be but a spark,
+# Its covenant endureth through the dark.
+
+# HERMETIC ARRAY Ω (HAΩ)
+# Copyright (C) 2026 AHMAD ALI PARR
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+# HAΩ engine glyphs and geometric-algebra / manifold kernel glyphs.
+# Each glyph is checked against the engine call it lowers to (•hao.*) and
+# against a value worked out by hand. Floating results are rounded to 9 places.
+R ← {(⌊0.5+𝕩×1e9)÷1e9}
+e1 ← 1‿0‿0 ⋄ e2 ← 0‿1‿0 ⋄ e3 ← 0‿0‿1
+
+# ⊙ geometric product of 3-vectors: e1 e2 = e12 (scalar 0, bivector 0‿0‿1)
+e1 ⊙ e2
+e1 ⊙ e1
+# ⊗ tensor (outer) product
+1‿2 ⊗ 3‿4‿5
+# ⟂ orthogonality
+⟨e1 ⟂ e2, e1 ⟂ 1‿1‿0⟩
+# ⍡ exact reshape; ↻ rotation; ⌁ geodesic midpoint
+2‿3 ⍡ ↕6
+2 ↻ ↕5
+R e1 ⌁ e2
+# ⋀ wedge of 3-vectors agrees with •hao.Wedge and is antisymmetric
+e1 ⋀ e2
+(e1 ⋀ e2) ≡ e1 •hao.Wedge e2
+(e2 ⋀ e1) ≡ - e1 ⋀ e2
+# ⋅ inner product and ‖ norm
+1‿2‿3 ⋅ 4‿5‿6
+‖ 3‿4
+‖ 2‿3‿6
+# ⟳ rotor about e3 by π/2, ⊚ sandwich turns e1 into e2
+rot ← e3 ⟳ π÷2
+R rot
+R rot ⊚ e1
+(rot ⊚ e1) ≡ rot •hao.Sandwich e1
+# † reversion flips the sign of grades 2 and 3; ⨼ left contraction
+† 1‿2‿3‿4‿5‿6‿7‿8
+(† 1‿2‿3‿4‿5‿6‿7‿8) ≡ •hao.MvReverse 1‿2‿3‿4‿5‿6‿7‿8
+1‿0‿0‿0‿0‿0‿0‿0 ⨼ 0‿1‿0‿0‿0‿0‿0‿0
+# sphere: ∡ distance, ⇝ exponential map, ⇜ logarithm map (inverse of ⇝)
+R e1 ∡ e2
+R e1 ⇝ 0‿(π÷2)‿0
+R e1 ⇜ e2
+R e1 ⇝ e1 ⇜ e2

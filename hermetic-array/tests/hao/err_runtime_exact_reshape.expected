@@ -1,0 +1,1 @@
+tests/hao/err_runtime_exact_reshape.hao:27:5: runtime error: length error: ⍡ needs 6 elements, got 4

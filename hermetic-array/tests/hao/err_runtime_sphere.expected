@@ -1,0 +1,1 @@
+tests/hao/err_runtime_sphere.hao:27:7: runtime error: •hao.SphereExp: x is not a unit vector (engine code -3)

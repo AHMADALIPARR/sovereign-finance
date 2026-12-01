@@ -1,0 +1,1 @@
+tests/hao/err_unclosed_paren.hao:28:10: syntax error: missing ')' to close '('

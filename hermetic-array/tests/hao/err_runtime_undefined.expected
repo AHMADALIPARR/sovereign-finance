@@ -1,0 +1,1 @@
+tests/hao/err_runtime_undefined.hao:28:4: runtime error: undefined name: undefinedname

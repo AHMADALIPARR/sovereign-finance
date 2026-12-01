@@ -1,0 +1,1 @@
+tests/hao/err_guard_toplevel.hao:28:7: syntax error: guard '?' is only allowed inside a block

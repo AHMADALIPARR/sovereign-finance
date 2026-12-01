@@ -1,0 +1,2 @@
+4
+tests/hao/err_runtime_raise.hao:27:18: runtime error: negative input

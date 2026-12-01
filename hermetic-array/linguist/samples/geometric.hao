@@ -1,0 +1,57 @@
+# HERMETIC-Ω (hermetic-array) · linguist/samples/geometric.hao
+# SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+# License-ID: SL-AGPL3-001 | Covenant-Version: 1.0
+# Copyright (C) 2026 SnapKittyWest. Ahmad Ali Parr, Bel Esprit D'Accord Irrevocable Trust.
+# Dual-licensed: GNU AGPL-3.0 (LICENSE) or the Sovereign Leviathan additional terms (LICENSE-SOVEREIGN-LEVIATHAN).
+# Hark, though this node be but a spark,
+# Its covenant endureth through the dark.
+
+# HERMETIC ARRAY Ω (HAΩ)
+# Copyright (C) 2026 AHMAD ALI PARR
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+# HAΩ example: geometric algebra of 3-space, on the C11 engine.
+# Run: bin-ccomp/hao-lang examples/geometric.hao
+# Multivectors have 8 components, by blade bitmask: 1 e1 e2 e12 e3 e13 e23 e123.
+# The product of two 3-vectors is 4 numbers: scalar, then the bivector e23 e31 e12.
+# Glyphs: ⊙ geometric product, ⋀ wedge, ⨼ contraction, † reversion,
+#         ⟳ rotor from axis and angle, ⊚ sandwich R v R†.
+
+Round ← {(⌊0.5 + 𝕩 × 1e9) ÷ 1e9}
+e1 ← 1‿0‿0 ⋄ e2 ← 0‿1‿0 ⋄ e3 ← 0‿0‿1
+
+⍝ The geometric product of two vectors is scalar (inner) plus bivector (wedge)
+e1 ⊙ e2                         # e1e2 = e12: scalar 0, bivector 0‿0‿1 (e12 last)
+e1 ⊙ e1                         # e1e1 = 1
+u ← 1‿2‿3 ⋄ v ← 4‿5‿6
+u ⊙ v                           # ⟨u·v, u∧v⟩
+(⊑ u ⊙ v) = u ⋅ v               # its scalar part is the inner product
+(1 ↓ u ⊙ v) ≡ u ⋀ v             # its bivector part is the wedge
+(u ⋀ v) ≡ - v ⋀ u               # the wedge is antisymmetric
+
+⍝ Multivector algebra
+a ← 1‿2‿3‿4‿5‿6‿7‿8
+† a                             # reversion negates grades 2 and 3
+(† † a) ≡ a                     # an involution
+2 •hao.MvGrade a                # grade-2 part (e12 e13 e23)
+1‿0‿0‿0‿0‿0‿0‿0 ⨼ a             # contraction by a scalar keeps a
+
+⍝ Rotors: a quarter turn about e3 takes e1 to e2 and e2 to -e1
+q ← e3 ⟳ π ÷ 2
+Round q
+Round q ⊚ e1
+Round q ⊚ e2
+Round (q ⊚ ⊢)¨ ⟨e1, e2, e3⟩     # e3 stays on the axis
+‖ q ⊚ 3‿4‿0                     # rotation preserves length

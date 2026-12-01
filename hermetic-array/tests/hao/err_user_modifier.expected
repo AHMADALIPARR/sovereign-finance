@@ -1,0 +1,1 @@
+tests/hao/err_user_modifier.hao:27:1: syntax error: names starting with '_' are user-defined modifiers, which HAΩ does not support

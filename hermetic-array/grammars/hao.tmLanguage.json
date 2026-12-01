@@ -1,0 +1,85 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "comment": "HERMETIC-Ω (hermetic-array) · grammars/hao.tmLanguage.json | SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001 | License-ID: SL-AGPL3-001 | Covenant-Version: 1.0 | Copyright (C) 2026 SnapKittyWest. Ahmad Ali Parr, Bel Esprit D'Accord Irrevocable Trust. | Dual-licensed: GNU AGPL-3.0 (LICENSE) or the Sovereign Leviathan additional terms (LICENSE-SOVEREIGN-LEVIATHAN). | Hark, though this node be but a spark, / Its covenant endureth through the dark. | TextMate grammar for the HAΩ source language (.hao); the glyph classes follow grammar/hao.ebnf and are checked by tests/run_hao_tests.sh.",
+  "name": "HAΩ",
+  "scopeName": "source.hao",
+  "fileTypes": ["hao"],
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#numbers" },
+    { "include": "#system" },
+    { "include": "#arguments" },
+    { "include": "#names" },
+    { "include": "#glyphs" },
+    { "include": "#punctuation" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.number-sign.hao", "match": "#.*$" },
+        { "name": "comment.line.lamp.hao", "match": "⍝.*$" },
+        {
+          "name": "comment.block.klong.hao",
+          "begin": ":\"",
+          "end": "\"(?!\")",
+          "patterns": [ { "name": "constant.character.escape.hao", "match": "\"\"" } ]
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.hao",
+          "begin": "\"",
+          "end": "\"(?!\")",
+          "patterns": [ { "name": "constant.character.escape.hao", "match": "\"\"" } ]
+        },
+        { "name": "string.quoted.single.hao", "match": "'.'" }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        { "name": "constant.numeric.hao", "match": "¯?(?:π|∞|[0-9]+(?:\\.[0-9]+)?(?:[eE]¯?[0-9]+)?)" },
+        { "name": "constant.language.empty.hao", "match": "⍬" }
+      ]
+    },
+    "system": {
+      "patterns": [
+        { "name": "support.function.system.hao", "match": "•[A-Za-z][A-Za-z0-9_]*(?:\\.[A-Za-z][A-Za-z0-9_]*)*" }
+      ]
+    },
+    "arguments": {
+      "patterns": [
+        { "name": "variable.parameter.hao", "match": "𝕩|𝕨|⍵|⍺" },
+        { "name": "variable.language.self.hao", "match": "𝕊|∇" }
+      ]
+    },
+    "names": {
+      "patterns": [
+        { "name": "entity.name.function.hao", "match": "(?<![A-Za-z0-9_α-ωΑ-Ω])[A-ZΑ-Ω][A-Za-z0-9_α-ωΑ-Ω]*" },
+        { "name": "variable.other.hao", "match": "(?<![A-Za-z0-9_α-ωΑ-Ω])[a-zα-ω][A-Za-z0-9_α-ωΑ-Ω]*" }
+      ]
+    },
+    "glyphs": {
+      "patterns": [
+        { "name": "keyword.operator.outer-product.hao", "match": "∘\\.(?![0-9])" },
+        { "name": "keyword.operator.geometric.hao", "match": "[⍡⊗⊙⟂↻⌁⍣⋀⨼†⋅‖⊚⇝⇜∡⟳]" },
+        { "name": "keyword.operator.function.hao", "match": "[+\\-×÷⋆√⌊⌈|¬∧∨<>≤≥=≠≡≢⊣⊢⥊∾≍⋈↑↓↕«»⌽⍉/⍋⍒⊏⊑⊐∊⍷⊔!⍴⍳⍸⊃⍕*]" },
+        { "name": "keyword.operator.modifier.hao", "match": "[˙˜˘¨⌜´˝`⁼⍨⌿⍀]" },
+        { "name": "keyword.operator.combinator.hao", "match": "[∘○⊸⟜⌾⊘◶⎉⍟⎊⍤]" }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        { "name": "keyword.operator.assignment.hao", "match": "←|↩|::" },
+        { "name": "keyword.control.conditional.hao", "match": ":\\[|\\?|;" },
+        { "name": "punctuation.separator.hao", "match": "[⋄,‿]" },
+        { "name": "punctuation.section.list.hao", "match": "[⟨⟩]" },
+        { "name": "punctuation.section.array.hao", "match": "[\\[\\]]" },
+        { "name": "punctuation.section.block.hao", "match": "[{}]" },
+        { "name": "punctuation.section.parens.hao", "match": "[()]" }
+      ]
+    }
+  }
+}

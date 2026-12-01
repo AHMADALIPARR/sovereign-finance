@@ -1,0 +1,55 @@
+# HERMETIC-Ω (hermetic-array) · examples/manifold.hao
+# SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+# License-ID: SL-AGPL3-001 | Covenant-Version: 1.0
+# Copyright (C) 2026 SnapKittyWest. Ahmad Ali Parr, Bel Esprit D'Accord Irrevocable Trust.
+# Dual-licensed: GNU AGPL-3.0 (LICENSE) or the Sovereign Leviathan additional terms (LICENSE-SOVEREIGN-LEVIATHAN).
+# Hark, though this node be but a spark,
+# Its covenant endureth through the dark.
+
+# HERMETIC ARRAY Ω (HAΩ)
+# Copyright (C) 2026 AHMAD ALI PARR
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+# HAΩ example: the unit sphere as a Riemannian manifold, on the C11 engine.
+# Run: bin-ccomp/hao-lang examples/manifold.hao
+# Glyphs: ∡ geodesic distance, ⇝ exponential map x ⇝ v, ⇜ logarithm map
+# x ⇜ y, ⌁ geodesic midpoint, ⟂ orthogonality, ‖ norm.
+
+Round ← {(⌊0.5 + 𝕩 × 1e9) ÷ 1e9}
+north ← 0‿0‿1
+east ← 1‿0‿0
+p ← (⊢ ÷ ‖) 1‿1‿1                # a point, normalised onto the sphere
+
+Round ‖ p                        # on the sphere
+Round north ∡ east               # a quarter of a great circle: π/2
+Round north ⌁ east               # the midpoint of that arc
+
+⍝ The exponential map walks along the geodesic with initial velocity v;
+⍝ v must be tangent at the base point (v ⟂ x).
+v ← 0‿(π÷4)‿0
+north ⟂ v                        # tangent at north
+Round north ⇝ v                  # 45° towards +e2
+Round ‖ north ⇝ v                # still on the sphere
+
+⍝ The logarithm map inverts it: the tangent vector that reaches y
+Round north ⇜ east
+Round north ⇝ north ⇜ east       # exp ∘ log returns to east
+(Round ‖ north ⇜ p) = Round north ∡ p   # |log| is the geodesic distance
+
+⍝ A geodesic walk: 8 steps of 1/8 of the way from north to east
+step ← (north ⇜ east) ÷ 8
+Walk ← {north ⇝ step × 𝕩}
+Round Walk¨ 0 4 8                # start, midpoint, end
+(Round north ⌁ east) ≡ Round Walk 4      # the midpoint glyph agrees

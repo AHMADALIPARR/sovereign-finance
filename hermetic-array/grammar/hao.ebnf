@@ -1,0 +1,232 @@
+(*
+  HERMETIC-Ω (hermetic-array) · grammar/hao.ebnf
+  SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+  License-ID: SL-AGPL3-001 | Covenant-Version: 1.0
+  Copyright (C) 2026 SnapKittyWest. Ahmad Ali Parr, Bel Esprit D'Accord Irrevocable Trust.
+  Dual-licensed: GNU AGPL-3.0 (LICENSE) or the Sovereign Leviathan additional terms (LICENSE-SOVEREIGN-LEVIATHAN).
+  Hark, though this node be but a spark,
+  Its covenant endureth through the dark.
+
+  HERMETIC ARRAY Ω (HAΩ)
+  Copyright (C) 2026 AHMAD ALI PARR
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU Affero General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU Affero General Public License for more details.
+
+  You should have received a copy of the GNU Affero General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*)
+
+(* HAΩ source language (.hao): complete grammar, ISO 14977 EBNF.
+
+   One production per parse function in src/hao_lang.c (named in brackets).
+   The primitive-glyph productions at the end are checked against the
+   parser's own table by tests/run_hao_tests.sh (hao-lang --glyphs), so the
+   grammar and the parser cannot drift apart without a test failing.
+
+   Evaluation is right to left (BQN). Spelling decides the syntactic role:
+   a subject (value), a function, a 1-modifier or a 2-modifier. *)
+
+
+(* ===================== Programs and statements ===================== *)
+
+program      = [ statement ] , { separator , [ statement ] } ;          (* parse_program *)
+separator    = newline | "⋄" | "," ;
+statement    = expression ;                                             (* parse_statement, top level *)
+block_stmt   = expression , [ "?" , expression ] ;                      (* parse_statement, in a block:
+                                                                           guard; if the subject on the left
+                                                                           is 1 the block returns the right,
+                                                                           if 0 it goes on to the next statement *)
+
+(* ===================== Expressions ===================== *)
+
+expression   = { operand } , assignment                                 (* parse_expression *)
+             | operand , { operand } ;
+assignment   = name , ( "←" | "↩" | "::" ) , expression ;               (* "::" is Klong's spelling of "←" *)
+
+(* The operands of an expression are reduced right to left [combine].
+   Ending in a subject, the sequence is a subject expression: *)
+subject_expr = subject_operand
+             | function_operand , subject_expr
+             | subject_operand , function_operand , subject_expr ;
+(* Ending in a function, it is a train (tacit function): *)
+train        = fork | function_operand , fork ;
+fork         = function_operand | operand , function_operand , fork ;
+
+operand      = strand , { mod1 | mod2 , m2_right } ;                     (* parse_operand *)
+(* An operand with at least one modifier is a function_operand. Without one
+   its role is that of the strand (or atom). *)
+m2_right     = atom_single ;                     (* a 2-modifier takes exactly one atom on its right *)
+strand       = atom , { "‿" , atom_single } ;   (* all items subjects; the result is a list *)
+
+atom         = vector | atom_single ;                                    (* parse_atom *)
+atom_single  = number | string | character | name | system_name
+             | primitive | argument | "⍬"
+             | "∘." , atom_single                (* APL outer product: ∘.f is f⌜ *)
+             | "(" , expression , ")"            (* role of the expression inside *)
+             | list | array | block | klong_cond ;
+vector       = number , number , { number } ;    (* APL / Klong juxtaposition: 1 2 3.
+                                                    A number directly followed by "‿" starts
+                                                    its own strand and is not part of a vector. *)
+
+list         = "⟨" , items , "⟩" ;                                      (* parse_items *)
+array        = "[" , items , "]" ;               (* the items are merged into one higher-rank array *)
+items        = { item_sep } , [ expression , { item_sep , { item_sep } , [ expression ] } ] ;
+item_sep     = newline | "⋄" | "," ;
+
+block        = "{" , { separator } , block_stmt , { separator , [ block_stmt ] } , "}" ;   (* parse_block *)
+(* A block is a function if one of 𝕩 𝕨 𝕊 ⍵ ⍺ ∇ occurs in it outside any
+   nested block; otherwise it is a subject block, run where it stands. *)
+
+klong_cond   = ":[" , expression , ";" , expression ,                    (* parse_kcond *)
+               { ";" , expression , ";" , expression } , ";" , expression , "]" ;
+               (* :[c;t;f] is "if c then t else f"; more pairs chain as else-if *)
+
+argument     = "𝕩" | "⍵"                         (* right argument *)
+             | "𝕨" | "⍺"                         (* left argument *)
+             | "𝕊" | "∇" ;                       (* the enclosing function (recursion) *)
+
+primitive    = fn_glyph | mod1 | mod2 ;
+fn_glyph     = fn_glyph_bqn | fn_glyph_hao | fn_glyph_kernel | fn_glyph_apl ;
+mod1         = mod1_glyph_bqn | mod1_glyph_apl ;
+mod2         = mod2_glyph_bqn | mod2_glyph_apl ;
+
+(* ===================== Lexical grammar [lex] ===================== *)
+
+number       = [ "¯" ] , ( "π" | "∞" | digits , [ "." , digits ] , [ exponent ] ) ;
+exponent     = ( "e" | "E" ) , [ "¯" ] , digits ;
+(* A number may not be directly followed by a letter, a digit-less "." or "_". *)
+digits       = digit , { digit } ;
+digit        = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+string       = '"' , { string_char | '""' } , '"' ;        (* "" is a quote inside a string *)
+string_char  = ? any character except '"' ? ;
+character    = "'" , any_char , "'" ;
+any_char     = ? any one character except LF ? ;
+name         = name_start , { name_start | digit | "_" } ; (* not starting with "_" *)
+name_start   = latin_letter | greek_letter ;
+latin_letter = ? "A" to "Z" or "a" to "z" ? ;
+greek_letter = ? "Α" to "Ω" or "α" to "ω", except "π" ? ;
+(* Names are case-insensitive and ignore "_". A name whose first letter is
+   upper case (Avg, Norm) is a function; lower case (avg, v) is a subject. *)
+system_name  = "•" , name , { "." , name } ;   (* •Show •Out •Repr •Fmt •Type •math.Sin •hao.Rotor …;
+                                                  role from the case of the last part *)
+newline      = ? LF ? ;
+comment      = ( "#" | "⍝" ) , { ? any character except LF ? }
+             | ':"' , { ? any character except '"' ? | '""' } , '"' ;   (* Klong *)
+whitespace   = " " | ? TAB ? | ? CR ? | comment ;
+(* "∘." is one token (outer product) unless a digit follows the ".". *)
+
+(* ===================== Primitive glyphs (89) =====================
+   Checked against `hao-lang --glyphs`. Glyph meanings: monadic / dyadic. *)
+
+fn_glyph_bqn = "+"        (* conjugate / add *)
+             | "-"        (* negate / subtract *)
+             | "×"        (* sign / multiply *)
+             | "÷"        (* reciprocal / divide *)
+             | "⋆"        (* exponential / power *)
+             | "√"        (* square root / root *)
+             | "⌊"        (* floor / minimum *)
+             | "⌈"        (* ceiling / maximum *)
+             | "|"        (* absolute value / modulus *)
+             | "¬"        (* not / span *)
+             | "∧"        (* sort up / and *)
+             | "∨"        (* sort down / or *)
+             | "<"        (* enclose / less than *)
+             | ">"        (* merge / greater than *)
+             | "≤"        (* less than or equal *)
+             | "≥"        (* greater than or equal *)
+             | "="        (* rank / equals *)
+             | "≠"        (* length / not equals *)
+             | "≡"        (* depth / match *)
+             | "≢"        (* shape / not match *)
+             | "⊣"        (* identity / left *)
+             | "⊢"        (* identity / right *)
+             | "⥊"        (* deshape / reshape *)
+             | "∾"        (* join / join to *)
+             | "≍"        (* solo / couple *)
+             | "⋈"        (* enlist / pair *)
+             | "↑"        (* prefixes / take *)
+             | "↓"        (* suffixes / drop *)
+             | "↕"        (* range / window *)
+             | "«"        (* shift before *)
+             | "»"        (* shift after *)
+             | "⌽"        (* reverse / rotate *)
+             | "⍉"        (* transpose / reorder axes *)
+             | "/"        (* indices / replicate *)
+             | "⍋"        (* grade up / bins up *)
+             | "⍒"        (* grade down / bins down *)
+             | "⊏"        (* first cell / select *)
+             | "⊑"        (* first / pick *)
+             | "⊐"        (* classify / index of *)
+             | "∊"        (* mark firsts / member of *)
+             | "⍷"        (* deduplicate / find *)
+             | "⊔"        (* group indices / group *)
+             | "!"        (* assert / assert with message *)
+             ;
+
+fn_glyph_hao = "⍡"        (* deshape / exact reshape, no cycling *)
+             | "⊗"        (* outer (tensor) product *)
+             | "⊙"        (* geometric product: 3-vectors or 8-component multivectors *)
+             | "⟂"        (* orthogonality test *)
+             | "↻"        (* reverse / rotation *)
+             | "⌁"        (* geodesic midpoint on the sphere *)
+             | "⍣"        (* raise an error with a message *)
+             ;
+
+fn_glyph_kernel = "⋀"     (* wedge (exterior) product of 3-vectors        •hao.Wedge *)
+             | "⨼"        (* left contraction of multivectors              •hao.MvContract *)
+             | "†"        (* reversion of a multivector                    •hao.MvReverse *)
+             | "⋅"        (* inner (dot) product                           •hao.Inner *)
+             | "‖"        (* Euclidean norm                                •hao.Norm *)
+             | "⊚"        (* rotor sandwich R v R~                         •hao.Sandwich *)
+             | "⇝"        (* exponential map on the sphere: x ⇝ v          •hao.SphereExp *)
+             | "⇜"        (* logarithm map on the sphere: x ⇜ y            •hao.Log *)
+             | "∡"        (* geodesic distance on the sphere               •hao.Distance *)
+             | "⟳"        (* rotor from axis and angle: axis ⟳ θ           •hao.Rotor *)
+             ;
+
+fn_glyph_apl = "⍴"        (* shape / reshape          = ≢⊘⥊ *)
+             | "⍳"        (* index generator / index of = ↕⊘⊐ *)
+             | "⍸"        (* where / interval index   = /⊘⍋ *)
+             | "⊃"        (* first / pick             = ⊑ *)
+             | "⍕"        (* format                   = •Fmt *)
+             | "*"        (* exponential / power      = ⋆ *)
+             ;
+
+mod1_glyph_bqn = "˙"      (* constant *)
+             | "˜"        (* self / swap *)
+             | "˘"        (* cells *)
+             | "¨"        (* each *)
+             | "⌜"        (* table *)
+             | "´"        (* fold *)
+             | "˝"        (* insert *)
+             | "`"        (* scan *)
+             | "⁼"        (* undo *)
+             ;
+
+mod1_glyph_apl = "⍨"      (* commute            = ˜ *)
+             | "⌿"        (* reduce first axis  = ˝ *)
+             | "⍀"        (* scan first axis    = ` *)
+             ;
+
+mod2_glyph_bqn = "∘"      (* atop *)
+             | "○"        (* over *)
+             | "⊸"        (* before / bind left *)
+             | "⟜"        (* after / bind right *)
+             | "⌾"        (* under *)
+             | "⊘"        (* valences *)
+             | "◶"        (* choose *)
+             | "⎉"        (* rank *)
+             | "⍟"        (* repeat *)
+             | "⎊"        (* catch *)
+             ;
+
+mod2_glyph_apl = "⍤"      (* rank = ⎉ *)
+             ;
