@@ -378,16 +378,16 @@ Formalization: `coq/KellyCriterion.v`. The development records both the binary c
 
 ## Finite mathematical structures
 
-| Mathematical collection | Recorded theorem count |
-|---|---|
-| Black-Scholes | 5 |
-| Itô calculus | 26 |
-| Martingales | 43 |
-| Convex portfolios | 14 |
-| Risk measures | 26 |
-| Combined | 114 |
+| Mathematical collection | Recorded theorem count | Location |
+|---|---|---|
+| Black-Scholes | 5 | `lean/BlackScholes.lean` |
+| Itô calculus | 26 | `lean/ItoCalculus.lean` |
+| Martingales | 43 | `lean/Martingale.lean` |
+| Convex portfolios | 14 | `lean/ConvexPortfolio.lean` |
+| Risk measures | 26 | `lean/RiskMeasures.lean` |
+| Combined | 114 | — |
 
-The theorem counts are attributed to the December 1, 2026 audit.
+The theorem counts are attributed to the December 1, 2026 audit. These modules remain open per the debt ledger; the statements are recorded but not all kernel-checked under the current verify targets.
 
 ## Constructive algebra and folio models
 
@@ -403,7 +403,7 @@ The theorem counts are attributed to the December 1, 2026 audit.
 
 The supplied compilation records identify 470 model theorems within `ParrFolioModel.lean` and 500 within `ParrFolioAlgebraModel.lean`.
 
-Dependent types in Lean encode monetary quantities as elements of a carrier equipped with a decidable equality and a constructive field structure. Propositions about conservation, composition and valuation are inhabitants of corresponding dependent types.
+Dependent types in Lean encode monetary quantities as elements of a carrier equipped with a decidable equality and a constructive field structure. A conservation statement is an inhabitant of a dependent type whose index is the proposition itself. The existence of the term constitutes the machine-checked proof. The ParrFolio collection organizes algebraic vocabulary, propositions, constructive carriers and interpretation relationships into separate modules.
 
 ## Partition mathematics
 
@@ -412,6 +412,14 @@ The partition function counts unordered partitions of the nonnegative integer $n
 $$
 \sum_{n=0}^{\infty} p(n) q^n = \prod_{k=1}^{\infty} (1 - q^k)^{-1}
 $$
+
+Recurrence (pentagonal-number theorem):
+
+$$
+p(n) = \sum_{k \neq 0} (-1)^{k-1} p\left(n - \frac{k(3k-1)}{2}\right)
+$$
+
+where the sum is over nonzero integers $k$ such that the argument is nonnegative.
 
 | Integer | Partition number |
 |---|---|
@@ -437,6 +445,8 @@ $$
 | Scala | `quantabeta-core-port/scala/src/Partition.scala` |
 | V | `quantabeta-core-port/v/quantabeta/partition.v` |
 
+Finite truncations of the generating-function product are computable and match the tabulated values up to the recorded bound in the Coq and Haskell developments.
+
 ## Entropy mathematics
 
 For a finite probability distribution $P = (p_1, p_2, \ldots, p_n)$ with $\sum_{i=1}^{n} p_i = 1$:
@@ -454,6 +464,12 @@ H_2(p) = -p \log_2 p - (1-p) \log_2 (1-p)
 $$
 
 Maximum at $p = 1/2$: $H_2(1/2) = 1$.
+
+Joint entropy and chain rule (finite case):
+
+$$
+H(X,Y) = H(X) + H(Y|X)
+$$
 
 ![Entropy](entropy.svg)
 
@@ -485,17 +501,20 @@ Maximum at $p = 1/2$: $H_2(1/2) = 1$.
 | Scala | `quantabeta-core-port/scala/src/VerifiedEntropy.scala` |
 | V | `quantabeta-core-port/v/quantabeta/verified_entropy.v` |
 
-Interval arithmetic bounds the floating-point evaluation of the logarithm; the verified modules record both a point value and a rational interval containing the true entropy.
+Interval arithmetic bounds the floating-point evaluation of the logarithm; the verified modules record both a point value and a rational interval containing the true entropy. The rational interval is closed under the operations used to evaluate the sum, so the true entropy lies in the recorded interval.
 
 ## Settlement transformations
 
 Settlement is a balance transformation that preserves the aggregate monetary quantity while atomically updating a finite set of accounts. The Lean development in `lean/Transfer.lean` records the transfer as a dependent pair consisting of a source account, a destination account, a positive rational quantity, and a proof that the source balance is at least the quantity. Conservation is a theorem of the type of the resulting state.
+
+Batch settlement (finite list of signed quantities summing to zero) is recorded in `coq/Settlement.v`. The conservation lemma is shared with the single-transfer case.
 
 | Settlement property | Formal location |
 |---|---|
 | Atomic transfer | `lean/Transfer.lean` |
 | Multi-account settlement | `coq/Settlement.v` |
 | Concurrent composition | `coq/LedgerConservation.v` |
+| Batch conservation | `coq/Settlement.v` (`qsettle_batch_conservation`) |
 
 ## Constructive carriers and dependent types
 
@@ -504,20 +523,29 @@ Monetary quantities in the Lean developments are elements of a carrier type equi
 - a constructive field structure,
 - a positivity predicate when required by a domain (logarithms, discount factors).
 
-A conservation statement is a term whose type is the proposition $\forall B,\ V(\mathrm{transfer}\ B) = V(B)$. The existence of the term is the machine-checked proof.
+A conservation statement is a term whose type is the proposition $\forall B,\ V(\mathrm{transfer}\ B) = V(B)$. The existence of the term is the machine-checked proof. Dependent types index the proposition by the monetary state; the proof term cannot be constructed unless the conservation relation holds.
 
 ## Serialization and structured records
+
+Binary and structured records provide an executable carrier for the same algebraic identities. The K modules encode monetary quantities as pairs of integers. The C# twin supplies a parallel implementation whose results are cross-checked against the Coq and Lean developments on finite test vectors.
 
 | Serialization path | Location |
 |---|---|
 | Array-oriented binary | `k/binary.k` |
-| Structured records | C# twin |
+| Structured records | `devflow-finance-twin-csharp/` |
 | Prolog relations | `prolog/` |
 | SMT constraints | `smt/` |
 
 ## Constraint and logic layer
 
 SMT-LIB encodings express the same conservation and no-arbitrage identities as satisfiability problems. A model of the SMT formula is a concrete assignment of rational (or integer) values satisfying the algebraic relations. The Prolog layer encodes the double-entry and settlement relations as definite clauses; a successful query yields a witness of a balanced journal.
+
+| Constraint file | Content |
+|---|---|
+| `smt/Solvency.smt2` | QF_LRA: transfer conservation + no-overdraft |
+| `smt/Exposure.smt2` | QF_NRA: FX round-trip returns start |
+| `prolog/checks.pl` | Check runner for QRA, thermal window, receipts, roles |
+| `prolog/snapkitty_proofs.pl` | Email Prolog attestation |
 
 ## Repository file-path audit (from `audit/inventory.md` and `audit/DEBT-LEDGER.md`)
 
