@@ -7,6 +7,8 @@
 
 Live site: [https://ahmadaliparr.github.io/sovereign-finance/](https://ahmadaliparr.github.io/sovereign-finance/) — the Dylan Apple Workshop front end, served from the `gh-pages` branch.
 
+> **Status: NOT DONE.** This repository is incomplete. 6,027 of 6,050 ledger obligations are open. 17 Python files in `mythos-compiler/` contradict the zero-Python requirement, and the `verify.sh` zero-Python gate fails. The kernel-check, runtime-test, and SMT statuses below are historical (receipts in `audit/receipts/`), not freshly re-run in this reconstruction — the Coq, Z3, and SWI-Prolog toolchains were wiped in a VM replacement on 2026-12-01 and are not installed on this host. This README is a status note, not a completion claim. Nothing here is claimed finished.
+
 Sovereign Finance is a financial computation system built on exact rational arithmetic, in which managerial accounting, constructive mathematics, and financial computation are the same activity: moving value between accounts under conservation laws, and accounting for every unproved claim as a debt in a ledger. The original research contribution is the **proof-debt calculus** — a number-free algebra (Parr-Folio) that treats fabrication, the defects of a proof, as typed obligations with a lifecycle, and a **holographic subledger** that conserves proof debt the way double-entry bookkeeping conserves money.
 
 Nothing here is a claim without a source. Every theorem, count, and status below is tied to a file in this repository. The complete file-by-file reference is [docs/REFERENCE.md](docs/REFERENCE.md).
