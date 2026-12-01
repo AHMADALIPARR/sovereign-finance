@@ -13,6 +13,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DevflowFinanceTwin.Tests", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DevflowFinanceTwin.Cli", "src\DevflowFinanceTwin.Cli\DevflowFinanceTwin.Cli.csproj", "{50DBCEE9-A2BB-4DB4-8D01-44F580E574D4}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "bench", "bench", "{E401D9A2-DB45-472B-AB9D-4FCE86873738}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DevflowFinanceTwin.Bench", "bench\DevflowFinanceTwin.Bench\DevflowFinanceTwin.Bench.csproj", "{8975394B-B038-4177-8967-2EC1A6ED671A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -34,10 +38,15 @@ Global
 		{50DBCEE9-A2BB-4DB4-8D01-44F580E574D4}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{50DBCEE9-A2BB-4DB4-8D01-44F580E574D4}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{50DBCEE9-A2BB-4DB4-8D01-44F580E574D4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8975394B-B038-4177-8967-2EC1A6ED671A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8975394B-B038-4177-8967-2EC1A6ED671A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8975394B-B038-4177-8967-2EC1A6ED671A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8975394B-B038-4177-8967-2EC1A6ED671A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{DAD88526-E0BA-4DD0-AD73-3FB85631DCEC} = {80A52646-4CEC-4666-B399-0A11829F7679}
 		{8C772334-0938-40FF-9F84-87DA4442E36E} = {A184CCA0-56D7-46C9-AFAB-69BADF6F9E6C}
 		{50DBCEE9-A2BB-4DB4-8D01-44F580E574D4} = {80A52646-4CEC-4666-B399-0A11829F7679}
+		{8975394B-B038-4177-8967-2EC1A6ED671A} = {E401D9A2-DB45-472B-AB9D-4FCE86873738}
 	EndGlobalSection
 EndGlobal

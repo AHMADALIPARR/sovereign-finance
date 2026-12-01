@@ -25,3 +25,7 @@ jobs:
         run: dotnet build -m:1 --configuration Release
       - name: Test
         run: dotnet test -m:1 --configuration Release --no-build --verbosity normal
+      - name: Pipeline smoke (CLI)
+        run: dotnet run -c Release --no-build --project src/DevflowFinanceTwin.Cli -- PIPELINE --dir "$RUNNER_TEMP/pipeline-run"
+      - name: Benchmarks smoke (BenchmarkDotNet Dry job)
+        run: dotnet run -c Release --no-build --project bench/DevflowFinanceTwin.Bench -- --filter '*' --job Dry
