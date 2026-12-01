@@ -149,9 +149,10 @@ Current ledger statistics, recounted directly from [audit/proof-debt.jsonl](audi
 | `QC-DEBT` | 5,000 | 0 | 5,000 |
 | `README-DEBT` | 500 | 0 | 500 |
 | `RH-DEBT` | 50 | 0 | 50 |
-| **Total** | **6,050** | **23** | **6,027** |
+| `PY-DEBT` | 17 | 0 | 17 |
+| **Total** | **6,067** | **23** | **6,044** |
 
-The 23 closed `SF-` entries are the settled obligations. The 6,027 open entries are the debt. The `QC-DEBT` 5,000 are quantum-circuit obligations (definitions, not proofs). The `RH-DEBT` 50 are Riemann Hypothesis obligations. The `README-DEBT` 500 are documentation obligations. The `PF-` 470 are the ParrFolio abstract propositions, all open.
+The 23 closed `SF-` entries are the settled obligations. The 6,044 open entries are the debt. The `QC-DEBT` 5,000 are quantum-circuit obligations (definitions, not proofs). The `RH-DEBT` 50 are Riemann Hypothesis obligations. The `README-DEBT` 500 are documentation obligations. The `PF-` 470 are the ParrFolio abstract propositions, all open. The `PY-DEBT` 17 are the Python files in `mythos-compiler/`, all open — each violates the zero-Python requirement.
 
 **Refutations.** Three ParrFolioAlgebra propositions are refuted with proved negations (`PF-aaaac`, `PF-aaddc`, `PF-abbce`). A refutation settles the proposition as false; it is recorded in the model file, not as a closure of the abstract proposition.
 
@@ -173,7 +174,7 @@ flowchart TB
         Make["Makefile — verify, coq, lean, haskell, prolog, smt"]
     end
     subgraph Ledger["Proof-debt ledger"]
-        JSONL["audit/proof-debt.jsonl — 6,050 entries"]
+        JSONL["audit/proof-debt.jsonl — 6,067 entries"]
         Registry["audit/theorem-registry.jsonl — 160 entries"]
     end
     subgraph Compute["Computation"]
@@ -219,7 +220,7 @@ Every component in the diagram corresponds to a real directory or file in this r
 | C operations | C11 | SF-026 operations | `gcc`, `TOTAL=48` via `make sf026-ops` | [c/sf026_ops.c](c/sf026_ops.c) |
 | Ports | Haskell, Scala, Coq, OCaml, V, C# | Ported mathematics (quantabeta, devflow, assertica) | Per-port verification; see [docs/REFERENCE.md](docs/REFERENCE.md) | [quantabeta-core-port/](quantabeta-core-port/), [devflow-finance-twin-csharp/](devflow-finance-twin-csharp/), [assertica/](assertica/) |
 | Front end | Swift, C, JS, CSS | Dylan protocol workshop, voxel heartbeat renderer | Source audit (no `swiftc` on this host); C compiles (`gcc`) | [dylan-apple-workshop/](dylan-apple-workshop/), [voxel/](voxel/) |
-| Proof-debt ledger | JSONL / Markdown | Obligation lifecycle, 6,050 entries | Recounted from [audit/proof-debt.jsonl](audit/proof-debt.jsonl) | [audit/](audit/) |
+| Proof-debt ledger | JSONL / Markdown | Obligation lifecycle, 6,067 entries | Recounted from [audit/proof-debt.jsonl](audit/proof-debt.jsonl) | [audit/](audit/) |
 
 **Mathlib note.** Nine files import Mathlib ([audit/MythosDebtRecovery.lean](audit/MythosDebtRecovery.lean), [audit/ProofDebtAudit.lean](audit/ProofDebtAudit.lean), [hkdsl/BooleE7GKN.lean](hkdsl/BooleE7GKN.lean), [hkdsl/Mythos.lean](hkdsl/Mythos.lean), [hkdsl/ParrPapers.lean](hkdsl/ParrPapers.lean), [hkdsl/QAL.lean](hkdsl/QAL.lean), [hkdsl/SnapKittyProofs.lean](hkdsl/SnapKittyProofs.lean), [hkdsl/T7Rat.lean](hkdsl/T7Rat.lean), [treasury/zk/upstream-lean/WorkflowStream.lean](treasury/zk/upstream-lean/WorkflowStream.lean)). The core `lean/` and `coq/` developments do not. This README does not claim repository-wide zero Mathlib.
 
@@ -247,7 +248,7 @@ make sf026-ops     # gcc c/sf026_ops.c; expects TOTAL=48
 | Semantic models | ParrFolio model theorems (470 + 497), 3 refutations | Proved about the model, not discharges of the abstract propositions |
 | Historical receipts | `audit/receipts/` (21 JSON files) | Records of past runs, not live proof |
 | Author attestations | Statements in prose | Not proof; never counted as closure |
-| Open propositions | The 6,027 open ledger entries, including the 470 + 500 ParrFolio propositions | Open until kernel-checked |
+| Open propositions | The 6,044 open ledger entries, including the 470 + 500 ParrFolio propositions | Open until kernel-checked |
 
 **Current gate state.** The `verify.sh` zero-Python gate currently **fails** (17 Python files in `mythos-compiler/`). The sorry/admit gate scans `coq lean haskell k` and passes on those directories. Do not run `verify.sh` and report it green while the zero-Python gate fails.
 

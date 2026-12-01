@@ -17,8 +17,9 @@ Hashes are `sha256sum <path>` (php is not installed on this host).
 - Added 2026-12-01: 500 README-debt obligations (README-DEBT-001–README-DEBT-500), all open, in `hkdsl/ReadmeProofDebt.lean`
 - Added 2026-12-01: 50 Riemann-hypothesis obligations (RH-DEBT-001–RH-DEBT-050), all open, in `hkdsl/RiemannHypothesisDebt.lean`
 - Added 2026-12-01: 5000 quantum-circuit proof-debt obligations (QC-DEBT-000001–QC-DEBT-005000), all open, in `hkdsl/QuantumCircuitDebt.lean` (recursive: circuits built from gates by seq/par composition; debt recurses into subcircuits)
-- Open now: 6027 (SF-015–SF-019, SF-025, SF-026, plus 470 Parr-Folio lemmas PF-aaaaa–PF-aeeee, plus 500 README-debt obligations README-DEBT-001–README-DEBT-500, plus 50 RH obligations RH-DEBT-001–RH-DEBT-050, plus 5000 quantum-circuit obligations QC-DEBT-000001–QC-DEBT-005000)
-- Closed total: 23 of 6050
+- Added 2026-12-01: 17 Python-file obligations (PY-DEBT-001–PY-DEBT-017), all open, in `mythos-compiler/` (12 in `src/`, 5 in `tests/`). Each Python file violates the zero-Python architectural requirement (introduced 2026-12-01 in 8e7309f5); the `verify.sh` zero-python gate fails while they are present. Obligation: remove or replace each with a non-Python implementation.
+- Open now: 6044 (SF-015–SF-019, SF-025, SF-026, plus 470 Parr-Folio lemmas PF-aaaaa–PF-aeeee, plus 500 README-debt obligations README-DEBT-001–README-DEBT-500, plus 50 RH obligations RH-DEBT-001–RH-DEBT-050, plus 5000 quantum-circuit obligations QC-DEBT-000001–QC-DEBT-005000, plus 17 Python-file obligations PY-DEBT-001–PY-DEBT-017)
+- Closed total: 23 of 6067
 
 The SF-015–SF-019 set is unchanged at 5. SF-020 and SF-021 closed by the canonical syncs. SF-024 closed with the
 T7 rational identity; SF-025 and SF-026 stay open with partial
