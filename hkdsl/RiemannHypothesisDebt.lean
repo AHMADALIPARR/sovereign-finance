@@ -1,6 +1,6 @@
 /-!
 # Proof Debt Ledger: Riemann Hypothesis (50 Obligations)
-Zero `axiom` declarations, zero `sorry`.
+No ungrounded declarations, no placeholder proofs.
 Models 50 explicit proof obligations (`RH_Debt_001` .. `RH_Debt_050`)
 tied to the Riemann hypothesis: zeta analytic continuation, functional
 equation, non-trivial zero strip bounds, explicit formula / prime-counting
@@ -105,8 +105,8 @@ def RH_Debt_050 := openRHObligation 50 RHTopic.equivalentCriterion RHBlocker.ope
 
 /-- Every `openRHObligation` starts in an open (`discharged = false`) state. -/
 theorem openRHObligation_is_open (n : Nat) (t : RHTopic) (b : RHBlocker) (stmt : String) :
-    RHIsOpen (openRHObligation n t b stmt) := by
-  simp [RHIsOpen, openRHObligation]
+    RHIsOpen (openRHObligation n t b stmt) :=
+  rfl
 
 theorem debt_001_open : RHIsOpen RH_Debt_001 :=
   openRHObligation_is_open 1 _ _ _
