@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 520" width="840" height="520" role="img" aria-label="Hermetic Crystallization architecture, PR #8">
+  <style>
+    .title { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+    .subtitle { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12px; fill: #475569; }
+    .label { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12px; font-weight: 600; fill: #0F172A; }
+    .small { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; fill: #475569; }
+    .mono { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; fill: #0F172A; }
+  </style>
+  <rect width="840" height="520" fill="#FFFFFF" rx="8"/>
+  <rect x="0.5" y="0.5" width="839" height="519" fill="none" stroke="#CBD5E1" rx="8"/>
+  <text x="28" y="34" class="title">Hermetic Crystallization — Architecture (PR #8)</text>
+  <text x="28" y="54" class="subtitle">C++17 core, Coq foundations, F* refinements, EasyCrypt crypto, Q# backend, .hao fixtures, ledger, receipts</text>
+
+  <rect x="28" y="74" width="384" height="96" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.2"/>
+  <text x="44" y="98" class="label" style="fill:#1D4ED8">Native core — C++17 (src/)</text>
+  <text x="44" y="122" class="mono">bits · rational · array · pmachine</text>
+  <text x="44" y="142" class="mono">grammar · symbolic · qlambda · hw</text>
+  <text x="44" y="162" class="small">Standard library only. Zero Python. 30/30 modules, 303/303 checks.</text>
+
+  <rect x="428" y="74" width="384" height="96" rx="6" fill="#ECFDF5" stroke="#047857" stroke-width="1.2"/>
+  <text x="444" y="98" class="label" style="fill:#047857">Foundational proofs — Coq (coq/)</text>
+  <text x="444" y="122" class="mono">HermeticArith · HermeticBool</text>
+  <text x="444" y="142" class="mono">HermeticEvidence · HermeticStack</text>
+  <text x="444" y="162" class="small">6/6 files kernel-checked. 39/39 theorems closed. Zero axioms.</text>
+
+  <rect x="28" y="186" width="384" height="96" rx="6" fill="#FFFBEB" stroke="#B45309" stroke-width="1.2"/>
+  <text x="44" y="210" class="label" style="fill:#B45309">Refinements — F* (fst/) · Crypto — EasyCrypt (ec/)</text>
+  <text x="44" y="234" class="mono">GarnakQEC · HermeticArray · ImaginaryCodeGAN</text>
+  <text x="44" y="254" class="mono">HermeticCommitment.ec</text>
+  <text x="44" y="274" class="small">Sketches. Unchecked on this host. No security claim from these files.</text>
+
+  <rect x="428" y="186" width="384" height="96" rx="6" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.2"/>
+  <text x="444" y="210" class="label" style="fill:#6D28D9">Quantum backend — Q# (qs/) · Fixtures — .hao (tests/)</text>
+  <text x="444" y="234" class="mono">BellState · QuantumBackend</text>
+  <text x="444" y="254" class="mono">arith · arrays · div0 · functions · oob</text>
+  <text x="444" y="274" class="small">Q# unchecked (no dotnet). .hao fixtures: 5/5 pass, 173 module checks.</text>
+
+  <rect x="28" y="298" width="384" height="96" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="44" y="322" class="label">Ledger (ledger/) · Receipts (receipts/)</text>
+  <text x="44" y="346" class="mono">UNIFIED-DEBT · FCD-LEDGER · CONSTRUCTION-EVENTS</text>
+  <text x="44" y="366" class="mono">SHA256SUMS 53/53 · SHA256SUMS-FULL 111/111</text>
+  <text x="44" y="386" class="small">SHA3-512SUMS · selftest receipt · evidence log · kernel gate.</text>
+
+  <rect x="428" y="298" width="384" height="96" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="444" y="322" class="label">Admission — FRG-STATUTE · DRILL auditor</text>
+  <text x="444" y="346" class="mono">Fabrication Remediation Gate (FRG v2.0)</text>
+  <text x="444" y="366" class="mono">Independent DRILL auditor, 3 attempts</text>
+  <text x="444" y="386" class="small">DRILL-002 closed UNRESOLVED. 11/17 discharged. 6 locked residual.</text>
+
+  <line x1="28" y1="414" x2="812" y2="414" stroke="#CBD5E1" stroke-dasharray="3,3"/>
+  <text x="28" y="440" class="small">Delivery: PR #8, merged 2026-12-02T12:30:01Z, commit b3be3a92. Branch hermetic-crystallization @ ad68106a.</text>
+  <text x="28" y="462" class="small">127 files added under hermetic-crystallization/. 13,306 additions, 0 deletions. Main: 606 → 733 files.</text>
+  <text x="28" y="484" class="small">Source: hermetic-crystallization/ · Receipts: hermetic-crystallization/delivery/drill-002/ · Manifest: BRANCH-SHA256SUMS (126/126 OK).</text>
+</svg>

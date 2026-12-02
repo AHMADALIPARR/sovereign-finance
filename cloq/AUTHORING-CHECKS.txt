@@ -1,0 +1,13 @@
+Independent authoring reference check (Python standard library Fraction and zlib; not a runtime dependency or native proof).
+linear + linear_exact: expected True, observed True
+pivot + pivot_exact: expected True, observed True
+subnormal + subnormal_exact: expected True, observed True
+linear + wrong_valid_crc: expected False, observed False
+linear + nonfinite_answer: expected False, observed False
+bad_crc + linear_exact: expected False, observed False
+trailing + linear_exact: expected False, observed False
+nonfinite + subnormal_exact: expected False, observed False
+8/8 fixture verdicts matched.
+Shell syntax checks passed.
+Original binary.k byte comparison passed.
+Native make check stopped: coqc unavailable; q and coqchk also absent.

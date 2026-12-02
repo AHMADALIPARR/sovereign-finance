@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 460" width="840" height="460" role="img" aria-label="DRILL-002 debt accounting, closed unresolved">
+  <style>
+    .title { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 18px; font-weight: 700; fill: #0F172A; }
+    .subtitle { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12px; fill: #475569; }
+    .label { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12px; font-weight: 600; fill: #0F172A; }
+    .small { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; fill: #475569; }
+    .mono { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; fill: #0F172A; }
+    .num { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 28px; font-weight: 700; fill: #0F172A; }
+  </style>
+  <rect width="840" height="460" fill="#FFFFFF" rx="8"/>
+  <rect x="0.5" y="0.5" width="839" height="459" fill="none" stroke="#CBD5E1" rx="8"/>
+  <text x="28" y="34" class="title">DRILL-002 — Debt Accounting (Closed UNRESOLVED)</text>
+  <text x="28" y="54" class="subtitle">Independent DRILL auditor, 3 attempts. No fourth attempt. Historical debt preserved.</text>
+
+  <rect x="28" y="74" width="180" height="110" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="44" y="100" class="label">Original residual</text>
+  <text x="44" y="140" class="num">17</text>
+  <text x="44" y="164" class="small">claims at DRILL-002 start</text>
+
+  <rect x="228" y="74" width="180" height="110" rx="6" fill="#ECFDF5" stroke="#047857" stroke-width="1.2"/>
+  <text x="244" y="100" class="label" style="fill:#047857">Discharged</text>
+  <text x="244" y="140" class="num" style="fill:#047857">11</text>
+  <text x="244" y="164" class="small">7 (attempt 2) + 4 (attempt 3)</text>
+
+  <rect x="428" y="74" width="180" height="110" rx="6" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.2"/>
+  <text x="444" y="100" class="label" style="fill:#B91C1C">Locked residual</text>
+  <text x="444" y="140" class="num" style="fill:#B91C1C">6</text>
+  <text x="444" y="164" class="small">terminal, no further attempts</text>
+
+  <rect x="628" y="74" width="184" height="110" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="644" y="100" class="label">All 30 claims</text>
+  <text x="644" y="140" class="num">24 / 2 / 1 / 3</text>
+  <text x="644" y="164" class="small">ADMIT 24 · CONTRADICTED 2</text>
+  <text x="644" y="180" class="small">BLOCKED 1 · SIMULATED 3</text>
+
+  <text x="28" y="216" class="label">Discharged in attempt 3 (4)</text>
+  <rect x="28" y="226" width="784" height="72" rx="6" fill="#ECFDF5" stroke="#047857"/>
+  <text x="44" y="252" class="mono">C-26  Coq 6/6 exit 0 · 39/39 theorems closed · zero axioms</text>
+  <text x="44" y="272" class="mono">C-20  Genuine ENKI advisory (real local inference) · C-21  Timestamped correction</text>
+  <text x="44" y="292" class="mono">C-23  Six FRACTURE JSONL, derived from evidence (49 lines, all valid JSON)</text>
+
+  <text x="28" y="330" class="label">Locked residual (6) — preserved, not erased</text>
+  <rect x="28" y="340" width="784" height="72" rx="6" fill="#FEF2F2" stroke="#B91C1C"/>
+  <text x="44" y="366" class="mono">C-16  BLOCKED — Codespace terminal, no key route · C-25  BLOCKED — toolchain inventory</text>
+  <text x="44" y="386" class="mono">C-17  DELIVERED via PR #8 (draft PR, merged 2026-12-02) · C-27 / C-28 / C-29  SIMULATED</text>
+  <text x="44" y="406" class="mono">C-27 is a correctly-labeled simulation. A labeled simulation is never ADMIT.</text>
+
+  <text x="28" y="440" class="small">Reports: hermetic-crystallization/delivery/drill-002/DRILL-REPORT-002-ATTEMPT-2.md and DRILL-REPORT-002-ATTEMPT-3.md.</text>
+</svg>
