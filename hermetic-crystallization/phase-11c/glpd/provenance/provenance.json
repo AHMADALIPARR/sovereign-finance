@@ -1,0 +1,263 @@
+{
+   "chains" : [
+      {
+         "cols" : 3,
+         "derivation" : "receipts.jsonl pixel_derived IMG_2518.png 4x3: luminance Z, Z^T Z Gram, bilinear resize, /255",
+         "dimensions" : 12,
+         "domain" : "Visual",
+         "id" : "GLPD-IMG_2518.png-4x3",
+         "rows" : 4,
+         "source_file" : "data/receipts.jsonl",
+         "source_sha256" : "68ff947e5b736049277df046f12dfba9e8edd9cb6009c869254aeb26b0546d47",
+         "vector_sha256" : "5646a8e3dd5987e517a34ba3d67442b0398f383de978899cdc10f9d327cd620e"
+      },
+      {
+         "cols" : 8,
+         "derivation" : "receipts.jsonl pixel_derived IMG_2518.png 8x8: luminance Z, Z^T Z Gram, bilinear resize, /255",
+         "dimensions" : 64,
+         "domain" : "Visual",
+         "id" : "GLPD-IMG_2518.png-8x8",
+         "rows" : 8,
+         "source_file" : "data/receipts.jsonl",
+         "source_sha256" : "68ff947e5b736049277df046f12dfba9e8edd9cb6009c869254aeb26b0546d47",
+         "vector_sha256" : "c9084e67dab0ba13eac31215cce165e35d704958d81ef69d7c038c7f8493e9b2"
+      },
+      {
+         "cols" : 3,
+         "derivation" : "receipts.jsonl pixel_derived IMG_2618.jpeg 4x3: luminance Z, Z^T Z Gram, bilinear resize, /255",
+         "dimensions" : 12,
+         "domain" : "Visual",
+         "id" : "GLPD-IMG_2618.jpeg-4x3",
+         "rows" : 4,
+         "source_file" : "data/receipts.jsonl",
+         "source_sha256" : "68ff947e5b736049277df046f12dfba9e8edd9cb6009c869254aeb26b0546d47",
+         "vector_sha256" : "046fddc24acd9932a9c979af0ad08b76b721ede072702abddb11eb9e1d16c0e1"
+      },
+      {
+         "cols" : 8,
+         "derivation" : "receipts.jsonl pixel_derived IMG_2618.jpeg 8x8: luminance Z, Z^T Z Gram, bilinear resize, /255",
+         "dimensions" : 64,
+         "domain" : "Visual",
+         "id" : "GLPD-IMG_2618.jpeg-8x8",
+         "rows" : 8,
+         "source_file" : "data/receipts.jsonl",
+         "source_sha256" : "68ff947e5b736049277df046f12dfba9e8edd9cb6009c869254aeb26b0546d47",
+         "vector_sha256" : "e443370fd1eabf9102dad23e12304c99339aa2ba259be42f6b3a39faacd2b333"
+      },
+      {
+         "cols" : 3,
+         "derivation" : "receipts.jsonl pixel_derived IMG_2823.jpeg 4x3: luminance Z, Z^T Z Gram, bilinear resize, /255",
+         "dimensions" : 12,
+         "domain" : "Visual",
+         "id" : "GLPD-IMG_2823.jpeg-4x3",
+         "rows" : 4,
+         "source_file" : "data/receipts.jsonl",
+         "source_sha256" : "68ff947e5b736049277df046f12dfba9e8edd9cb6009c869254aeb26b0546d47",
+         "vector_sha256" : "864e1aa96355b1b933a20f722500354304cfd825aec438e415a3ae70fbaf4549"
+      },
+      {
+         "cols" : 8,
+         "derivation" : "receipts.jsonl pixel_derived IMG_2823.jpeg 8x8: luminance Z, Z^T Z Gram, bilinear resize, /255",
+         "dimensions" : 64,
+         "domain" : "Visual",
+         "id" : "GLPD-IMG_2823.jpeg-8x8",
+         "rows" : 8,
+         "source_file" : "data/receipts.jsonl",
+         "source_sha256" : "68ff947e5b736049277df046f12dfba9e8edd9cb6009c869254aeb26b0546d47",
+         "vector_sha256" : "62dc579b3138fdef590af7b92b6e654011ed54a9240a6385e86ec979bde8de02"
+      },
+      {
+         "cols" : 3,
+         "derivation" : "receipts.jsonl pixel_derived morphic-beat.mp4#frame_0 4x3: luminance Z, Z^T Z Gram, bilinear resize, /255",
+         "dimensions" : 12,
+         "domain" : "Visual",
+         "id" : "GLPD-morphic-beat.mp4_frame_0-4x3",
+         "rows" : 4,
+         "source_file" : "data/receipts.jsonl",
+         "source_sha256" : "68ff947e5b736049277df046f12dfba9e8edd9cb6009c869254aeb26b0546d47",
+         "vector_sha256" : "36cea59fc90570b976d73b09da1cecf185b47a8b08d5100bc6de897a5470711c"
+      },
+      {
+         "cols" : 8,
+         "derivation" : "receipts.jsonl pixel_derived morphic-beat.mp4#frame_0 8x8: luminance Z, Z^T Z Gram, bilinear resize, /255",
+         "dimensions" : 64,
+         "domain" : "Visual",
+         "id" : "GLPD-morphic-beat.mp4_frame_0-8x8",
+         "rows" : 8,
+         "source_file" : "data/receipts.jsonl",
+         "source_sha256" : "68ff947e5b736049277df046f12dfba9e8edd9cb6009c869254aeb26b0546d47",
+         "vector_sha256" : "bb98f47874c5ffa2eb4ab8bd24297826bb2c1a044b342d2905d728bdf08adba0"
+      },
+      {
+         "cols" : 3,
+         "derivation" : "receipts.jsonl pixel_derived morphic-beat.mp4#frame_1 4x3: luminance Z, Z^T Z Gram, bilinear resize, /255",
+         "dimensions" : 12,
+         "domain" : "Visual",
+         "id" : "GLPD-morphic-beat.mp4_frame_1-4x3",
+         "rows" : 4,
+         "source_file" : "data/receipts.jsonl",
+         "source_sha256" : "68ff947e5b736049277df046f12dfba9e8edd9cb6009c869254aeb26b0546d47",
+         "vector_sha256" : "1054f65b306ba6deb4d2964a0910e7f6ee345fb621d2c939a86e86fe87829d57"
+      },
+      {
+         "cols" : 8,
+         "derivation" : "receipts.jsonl pixel_derived morphic-beat.mp4#frame_1 8x8: luminance Z, Z^T Z Gram, bilinear resize, /255",
+         "dimensions" : 64,
+         "domain" : "Visual",
+         "id" : "GLPD-morphic-beat.mp4_frame_1-8x8",
+         "rows" : 8,
+         "source_file" : "data/receipts.jsonl",
+         "source_sha256" : "68ff947e5b736049277df046f12dfba9e8edd9cb6009c869254aeb26b0546d47",
+         "vector_sha256" : "80b9071038205e7b6d74311cd82ba9265bd6855fa9805c0bd8755811f6f80d53"
+      },
+      {
+         "cols" : 3,
+         "derivation" : "receipts.jsonl pixel_derived morphic-beat.mp4#frame_2 4x3: luminance Z, Z^T Z Gram, bilinear resize, /255",
+         "dimensions" : 12,
+         "domain" : "Visual",
+         "id" : "GLPD-morphic-beat.mp4_frame_2-4x3",
+         "rows" : 4,
+         "source_file" : "data/receipts.jsonl",
+         "source_sha256" : "68ff947e5b736049277df046f12dfba9e8edd9cb6009c869254aeb26b0546d47",
+         "vector_sha256" : "6bcc823e5a08f7a0bdee3573b4dcc9c814f6165c5fcacc91370d691d161b6b7c"
+      },
+      {
+         "cols" : 8,
+         "derivation" : "receipts.jsonl pixel_derived morphic-beat.mp4#frame_2 8x8: luminance Z, Z^T Z Gram, bilinear resize, /255",
+         "dimensions" : 64,
+         "domain" : "Visual",
+         "id" : "GLPD-morphic-beat.mp4_frame_2-8x8",
+         "rows" : 8,
+         "source_file" : "data/receipts.jsonl",
+         "source_sha256" : "68ff947e5b736049277df046f12dfba9e8edd9cb6009c869254aeb26b0546d47",
+         "vector_sha256" : "3d79cbfe827e27bc4fa73b05f97e28f858b3f43258808e0e135ce9a3d123183c"
+      },
+      {
+         "cols" : 3,
+         "derivation" : "receipts.jsonl pixel_derived quantum-corral-demo.mp4#frame_0 4x3: luminance Z, Z^T Z Gram, bilinear resize, /255",
+         "dimensions" : 12,
+         "domain" : "Visual",
+         "id" : "GLPD-quantum-corral-demo.mp4_frame_0-4x3",
+         "rows" : 4,
+         "source_file" : "data/receipts.jsonl",
+         "source_sha256" : "68ff947e5b736049277df046f12dfba9e8edd9cb6009c869254aeb26b0546d47",
+         "vector_sha256" : "e8ff972bf707684fe04de687b00db1561f87e2c264a58593be9fe96a906146a0"
+      },
+      {
+         "cols" : 8,
+         "derivation" : "receipts.jsonl pixel_derived quantum-corral-demo.mp4#frame_0 8x8: luminance Z, Z^T Z Gram, bilinear resize, /255",
+         "dimensions" : 64,
+         "domain" : "Visual",
+         "id" : "GLPD-quantum-corral-demo.mp4_frame_0-8x8",
+         "rows" : 8,
+         "source_file" : "data/receipts.jsonl",
+         "source_sha256" : "68ff947e5b736049277df046f12dfba9e8edd9cb6009c869254aeb26b0546d47",
+         "vector_sha256" : "98df52877daf5c0e6991964265d97ee198e6903c6999d6559f6aa4d8090b0912"
+      },
+      {
+         "cols" : 3,
+         "derivation" : "receipts.jsonl pixel_derived quantum-corral-demo.mp4#frame_1 4x3: luminance Z, Z^T Z Gram, bilinear resize, /255",
+         "dimensions" : 12,
+         "domain" : "Visual",
+         "id" : "GLPD-quantum-corral-demo.mp4_frame_1-4x3",
+         "rows" : 4,
+         "source_file" : "data/receipts.jsonl",
+         "source_sha256" : "68ff947e5b736049277df046f12dfba9e8edd9cb6009c869254aeb26b0546d47",
+         "vector_sha256" : "452eee19687761a01335c3e1fc21c8a42b23ee37ef93e6a203dbff5921b236c0"
+      },
+      {
+         "cols" : 8,
+         "derivation" : "receipts.jsonl pixel_derived quantum-corral-demo.mp4#frame_1 8x8: luminance Z, Z^T Z Gram, bilinear resize, /255",
+         "dimensions" : 64,
+         "domain" : "Visual",
+         "id" : "GLPD-quantum-corral-demo.mp4_frame_1-8x8",
+         "rows" : 8,
+         "source_file" : "data/receipts.jsonl",
+         "source_sha256" : "68ff947e5b736049277df046f12dfba9e8edd9cb6009c869254aeb26b0546d47",
+         "vector_sha256" : "6a4d2adcea2b03798083c27af4b086036c7a4ab77e7257a46b0c66056cda4ada"
+      },
+      {
+         "cols" : 3,
+         "derivation" : "receipts.jsonl pixel_derived quantum-corral-demo.mp4#frame_2 4x3: luminance Z, Z^T Z Gram, bilinear resize, /255",
+         "dimensions" : 12,
+         "domain" : "Visual",
+         "id" : "GLPD-quantum-corral-demo.mp4_frame_2-4x3",
+         "rows" : 4,
+         "source_file" : "data/receipts.jsonl",
+         "source_sha256" : "68ff947e5b736049277df046f12dfba9e8edd9cb6009c869254aeb26b0546d47",
+         "vector_sha256" : "96a534ea9d3527f3f584f1f96737780beb3ac0762708c43da8a582422d08e6c9"
+      },
+      {
+         "cols" : 8,
+         "derivation" : "receipts.jsonl pixel_derived quantum-corral-demo.mp4#frame_2 8x8: luminance Z, Z^T Z Gram, bilinear resize, /255",
+         "dimensions" : 64,
+         "domain" : "Visual",
+         "id" : "GLPD-quantum-corral-demo.mp4_frame_2-8x8",
+         "rows" : 8,
+         "source_file" : "data/receipts.jsonl",
+         "source_sha256" : "68ff947e5b736049277df046f12dfba9e8edd9cb6009c869254aeb26b0546d47",
+         "vector_sha256" : "b884f6c9f44b43cc976527543b28b2d1d551124b266eee43cbb815c054167c4d"
+      },
+      {
+         "cols" : 3,
+         "derivation" : "snap-os-ir.json 4x3: data/snap-os/original.jpeg luminance, bilinear resize, /255; interface SNAP-OS, selector Bonsai 64 layers",
+         "dimensions" : 12,
+         "domain" : "Visual",
+         "id" : "I4-SNAP-OS-4x3",
+         "pixel_dimensions" : [
+            707,
+            1536
+         ],
+         "rows" : 4,
+         "source_file" : "data/snap-os/original.jpeg",
+         "source_sha256" : "6a3e91849807089ee2dd813a105719c05b05a388892a93e99e9dd76f31b9cb88",
+         "vector_sha256" : "2401227d48bc57531c4866abf78de818a16ebe8dc687fa794c11873d25e17682"
+      },
+      {
+         "cols" : 8,
+         "derivation" : "snap-os-ir.json 8x8: data/snap-os/original.jpeg luminance, bilinear resize, /255; interface SNAP-OS, selector Bonsai 64 layers",
+         "dimensions" : 64,
+         "domain" : "Visual",
+         "id" : "I4-SNAP-OS-8x8",
+         "pixel_dimensions" : [
+            707,
+            1536
+         ],
+         "rows" : 8,
+         "source_file" : "data/snap-os/original.jpeg",
+         "source_sha256" : "6a3e91849807089ee2dd813a105719c05b05a388892a93e99e9dd76f31b9cb88",
+         "vector_sha256" : "602b0a3d9dd0d7cd40726e54aaee8f20dfb71e0380c344bb08c06d8517574e7f"
+      },
+      {
+         "cols" : 32,
+         "derivation" : "snap-os-ir.json 32x32: data/snap-os/original.jpeg luminance, bilinear resize, /255; interface SNAP-OS, selector Bonsai 64 layers",
+         "dimensions" : 1024,
+         "domain" : "Visual",
+         "id" : "I4-SNAP-OS-32x32",
+         "pixel_dimensions" : [
+            707,
+            1536
+         ],
+         "rows" : 32,
+         "source_file" : "data/snap-os/original.jpeg",
+         "source_sha256" : "6a3e91849807089ee2dd813a105719c05b05a388892a93e99e9dd76f31b9cb88",
+         "vector_sha256" : "83cba008e1d2be2b4120c1ee5b7d7aaa10f88fcd92758973aa4f5dd22afc183a"
+      },
+      {
+         "cols" : 64,
+         "derivation" : "snap-os-ir.json 64x64: data/snap-os/original.jpeg luminance, bilinear resize, /255; interface SNAP-OS, selector Bonsai 64 layers",
+         "dimensions" : 4096,
+         "domain" : "Visual",
+         "id" : "I4-SNAP-OS-64x64",
+         "pixel_dimensions" : [
+            707,
+            1536
+         ],
+         "rows" : 64,
+         "source_file" : "data/snap-os/original.jpeg",
+         "source_sha256" : "6a3e91849807089ee2dd813a105719c05b05a388892a93e99e9dd76f31b9cb88",
+         "vector_sha256" : "688f765bfaf2ad88c3ad58f58ae7e5c215eca6265d7fda95b6671b5855068ee5"
+      }
+   ],
+   "count" : 22
+}

@@ -1,0 +1,51 @@
+{
+   "counts" : {
+      "embedding_records_written" : 22,
+      "glpd_matrices_with_Z" : 18,
+      "glpd_name_scale_without_Z" : 18,
+      "pixel_derived_rows_identical" : true,
+      "pixel_derived_rows_in_receipts" : 2,
+      "snap_os_observations" : 4,
+      "unique_name_scale_pairs" : 36
+   },
+   "embedding_records" : [
+      "GLPD-IMG_2518.png-4x3.json",
+      "GLPD-IMG_2518.png-8x8.json",
+      "GLPD-IMG_2618.jpeg-4x3.json",
+      "GLPD-IMG_2618.jpeg-8x8.json",
+      "GLPD-IMG_2823.jpeg-4x3.json",
+      "GLPD-IMG_2823.jpeg-8x8.json",
+      "GLPD-morphic-beat.mp4_frame_0-4x3.json",
+      "GLPD-morphic-beat.mp4_frame_0-8x8.json",
+      "GLPD-morphic-beat.mp4_frame_1-4x3.json",
+      "GLPD-morphic-beat.mp4_frame_1-8x8.json",
+      "GLPD-morphic-beat.mp4_frame_2-4x3.json",
+      "GLPD-morphic-beat.mp4_frame_2-8x8.json",
+      "GLPD-quantum-corral-demo.mp4_frame_0-4x3.json",
+      "GLPD-quantum-corral-demo.mp4_frame_0-8x8.json",
+      "GLPD-quantum-corral-demo.mp4_frame_1-4x3.json",
+      "GLPD-quantum-corral-demo.mp4_frame_1-8x8.json",
+      "GLPD-quantum-corral-demo.mp4_frame_2-4x3.json",
+      "GLPD-quantum-corral-demo.mp4_frame_2-8x8.json",
+      "I4-SNAP-OS-32x32.json",
+      "I4-SNAP-OS-4x3.json",
+      "I4-SNAP-OS-64x64.json",
+      "I4-SNAP-OS-8x8.json"
+   ],
+   "encoding" : "coordinates are IEEE-754 binary64 bit patterns of the JSON-parsed Z doubles, row-major, as signed int64; vector_sha256 = SHA-256 over concatenated little-endian int64 encodings",
+   "milestone" : "recover SNAP OS vectors + 18 reproducible GLPD matrices",
+   "phase" : "11c",
+   "run" : "recover.pl",
+   "sources" : {
+      "data/receipts.jsonl" : "68ff947e5b736049277df046f12dfba9e8edd9cb6009c869254aeb26b0546d47",
+      "data/snap-os/original.jpeg" : "6a3e91849807089ee2dd813a105719c05b05a388892a93e99e9dd76f31b9cb88",
+      "results/recomputed.jsonl" : "b52587affb758aa5ade68d27f9cd99093f39622ebe8e9e9184cb2b7080067d7b",
+      "results/snap-os-ir.json" : "acc4492c405d107cf260cbd5a934f900d46c96c4d7b16045cd18f4574ad21a06"
+   },
+   "verification" : {
+      "jpeg_sha_matches_snap_ir" : true,
+      "roundtrip_failures" : 0,
+      "roundtrip_float64_exact" : true,
+      "vector_hashes_recomputed_match" : true
+   }
+}

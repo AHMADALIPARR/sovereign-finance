@@ -1,0 +1,1 @@
+{"phase":"11c","tool":"ml/verify_embeddings.ml","checks":378,"failures":0,"glpd_matrices":18,"snap_os_matrices":4,"atol":1e-10,"verdict":"PASS"}

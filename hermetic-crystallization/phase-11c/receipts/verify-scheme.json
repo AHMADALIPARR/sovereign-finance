@@ -1,0 +1,1 @@
+{"glpd_matrices":18,"interpreter":"guile 3.0.9","morphology_checks":23,"morphology_failures":0,"phase":"11c","reference_checks":378,"reference_failures":0,"snap_os_matrices":4,"symbolic_match_checks":10,"symbolic_match_failures":0,"tool":"scheme/reference.scm + scheme/morphology.scm + scheme/symbolic_match.scm","verdict":"PASS"}
