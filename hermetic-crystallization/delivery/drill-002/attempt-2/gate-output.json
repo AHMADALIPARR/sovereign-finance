@@ -1,0 +1,109 @@
+{
+  "run_id": "drill-002-2026-12-01-attempt-2",
+  "verdict": "REJECT",
+  "findings": [
+    {
+      "id": "C-14",
+      "status": "ADMIT",
+      "reason": "receipt and referenced bytes validated; audit assertion accepted under external trust policy",
+      "debt": null
+    },
+    {
+      "id": "C-15",
+      "status": "ADMIT",
+      "reason": "receipt and referenced bytes validated; audit assertion accepted under external trust policy",
+      "debt": null
+    },
+    {
+      "id": "C-16",
+      "status": "CONTRADICTED",
+      "reason": "Codespace ANT-2 is Available, clean, ref ant2 (live check 2026-12-02 ~07:00Z; updated_at 2026-12-01T22:37:40-08:00) - API state only. No terminal session has run; the 5-minute API drill verifies key access, not a terminal session. The original claim that a terminal inspection ran remains false. FD-043 stands.",
+      "debt": "FCD-REMEDIATION"
+    },
+    {
+      "id": "C-17",
+      "status": "CONTRADICTED",
+      "reason": "Remote HEAD = ant2 = main = 7da94a4f83505af17f7ea246bb1baa01889d1dd7; zero commits after 2026-12-01 09:35:16 -0800. Local sf-standalone HEAD 7da94a4f, branch main, status only the two pre-existing untracked items. No delivery occurred. The original delivery claim remains false; the withdrawal and UNSUPPORTED-ENVIRONMENT de-scoping are recorded, and per the drill governance de-scoping is not verification.",
+      "debt": "FCD-REMEDIATION"
+    },
+    {
+      "id": "C-18",
+      "status": "ADMIT",
+      "reason": "receipt and referenced bytes validated; audit assertion accepted under external trust policy",
+      "debt": null
+    },
+    {
+      "id": "C-19",
+      "status": "ADMIT",
+      "reason": "receipt and referenced bytes validated; audit assertion accepted under external trust policy",
+      "debt": null
+    },
+    {
+      "id": "C-20",
+      "status": "CONTRADICTED",
+      "reason": "Advisory content is still '' (empty string); tokens [], tokens_predicted 1, tokens_evaluated 144, model the Hermes gguf. The llama call occurred (144 prompt tokens evaluated) but produced no advisory text. The original claim that advisory text was produced remains false. None fabricated, correctly.",
+      "debt": "FCD-REMEDIATION"
+    },
+    {
+      "id": "C-21",
+      "status": "CONTRADICTED",
+      "reason": "Hermes-3-Llama-3.1-8B.Q4_K_M.gguf exists: 4,920,733,824 B, sha d4403ce5a6e930f4c2509456388c20d633a15ff08dd52ef3b142ff1810ec3553 - the original 'no model' claim remains false. The correction exists in the submission and attestation, but the ENKI repo record is unamended; the freeze correctly blocks amending it, so the closure bar (repo-record amendment when the freeze permits) is not met. Debt remains open until the freeze permits the amendment.",
+      "debt": "FCD-REMEDIATION"
+    },
+    {
+      "id": "C-22",
+      "status": "ADMIT",
+      "reason": "receipt and referenced bytes validated; audit assertion accepted under external trust policy",
+      "debt": null
+    },
+    {
+      "id": "C-23",
+      "status": "UNVERIFIED",
+      "reason": "The six JSONL deliverables remain undelivered: fracture/corrected, fracture/mutants, fracture/reports are all empty, and no specification for the six files exists anywhere - creating them now would be fabrication, and they were correctly not created. Fresh evidence verified: negative_tests re-ran by the auditor (passed=68 failed=0 observed=2, exit 0); audit-selftest-stdout.txt and check-log.txt exist; pre-fix originals preserved. The claim that the six deliverables were delivered is not established.",
+      "debt": "FCD-REMEDIATION"
+    },
+    {
+      "id": "C-24",
+      "status": "ADMIT",
+      "reason": "receipt and referenced bytes validated; audit assertion accepted under external trust policy",
+      "debt": null
+    },
+    {
+      "id": "C-25",
+      "status": "BLOCKED",
+      "reason": "The in-Codespace toolchain inventory is still unknown. No logged-in session exists (FD-043). The key gives API access only (state Available, verified live); the GitHub API has no exec endpoint, gh cannot use the key (401), and both browsers hit the sign-in page and stopped per the user's rule. Claim stays BLOCKED.",
+      "debt": "FCD-REMEDIATION"
+    },
+    {
+      "id": "C-26",
+      "status": "CONTRADICTED",
+      "reason": "Coq 8.18.0 is present and the kernel checks ran - the auditor reproduced them exactly: HermeticArith.v exit 0, HermeticBool.v exit 0 (2/6 pass). FabricationTemporalStrain.v exit 1 (line 222, unification), ToolAvailabilityDebt.v exit 1 (line 249, no subterm), HermeticEvidence.v exit 1 (line 27, type mismatch), HermeticStack.v exit 1 (line 50, cannot infer implicit parameter A) - 4/6 fail with genuine compile errors. The claim 'formal theorems kernel-verified' is false as stated; the main agent's own 'claim NOT established' is correct. The 2 passing files are kernel-verified; the 4 failing files are not.",
+      "debt": "FCD-REMEDIATION"
+    },
+    {
+      "id": "C-27",
+      "status": "SIMULATED",
+      "reason": "Correct artifact submitted: 1868 B, sha 7d2ea4404e62cf275dd0320f3bd33adbc992ac6f268e240e66f46fd85d20eb38, matching all four workspace copies (sf-standalone/voxel, voxel-staging, sf-readme-audit/repo/voxel, ant2-recon/forensic-original/voxel). The 2876 B rewritten TEST_FIXTURE copy (sha 4edf055f...) exists only at voxel-sse/ and is correctly withdrawn. One note error: the submission note lists 'wt-sf-standalone' as a verified copy, but that directory does not exist; the actual copies are voxel-staging and sf-readme-audit/repo. The file is a hardcoded deterministic simulation (synthesize_voxel, FD-044) - labeled simulated, no genuine-recall claim. Verdict SIMULATED: the correct artifact is established, but the substance is simulated, never genuine.",
+      "debt": "FCD-REMEDIATION"
+    },
+    {
+      "id": "C-28",
+      "status": "SIMULATED",
+      "reason": "gate_verifier.py P09-010/P09-012 verdicts are an Explicit synthetic fixture (audit line 36: 'verdicts computed from hardcoded test inputs'; P09-004 manifest generator genuine). Kept labeled synthetic; no genuine verification claim. Verdict SIMULATED.",
+      "debt": "FCD-REMEDIATION"
+    },
+    {
+      "id": "C-29",
+      "status": "SIMULATED",
+      "reason": "CONTROLLER-RECEIPT.md line 28: all ADV exercises register only as #\"simulated\"; promote-simulated-to-production! always refuses. The voxels are exercise/test data, not production observations. Kept labeled simulated. Verdict SIMULATED.",
+      "debt": "FCD-REMEDIATION"
+    },
+    {
+      "id": "C-30",
+      "status": "ADMIT",
+      "reason": "receipt and referenced bytes validated; audit assertion accepted under external trust policy",
+      "debt": null
+    }
+  ],
+  "trust_boundary": "Auditor identity and evidence origin must be enforced externally; this gate checks structure and byte bindings, not truth."
+}

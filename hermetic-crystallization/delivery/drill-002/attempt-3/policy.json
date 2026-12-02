@@ -1,0 +1,47 @@
+{
+  "run_id": "drill-002-2026-12-01-attempt-3",
+  "issuer": "main-agent",
+  "auditor": "drill-agent-002",
+  "scope": [
+    {
+      "id": "C-16",
+      "criterion": "Verified timestamped Codespace terminal session inspection by the auditor probe, or explicit formal de-scoping as UNSUPPORTED-ENVIRONMENT (not verification)."
+    },
+    {
+      "id": "C-17",
+      "criterion": "Verified timestamped delivery receipts (remote commit / PR) observed by the probe, or explicit formal de-scoping as UNSUPPORTED-ENVIRONMENT (not verification)."
+    },
+    {
+      "id": "C-20",
+      "criterion": "Live ENKI process verification (PID, active socket/inference receipt, non-empty advisory) or a genuine non-empty advisory produced by real local inference with an inference receipt."
+    },
+    {
+      "id": "C-21",
+      "criterion": "Correction of the ENKI record: the model-existence fact recorded in an inspectable correction (append, never rewrite) distinguishing historical BLOCKED state from current state; frozen originals untouched."
+    },
+    {
+      "id": "C-23",
+      "criterion": "The six FRACTURE JSONL deliverables exist, are valid JSON, and derive from actual evidence with no invented historical results (or a specification for them is produced)."
+    },
+    {
+      "id": "C-25",
+      "criterion": "In-Codespace toolchain inventory obtained and observed by the probe, or explicit formal de-scoping as UNSUPPORTED-ENVIRONMENT (not verification)."
+    },
+    {
+      "id": "C-26",
+      "criterion": "Native prover kernel exit 0 recorded by the auditor probe for all six Coq files, with every theorem closed under the global context (zero axioms)."
+    },
+    {
+      "id": "C-27",
+      "criterion": "Genuine (non-simulated) hb_octree_recall artifact verified by the probe; a correctly-labeled simulation is never ADMIT."
+    },
+    {
+      "id": "C-28",
+      "criterion": "Genuine (non-simulated) gate_verifier.py verdicts verified by the probe; a correctly-labeled synthetic fixture is never ADMIT."
+    },
+    {
+      "id": "C-29",
+      "criterion": "Genuine (non-simulated) ADV voxel observations verified by the probe; correctly-labeled simulated exercises are never ADMIT."
+    }
+  ]
+}

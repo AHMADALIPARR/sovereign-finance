@@ -1,0 +1,5 @@
+Q# backend: UNCHECKED.
+dotnet is not installed on this machine (checked 2026-12-01 ~21:02 PST).
+qs/QuantumBackend.qs (hand-written) and qs/BellState.qs (emitted by the
+C++ Qλ layer from a recorded Bell circuit) are real Q# source that has
+not been compiled here. Neither file is a claim about physical hardware.

@@ -1,0 +1,49 @@
+<DeliveryStatute id="SOVEREIGN-FINANCE-PR-001">
+
+  <Repository>sovereign-finance</Repository>
+  <IntegrationBranch>hermetic-crystallization</IntegrationBranch>
+  <TargetBranch>main</TargetBranch>
+
+  <Delivery>
+    <PullRequestRequired>true</PullRequestRequired>
+    <DirectMainPush>false</DirectMainPush>
+    <AutomaticMerge>false</AutomaticMerge>
+    <HistoricalEvidencePreserved>true</HistoricalEvidencePreserved>
+  </Delivery>
+
+  <Codespace>
+    <ActualAuthenticationRequired>true</ActualAuthenticationRequired>
+    <ActualTerminalRequired>true</ActualTerminalRequired>
+    <RemoteRevisionRequired>true</RemoteRevisionRequired>
+    <RemoteBuildRequired>true</RemoteBuildRequired>
+    <RemoteRegressionRequired>true</RemoteRegressionRequired>
+    <IndependentObservationRequired>true</IndependentObservationRequired>
+    <LocalSandboxSubstitution>false</LocalSandboxSubstitution>
+  </Codespace>
+
+  <Core>
+    <C11>true</C11>
+    <Lean4>true</Lean4>
+    <FStar>true</FStar>
+    <EasyCrypt>true</EasyCrypt>
+    <Dex>true</Dex>
+    <NewRuntimeDependencies>false</NewRuntimeDependencies>
+  </Core>
+
+  <Admission>
+    <FRGRequired>true</FRGRequired>
+    <StatuteRequired>true</StatuteRequired>
+    <DrillRequired>true</DrillRequired>
+    <MandatoryDebtResolved/>
+    <RemoteReadbackVerified/>
+    <CodespaceBuildVerified/>
+  </Admission>
+
+  <Policy>
+    <ContinueLocalConstruction>true</ContinueLocalConstruction>
+    <RepeatKnownBlockers>false</RepeatKnownBlockers>
+    <FabricatedConnectivity>false</FabricatedConnectivity>
+    <UnsupportedCompletion>false</UnsupportedCompletion>
+  </Policy>
+
+</DeliveryStatute>

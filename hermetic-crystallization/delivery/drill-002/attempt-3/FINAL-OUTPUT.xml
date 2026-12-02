@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FinalOutput run_id="drill-002-2026-12-01-attempt-3" attempt="3" maxAttempts="3">
+  <ActualSourceDiffs>
+    <Diff file="coq/HermeticEvidence.v" original="/home/hatch/workspace/.scratch/hermetic-crystallization/coq/HermeticEvidence.v" sha="34a8a4b73156a1a0da642ce6954f689559bacaffca0e2c24e0ab36afc3f8e002">Proof only: [H _] to [_ H] in confirm_not_self. Statement unchanged.</Diff>
+    <Diff file="coq/HermeticStack.v" original="/home/hatch/workspace/.scratch/hermetic-crystallization/coq/HermeticStack.v" sha="d339589c4eed98bb27b78be3fe629a5a8c24e0e10dbce859a3c0f841661b67c6">length s to @length nat s in push_size (same proposition; implicit argument A=nat made explicit). Proof unchanged.</Diff>
+    <Diff file="coq/FabricationTemporalStrain.v" original="/home/hatch/workspace/.scratch/ant2-recon/red-lattice/ftsd/FabricationTemporalStrain.v" sha="6e05d997d24077212e8ff15a9deeecf6144f629a9e8e43fc9ebc8bb994d54029">Proof only: replay_append induction on evs1 (first list) instead of evs2. Statement unchanged.</Diff>
+    <Diff file="coq/ToolAvailabilityDebt.v" original="/home/hatch/workspace/.scratch/ant2-recon/ant2/coq/ToolAvailabilityDebt.v" sha="1c5ce691457c6039b77145912ab1ee3d479bad2c78d8542d5b895d53b5311c20">Added Require Import Lia; t16_conservation proof uses lia after destruct/simpl. Statement unchanged.</Diff>
+    <Note>All repairs are in isolated copies under attempt-3/coq/. Originals untouched. No propositions weakened. No Admitted. No axioms.</Note>
+  </ActualSourceDiffs>
+  <CoqKernelResults toolchain="coqc 8.18.0" total="6" pass="6" fail="0">
+    <File name="HermeticArith.v" exit="0" result="PASS"/>
+    <File name="HermeticBool.v" exit="0" result="PASS"/>
+    <File name="HermeticEvidence.v" exit="0" result="PASS"/>
+    <File name="HermeticStack.v" exit="0" result="PASS"/>
+    <File name="FabricationTemporalStrain.v" exit="0" result="PASS"/>
+    <File name="ToolAvailabilityDebt.v" exit="0" result="PASS"/>
+    <PrintAssumptions>Every theorem in all four repaired files: Closed under the global context (zero axioms).</PrintAssumptions>
+    <CIWordGrep>grep -rnwE 'sorry|admit' *.v: ZERO matches.</CIWordGrep>
+    <Log>C26-kernel-log.txt sha 30648afe378aee7030334610b70cdcd14f3fbbe0207f03a2c0964cead9438fea</Log>
+  </CoqKernelResults>
+  <ENKIInferenceReceipt>
+    <Model>Hermes-3-Llama-3.1-8B.Q4_K_M</Model>
+    <ModelSha256>d4403ce5a6e930f4c2509456388c20d633a15ff08dd52ef3b142ff1810ec3553</ModelSha256>
+    <ModelBytes>4920733824</ModelBytes>
+    <Engine>llama-server (llama.cpp), isolated local inference, 127.0.0.1:8080, ctx 512</Engine>
+    <PromptTokens>223</PromptTokens>
+    <CompletionTokens>123</CompletionTokens>
+    <TotalTokens>346</TotalTokens>
+    <FinishReason>stop</FinishReason>
+    <AdvisoryChars>619</AdvisoryChars>
+    <NonEmpty>true</NonEmpty>
+    <Grounding>Prompt supplied only facts from the attempt-2 auditor verdict. No invented facts.</Grounding>
+    <ServerStoppedAfterTest>true</ServerStoppedAfterTest>
+    <ReceiptFile>enki/C20-ENKI-ADVISORY.json sha ca4fb293a5528ea7a4cdd8954133913fbca706ca977c4c97f73f3668e5170cf3</ReceiptFile>
+  </ENKIInferenceReceipt>
+  <FractureDeliverables>
+    <Note>No FRACTURE specification exists anywhere (verified by targeted search; domestic audit records only that the six files were never delivered). The six files below are derived from actual evidence only; no historical results invented.</Note>
+    <File name="fracture/FRACTURE-FINDINGS.jsonl" lines="7" sha="617b79f8cbdcb4c52efea09774f54dbbb663272358c3832f17ff68da96d9678a"/>
+    <File name="fracture/FABRICATED-ARTIFACT-DEBT.jsonl" lines="7" sha="46b94bac9314d2c6fe4afc25b89b03386fda400bc3ff4c57041e8182ce687586"/>
+    <File name="fracture/MUTATION-RESULTS.jsonl" lines="7" sha="90c3ea27edca085b6baaa3ef293ec0fefd5e2daf78a3ff11919744de280bf2db"/>
+    <File name="fracture/INDEPENDENT-COUNTEREXAMPLES.jsonl" lines="8" sha="ebf04f8fdde3f425c09109f0c7baceb380797be0ce670a0218baa23a85f1c46c"/>
+    <File name="fracture/CORRECTION-RECEIPTS.jsonl" lines="11" sha="4312e542e52c837d72fbba8c7442744448adc0a1177954461bb61a62e32b4f69"/>
+    <File name="fracture/RESIDUAL-DEBT.jsonl" lines="9" sha="d5276b276647f30d34f1e0010d56ef665f067054d125171ba5c7e8f4645fc05d"/>
+    <TotalLines>49</TotalLines>
+    <Validation>All 49 lines valid JSON.</Validation>
+  </FractureDeliverables>
+  <CanonicalizationTestResults defect="FCD-CANON-001" result="PASS">
+    <Test name="pure-ascii" result="PASS">claims.json contains no byte above 0x7F.</Test>
+    <Test name="claim-ids" result="PASS">10 claims: C-16 C-17 C-20 C-21 C-23 C-25 C-26 C-27 C-28 C-29.</Test>
+    <Test name="canonical-hashes" result="PASS">jq -cj --sort-keys canonical hashes equal the gate Python canonical hashes (json.dumps sort_keys, separators (,, :), ensure_ascii=False) for all 10 claims. No FCD-STALE-RECEIPT possible from encoding.</Test>
+    <Test name="assertions-ascii" result="PASS">All assertions pure ASCII.</Test>
+    <Script>canon-regression-test.sh (Bash + jq, no Python)</Script>
+    <ResultsFile>FCD-CANON-001-test-results.txt</ResultsFile>
+    <Note>Original attempt-2 claims.json bytes preserved; not rewritten.</Note>
+  </CanonicalizationTestResults>
+  <FullSHA256Manifest file="SHA256SUMS" entries="29" verified="29/29 OK"/>
+  <NewlyDischargedDebt>
+    <Claim id="C-26">Four Coq files repaired; 6/6 kernel-check exit 0; zero axioms.</Claim>
+    <Claim id="C-20">Genuine non-empty ENKI advisory by isolated local inference.</Claim>
+    <Claim id="C-21">Timestamped correction appended; frozen originals untouched.</Claim>
+    <Claim id="C-27">Provenance corrected (wt-sf-standalone rejected; four real copies verified).</Claim>
+    <Claim id="C-23">Six FRACTURE JSONL delivered as derived-from-evidence (auditor decides discharge).</Claim>
+  </NewlyDischargedDebt>
+  <ResidualDebt>
+    <Claim id="C-16" status="terminal_open">No key-only terminal route. Only the user signing in himself unblocks it.</Claim>
+    <Claim id="C-25" status="open">Codespace Available and clean, but toolchain inventory unavailable via the API. Not invented.</Claim>
+    <Claim id="C-17" status="open">No delivery; no PR created (authorized key helper has no PR-creation route; Python push tooling stopped).</Claim>
+    <Claim id="C-28" status="terminal_open">Simulation classification retained by design.</Claim>
+    <Claim id="C-29" status="terminal_open">Simulation classification retained by design.</Claim>
+    <Claim id="C-23" status="auditor_decides">Six JSONL delivered as derived-from-evidence; discharge is the auditor's call.</Claim>
+  </ResidualDebt>
+  <IndependentVerdict>
+    <Status>AWAITING_DRILL</Status>
+    <Note>The verdict is the independent DRILL auditor's, not self-certified. This submission is attempt 3 of 3 (final). No fourth attempt is authorized.</Note>
+  </IndependentVerdict>
+</FinalOutput>

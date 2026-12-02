@@ -1,0 +1,6 @@
+EasyCrypt specifications: UNCHECKED.
+easycrypt is not installed on this machine (checked 2026-12-01 ~21:02 PST).
+HermeticCommitment.ec contains definitions only (commitment scheme,
+binding game, hiding game). No lemma is stated and no security property
+is concluded. Binding and hiding proof obligations are OPEN in the
+ledger. Nothing in this file authorizes a production cryptographic claim.

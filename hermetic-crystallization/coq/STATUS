@@ -1,0 +1,8 @@
+Coq theories: UNCHECKED.
+coqc is not installed on this machine (command -v coqc: MISSING,
+checked 2026-12-01 ~21:02 PST). The four .v files are written theory
+with transparent proofs and no Admitted and no axioms. Verified by
+kernel: 0 theorems. They must not be described as verified until a
+real coqc run succeeds.
+Theorems written: HermeticBool.v 14, HermeticArith.v 11,
+HermeticStack.v 8, HermeticEvidence.v 5. Total 38.

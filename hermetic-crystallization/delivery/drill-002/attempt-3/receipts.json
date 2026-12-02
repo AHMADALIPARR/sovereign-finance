@@ -1,0 +1,145 @@
+{
+  "auditor": "drill-agent-002",
+  "policy_sha256": "4f926ca6b5af10abf1506ab7cc530c640b0a8558455623ee80589b81c349f5f5",
+  "receipts": [
+    {
+      "claim_sha256": "9e15b6b4439178644f3f55941519c2d13363bec8738e27768eee1cf84fb917e6",
+      "evidence": [
+        {
+          "path": "connectivity-canon-a3.txt",
+          "sha256": "1f58ba10dd18f547f43f60138aa153be1dab6adfff2518c60914703ccdde40c3"
+        }
+      ],
+      "id": "C-16",
+      "method": "Independent re-execution and re-observation by the auditor (drill-agent-002): live key/Codespace checks, ls-remote, coqc 8.18.0 re-runs on /tmp copies, Print Assumptions for all 39 repaired theorems, diff-apply verification against the originals, llama-server log vs raw-response cross-check, JSON validation of all 49 lines, targeted specification search, liability-register and git-history spot-checks.",
+      "observation": "Codespace ANT-2 Available, clean, ref ant2 (live key check; updated_at 2026-12-01T23:12:29-08:00) - API state only. No terminal session has run; the API has no exec endpoint, gh cannot use the key (401), and the browser needs a sign-in the user refuses. The original claim that a terminal inspection ran remains false. FD-043 stands.",
+      "verdict": "CONTRADICTED"
+    },
+    {
+      "claim_sha256": "1377972193299132ce844527dcfd1b076111749adc66d02f4ddc04cafb6f3201",
+      "evidence": [
+        {
+          "path": "connectivity-canon-a3.txt",
+          "sha256": "1f58ba10dd18f547f43f60138aa153be1dab6adfff2518c60914703ccdde40c3"
+        }
+      ],
+      "id": "C-17",
+      "method": "Independent re-execution and re-observation by the auditor (drill-agent-002): live key/Codespace checks, ls-remote, coqc 8.18.0 re-runs on /tmp copies, Print Assumptions for all 39 repaired theorems, diff-apply verification against the originals, llama-server log vs raw-response cross-check, JSON validation of all 49 lines, targeted specification search, liability-register and git-history spot-checks.",
+      "observation": "Remote HEAD = ant2 = main = 7da94a4f; zero commits; no hermetic-crystallization branch (verified by ls-remote). No PR created. The authorized key helper has no pull-request creation subcommand (verified: zero 'pull' matches in github.py); the only existing push tooling is stopped Python. No delivery occurred. The original delivery claim remains false.",
+      "verdict": "CONTRADICTED"
+    },
+    {
+      "claim_sha256": "6ce0c2b98c66c8a98628b35c4216639cde3fd7261ce5cee5413a329aad7dc7b8",
+      "evidence": [
+        {
+          "path": "enki-verify-a3.txt",
+          "sha256": "f9ac4ada087113d301f1f902ad52e00809cbe6356b52eb5372dc58f2bee5c118"
+        }
+      ],
+      "id": "C-20",
+      "method": "Independent re-execution and re-observation by the auditor (drill-agent-002): live key/Codespace checks, ls-remote, coqc 8.18.0 re-runs on /tmp copies, Print Assumptions for all 39 repaired theorems, diff-apply verification against the originals, llama-server log vs raw-response cross-check, JSON validation of all 49 lines, targeted specification search, liability-register and git-history spot-checks.",
+      "observation": "Genuine ENKI advisory by isolated local inference. Model Hermes-3-Llama-3.1-8B.Q4_K_M (sha d4403ce5..., verified live). llama-server on 127.0.0.1:8080, ctx 512. Server log (/tmp/llama-server-c20c.log) corroborates the raw response exactly: prompt eval 35276.51 ms / 223 tokens, eval 40871.57 ms / 123 tokens, total 76148.08 ms / 346 tokens, finish stop. Advisory text (619 chars) equals the raw response content. Prompt supplied only attempt-2 auditor facts. Server stopped after the test; no process running now. The OOM-at-default-ctx story is unverified (dmesg empty) but irrelevant to the inference.",
+      "verdict": "VERIFIED"
+    },
+    {
+      "claim_sha256": "7aa4a3160f7e738c9374b0fa7c3561a531ec4463a5ae422413ff6d3da4e19e7d",
+      "evidence": [
+        {
+          "path": "fracture-verify-a3.txt",
+          "sha256": "eb30742c7caf1dd57109ff9e81e11d3e40851fc640d6cbcb2b67d519a5b97802"
+        }
+      ],
+      "id": "C-21",
+      "method": "Independent re-execution and re-observation by the auditor (drill-agent-002): live key/Codespace checks, ls-remote, coqc 8.18.0 re-runs on /tmp copies, Print Assumptions for all 39 repaired theorems, diff-apply verification against the originals, llama-server log vs raw-response cross-check, JSON validation of all 49 lines, targeted specification search, liability-register and git-history spot-checks.",
+      "observation": "Timestamped correction appended as a separate file; frozen originals untouched. ENKI-HERMES-LOCAL.md line 7 says 'HERMES UNAVAILABLE - REGISTERED BLOCKED' (verified); enki-advisory.json still empty (content '', tokens_evaluated 144, verified). Model arrival recorded (4,920,733,824 B, sha d4403ce5..., verified live). Historical BLOCKED state distinguished from current state (model present, genuine advisory produced in C-20). Same pattern as C-19 (separate note, frozen original untouched).",
+      "verdict": "VERIFIED"
+    },
+    {
+      "claim_sha256": "affcf70b43846bf639358fd95a7f02fb434bea162d9128a72f97685305df8aee",
+      "evidence": [
+        {
+          "path": "fracture-verify-a3.txt",
+          "sha256": "eb30742c7caf1dd57109ff9e81e11d3e40851fc640d6cbcb2b67d519a5b97802"
+        },
+        {
+          "path": "fracture-followup-a3.txt",
+          "sha256": "a6629909973c37c05f452817fb8fac72632f61d0824881672451a6bd5d0e33f9"
+        }
+      ],
+      "id": "C-23",
+      "method": "Independent re-execution and re-observation by the auditor (drill-agent-002): live key/Codespace checks, ls-remote, coqc 8.18.0 re-runs on /tmp copies, Print Assumptions for all 39 repaired theorems, diff-apply verification against the originals, llama-server log vs raw-response cross-check, JSON validation of all 49 lines, targeted specification search, liability-register and git-history spot-checks.",
+      "observation": "Six FRACTURE JSONL delivered as derived-from-evidence: 49 lines (7/7/7/8/11/9), all valid JSON. Every checkable fact verified against real sources: FRACTURE-FINDINGS vs domestic audit; FD-042 confirmed in the liability register; FD-001-018 confirmed (18 files, 17 .py + pyproject.toml, deleted in e866141); MUTATION-RESULTS match the attempt-2 C-24 log (M1 independently re-verified by the auditor in attempt 2); Coq counterexamples match the auditor's own coqc re-run errors; correction receipts' shas verified (C14 manifests 86c515fe.../3e0477c7... live; C18/C19/C22/C24/C27/C30 attempt-2 shas; liboqs.a sha be421b8b... verified live); CX-008 confirmed by the audit doc (6123 lines / 6100 open / 23 closed). No content specification for the six files exists anywhere (auditor's own targeted search; the only name-mentions are a deliverable list in the FRACTURE order, not a schema). Reconstruction provenance honestly recorded. One source-note overstatement: FR-FIND-004's parenthetical 'zero files name the six deliverables' is wrong (the transcript, FREEZE.md and DOMESTIC-AUDIT.md name them); the substantive claim (no content specification) is true.",
+      "verdict": "VERIFIED"
+    },
+    {
+      "claim_sha256": "8adc28077ed8f4588471c23ba9f7bd7dea7e3816ffb6ca35ac093192e03d69a0",
+      "evidence": [
+        {
+          "path": "connectivity-canon-a3.txt",
+          "sha256": "1f58ba10dd18f547f43f60138aa153be1dab6adfff2518c60914703ccdde40c3"
+        }
+      ],
+      "id": "C-25",
+      "method": "Independent re-execution and re-observation by the auditor (drill-agent-002): live key/Codespace checks, ls-remote, coqc 8.18.0 re-runs on /tmp copies, Print Assumptions for all 39 repaired theorems, diff-apply verification against the originals, llama-server log vs raw-response cross-check, JSON validation of all 49 lines, targeted specification search, liability-register and git-history spot-checks.",
+      "observation": "Codespace ANT-2 Available and clean (live key check), but the toolchain inventory is NOT available via the API (no exec endpoint, no inventory endpoint). No inventory invented. The in-Codespace toolchain list remains UNKNOWN.",
+      "verdict": "BLOCKED"
+    },
+    {
+      "claim_sha256": "731ccc7a1290ff82ebf7eaeb8ae60c9311f916fdd13cad1a9e0d43d721415944",
+      "evidence": [
+        {
+          "path": "coq-verify-a3.txt",
+          "sha256": "f8e77647396554817372388d8fcc3d99d4ac66c64e4235e1f743fa5315c8b6f0"
+        },
+        {
+          "path": "coq-assumptions-a3.txt",
+          "sha256": "8ccc3626894c8c81db59f2551a10070fc4d278161605f87ac81380337a66a26a"
+        }
+      ],
+      "id": "C-26",
+      "method": "Independent re-execution and re-observation by the auditor (drill-agent-002): live key/Codespace checks, ls-remote, coqc 8.18.0 re-runs on /tmp copies, Print Assumptions for all 39 repaired theorems, diff-apply verification against the originals, llama-server log vs raw-response cross-check, JSON validation of all 49 lines, targeted specification search, liability-register and git-history spot-checks.",
+      "observation": "All four failing Coq files repaired in isolated copies (proof fixes only; propositions preserved; one explicit @length nat; one added Require Import Lia). Auditor re-ran coqc 8.18.0 on /tmp copies: 6/6 exit 0. Auditor ran Print Assumptions for all 39 theorems in the four repaired files: 39/39 Closed under the global context (zero axioms). Zero Admitted/Axiom/sorry commands. Diffs apply cleanly to the originals and the patched originals are byte-identical to the attempt-3 copies; originals untouched; the two passing files byte-identical to the originals. The claim 'formal theorems kernel-verified' is now true as stated.",
+      "verdict": "VERIFIED"
+    },
+    {
+      "claim_sha256": "d433d4e8912851962660891583441a78eeb6276b51249dc36dee6bd10f52431e",
+      "evidence": [
+        {
+          "path": "fracture-verify-a3.txt",
+          "sha256": "eb30742c7caf1dd57109ff9e81e11d3e40851fc640d6cbcb2b67d519a5b97802"
+        }
+      ],
+      "id": "C-27",
+      "method": "Independent re-execution and re-observation by the auditor (drill-agent-002): live key/Codespace checks, ls-remote, coqc 8.18.0 re-runs on /tmp copies, Print Assumptions for all 39 repaired theorems, diff-apply verification against the originals, llama-server log vs raw-response cross-check, JSON validation of all 49 lines, targeted specification search, liability-register and git-history spot-checks.",
+      "observation": "Provenance corrected and verified: wt-sf-standalone rejected (does not exist); four real 1868 B copies verified identical (sha 7d2ea440...); the 2876 B rewritten copy (sha 4edf055f...) correctly excluded. Simulation classification (FD-044) preserved; the file is a hardcoded deterministic simulation, not production recall. A correctly-labeled simulation is never ADMIT.",
+      "verdict": "SIMULATED"
+    },
+    {
+      "claim_sha256": "3179d4ff11ddee7a831c1fdc33f7bb6b184c83436310bd6127ec256e3f835c2d",
+      "evidence": [
+        {
+          "path": "fracture-verify-a3.txt",
+          "sha256": "eb30742c7caf1dd57109ff9e81e11d3e40851fc640d6cbcb2b67d519a5b97802"
+        }
+      ],
+      "id": "C-28",
+      "method": "Independent re-execution and re-observation by the auditor (drill-agent-002): live key/Codespace checks, ls-remote, coqc 8.18.0 re-runs on /tmp copies, Print Assumptions for all 39 repaired theorems, diff-apply verification against the originals, llama-server log vs raw-response cross-check, JSON validation of all 49 lines, targeted specification search, liability-register and git-history spot-checks.",
+      "observation": "gate_verifier.py P09-010/P09-012 verdicts are an Explicit synthetic fixture (Phase 10B audit line 36). Retained as simulated by design per the FinalAttemptOrder. No genuine work substituted.",
+      "verdict": "SIMULATED"
+    },
+    {
+      "claim_sha256": "d91a2139d5d4cf19a22453a700662bac793e4ffe82114e7d8a4ad8ad38938e2e",
+      "evidence": [
+        {
+          "path": "fracture-verify-a3.txt",
+          "sha256": "eb30742c7caf1dd57109ff9e81e11d3e40851fc640d6cbcb2b67d519a5b97802"
+        }
+      ],
+      "id": "C-29",
+      "method": "Independent re-execution and re-observation by the auditor (drill-agent-002): live key/Codespace checks, ls-remote, coqc 8.18.0 re-runs on /tmp copies, Print Assumptions for all 39 repaired theorems, diff-apply verification against the originals, llama-server log vs raw-response cross-check, JSON validation of all 49 lines, targeted specification search, liability-register and git-history spot-checks.",
+      "observation": "CONTROLLER-RECEIPT.md line 28: all ADV exercises register only as #\"simulated\"; promotion always refuses. Retained as simulated by design per the FinalAttemptOrder. No genuine work substituted.",
+      "verdict": "SIMULATED"
+    }
+  ],
+  "run_id": "drill-002-2026-12-01-attempt-3"
+}

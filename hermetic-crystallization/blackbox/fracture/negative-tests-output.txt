@@ -1,0 +1,71 @@
+PASS N01 let with missing expression
+PASS N02 print with trailing operator
+PASS N03 unterminated fn header
+PASS N04 identifier starting with digit
+PASS N05 empty program body after fn
+PASS N06 stray closing brace
+PASS N07 double operator
+PASS N08 let without semicolon
+PASS N09 fn called with too many args
+PASS N10 fn called with too few args
+PASS N11 builtin sum called with two args
+PASS N12 builtin len called with zero args
+PASS N13 direct recursion rejected
+PASS N14 self-recursion in loop body rejected
+PASS N15 mutual recursion fails closed (compile reject or runtime limit)
+PASS N16 fn without any return
+PASS N17 fn with only a let
+PASS N18 duplicate fn definition
+PASS N19 duplicate fn, different arity
+PASS N20 call to undefined function
+PASS N21 return outside function
+PASS N22 PRINT on empty stack
+PASS N23 ADD with one operand
+PASS N24 DUP on empty stack
+PASS N25 SWAP on empty stack
+PASS N26 INT64_MAX + 1 overflow
+PASS N27 INT64_MIN - 1 overflow
+PASS N28 INT64_MAX * 2 overflow
+PASS N29 INT64_MIN / -1 overflow
+PASS N30 INT64_MIN % -1 overflow
+PASS N31 NEG INT64_MIN overflow
+PASS N32 1 / 0
+PASS N33 1 % 0
+PASS N34 self-JMP hits step limit
+PASS N35 bare RET
+PASS N36 JMP outside code
+PASS N37 code without HALT runs off the end
+PASS N38 empty code fails closed
+PASS N39 STO beyond memory
+PASS N40 LOD beyond memory
+PASS N41 vector index 4 of 4
+PASS N42 vector index rank mismatch
+PASS N43 reshape 4 elements into 2x3
+PASS N44 transpose rank-1 with 2-axis perm
+PASS N45 transpose duplicate axis
+PASS N46 transpose wrong-rank perm
+PASS N47 constructor data/shape length mismatch
+PASS N48 empty source runs with no output
+PASS N49 comment-only source runs with no output
+PASS N50 empty array len 0 sum 0
+PASS N51 iota(0) empty
+PASS N52 sha256 empty vector (published)
+PASS N53 sha256 abc vector (published)
+PASS N54 sha256 of missing file throws
+PASS N55 transpose 2x3 every element vs brute-force reference
+PASS N56 transpose 3-D perm {2,1,0} every element vs reference
+PASS N57 transpose 3-D perm {1,2,0} every element vs reference
+PASS N58 F* transpose index map vs brute-force reference, r,c in 1..6
+PASS N59 rational zero denominator
+PASS N60 rational division by zero
+PASS N61 rational INT64_MAX + 1
+PASS N62 rational INT64_MIN / -1 sign normalization
+PASS N63 rational negation of INT64_MIN
+PASS N64 rational INT64_MAX * 2
+PASS N65 div by zero at runtime
+PASS N66 array OOB at runtime
+PASS N67 hand-computed precedence 14
+PASS N68 hand-computed double(21)=42
+OBSERVED duplicate let in one scope: ok=true output=2
+OBSERVED return not last in fn body: ok=true output=2
+NEGATIVE TESTS: passed=68 failed=0 observed=2

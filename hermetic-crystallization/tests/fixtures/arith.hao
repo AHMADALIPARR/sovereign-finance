@@ -1,0 +1,7 @@
+// arithmetic and precedence
+let a = 2 + 3 * 4;
+print a;
+let b = (10 - 4) / 2;
+print b;
+print 7 % 3;
+print 3 < 4;

@@ -1,0 +1,6 @@
+* Error 66 at HermeticArray.fst(26,23-26,26):
+  - Failed to resolve implicit argument ?3
+    of type Prims.nat
+    introduced for Instantiating implicit argument ‘n’
+
+1 error was reported (see above)

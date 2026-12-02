@@ -1,0 +1,6 @@
+HERMETIC SELFTEST RECEIPT
+module checks passed: 173
+module checks failed: 0
+fixture checks passed: 5
+fixture checks failed: 0
+verdict: PASS
