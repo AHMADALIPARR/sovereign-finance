@@ -1,0 +1,11 @@
+F* specifications: UNCHECKED.
+fstar is not installed on this machine (checked 2026-12-01 ~21:02 PST).
+HermeticArray.fst is a specification draft. It must not be described
+as verified until a real fstar run succeeds. TRANSPOSE IMPLEMENTED
+(2026-12-01 ~21:30 PST) via Seq.init with the (k % r) * c + (k / r)
+index map; the index-bounds proof obligation (division/modulo lemmas)
+is OPEN and the Seq.init API name is unverified until fstar runs.
+GarnakQEC.fst (203 lines, sha 8ad1c458) added verbatim the same night;
+also UNCHECKED. Its verify_chain direction and simple_hash toy-hash
+observations are registered in ledger/UNIFIED-DEBT.jsonl as
+IMPL-GARNAK-002 and IMPL-GARNAK-003.

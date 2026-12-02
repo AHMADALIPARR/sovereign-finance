@@ -1,0 +1,128 @@
+// OPERATION CRATE ZERO — pilot transmutation.
+// Source: surface-code-boundary-lab/src/rust/src/main.rs (d=3), std-only,
+// zero external crates. Transmuted Rust -> Hermetic Array (.hao) -> P-machine.
+// The .hao language is straight-line only (let / assign / print, arithmetic,
+// comparisons, sum/len, indexing). No loops, no if, no functions.
+//
+// Externally computed inputs (C11 reference surface_code_reference.c,
+// gcc -O2 -Wall -Wextra -Werror exit 0, run exit 0):
+//   fault flip: qubit 4. noise flips: qubit 0 only (LCG draw[0] = 0.0 < 0.001).
+// The wrapping-u64 LCG itself is QUARANTINED: the P-machine has no wrapping
+// u64 multiply and no f64, so the draw sequence cannot be produced here.
+// See OPERATION-CRATE-ZERO.md, FCD-CZ-006. What follows computes every
+// derived value from d and the flip inputs; nothing else is hardcoded.
+// Expected output, in order:
+//   9 4 4 4 1 1 0 1 1 1 0 0 0 0 1 0 0 0 0
+
+let d = 3;
+let data_qubits = d * d;
+print data_qubits;
+let z_plaq = (d - 1) * (d - 1);
+print z_plaq;
+let bnd = 2 * (d - 1);
+print bnd;
+print bnd;
+
+// Flip inputs: n_i = noise flip, q_i = fault flip (qubit 4 only).
+let n0 = 1;
+let n1 = 0;
+let n2 = 0;
+let n3 = 0;
+let n4 = 0;
+let n5 = 0;
+let n6 = 0;
+let n7 = 0;
+let n8 = 0;
+let q0 = 0;
+let q1 = 0;
+let q2 = 0;
+let q3 = 0;
+let q4 = 1;
+let q5 = 0;
+let q6 = 0;
+let q7 = 0;
+let q8 = 0;
+
+// Final data bits: f_i = (n_i + q_i) % 2  (XOR of the two flip sources).
+let f0 = (n0 + q0) % 2;
+let f1 = (n1 + q1) % 2;
+let f2 = (n2 + q2) % 2;
+let f3 = (n3 + q3) % 2;
+let f4 = (n4 + q4) % 2;
+let f5 = (n5 + q5) % 2;
+let f6 = (n6 + q6) % 2;
+let f7 = (n7 + q7) % 2;
+let f8 = (n8 + q8) % 2;
+
+// Logical parities: Z = first row (f0,f1,f2); X = first column (f0,f3,f6).
+let lz = ((f0 + f1) % 2 + f2) % 2;
+print lz;
+let lx = ((f0 + f3) % 2 + f6) % 2;
+print lx;
+
+// First-round Z-bulk syndrome: parity of each 2x2 plaquette.
+let s00 = (f0 + f1 + f3 + f4) % 2;
+print s00;
+let s10 = (f1 + f2 + f4 + f5) % 2;
+print s10;
+let s01 = (f3 + f4 + f6 + f7) % 2;
+print s01;
+let s11 = (f4 + f5 + f7 + f8) % 2;
+print s11;
+
+// Boundary-distance map: dist(i) = min(x, y, d-1-x, d-1-y),
+// min2(a,b) = a*(a<=b) + b*(b<a), x = i % d, y = i / d.
+let x0 = 0 % d;
+let y0 = 0 / d;
+let m0a = x0 * (x0 <= y0) + y0 * (y0 < x0);
+let m0b = (d - 1 - x0) * ((d - 1 - x0) <= (d - 1 - y0)) + (d - 1 - y0) * ((d - 1 - y0) < (d - 1 - x0));
+let d0 = m0a * (m0a <= m0b) + m0b * (m0b < m0a);
+print d0;
+let x1 = 1 % d;
+let y1 = 1 / d;
+let m1a = x1 * (x1 <= y1) + y1 * (y1 < x1);
+let m1b = (d - 1 - x1) * ((d - 1 - x1) <= (d - 1 - y1)) + (d - 1 - y1) * ((d - 1 - y1) < (d - 1 - x1));
+let d1 = m1a * (m1a <= m1b) + m1b * (m1b < m1a);
+print d1;
+let x2 = 2 % d;
+let y2 = 2 / d;
+let m2a = x2 * (x2 <= y2) + y2 * (y2 < x2);
+let m2b = (d - 1 - x2) * ((d - 1 - x2) <= (d - 1 - y2)) + (d - 1 - y2) * ((d - 1 - y2) < (d - 1 - x2));
+let d2 = m2a * (m2a <= m2b) + m2b * (m2b < m2a);
+print d2;
+let x3 = 3 % d;
+let y3 = 3 / d;
+let m3a = x3 * (x3 <= y3) + y3 * (y3 < x3);
+let m3b = (d - 1 - x3) * ((d - 1 - x3) <= (d - 1 - y3)) + (d - 1 - y3) * ((d - 1 - y3) < (d - 1 - x3));
+let d3 = m3a * (m3a <= m3b) + m3b * (m3b < m3a);
+print d3;
+let x4 = 4 % d;
+let y4 = 4 / d;
+let m4a = x4 * (x4 <= y4) + y4 * (y4 < x4);
+let m4b = (d - 1 - x4) * ((d - 1 - x4) <= (d - 1 - y4)) + (d - 1 - y4) * ((d - 1 - y4) < (d - 1 - x4));
+let d4 = m4a * (m4a <= m4b) + m4b * (m4b < m4a);
+print d4;
+let x5 = 5 % d;
+let y5 = 5 / d;
+let m5a = x5 * (x5 <= y5) + y5 * (y5 < x5);
+let m5b = (d - 1 - x5) * ((d - 1 - x5) <= (d - 1 - y5)) + (d - 1 - y5) * ((d - 1 - y5) < (d - 1 - x5));
+let d5 = m5a * (m5a <= m5b) + m5b * (m5b < m5a);
+print d5;
+let x6 = 6 % d;
+let y6 = 6 / d;
+let m6a = x6 * (x6 <= y6) + y6 * (y6 < x6);
+let m6b = (d - 1 - x6) * ((d - 1 - x6) <= (d - 1 - y6)) + (d - 1 - y6) * ((d - 1 - y6) < (d - 1 - x6));
+let d6 = m6a * (m6a <= m6b) + m6b * (m6b < m6a);
+print d6;
+let x7 = 7 % d;
+let y7 = 7 / d;
+let m7a = x7 * (x7 <= y7) + y7 * (y7 < x7);
+let m7b = (d - 1 - x7) * ((d - 1 - x7) <= (d - 1 - y7)) + (d - 1 - y7) * ((d - 1 - y7) < (d - 1 - x7));
+let d7 = m7a * (m7a <= m7b) + m7b * (m7b < m7a);
+print d7;
+let x8 = 8 % d;
+let y8 = 8 / d;
+let m8a = x8 * (x8 <= y8) + y8 * (y8 < x8);
+let m8b = (d - 1 - x8) * ((d - 1 - x8) <= (d - 1 - y8)) + (d - 1 - y8) * ((d - 1 - y8) < (d - 1 - x8));
+let d8 = m8a * (m8a <= m8b) + m8b * (m8b < m8a);
+print d8;

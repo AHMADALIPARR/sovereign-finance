@@ -1,0 +1,67 @@
+{
+  "run_id": "drill-002-2026-12-01-attempt-3",
+  "verdict": "REJECT",
+  "findings": [
+    {
+      "id": "C-16",
+      "status": "CONTRADICTED",
+      "reason": "Codespace ANT-2 Available, clean, ref ant2 (live key check; updated_at 2026-12-01T23:12:29-08:00) - API state only. No terminal session has run; the API has no exec endpoint, gh cannot use the key (401), and the browser needs a sign-in the user refuses. The original claim that a terminal inspection ran remains false. FD-043 stands.",
+      "debt": "FCD-REMEDIATION"
+    },
+    {
+      "id": "C-17",
+      "status": "CONTRADICTED",
+      "reason": "Remote HEAD = ant2 = main = 7da94a4f; zero commits; no hermetic-crystallization branch (verified by ls-remote). No PR created. The authorized key helper has no pull-request creation subcommand (verified: zero 'pull' matches in github.py); the only existing push tooling is stopped Python. No delivery occurred. The original delivery claim remains false.",
+      "debt": "FCD-REMEDIATION"
+    },
+    {
+      "id": "C-20",
+      "status": "ADMIT",
+      "reason": "receipt and referenced bytes validated; audit assertion accepted under external trust policy",
+      "debt": null
+    },
+    {
+      "id": "C-21",
+      "status": "ADMIT",
+      "reason": "receipt and referenced bytes validated; audit assertion accepted under external trust policy",
+      "debt": null
+    },
+    {
+      "id": "C-23",
+      "status": "ADMIT",
+      "reason": "receipt and referenced bytes validated; audit assertion accepted under external trust policy",
+      "debt": null
+    },
+    {
+      "id": "C-25",
+      "status": "BLOCKED",
+      "reason": "Codespace ANT-2 Available and clean (live key check), but the toolchain inventory is NOT available via the API (no exec endpoint, no inventory endpoint). No inventory invented. The in-Codespace toolchain list remains UNKNOWN.",
+      "debt": "FCD-REMEDIATION"
+    },
+    {
+      "id": "C-26",
+      "status": "ADMIT",
+      "reason": "receipt and referenced bytes validated; audit assertion accepted under external trust policy",
+      "debt": null
+    },
+    {
+      "id": "C-27",
+      "status": "SIMULATED",
+      "reason": "Provenance corrected and verified: wt-sf-standalone rejected (does not exist); four real 1868 B copies verified identical (sha 7d2ea440...); the 2876 B rewritten copy (sha 4edf055f...) correctly excluded. Simulation classification (FD-044) preserved; the file is a hardcoded deterministic simulation, not production recall. A correctly-labeled simulation is never ADMIT.",
+      "debt": "FCD-REMEDIATION"
+    },
+    {
+      "id": "C-28",
+      "status": "SIMULATED",
+      "reason": "gate_verifier.py P09-010/P09-012 verdicts are an Explicit synthetic fixture (Phase 10B audit line 36). Retained as simulated by design per the FinalAttemptOrder. No genuine work substituted.",
+      "debt": "FCD-REMEDIATION"
+    },
+    {
+      "id": "C-29",
+      "status": "SIMULATED",
+      "reason": "CONTROLLER-RECEIPT.md line 28: all ADV exercises register only as #\"simulated\"; promotion always refuses. Retained as simulated by design per the FinalAttemptOrder. No genuine work substituted.",
+      "debt": "FCD-REMEDIATION"
+    }
+  ],
+  "trust_boundary": "Auditor identity and evidence origin must be enforced externally; this gate checks structure and byte bindings, not truth."
+}

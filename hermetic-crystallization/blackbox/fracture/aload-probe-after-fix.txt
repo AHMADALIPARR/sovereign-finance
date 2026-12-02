@@ -1,0 +1,2 @@
+ALOAD probe: ok=0 fail=BadAddress
+ASTORE probe: ok=0 fail=BadAddress
