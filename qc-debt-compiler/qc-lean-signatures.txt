@@ -1,0 +1,131 @@
+SPDX-License-Identifier: AGPL-3.0-only
+Copyright (C) 2026 AHMADALIPARR
+
+Target Lean signatures for the horn chainer's Lean emitter
+==========================================================
+
+Purpose: the horn chainer (qc-debt-compiler/horn_chainer.c) closes 4+ qubit
+circuit equivalences by chaining <=3-qubit decide windows + ground axioms +
+disjoint-qubit commutation. To emit Lean 4 theorem files directly, or to wire
+it to the 595-row 4+ qubit obligations, it needs (a) the obligation list and
+(b) these target signatures. Both are now on main.
+
+Inputs on main
+--------------
+- Obligation list: qc-debt-compiler/generated/qc-circuit-unitary-unsupported.jsonl
+  (595 rows, route "unsupported", reason "n_too_large"). Fields per row:
+  id, kind ("circuitEquivalence"), route, verdict, missing
+  ("unitary_matrix_layer"), reason, lemma_n, evidence_files.
+  These rows are ROUTING ONLY — they do not carry the circuits.
+- Circuit terms: qc-debt-compiler/generated/qc-obligations.jsonl (5,000 rows).
+  Join the 595 list to it on "id". Each circuitEquivalence row carries:
+    "circuit"  : e.g. "par(seq(CNOT(q0,q1),X(q1)),par(CNOT(q0,q1),X(q1)))"
+    "circuit2" : e.g. "seq(seq(Y(q2),Y(q2)),par(X(q1),Y(q2)))"
+    "circ_key" / "circ_key2" : canonical keys for the same circuits
+    "claim"    : "circuit ... is unitarily equivalent to circuit ..."
+  The emitter must parse "circuit"/"circuit2" into QCircuit terms and emit
+  the equality below. The 30 "lemma_needed" rows (union <= 3 qubits) are in
+  qc-debt-compiler/generated/qc-circuit-unitary.jsonl, not in this list.
+
+A. QCCircuitUnitary.lean — target signatures (from the file on main)
+---------------------------------------------------------------------
+File: qc-debt-compiler/generated/QCCircuitUnitary.lean
+Namespace: QCCircuitUnitary. Imports QCKernel, QCMatrix, QCGates.
+Matrix type: List (List AlgC). Qubit 0 is MSB. 2-qubit gates adjacent only
+(embedGate returns none otherwise — fail-closed).
+
+  def kron (A B : List (List AlgC)) : List (List AlgC)
+  def embed1 (G : List (List AlgC)) (i n : Nat) : List (List AlgC)
+  def embed2 (G : List (List AlgC)) (i n : Nat) : List (List AlgC)
+  def embedGate (g : QGate) (qs : List Nat) (n : Nat) : Option (List (List AlgC))
+  def circuitUnitary : QCircuit -> Nat -> Option (List (List AlgC))
+    | QCircuit.gate g qs, n => embedGate g qs n
+    | QCircuit.seq a b, n =>
+        match circuitUnitary a n, circuitUnitary b n with
+        | some ua, some ub => some (matMul ub ua)
+        | _, _ => none
+    | QCircuit.par a b, n =>
+        match circuitUnitary a n, circuitUnitary b n with
+        | some ua, some ub => some (matMul ub ua)
+        | _, _ => none
+  NOTE: par is currently sequentialized as matMul (U_b * U_a), not a true
+  Kronecker tensor product. The true tensor/Kronecker law is OPEN (needs the
+  AlgC ring laws). The emitter must not claim par is Kronecker.
+
+Theorem statements the emitter must produce (proofs are hand-written lemmas,
+NOT by decide — see the no-decide order):
+  kron_id_id : kron (matId 2) (matId 2) = matId 4
+  kron_x_x : kron matX matX =
+    [[0,0,0,1],[0,0,1,0],[0,1,0,0],[1,0,0,0]]
+  embed1_x_1q : embed1 matX 0 1 = matX
+  embed1_x_q0 : embed1 matX 0 2 =
+    [[0,0,1,0],[0,0,0,1],[1,0,0,0],[0,1,0,0]]
+  embed1_x_q1 : embed1 matX 1 2 =
+    [[0,1,0,0],[1,0,0,0],[0,0,0,1],[0,0,1,0]]
+  embed2_cnot : embed2 matCNOT 0 2 = matCNOT
+  embedGate_cnot_nonadjacent : embedGate QGate.CNOT [0,2] 3 = none
+  embedGate_x_oob : embedGate QGate.X [2] 2 = none
+  circuitUnitary_x :
+    circuitUnitary (QCircuit.gate QGate.X [0]) 1 = some matX
+  circuitUnitary_xx :
+    circuitUnitary (QCircuit.seq (QCircuit.gate QGate.X [0])
+      (QCircuit.gate QGate.X [0])) 1 = some (matId 2)
+  circuitUnitary_hh :
+    circuitUnitary (QCircuit.seq (QCircuit.gate QGate.H [0])
+      (QCircuit.gate QGate.H [0])) 1 = some (matId 2)
+  circuitUnitary_cnot_cnot :
+    circuitUnitary (QCircuit.seq (QCircuit.gate QGate.CNOT [0,1])
+      (QCircuit.gate QGate.CNOT [0,1])) 2 = some (matId 4)
+  matVec_comp_h :
+    matVec (matMul matH matH) ket0 = matVec matH (matVec matH ket0)
+  matVec_comp_x :
+    matVec (matMul matX matX) ket0 = matVec matX (matVec matX ket0)
+  matVec_comp_cnot :
+    matVec (matMul matCNOT matCNOT) ket10 = matVec matCNOT (matVec matCNOT ket10)
+
+Emitter contract for one obligation (id, circuit A, circuit B):
+  theorem <id>_equiv :
+    circuitUnitary <A> <n> = circuitUnitary <B> <n>
+  where <A>/<B> are the QCircuit terms parsed from "circuit"/"circuit2" and
+  <n> is the union qubit count after sorted renumbering. The proof is the
+  hand-written lemma chain from the chainer's knowledge base: the chainer's
+  kb_add_lemma origins map to lemma names (axiom:HXH=Z, axiom:HZH=X,
+  axiom:S^2=Z, axiom:T^2=S, horn:window_decide, decide:direct). The
+  "decide:direct" origin is a C-oracle call, not a Lean proof — a Lean
+  theorem whose only evidence is decide:direct is NOT discharged; it needs
+  the hand-written lemma for that window. Emit only what the Horn chain
+  actually establishes; anything unclosed stays missing_semantics.
+
+B. QCBorn.lean — intended signatures (file does NOT exist yet)
+---------------------------------------------------------------
+The Born layer is on hold behind the hand-written lemma rewrite. These are
+the target signatures for when it is built. They are NOT on main and are NOT
+claimed proved. The C reference is qc-debt-compiler/born_ref.c (double
+arithmetic — floating point, to be replaced by exact AlgC/QRat arithmetic).
+
+  def innerProd (phi psi : List AlgC) : AlgC
+    -- <phi|psi> via the adjoint (QCMatrixAdjoint) + matVec
+  def normSq (psi : List AlgC) : AlgC
+    -- <psi|psi>
+  def bornProb (b psi : List AlgC) : AlgC
+    -- |<b|psi>|^2
+  theorem bornProb_nonneg (b psi : List AlgC) : 0 <= bornProb b psi
+  theorem bornProb_le_one (b psi : List AlgC) : bornProb b psi <= 1
+  theorem bornProb_sum_one (psi : List AlgC) (basis : List (List AlgC)) :
+    (sum over the basis of bornProb b psi) = 1
+  theorem measurement_valid (b psi : List AlgC) :
+    bornProb b psi = 0 -> (measuring psi never yields b)
+  Each measurementValidity obligation (625 rows, kind "measurementValidity",
+  missing "born_rule_layer") maps to one of these theorems on its own
+  basis state and state vector.
+
+Chainer limitations the emitter must respect
+---------------------------------------------
+- Gate set is I/X/Y/Z/H/S/Sdg/T/CNOT only. RX/RY/RZ (rotation gates) are NOT
+  in the chainer — obligations using them cannot be closed by it.
+- The chainer's `decide` oracle is a double-precision tolerance check
+  (TOL 1e-12, hypot), NOT exact arithmetic. Its verdicts are evidence for
+  the Lean side only after an exact (AlgC/QRat) re-derivation; the oracle
+  alone never discharges a Lean theorem.
+- MAX_QUBITS is 6 and MAX_GATES is 64. Obligations outside those bounds
+  cannot be run through the chainer as-is.
