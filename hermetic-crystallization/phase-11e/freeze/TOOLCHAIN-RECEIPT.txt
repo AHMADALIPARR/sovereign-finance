@@ -1,0 +1,37 @@
+Phase 11.E -- TOOLCHAIN RECEIPT
+Recorded 2026-12-02 (PST). Measured on this host; no installation performed.
+
+BELUGA PIN (upstream, not vendored)
+  Repository: https://github.com/Beluga-lang/Beluga
+  Latest tag: v1.1.3 = commit 5e35f62b07a4ef4ce8cf0ee8b0f82fa01f73704f
+    (2025-09-09, "Update changelog for v1.1.3")
+  master HEAD at pin time: 820615cc4758086eb7641f62340a3ab93a689303
+  Docs: https://beluga-lang.readthedocs.io/
+  beluga.opam requires: dune >= 3.7, ocaml >= 4.14, extlib, gen,
+    linenoise, sedlex, omd, uri
+  License: GPL-3.0-only. Beluga sources are NOT copied into the
+    deliverable. Reference clone (NOT a deliverable):
+    ~/workspace/.scratch/phase-11e/beluga-src/ at v1.1.3.
+  Usage: beluga [options] file.(bel|cfg); .cfg lists .bel files
+    in order; beluga +test file is test-harness mode;
+    harpoon --sig file.bel is the interactive prover.
+  Beluga here is the proof language, not ROS localization
+    packages or unrelated software of the same name.
+
+TOOLCHAIN INVENTORY (this host)
+  Present:
+    OCaml 4.14.1 (/usr/bin/ocaml, ocamlc, ocamlopt)
+    findlib 1.9.6, zarith 1.13
+    coqc / coqchk 8.18.0
+    GHC 9.4.7, cabal 3.8.1.0 in PATH
+    gcc 13.3.0, GNU Make 4.3
+  Absent (command not found):
+    opam, dune, beluga, harpoon
+  No unauthorized installation was performed.
+  Beluga toolchain status: UNRESOLVED.
+
+CONSEQUENCE
+  No .bel file in this delivery has been type-checked,
+  coverage-checked, or totality-checked. check.sh exits 2
+  (UNRESOLVED) until a beluga binary is available.
+  See PROOF-DEBT-11E.txt E-01 and E-14.
