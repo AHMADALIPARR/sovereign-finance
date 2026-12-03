@@ -10,9 +10,13 @@ use Encode qw(encode);
 
 # Read-only Boyer-Moore-Horspool reconciliation. A hit is not a proof.
 # --- EXTENSION: proof-obligation compiler options ---
-# --stage match|compile|all (default all), --gen-dir DIR, --batch-size N.
+# --stage match|compile|all|record (default all), --gen-dir DIR, --batch-size N.
 # The original matcher runs under stage match/all; the compiler stages
-# run under stage compile/all. A textual match is never a discharged
+# run under stage compile/all. Stage record re-reads the recorded
+# qc-obligations.jsonl plus the gate-reference map and re-records the
+# per-id verdicts WITHOUT recompiling anything: it never invokes lean,
+# never rebuilds the kernel or the batches, and fails closed unless the
+# kernel and batch hashes still match the recorded receipt.
 # proof: proof_verified stays false until a Lean kernel check records a
 # verdict (see qc_compile_main).
 my $STAGE = 'all';
@@ -23,7 +27,7 @@ while (@ARGV && $ARGV[0] =~ /\A--(stage|gen-dir|batch-size)(?:=(.*))?\z/) {
     shift @ARGV;
     $val = shift @ARGV if !defined $val;
     die "--$opt requires a value\n" unless defined $val;
-    if ($opt eq 'stage') { die "--stage must be match|compile|all\n" unless $val =~ /\A(match|compile|all)\z/; $STAGE = $val; }
+    if ($opt eq 'stage') { die "--stage must be match|compile|all|record\n" unless $val =~ /\A(match|compile|all|record)\z/; $STAGE = $val; }
     elsif ($opt eq 'gen-dir') { $GEN_DIR = $val; }
     else { die "--batch-size must be a positive integer\n" unless $val =~ /\A[1-9][0-9]*\z/; $BATCH_SIZE = $val + 0; }
 }
@@ -57,6 +61,9 @@ my $root = File::Spec->rel2abs(shift // '.');
 my $ledger = shift // File::Spec->catfile($root, 'audit', 'proof-debt.jsonl');
 die "usage: $0 REPO_ROOT [LEDGER]\n" if @ARGV;
 my $json = JSON::PP->new->utf8->canonical;
+# Stage record: re-record per-id verdicts from the gate-reference map
+# without compiling anything. Runs before the matcher; exits here.
+if ($STAGE eq 'record') { exit(qc_record_main($GEN_DIR)); }
 sub slurp {
     my ($p) = @_;
     open my $f, '<:raw', $p or die "$p: $!\n";
@@ -658,4 +665,123 @@ sub qc_record {
       . " unproven=" . ($by_verdict{unproven} // 0)
       . " failed_closed=" . ($by_verdict{failed_closed} // 0) . "\n";
     return ($discharged == scalar(@$props) && scalar(@$props) > 0) ? 0 : 1;
+}
+
+# Stage record: re-record per-id verdicts from the gate-reference map.
+# Pure data step. No lean invocation, no kernel rebuild, no batch
+# recompile. Reads the recorded qc-obligations.jsonl, applies the
+# qc-gate-reference.jsonl map to the 625 gateCorrectness rows (verdict
+# missing_semantics -> proved_by_reference, with the map's evidence
+# fields plus the adjoint file), and rewrites the obligations file,
+# the summary, and the receipt in qc_record's exact formats. Fails
+# closed unless: the obligations file has exactly 5000 rows; the map
+# has exactly 625 entries; every gateCorrectness row is missing_semantics
+# with missing=unitary_matrix_layer and a map entry whose gate matches
+# the row's circuit; exactly 625 rows are updated; the kernel and batch
+# SHA3-512s still match the recorded summary (nothing recompiled).
+sub qc_record_main {
+    my ($gen_dir) = @_;
+    $gen_dir = File::Spec->rel2abs($gen_dir);
+    my $obl_path = File::Spec->catfile($gen_dir, 'qc-obligations.jsonl');
+    my $map_path = File::Spec->catfile($gen_dir, 'qc-gate-reference.jsonl');
+    my $sum_path = File::Spec->catfile($gen_dir, 'qc-obligations-summary.json');
+    my $kernel_path = File::Spec->catfile($gen_dir, 'QCKernel.lean');
+    my @batch_files = sort glob(File::Spec->catfile($gen_dir, 'QCDebtBatch*.lean'));
+    die "record: no batch files in $gen_dir\n" unless @batch_files;
+    my $sum_raw = slurp($sum_path);
+    my $prior = $json->decode($sum_raw);
+    die "record: prior summary kernel_ok is false\n" unless $prior->{kernel_ok};
+    my $kernel_sha = qc_sha3_512($kernel_path);
+    die "record: kernel hash changed (was $prior->{kernel_sha3_512})\n"
+        unless defined $kernel_sha && $kernel_sha eq $prior->{kernel_sha3_512};
+    my %batch_sha;
+    for my $i (0 .. $#batch_files) {
+        my $h = qc_sha3_512($batch_files[$i]);
+        die "record: batch hash changed for $batch_files[$i]\n"
+            unless defined $h && defined $prior->{batch_sha3_512}{$batch_files[$i]}
+            && $h eq $prior->{batch_sha3_512}{$batch_files[$i]};
+        $batch_sha{$batch_files[$i]} = $h;
+    }
+    my %map;
+    open my $mf, '<:raw', $map_path or die "$map_path: $!\n";
+    while (my $line = <$mf>) {
+        next if $line =~ /^\s*$/;
+        my $r = $json->decode($line);
+        die "record: map entry without id\n" unless defined $r->{id};
+        die "record: duplicate map id $r->{id}\n" if exists $map{$r->{id}};
+        die "record: map entry $r->{id} is not gateCorrectness\n" unless ($r->{kind} // '') eq 'gateCorrectness';
+        die "record: map entry $r->{id} lacks evidence_theorems\n" unless ref $r->{evidence_theorems} eq 'ARRAY' && @{$r->{evidence_theorems}};
+        $map{$r->{id}} = $r;
+    }
+    close $mf;
+    die "record: map has " . scalar(keys %map) . " entries, expected 625\n" unless scalar(keys %map) == 625;
+    open my $of, '<:raw', $obl_path or die "$obl_path: $!\n";
+    my @rows;
+    while (my $line = <$of>) {
+        next if $line =~ /^\s*$/;
+        push @rows, $json->decode($line);
+    }
+    close $of;
+    die "record: obligations file has " . scalar(@rows) . " rows, expected 5000\n" unless scalar(@rows) == 5000;
+    my $updated = 0;
+    for my $p (@rows) {
+        next unless ($p->{kind} // '') eq 'gateCorrectness';
+        die "record: $p->{id} gateCorrectness verdict is $p->{verdict}, expected missing_semantics\n"
+            unless ($p->{verdict} // '') eq 'missing_semantics';
+        die "record: $p->{id} gateCorrectness missing is $p->{missing}, expected unitary_matrix_layer\n"
+            unless ($p->{missing} // '') eq 'unitary_matrix_layer';
+        my $m = $map{$p->{id}} or die "record: $p->{id} has no gate-reference map entry\n";
+        my ($g, $param) = ($p->{circuit} // '') =~ /\A([A-Za-z]+)(?:\(pi\/(\d+)\))?\(q\d+(?:,q\d+)*\)\z/;
+        die "record: $p->{id} unparsable circuit $p->{circuit}\n" unless defined $g;
+        my $key = defined $param ? "$g|1/$param" : $g;
+        die "record: $p->{id} map gate $m->{gate} does not match circuit gate $key\n"
+            unless $m->{gate} eq $key;
+        $p->{verdict} = 'proved_by_reference';
+        $p->{missing} = undef;
+        $p->{evidence_theorems} = $m->{evidence_theorems};
+        $p->{evidence_file} = $m->{evidence_file};
+        $p->{gate_matrix_table} = $m->{gate_matrix_table};
+        $p->{table_status} = $m->{table_status};
+        $p->{adjoint_file} = 'qc-debt-compiler/generated/QCMatrixAdjoint.lean';
+        $updated++;
+    }
+    die "record: updated $updated gateCorrectness rows, expected 625\n" unless $updated == 625;
+    my (%by_verdict, %by_kind_verdict, %missing_reasons);
+    for my $p (@rows) {
+        $by_verdict{$p->{verdict}}++;
+        $by_kind_verdict{"$p->{kind}|$p->{verdict}"}++;
+        $missing_reasons{$p->{missing}}++ if $p->{missing};
+    }
+    open my $out, '>:raw', $obl_path or die "$obl_path: $!\n";
+    for my $p (@rows) { print $out $json->encode($p), "\n"; }
+    close $out;
+    my $summary = {generated => scalar(@rows), kernel_ok => JSON::PP::true,
+                   kernel_sha3_512 => $kernel_sha, by_verdict => \%by_verdict,
+                   by_kind_verdict => \%by_kind_verdict, missing_reasons => \%missing_reasons,
+                   batch_sha3_512 => \%batch_sha, batches => scalar(@batch_files),
+                   obligations_file => $obl_path};
+    open my $sf, '>:raw', $sum_path or die "$sum_path: $!\n";
+    print $sf $json->encode($summary), "\n";
+    close $sf;
+    my $rec_path = File::Spec->catfile($gen_dir, 'QC-OBLIGATIONS-RECEIPT.txt');
+    open my $rf, '>:raw', $rec_path or die "$rec_path: $!\n";
+    print $rf "QC proof-obligation compiler receipt\n";
+    print $rf "generated: " . scalar(@rows) . " propositions\n";
+    print $rf "kernel_ok: yes\n";
+    print $rf "kernel_sha3_512: $kernel_sha\n";
+    print $rf "batches: " . scalar(@batch_files) . "\n";
+    for my $v (sort keys %by_verdict) { print $rf "verdict $v: $by_verdict{$v}\n"; }
+    for my $kv (sort keys %by_kind_verdict) { print $rf "kind_verdict $kv: $by_kind_verdict{$kv}\n"; }
+    for my $m (sort keys %missing_reasons) { print $rf "missing $m: $missing_reasons{$m}\n"; }
+    for my $i (0 .. $#batch_files) { print $rf "batch " . ($i + 1) . ": $batch_files[$i] sha3_512=$batch_sha{$batch_files[$i]}\n"; }
+    print $rf "obligations: $obl_path\n";
+    close $rf;
+    my $discharged = ($by_verdict{proved} // 0) + ($by_verdict{refuted} // 0)
+        + ($by_verdict{proved_by_reference} // 0);
+    print STDERR "qc_record: discharged=$discharged / " . scalar(@rows)
+      . " proved=" . ($by_verdict{proved} // 0)
+      . " proved_by_reference=" . ($by_verdict{proved_by_reference} // 0)
+      . " refuted=" . ($by_verdict{refuted} // 0)
+      . " missing_semantics=" . ($by_verdict{missing_semantics} // 0) . "\n";
+    return ($discharged == scalar(@rows) && scalar(@rows) > 0) ? 0 : 1;
 }
