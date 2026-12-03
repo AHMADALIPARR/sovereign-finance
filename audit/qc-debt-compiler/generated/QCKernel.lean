@@ -1,11 +1,18 @@
 /-
   QCKernel: shared quantum mathematical kernel for the QC-DEBT conversion.
-  Core Lean 4.19.0 only (no Mathlib). Proves: typed Circuit AST, gate
+  Core Lean v4.34.0-rc1 only (no Mathlib). Proves: typed Circuit AST, gate
   operators (names + angles), sequential / parallel composition, circuit
   depth, qubit support and width, gate decomposition with a termination
   measure. Depth and width are exact evaluators (definitions); their
   correctness is definitional and every concrete value is kernel-checked
   by `decide`.
+
+  Gate angles are dyadic rationals QRat (num / 2^k), NOT core Rat:
+  kernel `decide` cannot evaluate Rat arithmetic (Rat.normalize uses
+  well-founded Nat.gcd, which kernel whnf cannot unfold), and bare
+  `lean` v4.19.0 does not expose Rat at all (it auto-binds as a type
+  variable, so the v1 kernel's θ was not a rational). Dyadic
+  normalization is structural recursion on k, hence kernel-reducible.
 
   NOT in this file (fail closed in the compiler until constructed):
   unitary matrices, measurement probabilities, operator equivalence
@@ -16,12 +23,51 @@
 
 namespace QCKernel
 
+/-- Dyadic rational num / 2^k, kept normalized (k = 0 or num odd). -/
+structure QRat where
+  num : Int
+  k : Nat
+deriving DecidableEq, Repr
+
+namespace QRat
+
+/-- Halve (n, k+1) while n is even; structural recursion on k. -/
+def normAux : Int → Nat → QRat
+  | n, 0 => ⟨n, 0⟩
+  | n, k + 1 => if n % 2 = 0 then QRat.normAux (n / 2) k else ⟨n, k + 1⟩
+
+def normalize (q : QRat) : QRat :=
+  QRat.normAux q.num q.k
+
+instance : Zero QRat where
+  zero := ⟨0, 0⟩
+instance : One QRat where
+  one := ⟨1, 0⟩
+instance (n : Nat) : OfNat QRat n where
+  ofNat := ⟨(n : Int), 0⟩
+instance : Add QRat where
+  add a b := QRat.normalize ⟨a.num * (2 : Int) ^ b.k + b.num * (2 : Int) ^ a.k, a.k + b.k⟩
+instance : Neg QRat where
+  neg a := ⟨-a.num, a.k⟩
+instance : Sub QRat where
+  sub a b := a + -b
+instance : Mul QRat where
+  mul a b := QRat.normalize ⟨a.num * b.num, a.k + b.k⟩
+
+/-- 1/2. -/
+def half : QRat := ⟨1, 1⟩
+
+/-- 1/4. -/
+def quarter : QRat := ⟨1, 2⟩
+
+end QRat
+
 /-- Gate operators. RX/RZ carry their angle as a multiple of pi. -/
 inductive QGate where
   | X | Y | Z | H | S | T | Sdg | Tdg | CNOT | CH
-  | RX (θ : Rat)
-  | RY (θ : Rat)
-  | RZ (θ : Rat)
+  | RX (θ : QRat)
+  | RY (θ : QRat)
+  | RZ (θ : QRat)
 
 /-- Typed circuit AST: a gate, or a sequence / parallel composition. -/
 inductive QCircuit where
