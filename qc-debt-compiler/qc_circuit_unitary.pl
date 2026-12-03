@@ -7,11 +7,13 @@
 #     gate-identity rewrite rules (QCGates squares/inverses), to the
 #     SAME gate list. The rewrite trace is the evidence; the operator
 #     correspondence is QCCircuitUnitary.circuitUnitary.
-#   decide_ready: the equivalence is established by closed computation
-#     via circuitUnitary (n <= 3 distinct qubits after the sorted
-#     renumbering, all 2-qubit gates adjacent in that order), but the
-#     decide theorem does not exist yet — recorded as missing, never
-#     claimed proved. A later batch step compiles it.
+#   lemma_needed: the equivalence is small enough for a hand-written
+#     lemma proof via circuitUnitary (n <= 3 distinct qubits after the
+#     sorted renumbering, all 2-qubit gates adjacent in that order),
+#     but no such lemma proof exists yet — recorded as missing, never
+#     claimed proved. No `decide` is used anywhere: the proof must be
+#     a hand-written lemma (composition + Kronecker + basis-action
+#     correspondence), built on the AlgC ring laws.
 #   unsupported: anything else (n > 3, non-adjacent 2-qubit gate after
 #     renumbering, rotation phase) — missing, fail closed.
 # The simplifier is a stack reduction (free-group style): adjacent
@@ -146,7 +148,7 @@ while (my $line = <$fh>) {
         $rec = "{\"id\":\"$id\",\"kind\":\"circuitEquivalence\",\"route\":\"proved_by_reference\",\"verdict\":\"proved_by_reference\",\"evidence_theorems\":[$evj],\"evidence_files\":[\"qc-debt-compiler/generated/QCGates.lean\",\"qc-debt-compiler/generated/QCCircuitUnitary.lean\"],\"rewrite_trace\":[$trj],\"reduced_form\":\"$s1\"}";
         $proved++;
     } elsif ($qn <= 3 && supported_shapes($g1, \%rank) && supported_shapes($g2, \%rank)) {
-        $rec = "{\"id\":\"$id\",\"kind\":\"circuitEquivalence\",\"route\":\"decide_ready\",\"verdict\":\"missing_semantics\",\"missing\":\"unitary_matrix_layer\",\"decide_n\":$qn,\"evidence_files\":[\"qc-debt-compiler/generated/QCCircuitUnitary.lean\"]}";
+        $rec = "{\"id\":\"$id\",\"kind\":\"circuitEquivalence\",\"route\":\"lemma_needed\",\"verdict\":\"missing_semantics\",\"missing\":\"unitary_matrix_layer\",\"reason\":\"needs_lemma_proof\",\"lemma_n\":$qn,\"evidence_files\":[\"qc-debt-compiler/generated/QCCircuitUnitary.lean\"]}";
         $ready++;
     } else {
         my $why = $qn > 3 ? 'n_too_large' : 'nonadjacent_two_qubit';
@@ -157,5 +159,5 @@ while (my $line = <$fh>) {
     $n++;
 }
 close $fh; close $of;
-print STDERR "qc_circuit_unitary: mapped $n circuitEquivalence (proved_by_reference=$proved decide_ready=$ready unsupported=$unsupported)\n";
+print STDERR "qc_circuit_unitary: mapped $n circuitEquivalence (proved_by_reference=$proved lemma_needed=$ready unsupported=$unsupported)\n";
 exit($n == 625 ? 0 : 1);
