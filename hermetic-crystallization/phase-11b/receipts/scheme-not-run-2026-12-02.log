@@ -1,0 +1,19 @@
+Phase 11.B — Scheme leg: NOT_RUN
+Date: 2026-12-02
+Reason (observed, not assumed):
+- racket is absent on this host. The pinned path
+  ~/workspace/.tools/racket/bin/racket is a broken symlink to
+  /usr/bin/racket, and /usr/bin/racket does not exist.
+- guile 3.0.9 IS present (/usr/bin/guile), but the scheme/ files are
+  written as #lang racket and use Racket-specific features (structs,
+  cross-file `require` of sibling .scm files). They cannot run under
+  guile as written.
+- No toolchain was installed (mission prohibits installing
+  unauthorized toolchains) and no silent port to Guile was made.
+Files affected (all 8, written complete, never executed):
+  scheme/grammar.scm, scheme/environment.scm, scheme/lambda.scm,
+  scheme/hygiene.scm, scheme/arithmetic.scm, scheme/pmachine.scm,
+  scheme/evaluator.scm, scheme/reference.scm
+The Scheme reference selftest (reference.scm, 8 cases) is recorded
+in the ledger as PH11B-SCM-001 UNRESOLVED (tooling unavailable).
+To run where racket exists: racket scheme/reference.scm

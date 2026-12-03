@@ -1,0 +1,30 @@
+Phase 11.B — Print Assumptions (axiom audit)
+Date: 2026-12-02
+Command:
+  cd hermetic-crystallization/phase-11b/coq
+  coqc -Q . Phase11B /tmp/print_assumptions.v
+Source of the audit file (/tmp/print_assumptions.v):
+  Require Import Phase11B.CompilerCorrectness.
+  Require Import Phase11B.TranslationValidation.
+  Require Import Phase11B.CloqBridge.
+  Require Import Phase11B.Admission.
+  Require Import Phase11B.FinanceRefinement.
+  Print Assumptions Phase11B.CompilerCorrectness.compile_correct.
+  Print Assumptions Phase11B.TranslationValidation.validate_run.
+  Print Assumptions Phase11B.CloqBridge.bridge_sound.
+  Print Assumptions Phase11B.CloqBridge.crc_known.
+  Print Assumptions Phase11B.Admission.phase11b_admitted_sound.
+  Print Assumptions Phase11B.FinanceRefinement.round_div_error.
+  Print Assumptions Phase11B.FinanceRefinement.exposure_bound.
+
+Output (one line per theorem, in order):
+  Closed under the global context
+  Closed under the global context
+  Closed under the global context
+  Closed under the global context
+  Closed under the global context
+  Closed under the global context
+  Closed under the global context
+
+Result: 7/7 admitted theorems closed under the global context — zero axioms,
+zero Admitted. Coq 8.18.0, exit 0.

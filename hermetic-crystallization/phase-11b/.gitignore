@@ -1,0 +1,19 @@
+# Phase 11.B build artifacts — never committed.
+# Delivered objects live in generated/vo/ (fresh .vo copies) and
+# generated/extracted/ (Coq extraction output); those ARE committed.
+*.cmi
+*.cmo
+*.cmx
+*.o
+ml_driver
+differential
+coq/*.vo
+coq/*.vos
+coq/*.vok
+coq/*.glob
+coq/.*.aux
+coq/.lia.cache
+coq/.nia.cache
+tests/*.cmi
+tests/*.cmo
+tests/work/

@@ -1,0 +1,35 @@
+=== Phase 11.B differential harness ===
+2026-12-02T23:33:16Z
+ocamlc: 4.14.1
+g++: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+=== build ML driver ===
+ml_driver built
+=== build C++ differential driver ===
+differential built
+=== ML fixtures (compile with OCaml, run on C++ P-machine) ===
+PASS f01_arith
+PASS f02_precedence
+PASS f03_neg_div
+PASS f04_div_zero
+PASS f05_overflow
+PASS f06_min_div_neg1
+PASS f07_arrays
+PASS f08_array_oob
+PASS f09_len_sum
+PASS f10_fn
+PASS f11_undef (admit correctly rejected: ADMIT FAILED: undefined variable 'z')
+PASS f12_recursion (admit correctly rejected: ADMIT FAILED: recursion not supported (cycle among: f))
+PASS f13_capture (admit correctly rejected: ADMIT FAILED: undefined variable 'x')
+PASS f14_float (admit correctly rejected: ADMIT FAILED: line 1: unexpected character '.')
+PASS f15_len_arity (admit correctly rejected: ADMIT FAILED: line 2: len() takes exactly 1 argument)
+PASS f16_empty_arr
+=== C++-only adversarial fixtures (hand-written .pm) ===
+PASS c01_stack_overflow
+PASS c02_bad_jump
+PASS c03_ret_underflow
+PASS c04_step_limit
+=== Scheme leg ===
+NOT_RUN: racket absent (~/workspace/.tools/racket/bin/racket is a broken symlink); scheme/ files are #lang racket and cannot run under guile 3.0.9 as written. No toolchain installed, no silent port.
+=== Coq leg ===
+KERNEL: 11/11 theories compile; coqchk 5/5 PASS, zero axioms; Print Assumptions 7/7 closed. See receipts/coqchk-2026-12-02.log.
+=== RESULT: PASS=20 FAIL=0 ===
