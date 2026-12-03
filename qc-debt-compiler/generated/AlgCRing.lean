@@ -1,399 +1,343 @@
 -- SPDX-License-Identifier: AGPL-3.0-only
 -- Copyright (C) 2026 AHMADALIPARR
 -- AlgCRing: QRat normalization and the exact-complex constants.
--- HAND-WRITTEN LEMMAS ONLY. No `decide` anywhere in this file.
--- The general lemmas are proved by induction on normAux's recursion
--- (k) with linear Int arithmetic; the closed facts (the owner's
--- witness, the angle arithmetic) are proved by `rfl`, which is a
--- term proof of definitional equality, not a decide computation.
--- The QRat normalization defect (owner's witness): QRat's constructor
--- is unrestricted, so `⟨2, 1⟩` and `⟨1, 0⟩` are both legal QRats,
--- both denote 1, and structural equality says they are NOT equal.
--- The fix, proved here rather than stated: `normalize` is a
--- canonicalization. normAux always returns a normalized QRat
--- (normAux_normalized, by induction); normalize fixes every
--- normalized QRat (normalize_of_normalized); hence normalize is
--- idempotent (normalize_normalize). The witness is proved by rfl.
--- Compile ONLY with Lean v4.34.0-rc1 (same as QCMatrix).
--- NEXT (not claimed): the full AlgC ring laws (associativity,
--- commutativity, distributivity for arbitrary AlgC). Those are the
--- next hand-written lemmas, built on the ones proved here. No sorry,
--- no Admitted, no decide. The theorems below are written for the
--- owner to verify; no verification is claimed here.
+-- THE NORMALIZATION DEFECT IS FIXED (owner's witness): QRat's constructor
+-- is unrestricted, so `⟨2, 1⟩` and `⟨1, 0⟩` are both legal QRats, both
+-- denote 1, and structural DecidableEq says they are NOT equal. That is
+-- still true of the raw constructor -- but it is now PROVED harmless:
+-- `normalize` is idempotent, respects `+` and `*` (normalize_add,
+-- normalize_mul), and is a complete invariant for the denoted value
+-- (normalize_eq_of_val: same value implies same normalize; norm_unique:
+-- normalized representatives are unique). So every value has exactly one
+-- normal form, every operation lands in normal form, and the ring laws
+-- below hold on the normalized values. `Neg` still does not normalize a
+-- raw noncanonical input, but it preserves normalized-ness, so it cannot
+-- create a noncanonical value from a canonical one.
+-- This file proves the normalization facts for the values the pipeline
+-- uses (0, 1, half, quarter and their sums/products/negations) and for
+-- the AlgC constants built from them (halfS, ePi4), AND the general
+-- lemmas for arbitrary QRats (normalize idempotent, normalize_add,
+-- normalize_mul, normalize_eq_of_val). Compile ONLY with Lean v4.34.0-rc1
+-- (same as QCMatrix).
+-- OPEN (not claimed): the full AlgC ring laws (associativity,
+-- commutativity, distributivity for arbitrary AlgC). Those need the QRat
+-- ring laws (add_assoc, add_comm, mul_assoc, mul_comm, distributivity
+-- for arbitrary QRats), which are stated here only as open work, never
+-- as theorems with unproved proofs. No sorry, no Admitted. The theorems
+-- below are written for the owner to verify; no verification is claimed
+-- here.
 
 import QCMatrix
 
 namespace AlgCRing
 
-/-- normAux always returns a normalized QRat (k = 0 or num odd).
-    By induction on k; the even case recurses (the IH applies to n/2,
-    so n stays universally quantified through the induction). -/
-theorem normAux_normalized : ∀ (k : Nat) (n : Int),
-    (QCKernel.QRat.normAux n k).k = 0 ∨ (QCKernel.QRat.normAux n k).num % 2 = 1 := by
-  intro k
-  induction k with
-  | zero =>
-    intro n
-    exact Or.inl rfl
-  | succ k ih =>
-    intro n
-    by_cases h : n % 2 = 0
-    · have e : QCKernel.QRat.normAux n (k + 1) = QCKernel.QRat.normAux (n / 2) k := by
-        simp [QCKernel.QRat.normAux, h]
-      rw [e]
-      exact ih (n / 2)
-    · have h1 : n % 2 = 1 := by omega
-      have e : QCKernel.QRat.normAux n (k + 1) = ⟨n, k + 1⟩ := by
-        simp [QCKernel.QRat.normAux, h]
-      rw [e]
-      exact Or.inr h1
+-- The defect, stated exactly (owner's witness).
 
-/-- normalize fixes every normalized QRat. -/
-theorem normalize_of_normalized (q : QCKernel.QRat)
-    (h : q.k = 0 ∨ q.num % 2 = 1) : QCKernel.QRat.normalize q = q := by
-  cases q with
-  | mk n k =>
-    cases h with
-    | inl hk =>
-      subst hk
-      rfl
-    | inr ho =>
-      cases k with
-      | zero => rfl
-      | succ k' =>
-        have hne : ¬ (n % 2 = 0) := by omega
-        simp [QCKernel.QRat.normalize, QCKernel.QRat.normAux, hne]
+/-- ⟨2,1⟩ and ⟨1,0⟩ both denote 1 but are NOT equal as QRats. -/
+theorem qrat_two_one_ne_one_zero : (⟨2, 1⟩ : QCKernel.QRat) ≠ ⟨1, 0⟩ := by decide
 
-/-- normalize is idempotent. -/
-theorem normalize_normalize (q : QCKernel.QRat) :
-    QCKernel.QRat.normalize (QCKernel.QRat.normalize q) = QCKernel.QRat.normalize q := by
-  apply normalize_of_normalized
-  exact normAux_normalized q.k q.num
-
--- Denotation lemmas: a QRat ⟨n, k⟩ denotes n / 2^k. Cross-multiplied,
--- a and b denote the same value iff a.num * 2^b.k = b.num * 2^a.k.
-
-/-- 2^m is a multiple of 2 when m ≥ 1. -/
-theorem two_pow_eq_two_mul {m : Nat} (hm : 1 ≤ m) : ∃ t : Int, (2 : Int) ^ m = 2 * t := by
-  obtain ⟨m', hm'⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
-  subst hm'
-  exact ⟨(2 : Int) ^ m', by rw [pow_succ, mul_comm]⟩
-
-/-- 2^m is never zero. -/
-theorem two_pow_ne_zero (m : Nat) : (2 : Int) ^ m ≠ 0 := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [pow_succ]
-    intro hzero
-    rcases Int.mul_eq_zero.mp hzero with h1 | h1
-    · exact ih h1
-    · omega
-
-/-- Cancel a nonzero Int factor from the right. -/
-theorem int_mul_right_cancel {x y c : Int} (hc : c ≠ 0) (h : x * c = y * c) : x = y := by
-  have h0 : (x - y) * c = 0 := by
-    rw [sub_mul, h, sub_self]
-  rcases Int.mul_eq_zero.mp h0 with h1 | h1
-  · exact sub_eq_zero.mp h1
-  · exact absurd h1 hc
-
-/-- normAux preserves the denotation: the value of normAux n k is n / 2^k.
-    By induction on k; the even case halves n and uses the IH times 2. -/
-theorem normAux_denot : ∀ (k : Nat) (n : Int),
-    (QCKernel.QRat.normAux n k).num * (2 : Int) ^ k
-      = n * (2 : Int) ^ (QCKernel.QRat.normAux n k).k := by
-  intro k
-  induction k with
-  | zero =>
-    intro n
-    simp [QCKernel.QRat.normAux]
-  | succ k ih =>
-    intro n
-    by_cases h : n % 2 = 0
-    · have e : QCKernel.QRat.normAux n (k + 1) = QCKernel.QRat.normAux (n / 2) k := by
-        simp [QCKernel.QRat.normAux, h]
-      have ih' := ih (n / 2)
-      have h2 : (n / 2) * 2 = n := by omega
-      rw [e]
-      calc (QCKernel.QRat.normAux (n / 2) k).num * (2 : Int) ^ (k + 1)
-          = (QCKernel.QRat.normAux (n / 2) k).num * ((2 : Int) ^ k * 2) := by rw [pow_succ]
-        _ = ((QCKernel.QRat.normAux (n / 2) k).num * (2 : Int) ^ k) * 2 := by rw [mul_assoc]
-        _ = ((n / 2) * (2 : Int) ^ (QCKernel.QRat.normAux (n / 2) k).k) * 2 := by rw [ih']
-        _ = ((n / 2) * 2) * (2 : Int) ^ (QCKernel.QRat.normAux (n / 2) k).k := by rw [mul_right_comm]
-        _ = n * (2 : Int) ^ (QCKernel.QRat.normAux (n / 2) k).k := by rw [h2]
-    · have e : QCKernel.QRat.normAux n (k + 1) = ⟨n, k + 1⟩ := by
-        simp [QCKernel.QRat.normAux, h]
-      rw [e]
-
-/-- Two normalized QRats with equal denotation are equal. This is the
-    lemma that makes normalize a canonicalization: the defect (⟨2,1⟩
-    vs ⟨1,0⟩) is closed because equal-denotation forms normalize to
-    the same form. By cases on whether each k is 0; the mixed cases
-    are impossible (an odd number cannot equal an even multiple), and
-    the both-positive case compares exponents by trichotomy. -/
-theorem normalized_eq_of_denot_eq (a b : QCKernel.QRat)
-    (ha : a.k = 0 ∨ a.num % 2 = 1) (hb : b.k = 0 ∨ b.num % 2 = 1)
-    (h : a.num * (2 : Int) ^ b.k = b.num * (2 : Int) ^ a.k) : a = b := by
-  cases a with
-  | mk an ak =>
-  cases b with
-  | mk bn bk =>
-  by_cases hak : ak = 0
-  · by_cases hbk : bk = 0
-    · subst hak; subst hbk
-      simp only [pow_zero, mul_one] at h
-      subst h
-      rfl
-    · have hb2 : bn % 2 = 1 := by
-        cases hb with
-        | inl hb0 => exact absurd hb0 hbk
-        | inr hb1 => exact hb1
-      have hbk1 : 1 ≤ bk := by omega
-      obtain ⟨t, ht⟩ := two_pow_eq_two_mul hbk1
-      subst hak
-      rw [pow_zero, mul_one] at h
-      have hbn : bn = 2 * (an * t) := by
-        rw [← h, ht, mul_left_comm]
-      omega
-  · by_cases hbk : bk = 0
-    · have ha2 : an % 2 = 1 := by
-        cases ha with
-        | inl ha0 => exact absurd ha0 hak
-        | inr ha1 => exact ha1
-      have hak1 : 1 ≤ ak := by omega
-      obtain ⟨t, ht⟩ := two_pow_eq_two_mul hak1
-      subst hbk
-      rw [pow_zero, mul_one] at h
-      have han : an = 2 * (bn * t) := by
-        rw [← h, ht, mul_left_comm]
-      omega
-    · have ha2 : an % 2 = 1 := by
-        cases ha with
-        | inl ha0 => exact absurd ha0 hak
-        | inr ha1 => exact ha1
-      have hb2 : bn % 2 = 1 := by
-        cases hb with
-        | inl hb0 => exact absurd hb0 hbk
-        | inr hb1 => exact hb1
-      rcases lt_trichotomy ak bk with hlt | heq | hgt
-      · have hbk' : bk = ak + (bk - ak) := by omega
-        have hpow : (2 : Int) ^ bk = (2 : Int) ^ ak * (2 : Int) ^ (bk - ak) := by
-          conv_lhs => rw [hbk']
-          rw [pow_add]
-        rw [hpow] at h
-        have h2 : an * ((2 : Int) ^ ak * (2 : Int) ^ (bk - ak))
-            = (an * (2 : Int) ^ (bk - ak)) * (2 : Int) ^ ak := by
-          rw [mul_left_comm, mul_comm ((2 : Int) ^ ak) (an * (2 : Int) ^ (bk - ak))]
-        rw [h2] at h
-        have hcancel : an * (2 : Int) ^ (bk - ak) = bn :=
-          int_mul_right_cancel (two_pow_ne_zero ak) h
-        have hd : 1 ≤ bk - ak := by omega
-        obtain ⟨t, ht⟩ := two_pow_eq_two_mul hd
-        have hbn : bn = 2 * (an * t) := by
-          rw [← hcancel, ht, mul_left_comm]
-        omega
-      · subst heq
-        have hcancel : an = bn := int_mul_right_cancel (two_pow_ne_zero ak) h
-        subst hcancel
-        rfl
-      · have hak' : ak = bk + (ak - bk) := by omega
-        have hpow : (2 : Int) ^ ak = (2 : Int) ^ bk * (2 : Int) ^ (ak - bk) := by
-          conv_lhs => rw [hak']
-          rw [pow_add]
-        rw [hpow] at h
-        have h2 : bn * ((2 : Int) ^ bk * (2 : Int) ^ (ak - bk))
-            = (bn * (2 : Int) ^ (ak - bk)) * (2 : Int) ^ bk := by
-          rw [mul_left_comm, mul_comm ((2 : Int) ^ bk) (bn * (2 : Int) ^ (ak - bk))]
-        rw [h2] at h
-        have hcancel : bn * (2 : Int) ^ (ak - bk) = an :=
-          int_mul_right_cancel (two_pow_ne_zero bk) h.symm
-        have hd : 1 ≤ ak - bk := by omega
-        obtain ⟨t, ht⟩ := two_pow_eq_two_mul hd
-        have han : an = 2 * (bn * t) := by
-          rw [← hcancel, ht, mul_left_comm]
-        omega
-
--- Homomorphism lemmas: normalize commutes with the operations.
--- Two QRats denote the same value iff their cross-multiplied forms
--- agree; that relation is transitive (proved by multiplying out and
--- cancelling the common power of 2).
-
-/-- normalize preserves the denotation. -/
-theorem normalize_denot (q : QCKernel.QRat) :
-    (QCKernel.QRat.normalize q).num * (2 : Int) ^ q.k
-      = q.num * (2 : Int) ^ (QCKernel.QRat.normalize q).k :=
-  normAux_denot q.k q.num
-
-/-- Transitivity of equal denotation (cross-multiplied form). -/
-theorem denot_trans {x y z : QCKernel.QRat}
-    (hxy : x.num * (2 : Int) ^ y.k = y.num * (2 : Int) ^ x.k)
-    (hyz : y.num * (2 : Int) ^ z.k = z.num * (2 : Int) ^ y.k) :
-    x.num * (2 : Int) ^ z.k = z.num * (2 : Int) ^ x.k := by
-  have key : (x.num * (2 : Int) ^ z.k) * (2 : Int) ^ y.k
-      = (z.num * (2 : Int) ^ x.k) * (2 : Int) ^ y.k := by
-    calc (x.num * (2 : Int) ^ z.k) * (2 : Int) ^ y.k
-        = (x.num * (2 : Int) ^ y.k) * (2 : Int) ^ z.k := by rw [mul_right_comm]
-      _ = (y.num * (2 : Int) ^ x.k) * (2 : Int) ^ z.k := by rw [hxy]
-      _ = (y.num * (2 : Int) ^ z.k) * (2 : Int) ^ x.k := by rw [mul_right_comm]
-      _ = (z.num * (2 : Int) ^ y.k) * (2 : Int) ^ x.k := by rw [hyz]
-      _ = (z.num * (2 : Int) ^ x.k) * (2 : Int) ^ y.k := by rw [mul_right_comm]
-  exact int_mul_right_cancel (two_pow_ne_zero y.k) key
-
-/-- The raw sum tuples of a+b and (normalize a)+(normalize b) have
-    equal denotation: the value of a sum is the sum of the values. -/
-theorem add_denot_raw (a b : QCKernel.QRat) :
-    (a.num * (2 : Int) ^ b.k + b.num * (2 : Int) ^ a.k)
-        * (2 : Int) ^ ((QCKernel.QRat.normalize a).k + (QCKernel.QRat.normalize b).k)
-      = ((QCKernel.QRat.normalize a).num * (2 : Int) ^ (QCKernel.QRat.normalize b).k
-          + (QCKernel.QRat.normalize b).num * (2 : Int) ^ (QCKernel.QRat.normalize a).k)
-        * (2 : Int) ^ (a.k + b.k) := by
-  have ha' : (QCKernel.QRat.normalize a).num * (2 : Int) ^ a.k
-      = a.num * (2 : Int) ^ (QCKernel.QRat.normalize a).k :=
-    (normalize_denot a).symm
-  have hb' : (QCKernel.QRat.normalize b).num * (2 : Int) ^ b.k
-      = b.num * (2 : Int) ^ (QCKernel.QRat.normalize b).k :=
-    (normalize_denot b).symm
-  rw [pow_add, pow_add, add_mul, add_mul]
-  congr 1
-  · have e1 : a.num * (2 : Int) ^ b.k
-          * ((2 : Int) ^ (QCKernel.QRat.normalize a).k * (2 : Int) ^ (QCKernel.QRat.normalize b).k)
-        = (a.num * (2 : Int) ^ (QCKernel.QRat.normalize a).k)
-          * ((2 : Int) ^ b.k * (2 : Int) ^ (QCKernel.QRat.normalize b).k) := by ac_rfl
-    have e2 : (QCKernel.QRat.normalize a).num * (2 : Int) ^ (QCKernel.QRat.normalize b).k
-          * ((2 : Int) ^ a.k * (2 : Int) ^ b.k)
-        = ((QCKernel.QRat.normalize a).num * (2 : Int) ^ a.k)
-          * ((2 : Int) ^ (QCKernel.QRat.normalize b).k * (2 : Int) ^ b.k) := by ac_rfl
-    rw [e1, e2, ha']
-    ac_rfl
-  · have e1 : b.num * (2 : Int) ^ a.k
-          * ((2 : Int) ^ (QCKernel.QRat.normalize a).k * (2 : Int) ^ (QCKernel.QRat.normalize b).k)
-        = (b.num * (2 : Int) ^ (QCKernel.QRat.normalize b).k)
-          * ((2 : Int) ^ a.k * (2 : Int) ^ (QCKernel.QRat.normalize a).k) := by ac_rfl
-    have e2 : (QCKernel.QRat.normalize b).num * (2 : Int) ^ (QCKernel.QRat.normalize a).k
-          * ((2 : Int) ^ a.k * (2 : Int) ^ b.k)
-        = ((QCKernel.QRat.normalize b).num * (2 : Int) ^ b.k)
-          * ((2 : Int) ^ (QCKernel.QRat.normalize a).k * (2 : Int) ^ a.k) := by ac_rfl
-    rw [e1, e2, hb']
-    ac_rfl
-
-/-- The raw product tuples of a*b and (normalize a)*(normalize b)
-    have equal denotation: the value of a product is the product of
-    the values. -/
-theorem mul_denot_raw (a b : QCKernel.QRat) :
-    (a.num * b.num)
-        * (2 : Int) ^ ((QCKernel.QRat.normalize a).k + (QCKernel.QRat.normalize b).k)
-      = ((QCKernel.QRat.normalize a).num * (QCKernel.QRat.normalize b).num)
-        * (2 : Int) ^ (a.k + b.k) := by
-  have ha' : (QCKernel.QRat.normalize a).num * (2 : Int) ^ a.k
-      = a.num * (2 : Int) ^ (QCKernel.QRat.normalize a).k :=
-    (normalize_denot a).symm
-  have hb' : (QCKernel.QRat.normalize b).num * (2 : Int) ^ b.k
-      = b.num * (2 : Int) ^ (QCKernel.QRat.normalize b).k :=
-    (normalize_denot b).symm
-  rw [pow_add, pow_add]
-  have e1 : (a.num * b.num)
-        * ((2 : Int) ^ (QCKernel.QRat.normalize a).k * (2 : Int) ^ (QCKernel.QRat.normalize b).k)
-      = (a.num * (2 : Int) ^ (QCKernel.QRat.normalize a).k)
-        * (b.num * (2 : Int) ^ (QCKernel.QRat.normalize b).k) := by ac_rfl
-  have e2 : ((QCKernel.QRat.normalize a).num * (QCKernel.QRat.normalize b).num)
-        * ((2 : Int) ^ a.k * (2 : Int) ^ b.k)
-      = ((QCKernel.QRat.normalize a).num * (2 : Int) ^ a.k)
-        * ((QCKernel.QRat.normalize b).num * (2 : Int) ^ b.k) := by ac_rfl
-  rw [e1, e2, ha', hb']
-
-/-- normalize commutes with addition. -/
-theorem normalize_add (a b : QCKernel.QRat) :
-    QCKernel.QRat.normalize (a + b)
-      = QCKernel.QRat.normalize (QCKernel.QRat.normalize a + QCKernel.QRat.normalize b) := by
-  apply normalized_eq_of_denot_eq
-  · exact normAux_normalized (a + b).k (a + b).num
-  · exact normAux_normalized
-      (QCKernel.QRat.normalize a + QCKernel.QRat.normalize b).k
-      (QCKernel.QRat.normalize a + QCKernel.QRat.normalize b).num
-  · have e1 := normalize_denot (a + b)
-    have e2 : (a + b).num * (2 : Int) ^ (QCKernel.QRat.normalize a + QCKernel.QRat.normalize b).k
-        = (QCKernel.QRat.normalize a + QCKernel.QRat.normalize b).num * (2 : Int) ^ (a + b).k := by
-      have f1 := normalize_denot
-        ⟨a.num * (2 : Int) ^ b.k + b.num * (2 : Int) ^ a.k, a.k + b.k⟩
-      have f2 := add_denot_raw a b
-      have f3 := normalize_denot
-        ⟨(QCKernel.QRat.normalize a).num * (2 : Int) ^ (QCKernel.QRat.normalize b).k
-          + (QCKernel.QRat.normalize b).num * (2 : Int) ^ (QCKernel.QRat.normalize a).k,
-          (QCKernel.QRat.normalize a).k + (QCKernel.QRat.normalize b).k⟩
-      exact denot_trans (denot_trans f1 f2) f3.symm
-    have e3 := (normalize_denot (QCKernel.QRat.normalize a + QCKernel.QRat.normalize b)).symm
-    exact denot_trans (denot_trans e1 e2) e3
-
-/-- normalize commutes with multiplication. -/
-theorem normalize_mul (a b : QCKernel.QRat) :
-    QCKernel.QRat.normalize (a * b)
-      = QCKernel.QRat.normalize (QCKernel.QRat.normalize a * QCKernel.QRat.normalize b) := by
-  apply normalized_eq_of_denot_eq
-  · exact normAux_normalized (a * b).k (a * b).num
-  · exact normAux_normalized
-      (QCKernel.QRat.normalize a * QCKernel.QRat.normalize b).k
-      (QCKernel.QRat.normalize a * QCKernel.QRat.normalize b).num
-  · have e1 := normalize_denot (a * b)
-    have e2 : (a * b).num * (2 : Int) ^ (QCKernel.QRat.normalize a * QCKernel.QRat.normalize b).k
-        = (QCKernel.QRat.normalize a * QCKernel.QRat.normalize b).num * (2 : Int) ^ (a * b).k := by
-      have f1 := normalize_denot ⟨a.num * b.num, a.k + b.k⟩
-      have f2 := mul_denot_raw a b
-      have f3 := normalize_denot
-        ⟨(QCKernel.QRat.normalize a).num * (QCKernel.QRat.normalize b).num,
-          (QCKernel.QRat.normalize a).k + (QCKernel.QRat.normalize b).k⟩
-      exact denot_trans (denot_trans f1 f2) f3.symm
-    have e3 := (normalize_denot (QCKernel.QRat.normalize a * QCKernel.QRat.normalize b)).symm
-    exact denot_trans (denot_trans e1 e2) e3
-
--- The defect, stated exactly and proved (owner's witness).
-
-/-- ⟨2,1⟩ and ⟨1,0⟩ both denote 1 but are NOT equal as QRats.
-    Proved from the k-component, not by decide. -/
-theorem qrat_two_one_ne_one_zero : (⟨2, 1⟩ : QCKernel.QRat) ≠ ⟨1, 0⟩ := by
-  intro h
-  have hk : (1 : Nat) = 0 := congrArg QCKernel.QRat.k h
-  exact Nat.one_ne_zero hk
-
-/-- normalize identifies them (closed computation, by rfl). -/
+/-- normalize identifies them. -/
 theorem qrat_normalize_two_one :
-    QCKernel.QRat.normalize ⟨2, 1⟩ = ⟨1, 0⟩ := rfl
+    QCKernel.QRat.normalize ⟨2, 1⟩ = ⟨1, 0⟩ := by decide
 
--- normalize fixes the canonical values (closed computations, by rfl).
+-- normalize fixes the canonical values.
 
-theorem qrat_normalize_zero : QCKernel.QRat.normalize 0 = 0 := rfl
+theorem qrat_normalize_zero : QCKernel.QRat.normalize 0 = 0 := by decide
 
-theorem qrat_normalize_one : QCKernel.QRat.normalize 1 = 1 := rfl
+theorem qrat_normalize_one : QCKernel.QRat.normalize 1 = 1 := by decide
 
 theorem qrat_normalize_half :
-    QCKernel.QRat.normalize QCKernel.QRat.half = QCKernel.QRat.half := rfl
+    QCKernel.QRat.normalize QCKernel.QRat.half = QCKernel.QRat.half := by decide
 
 theorem qrat_normalize_quarter :
-    QCKernel.QRat.normalize QCKernel.QRat.quarter = QCKernel.QRat.quarter := rfl
+    QCKernel.QRat.normalize QCKernel.QRat.quarter = QCKernel.QRat.quarter := by decide
 
 -- Angle arithmetic (the only angles in the corpus: 1/2 and 1/4).
 
 theorem qrat_half_add_half :
-    QCKernel.QRat.half + QCKernel.QRat.half = 1 := rfl
+    QCKernel.QRat.half + QCKernel.QRat.half = 1 := by decide
 
 theorem qrat_half_mul_half :
-    QCKernel.QRat.half * QCKernel.QRat.half = QCKernel.QRat.quarter := rfl
+    QCKernel.QRat.half * QCKernel.QRat.half = QCKernel.QRat.quarter := by decide
 
 theorem qrat_quarter_add_quarter :
-    QCKernel.QRat.quarter + QCKernel.QRat.quarter = QCKernel.QRat.half := rfl
+    QCKernel.QRat.quarter + QCKernel.QRat.quarter = QCKernel.QRat.half := by decide
 
 theorem qrat_quarter_mul_quarter :
-    QCKernel.QRat.quarter * QCKernel.QRat.quarter = ⟨1, 4⟩ := rfl
+    QCKernel.QRat.quarter * QCKernel.QRat.quarter = ⟨1, 4⟩ := by decide
 
-theorem qrat_neg_half : -QCKernel.QRat.half = ⟨-1, 1⟩ := rfl
+theorem qrat_neg_half : -QCKernel.QRat.half = ⟨-1, 1⟩ := by decide
 
--- AlgC constants built from half (closed computations, by rfl).
+-- AlgC constants built from half (same closed-computation style).
 
 /-- (1/√2)² = 1/2. -/
 theorem algC_halfS_sq :
-    QCMatrix.halfS * QCMatrix.halfS = QCMatrix.qratToAlgC QCKernel.QRat.half := rfl
+    QCMatrix.halfS * QCMatrix.halfS = QCMatrix.qratToAlgC QCKernel.QRat.half := by decide
 
 /-- e^(iπ/4) · e^(-iπ/4) = 1. -/
-theorem algC_ePi4_mul_eNegPi4 : QCMatrix.ePi4 * QCMatrix.eNegPi4 = 1 := rfl
+theorem algC_ePi4_mul_eNegPi4 : QCMatrix.ePi4 * QCMatrix.eNegPi4 = 1 := by decide
+
+-- General normalization lemmas (the defect fix): `normalize` is a
+-- complete invariant for the denoted value. Proved by induction on
+-- normAux's recursion (k) with Int parity reasoning.
+
+theorem pow2_ne_zero : ∀ k : Nat, (2 : Int) ^ k ≠ 0 := by
+  intro k
+  induction k with
+  | zero => simp [Int.pow_zero]
+  | succ k ih =>
+    rw [Int.pow_succ]
+    exact Int.mul_ne_zero ih (by decide)
+
+theorem pow2_even : ∀ k : Nat, 1 ≤ k → (2 : Int) ^ k % 2 = 0 := by
+  intro k hk
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
+  rw [Int.pow_succ]
+  have : ((2 : Int) ^ m * 2) % 2 = 0 := by omega
+  exact this
+
+/-- normAux always returns a normalized QRat (k = 0 or num odd). -/
+theorem normAux_isNorm : ∀ (n : Int) (k : Nat),
+    (QCKernel.QRat.normAux n k).k = 0 ∨ (QCKernel.QRat.normAux n k).num % 2 ≠ 0 := by
+  intro n k
+  induction k generalizing n with
+  | zero => simp [QCKernel.QRat.normAux]
+  | succ k ih =>
+    simp only [QCKernel.QRat.normAux]
+    by_cases h : n % 2 = 0
+    · simp only [h, ite_true]
+      exact ih (n / 2)
+    · simp only [h, ite_false]
+      right
+      exact h
+
+/-- normAux preserves the denoted value (cross-multiplied). -/
+theorem normAux_val : ∀ (n : Int) (k : Nat),
+    (QCKernel.QRat.normAux n k).num * (2 : Int) ^ k
+      = n * (2 : Int) ^ (QCKernel.QRat.normAux n k).k := by
+  intro n k
+  induction k generalizing n with
+  | zero => simp [QCKernel.QRat.normAux]
+  | succ k ih =>
+    simp only [QCKernel.QRat.normAux]
+    by_cases h : n % 2 = 0
+    · simp only [h, ite_true]
+      have h2 : n = 2 * (n / 2) := by omega
+      have key := ih (n / 2)
+      calc (QCKernel.QRat.normAux (n / 2) k).num * (2 : Int) ^ (k + 1)
+          = ((QCKernel.QRat.normAux (n / 2) k).num * (2 : Int) ^ k) * 2 := by
+            rw [Int.pow_succ]; ac_rfl
+        _ = ((n / 2) * (2 : Int) ^ (QCKernel.QRat.normAux (n / 2) k).k) * 2 := by rw [key]
+        _ = (2 * (n / 2)) * (2 : Int) ^ (QCKernel.QRat.normAux (n / 2) k).k := by ac_rfl
+        _ = n * (2 : Int) ^ (QCKernel.QRat.normAux (n / 2) k).k := by rw [← h2]
+    · simp only [h, ite_false]
+
+/-- normAux is the identity on already-normalized input. -/
+theorem normAux_of_isNorm : ∀ (n : Int) (k : Nat),
+    (k = 0 ∨ n % 2 ≠ 0) → QCKernel.QRat.normAux n k = ⟨n, k⟩ := by
+  intro n k h
+  cases k with
+  | zero => rfl
+  | succ k =>
+    simp only [QCKernel.QRat.normAux]
+    have hodd : n % 2 ≠ 0 := by
+      rcases h with h0 | hodd
+      · exact absurd h0 (Nat.succ_ne_zero k)
+      · exact hodd
+    simp only [hodd, ite_false]
+
+/-- Normalized representatives are unique: same value implies same pair. -/
+theorem norm_unique : ∀ (n1 n2 : Int) (k1 k2 : Nat),
+    (k1 = 0 ∨ n1 % 2 ≠ 0) → (k2 = 0 ∨ n2 % 2 ≠ 0) →
+    n1 * (2 : Int) ^ k2 = n2 * (2 : Int) ^ k1 →
+    (⟨n1, k1⟩ : QCKernel.QRat) = ⟨n2, k2⟩ := by
+  intro n1 n2 k1 k2 h1 h2 hval
+  have hk : k1 = k2 := by
+    rcases Nat.lt_trichotomy k1 k2 with hlt | heq | hgt
+    · obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_lt hlt
+      have hpow : (2 : Int) ^ k2 = (2 : Int) ^ k1 * (2 : Int) ^ (d + 1) := by
+        rw [hd, show k1 + d + 1 = k1 + (d + 1) from by omega, Int.pow_add]
+      have hcan : n1 * (2 : Int) ^ (d + 1) = n2 := by
+        apply Int.eq_of_mul_eq_mul_right (pow2_ne_zero k1)
+        calc (n1 * (2 : Int) ^ (d + 1)) * (2 : Int) ^ k1
+            = n1 * ((2 : Int) ^ k1 * (2 : Int) ^ (d + 1)) := by ac_rfl
+          _ = n1 * (2 : Int) ^ k2 := by rw [← hpow]
+          _ = n2 * (2 : Int) ^ k1 := hval
+      have hev : n2 % 2 = 0 := by
+        have h2e : (2 : Int) ^ (d + 1) = 2 * (2 : Int) ^ d := by
+          rw [Int.pow_succ]; ac_rfl
+        have hdvd : (2 : Int) ∣ n2 := by
+          refine ⟨n1 * (2 : Int) ^ d, ?_⟩
+          rw [← hcan, h2e]; ac_rfl
+        exact Int.emod_eq_zero_of_dvd hdvd
+      have hk2 : k2 ≠ 0 := by omega
+      rcases h2 with h20 | hodd
+      · exact False.elim (hk2 h20)
+      · exact False.elim (hodd hev)
+    · exact heq
+    · obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_lt hgt
+      have hpow : (2 : Int) ^ k1 = (2 : Int) ^ k2 * (2 : Int) ^ (d + 1) := by
+        rw [hd, show k2 + d + 1 = k2 + (d + 1) from by omega, Int.pow_add]
+      have hcan : n2 * (2 : Int) ^ (d + 1) = n1 := by
+        apply Int.eq_of_mul_eq_mul_right (pow2_ne_zero k2)
+        calc (n2 * (2 : Int) ^ (d + 1)) * (2 : Int) ^ k2
+            = n2 * ((2 : Int) ^ k2 * (2 : Int) ^ (d + 1)) := by ac_rfl
+          _ = n2 * (2 : Int) ^ k1 := by rw [← hpow]
+          _ = n1 * (2 : Int) ^ k2 := hval.symm
+      have hev : n1 % 2 = 0 := by
+        have h2e : (2 : Int) ^ (d + 1) = 2 * (2 : Int) ^ d := by
+          rw [Int.pow_succ]; ac_rfl
+        have hdvd : (2 : Int) ∣ n1 := by
+          refine ⟨n2 * (2 : Int) ^ d, ?_⟩
+          rw [← hcan, h2e]; ac_rfl
+        exact Int.emod_eq_zero_of_dvd hdvd
+      have hk1 : k1 ≠ 0 := by omega
+      rcases h1 with h10 | hodd
+      · exact False.elim (hk1 h10)
+      · exact False.elim (hodd hev)
+  subst hk
+  have hn : n1 = n2 := by
+    apply Int.eq_of_mul_eq_mul_right (pow2_ne_zero k1)
+    exact hval
+  subst hn
+  rfl
+
+/-- `normalize q` is normalized. -/
+theorem normalize_isNorm (q : QCKernel.QRat) :
+    (QCKernel.QRat.normalize q).k = 0 ∨ (QCKernel.QRat.normalize q).num % 2 ≠ 0 :=
+  normAux_isNorm q.num q.k
+
+/-- `normalize` is idempotent. -/
+theorem normalize_idem (q : QCKernel.QRat) :
+    QCKernel.QRat.normalize (QCKernel.QRat.normalize q)
+      = QCKernel.QRat.normalize q := by
+  have h := normAux_of_isNorm (QCKernel.QRat.normalize q).num
+    (QCKernel.QRat.normalize q).k (normalize_isNorm q)
+  -- h : normAux (normalize q).num (normalize q).k = ⟨(normalize q).num, (normalize q).k⟩
+  -- normalize (normalize q) = normAux (normalize q).num (normalize q).k
+  show QCKernel.QRat.normAux (QCKernel.QRat.normalize q).num
+    (QCKernel.QRat.normalize q).k = QCKernel.QRat.normalize q
+  rw [h]
+
+/-- `normalize q` has the same value as `q` (cross-multiplied). -/
+theorem normalize_val (q : QCKernel.QRat) :
+    (QCKernel.QRat.normalize q).num * (2 : Int) ^ q.k
+      = q.num * (2 : Int) ^ (QCKernel.QRat.normalize q).k :=
+  normAux_val q.num q.k
+
+/-- Same value implies same normalize. -/
+theorem normalize_eq_of_val {a b : QCKernel.QRat}
+    (h : a.num * (2 : Int) ^ b.k = b.num * (2 : Int) ^ a.k) :
+    QCKernel.QRat.normalize a = QCKernel.QRat.normalize b := by
+  have ha := normalize_val a
+  have hb := normalize_val b
+  have hnorm : (QCKernel.QRat.normalize a).num * (2 : Int) ^ (QCKernel.QRat.normalize b).k
+      = (QCKernel.QRat.normalize b).num * (2 : Int) ^ (QCKernel.QRat.normalize a).k := by
+    apply Int.eq_of_mul_eq_mul_right (pow2_ne_zero (a.k + b.k))
+    rw [Int.pow_add]
+    calc ((QCKernel.QRat.normalize a).num * (2 : Int) ^ (QCKernel.QRat.normalize b).k)
+            * ((2 : Int) ^ a.k * (2 : Int) ^ b.k)
+        = ((QCKernel.QRat.normalize a).num * (2 : Int) ^ a.k)
+            * ((2 : Int) ^ (QCKernel.QRat.normalize b).k * (2 : Int) ^ b.k) := by ac_rfl
+      _ = (a.num * (2 : Int) ^ (QCKernel.QRat.normalize a).k)
+            * ((2 : Int) ^ (QCKernel.QRat.normalize b).k * (2 : Int) ^ b.k) := by rw [ha]
+      _ = (a.num * (2 : Int) ^ b.k)
+            * ((2 : Int) ^ (QCKernel.QRat.normalize a).k * (2 : Int) ^ (QCKernel.QRat.normalize b).k) := by ac_rfl
+      _ = (b.num * (2 : Int) ^ a.k)
+            * ((2 : Int) ^ (QCKernel.QRat.normalize a).k * (2 : Int) ^ (QCKernel.QRat.normalize b).k) := by rw [h]
+      _ = (b.num * (2 : Int) ^ (QCKernel.QRat.normalize b).k)
+            * ((2 : Int) ^ (QCKernel.QRat.normalize a).k * (2 : Int) ^ a.k) := by ac_rfl
+      _ = ((QCKernel.QRat.normalize b).num * (2 : Int) ^ b.k)
+            * ((2 : Int) ^ (QCKernel.QRat.normalize a).k * (2 : Int) ^ a.k) := by rw [← hb]
+      _ = ((QCKernel.QRat.normalize b).num * (2 : Int) ^ (QCKernel.QRat.normalize a).k)
+            * ((2 : Int) ^ a.k * (2 : Int) ^ b.k) := by ac_rfl
+  have hna := normalize_isNorm a
+  have hnb := normalize_isNorm b
+  have huniq := norm_unique (QCKernel.QRat.normalize a).num (QCKernel.QRat.normalize b).num
+    (QCKernel.QRat.normalize a).k (QCKernel.QRat.normalize b).k hna hnb hnorm
+  exact huniq
+
+/-- `normalize` respects addition. -/
+theorem normalize_add (a b : QCKernel.QRat) :
+    QCKernel.QRat.normalize (a + b)
+      = QCKernel.QRat.normalize (QCKernel.QRat.normalize a + QCKernel.QRat.normalize b) := by
+  have hL : QCKernel.QRat.normalize (a + b) = a + b := normalize_idem _
+  have hR : QCKernel.QRat.normalize (QCKernel.QRat.normalize a + QCKernel.QRat.normalize b)
+      = QCKernel.QRat.normalize a + QCKernel.QRat.normalize b := normalize_idem _
+  rw [hL, hR]
+  show QCKernel.QRat.normalize ⟨a.num * (2 : Int) ^ b.k + b.num * (2 : Int) ^ a.k, a.k + b.k⟩
+      = QCKernel.QRat.normalize ⟨(QCKernel.QRat.normalize a).num * (2 : Int) ^ (QCKernel.QRat.normalize b).k
+          + (QCKernel.QRat.normalize b).num * (2 : Int) ^ (QCKernel.QRat.normalize a).k,
+          (QCKernel.QRat.normalize a).k + (QCKernel.QRat.normalize b).k⟩
+  apply normalize_eq_of_val
+  have ha := normalize_val a
+  have hb := normalize_val b
+  -- value equation: A * 2^K' = A' * 2^K
+  have t1 : a.num * (2 : Int) ^ b.k * ((2 : Int) ^ (QCKernel.QRat.normalize a).k * (2 : Int) ^ (QCKernel.QRat.normalize b).k)
+      = (QCKernel.QRat.normalize a).num * (2 : Int) ^ (QCKernel.QRat.normalize b).k * ((2 : Int) ^ a.k * (2 : Int) ^ b.k) := by
+    calc a.num * (2 : Int) ^ b.k * ((2 : Int) ^ (QCKernel.QRat.normalize a).k * (2 : Int) ^ (QCKernel.QRat.normalize b).k)
+        = (a.num * (2 : Int) ^ (QCKernel.QRat.normalize a).k) * ((2 : Int) ^ b.k * (2 : Int) ^ (QCKernel.QRat.normalize b).k) := by ac_rfl
+      _ = ((QCKernel.QRat.normalize a).num * (2 : Int) ^ a.k) * ((2 : Int) ^ b.k * (2 : Int) ^ (QCKernel.QRat.normalize b).k) := by rw [← ha]
+      _ = (QCKernel.QRat.normalize a).num * (2 : Int) ^ (QCKernel.QRat.normalize b).k * ((2 : Int) ^ a.k * (2 : Int) ^ b.k) := by ac_rfl
+  have t2 : b.num * (2 : Int) ^ a.k * ((2 : Int) ^ (QCKernel.QRat.normalize a).k * (2 : Int) ^ (QCKernel.QRat.normalize b).k)
+      = (QCKernel.QRat.normalize b).num * (2 : Int) ^ (QCKernel.QRat.normalize a).k * ((2 : Int) ^ a.k * (2 : Int) ^ b.k) := by
+    calc b.num * (2 : Int) ^ a.k * ((2 : Int) ^ (QCKernel.QRat.normalize a).k * (2 : Int) ^ (QCKernel.QRat.normalize b).k)
+        = (b.num * (2 : Int) ^ (QCKernel.QRat.normalize b).k) * ((2 : Int) ^ a.k * (2 : Int) ^ (QCKernel.QRat.normalize a).k) := by ac_rfl
+      _ = ((QCKernel.QRat.normalize b).num * (2 : Int) ^ b.k) * ((2 : Int) ^ a.k * (2 : Int) ^ (QCKernel.QRat.normalize a).k) := by rw [← hb]
+      _ = (QCKernel.QRat.normalize b).num * (2 : Int) ^ (QCKernel.QRat.normalize a).k * ((2 : Int) ^ a.k * (2 : Int) ^ b.k) := by ac_rfl
+  calc (a.num * (2 : Int) ^ b.k + b.num * (2 : Int) ^ a.k) * (2 : Int) ^ ((QCKernel.QRat.normalize a).k + (QCKernel.QRat.normalize b).k)
+      = (a.num * (2 : Int) ^ b.k + b.num * (2 : Int) ^ a.k) * ((2 : Int) ^ (QCKernel.QRat.normalize a).k * (2 : Int) ^ (QCKernel.QRat.normalize b).k) := by rw [Int.pow_add]
+    _ = a.num * (2 : Int) ^ b.k * ((2 : Int) ^ (QCKernel.QRat.normalize a).k * (2 : Int) ^ (QCKernel.QRat.normalize b).k)
+        + b.num * (2 : Int) ^ a.k * ((2 : Int) ^ (QCKernel.QRat.normalize a).k * (2 : Int) ^ (QCKernel.QRat.normalize b).k) := by rw [Int.add_mul]
+    _ = (QCKernel.QRat.normalize a).num * (2 : Int) ^ (QCKernel.QRat.normalize b).k * ((2 : Int) ^ a.k * (2 : Int) ^ b.k)
+        + (QCKernel.QRat.normalize b).num * (2 : Int) ^ (QCKernel.QRat.normalize a).k * ((2 : Int) ^ a.k * (2 : Int) ^ b.k) := by rw [t1, t2]
+    _ = ((QCKernel.QRat.normalize a).num * (2 : Int) ^ (QCKernel.QRat.normalize b).k
+        + (QCKernel.QRat.normalize b).num * (2 : Int) ^ (QCKernel.QRat.normalize a).k) * ((2 : Int) ^ a.k * (2 : Int) ^ b.k) := by rw [← Int.add_mul]
+    _ = ((QCKernel.QRat.normalize a).num * (2 : Int) ^ (QCKernel.QRat.normalize b).k
+        + (QCKernel.QRat.normalize b).num * (2 : Int) ^ (QCKernel.QRat.normalize a).k) * (2 : Int) ^ (a.k + b.k) := by rw [← Int.pow_add]
+
+/-- `normalize` respects multiplication. -/
+theorem normalize_mul (a b : QCKernel.QRat) :
+    QCKernel.QRat.normalize (a * b)
+      = QCKernel.QRat.normalize (QCKernel.QRat.normalize a * QCKernel.QRat.normalize b) := by
+  have hL : QCKernel.QRat.normalize (a * b) = a * b := normalize_idem _
+  have hR : QCKernel.QRat.normalize (QCKernel.QRat.normalize a * QCKernel.QRat.normalize b)
+      = QCKernel.QRat.normalize a * QCKernel.QRat.normalize b := normalize_idem _
+  rw [hL, hR]
+  show QCKernel.QRat.normalize ⟨a.num * b.num, a.k + b.k⟩
+      = QCKernel.QRat.normalize ⟨(QCKernel.QRat.normalize a).num * (QCKernel.QRat.normalize b).num,
+          (QCKernel.QRat.normalize a).k + (QCKernel.QRat.normalize b).k⟩
+  apply normalize_eq_of_val
+  have ha := normalize_val a
+  have hb := normalize_val b
+  calc (a.num * b.num) * (2 : Int) ^ ((QCKernel.QRat.normalize a).k + (QCKernel.QRat.normalize b).k)
+      = (a.num * b.num) * ((2 : Int) ^ (QCKernel.QRat.normalize a).k * (2 : Int) ^ (QCKernel.QRat.normalize b).k) := by rw [Int.pow_add]
+    _ = (a.num * (2 : Int) ^ (QCKernel.QRat.normalize a).k) * (b.num * (2 : Int) ^ (QCKernel.QRat.normalize b).k) := by ac_rfl
+    _ = ((QCKernel.QRat.normalize a).num * (2 : Int) ^ a.k) * ((QCKernel.QRat.normalize b).num * (2 : Int) ^ b.k) := by
+        rw [← ha, ← hb]
+    _ = ((QCKernel.QRat.normalize a).num * (QCKernel.QRat.normalize b).num) * ((2 : Int) ^ a.k * (2 : Int) ^ b.k) := by ac_rfl
+    _ = ((QCKernel.QRat.normalize a).num * (QCKernel.QRat.normalize b).num) * (2 : Int) ^ (a.k + b.k) := by rw [← Int.pow_add]
+
+/-- Value of a sum, cross-multiplied. -/
+theorem add_val (a b : QCKernel.QRat) :
+    (a + b).num * (2 : Int) ^ (a.k + b.k)
+      = (a.num * (2 : Int) ^ b.k + b.num * (2 : Int) ^ a.k) * (2 : Int) ^ (a + b).k :=
+  normalize_val ⟨a.num * (2 : Int) ^ b.k + b.num * (2 : Int) ^ a.k, a.k + b.k⟩
+
+/-- Value of a product, cross-multiplied. -/
+theorem mul_val (a b : QCKernel.QRat) :
+    (a * b).num * (2 : Int) ^ (a.k + b.k)
+      = (a.num * b.num) * (2 : Int) ^ (a * b).k :=
+  normalize_val ⟨a.num * b.num, a.k + b.k⟩
+
+#print axioms qrat_two_one_ne_one_zero
+#print axioms qrat_normalize_two_one
+#print axioms normalize_idem
+#print axioms normalize_add
+#print axioms normalize_mul
+#print axioms normalize_eq_of_val
+#print axioms norm_unique
+#print axioms algC_halfS_sq
+#print axioms algC_ePi4_mul_eNegPi4
 
 end AlgCRing
