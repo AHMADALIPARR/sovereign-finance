@@ -1,0 +1,96 @@
+(* SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001 *)
+(* Phase 11.E -- Beluga contextual type safety: progress.
+   STATUS: STARTED 2026-12-02, UNCHECKED. No Beluga toolchain on this
+   host (beluga binary not found; OCaml 4.14.1 present), so this file
+   has NOT been type-checked. Missing tooling remains UNRESOLVED
+   (Phase 11.E section 1); no Beluga was installed.
+   The is_app case below is Ahmad's, verbatim. The LF signature and
+   the surrounding rec skeleton are scaffolding so the case reads as
+   a unit; the remaining cases are NOT supplied and are marked
+   PENDING, not invented.
+   Moved 2026-12-02 from liquidops-nand/beluga/progress.bel on
+   Ahmad's "move it": this file is the VERBATIM source record of the
+   application case. It is NOT in nand.cfg and is NOT part of the
+   checked set -- 03-nand-progress.bel is the delivery's integrated
+   progress proof, which restates this case with renamed
+   constructors (t_app / oft / p_step / p_val / canon_fun / s_beta).
+   Reconciling the two namings is open (PROOF-DEBT-11E.txt E-15). *)
+
+(* --- LF signature: types and expressions (Phase 11.E section 2) --- *)
+LF tp : type =
+  | bool : tp
+  | arr  : tp -> tp -> tp
+;
+
+LF exp : type =
+  | lam   : (exp -> exp) -> exp
+  | app   : exp -> exp -> exp
+  | true  : exp
+  | false : exp
+  | nand  : exp -> exp -> exp
+;
+
+(* Typing. is_app: E1 has an arrow type, E2 has the argument type. *)
+LF of : exp -> tp -> type =
+  | is_lam  : ({x:exp} of x T1 -> of (F x) T2)
+              -> of (lam F) (arr T1 T2)
+  | is_app  : of E1 (arr T1 T2) -> of E2 T1 -> of (app E1 E2) T2
+  | is_true  : of true bool
+  | is_false : of false bool
+  | is_nand  : of E1 bool -> of E2 bool -> of (nand E1 E2) bool
+;
+
+(* Deterministic call-by-value step. s_app1/2/3 are the application
+   rules; the NAND truth-table rules are PENDING (Phase 11.E sec. 5). *)
+LF step : exp -> exp -> type =
+  | s_app1 : step E1 E1' -> step (app E1 E2) (app E1' E2)
+  | s_app2 : val E1 -> step E2 E2' -> step (app E1 E2) (app E1 E2')
+  | s_app3 : val E2 -> step (app (lam F) E2) (F E2)
+;
+
+(* Values. v_lam is the function canonical form; the Boolean
+   canonical forms are PENDING. *)
+LF val : exp -> type =
+  | v_lam   : val (lam F)
+  | v_true  : val true
+  | v_false : val false
+;
+
+(* Progress statement: a closed well-typed expression is a value
+   or has a valid successor. *)
+LF vs : exp -> type =
+  | vs_step : step E E' -> vs E
+  | vs_val  : val E -> vs E
+;
+
+(* --- Progress: recursive proof over the typing derivation.
+   Required proposition (Phase 11.E section 5): every well-typed
+   closed expression is a value or has a valid successor. The
+   recursive measure decreases on the typing derivation; each
+   recursive call below is the induction hypothesis. *)
+rec progress : {E:exp} {T:tp} [ |- of E T] -> [ |- vs E] =
+fn d => case d of
+(* Ahmad's case, verbatim.
+   Case matches a derivation is_app D1 D2, so the term is app E1 E2.
+   Here D1 shows that E1 has an arrow type, and D2 shows that E2 has
+   the argument type. Each recursive call on D1 or D2 is the induction
+   hypothesis from the paper proof. *)
+| [ |- is_app D1 D2] =>
+    (case progress [ |- D1] of
+     | [ |- vs_step S1] => [ |- vs_step (s_app1 S1)]
+     | [ |- vs_val V1] =>
+         (case progress [ |- D2] of
+          | [ |- vs_step S2] => [ |- vs_step (s_app2 V1 S2)]
+          | [ |- vs_val V2] =>
+              (case [ |- V1] of
+               | [ |- v_lam] => [ |- vs_step (s_app3 V2)])))
+(* PENDING -- not supplied, not invented:
+   | [ |- is_lam ...]    => value case (v_lam)
+   | [ |- is_true]       => value case (v_true)
+   | [ |- is_false]      => value case (v_false)
+   | [ |- is_nand D1 D2] => reduce left; reduce right once the left
+                             is a value; apply the NAND truth-table
+                             reduction when both are Boolean values.
+   The V1 case above is exhaustive only for v_lam once the canonical
+   form for arrow-typed values is established; that lemma is PENDING. *)
+;
