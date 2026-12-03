@@ -33,8 +33,20 @@ while (@ARGV && $ARGV[0] =~ /\A--(stage|gen-dir|batch-size)(?:=(.*))?\z/) {
 }
 # --- EXTENSION globals (declared here so they are assigned before the
 # dispatch at the end of the file calls qc_compile_main) ---
-my $LEAN_BIN = '/home/hatch/.elan/toolchains/leanprover--lean4---v4.19.0/bin/lean';
-my $LEAN_LIB = '/home/hatch/.elan/toolchains/leanprover--lean4---v4.19.0/lib/lean';
+# Lean v4.34.0-rc1 (was 4.19.0; the Black Box chat pinned 4.34.1 on
+# line 44, flipped here to the validated rc1): the v4.19.0 toolchain
+# has no Rat (bare `lean` auto-imports only Init.Prelude;
+# `import Init`/`Std` do not provide it), so the v1 kernel's
+# `θ : Rat` auto-bound as a type variable and batch angles elaborated
+# as Nat 0. v4.34.0-rc1 bare `lean` has real Rat, but kernel `decide`
+# cannot evaluate Rat arithmetic (well-founded Nat.gcd in
+# Rat.normalize), so the kernel and matrix layer use dyadic QRat
+# (num / 2^k, structural halving normalization) with `θ : QRat`.
+# Every prior verification (QCKernel + all batches) is re-run under
+# v4.34.0-rc1 before any new result is claimed; the 4.19.0 .olean
+# artifacts are discarded (build artifacts only).
+my $LEAN_BIN = '/home/hatch/.elan/toolchains/leanprover--lean4---v4.34.0-rc1/bin/lean';
+my $LEAN_LIB = '/home/hatch/.elan/toolchains/leanprover--lean4---v4.34.0-rc1/lib/lean';
 my $HAS_TIMEOUT = -x '/usr/bin/timeout' ? 1 : 0;
 # Gate names the kernel (QCKernel.lean) defines. Any other gate name
 # fails its entries closed (unknown_gate) instead of being invented.
@@ -258,14 +270,22 @@ sub circ_key {
       : "$a->{kind}(" . circ_key($a->{a}) . "," . circ_key($a->{b}) . ")";
 }
 
-# Lean term for an AST. Rotation angles are written without a : Rat
-# ascription; the QGate constructor's expected type drives elaboration
-# (naming Rat in an importing file fails: the prelude does not expose it).
+# Lean term for an AST. Rotation angles are dyadic QRat literals
+# (θ : QRat in the kernel): the corpus has only pi/2 and pi/4, and
+# any other angle fails closed here instead of emitting a term the
+# kernel cannot mean (Rat division literals do not reduce in the
+# kernel, so no Rat angle form is usable).
 sub lean_term {
     my ($a) = @_;
     if ($a->{kind} eq 'gate') {
         my $g = "QGate.$a->{name}";
-        $g .= " ($a->{param})" if defined $a->{param};
+        if (defined $a->{param}) {
+            my $angle = $a->{param} eq '1/2' ? '⟨1, 1⟩'
+                      : $a->{param} eq '1/4' ? '⟨1, 2⟩'
+                      : $a->{param} eq '1'   ? '(1)'
+                      : die "unknown rotation angle $a->{param} in lean_term\n";
+            $g .= " $angle";
+        }
         my $qs = "[" . join(", ", @{$a->{qubits}}) . "]";
         # Parenthesize the gate: RX/RY/RZ are constructor APPLICATIONS,
         # and an unparenthesized application is misparsed as extra
