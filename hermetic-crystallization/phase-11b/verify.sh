@@ -36,10 +36,10 @@ else echo "NOT_RUN: racket absent — Scheme leg cannot run on this host"; NOTRU
 echo "=== Coq leg: coqchk the admitted closures ==="
 if have coqchk; then
   for m in CompilerCorrectness TranslationValidation CloqBridge Admission FinanceRefinement SchemeSemantics; do
-    if [ ! -f "$ROOT/coq/$m.vo" ]; then
-      echo "FAIL: coq/$m.vo missing (run: make coq)"; OVERALL=1; continue
+    if [ ! -f "$ROOT/generated/vo/$m.vo" ]; then
+      echo "FAIL: generated/vo/$m.vo missing (run: make coq)"; OVERALL=1; continue
     fi
-    if (cd "$ROOT/coq" && coqchk -Q . Phase11B -o "Phase11B.$m" 2>&1 | grep -q "Modules were successfully checked"); then
+    if (cd "$ROOT/generated/vo" && coqchk -Q . Phase11B -o "Phase11B.$m" 2>&1 | grep -q "Modules were successfully checked"); then
       echo "PASS coqchk $m"
     else
       echo "FAIL coqchk $m"; OVERALL=1
