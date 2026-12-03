@@ -89,6 +89,24 @@ V-08  Coq kernel (coqc/coqchk 8.18.0, coq/Nand*.v, 13 files, 1,542
       le_n on <= goals (use split; [| split]); encode (ILdi d im)
       re-splits the immediate via /16 and mod 16, so encode_decode's
       ILdi case needs div16/mod16 rewrites before lia.
+V-09  ELF encoding, exit(42) (elf/, C++20, g++ 13.3.0 -Wall -Wextra
+      -Werror -pedantic): the 132-byte minimal x86-64 ELF from
+      Ahmad's pasted hexdump + NASM source (global _start; mov edi,
+      42; mov eax, 60; syscall), sha256 945ce40abdfa6155cf0cab2af58ff0a
+      439093653c6a2f4b9b49d23f9783cd6f6. Code bytes at file offset
+      0x78 match nasm 2.16.01 -f elf64 output exactly; readelf EXEC /
+      x86-64 / entry 0x400078 / 1 PT_LOAD (R E, filesz=memsz=0x84,
+      align 0x1000), no sections; the binary runs and exits 42.
+      (Plain nasm+ld makes a 4,648-byte ELF with sections -- the
+      pasted file is a hand-built minimal ELF, not ld output.)
+      elf64.h: Ehdr/Phdr layout with static_asserts, little-endian
+      readers, strict fail-closed parse, 3-instruction decoder.
+      exit42_elf.h: the 132 bytes embedded verbatim + sha256, entry,
+      and 42/60 constants. test_exit42_elf.cpp: 30/30 checks, exit 0
+      (all header fields, 3 decoded instructions, 4 negative parse
+      cases, embedded bytes == pasted.elf). Files: elf/build.sh,
+      elf/elf64.h, elf/exit42.asm, elf/exit42_elf.h, elf/pasted.elf,
+      elf/test_exit42_elf.cpp.
 
 CLOSED (not applicable / discharged by owner direction)
 PO-002  CLOSED 2026-12-02 by Ahmad's direction: "We're not using rust".
