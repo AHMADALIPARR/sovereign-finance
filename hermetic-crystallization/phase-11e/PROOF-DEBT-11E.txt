@@ -60,6 +60,23 @@ VERIFIED (measured, this session)
         listed 97518743, current dad34cc1); freeze/ is the
         reference for the originals. Only the native/ entries
         and the check.sh hash above are current in that file.
+  V-09  BLACK-LINALG FSL contracts + independent mathematical
+        reference added 2026-12-03 ~06:30 PST (owner-authority-lock
+        follow-up, after PR #21 landed): spec/black-linalg.fsl
+        (sha256 e57d48ad...) + native/black_linalg_test.c (sha256
+        1c2ab11d..., header added 2026-12-03, SL-AGPL3-001 line 1,
+        the only change; pre-header f9a8dac2...)
+        + native/black_linalg_test.receipt.txt +
+        native/black_linalg_test.check-output.txt. check.sh now
+        builds + runs the test after black_linalg and BEFORE the
+        Beluga gate, failing the run on any test failure.
+        Verification: gcc -std=c11 -O3 -Wall -Wextra -Werror,
+        0 warnings; 17/17 CHECKs PASS exit 0 (fp arithmetic
+        exhaustive p=7/13/101 + large-p edges, Wiedemann == dense
+        GE exactly, CG == dense GE, Lanczos Q^T A Q = T_m
+        max|G-T| = 6.22e-15); full check.sh exit 0 with Beluga
+        green. E-17 remains open (11.E chat); the FSL/independent-
+        reference acceptance items are now IN this delivery.
 
 DISCHARGED (this session, 2026-12-02)
   E-12  Wrap-vs-trap: DISCHARGED on the Beluga side by owner
@@ -508,7 +525,9 @@ OPEN OBLIGATIONS
         07a AND 07b pass (check-run-116, 2026-12-02 ~23:00 PST).
         Full nand.cfg green NOT yet reached (blocked at 07c,
         E-17 remainder). Entry point itself works (fail-closed,
-        exit codes recorded).
+        exit codes recorded). Update 2026-12-03: check.sh now
+        also builds + runs black_linalg_test after black_linalg
+        (V-09); full run exit 0.
   E-17  REMEDIATING: fetch leg resolved 2026-12-02 ~23:00 PST
         (check-run-116); remainder in 07c owned by the 11.E chat.
         fetch_from_read restructured to the test101
