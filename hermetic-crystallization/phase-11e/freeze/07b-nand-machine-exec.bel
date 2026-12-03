@@ -1,0 +1,200 @@
+% SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+% Phase 11.E -- Beluga contextual type safety for NaNd Sharp.
+% File 07b: NaNd Sharp machine, part 2. Splitting and zero-extension
+% totals, effective addresses, word splitting, decode totality, and
+% fetch. Proof style throughout: case on input vectors to expose
+% their bits as named variables, then build derivations from
+% explicit terms. No totality lemma is ever consumed for its
+% implicit outputs through a let-binding.
+%
+% STATUS: UNCHECKED. No beluga binary on this host; nothing here has
+% been type-checked, coverage-checked, or totality-checked.
+% Depends on 06-nand-bitvec.bel and 07a-nand-machine-lf.bel via
+% nand.cfg. Do not cite as verified.
+
+% Split a 32-bit vector into low 16 and high 16.
+rec split16_total : [|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))] -> [|- vec_split A B W] =
+fn w => case w of
+| [|- bcons X1 (bcons X2 (bcons X3 (bcons X4 (bcons X5 (bcons X6 (bcons X7 (bcons X8 (bcons X9 (bcons X10 (bcons X11 (bcons X12 (bcons X13 (bcons X14 (bcons X15 (bcons X16 W'))))))))))))))))] =>
+  [|- vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil)))))))))))))))]
+;
+
+% Zero-extend 4 bits to 16 bits.
+rec zext4_16_total : [|- bvec (s (s (s (s z))))] -> [|- vec_zext V W] =
+fn v => case v of
+| [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 bnil)))] =>
+  [|- vz_cons (vz_cons (vz_cons (vz_cons (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero vz_nil)))))))))))))))]
+;
+
+% Zero-extend 8 bits to 32 bits.
+rec zext8_32_total : [|- bvec (s (s (s (s (s (s (s (s z))))))))] -> [|- vec_zext V W] =
+fn v => case v of
+| [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 bnil)))))))] =>
+  [|- vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero vz_nil)))))))))))))))))))))))))))))))]
+;
+
+% Zero-extend 16 bits to 32 bits.
+rec zext16_32_total : [|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))] -> [|- vec_zext V W] =
+fn v => case v of
+| [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 (bcons B16 bnil))))))))))))))))] =>
+  [|- vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero vz_nil))))))))))))))))))))))))))))))))]
+;
+
+% Concatenation is total.
+rec vec_concat_total : [|- bvec N] -> [|- bvec M] -> [|- vec_concat A B C] =
+/ total a (vec_concat_total _ _ _ _ _ a b)/
+fn a => fn b => case a of
+| [|- bnil] => [|- vc_nil]
+| [|- bcons X V1] =>
+  let [|- R] = vec_concat_total [|- V1] [|- b] in
+  [|- vc_cons R]
+;
+
+% Effective address: low 16 bits of the base register plus the
+% zero-extended 4-bit immediate, wrapping on final carry.
+LF addr_of : bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))))))))))))))))) -> nibble -> instr16 -> type =
+  | aof : vec_split LO HI VA -> vec_zext IM4 IM16 -> vec_add b0 LO IM16 SUM C ->
+          addr_of VA (nib IM4) (i16 SUM)
+;
+
+rec addr_of_total : [|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))] -> [|- nibble] -> [|- addr_of VA IM ADDR] =
+fn va => fn im => case va of
+| [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 (bcons B16 W'))))))))))))))))] =>
+  case im of
+  | [|- nib (bcons I1 (bcons I2 (bcons I3 (bcons I4 bnil))))] =>
+    let [|- S] = split16_total [|- va] in
+    let [|- A] = vec_add_total [|- b0]
+      [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 (bcons B16 bnil)))))))))))))))]
+      [|- bcons I1 (bcons I2 (bcons I3 (bcons I4 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 bnil)))))))))))))))] in
+    [|- aof S (vz_cons (vz_cons (vz_cons (vz_cons (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero vz_nil)))))))))))))))) A]
+;
+
+% Split a 16-bit word into its four nibbles: B (low), A, DST, OP.
+LF word_of : instr16 -> word -> type =
+  | wof : vec_split A B W -> vec_split C D B -> vec_split E F D ->
+          word_of (i16 W) (mkword (nib F) (nib E) (nib C) (nib A))
+;
+
+rec word_of_total : [|- instr16] -> [|- word_of Wd W] =
+fn w => case w of
+| [|- i16 V] =>
+  case [|- V] of
+  | [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 (bcons B16 bnil)))))))))))))))] =>
+    [|- wof (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil))))
+             (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil))))
+             (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil))))]
+;
+
+% Every word decodes to some instruction.
+rec decode_total : [|- word] -> [|- decode W I] =
+fn w => case w of
+| [|- mkword OP D A B] =>
+  case [|- OP] of
+  | [|- nib (bcons b0 (bcons b0 (bcons b0 (bcons b0 bnil))))] => [|- dec_nand]
+  | [|- nib (bcons b1 (bcons b0 (bcons b0 (bcons b0 bnil))))] => [|- dec_halt]
+  | [|- nib (bcons b0 (bcons b1 (bcons b0 (bcons b0 bnil))))] => [|- dec_load]
+  | [|- nib (bcons b1 (bcons b1 (bcons b0 (bcons b0 bnil))))] => [|- dec_store]
+  | [|- nib (bcons b0 (bcons b0 (bcons b1 (bcons b0 bnil))))] => [|- dec_ldi]
+  | [|- nib (bcons b1 (bcons b0 (bcons b1 (bcons b0 bnil))))] => [|- dec_jmp]
+  | [|- nib (bcons b0 (bcons b1 (bcons b1 (bcons b0 bnil))))] => [|- dec_jz]
+  | [|- nib (bcons b1 (bcons b1 (bcons b1 (bcons b0 bnil))))] => [|- dec_invalid oi_7]
+  | [|- nib (bcons b0 (bcons b0 (bcons b0 (bcons b1 bnil))))] => [|- dec_invalid oi_8]
+  | [|- nib (bcons b1 (bcons b0 (bcons b0 (bcons b1 bnil))))] => [|- dec_invalid oi_9]
+  | [|- nib (bcons b0 (bcons b1 (bcons b0 (bcons b1 bnil))))] => [|- dec_invalid oi_10]
+  | [|- nib (bcons b1 (bcons b1 (bcons b0 (bcons b1 bnil))))] => [|- dec_invalid oi_11]
+  | [|- nib (bcons b0 (bcons b0 (bcons b1 (bcons b1 bnil))))] => [|- dec_invalid oi_12]
+  | [|- nib (bcons b1 (bcons b0 (bcons b1 (bcons b1 bnil))))] => [|- dec_invalid oi_13]
+  | [|- nib (bcons b0 (bcons b1 (bcons b1 (bcons b1 bnil))))] => [|- dec_invalid oi_14]
+  | [|- nib (bcons b1 (bcons b1 (bcons b1 (bcons b1 bnil))))] => [|- dec_invalid oi_15]
+;
+
+% --- Machine state, fetch, execution, step ---
+
+LF mstate : type =
+  | mkstate : regtree -> mem -> instr16 -> bit -> bit -> mstate
+;
+
+LF fetch : mstate -> instr -> mstate -> type =
+  | do_fetch : mem_read M P W -> word_of W Wd -> decode Wd I -> inc16 PW PW' ->
+               fetch (mkstate T M (i16 PW) H TR) I (mkstate T M (i16 PW') H TR)
+;
+
+LF exec : instr -> mstate -> mstate -> type =
+  | ex_nand : rt_read T D VA -> rt_read T A VB -> vec_nand VA VB V ->
+              reg_write T D V T' ->
+              exec (i_nand D A B) (mkstate T M P H TR) (mkstate T' M P H TR)
+  | ex_halt : exec i_halt (mkstate T M P H TR) (mkstate T M P b1 TR)
+  | ex_load : rt_read T A VA -> addr_of VA IM ADDR -> mem_read M ADDR (i16 W16) ->
+              vec_zext W16 W32 -> reg_write T D W32 T' ->
+              exec (i_load D A IM) (mkstate T M P H TR) (mkstate T' M P H TR)
+  | ex_store : rt_read T A VA -> rt_read T D VD -> addr_of VA IM ADDR ->
+               vec_split LO HI VD -> mem_write M ADDR (i16 LO) M' ->
+               exec (i_store D A IM) (mkstate T M P H TR) (mkstate T M' P H TR)
+  | ex_ldi : vec_concat HIV LOV W8 -> vec_zext W8 W32 -> reg_write T D W32 T' ->
+             exec (i_ldi D (nib HIV) (nib LOV)) (mkstate T M P H TR) (mkstate T' M P H TR)
+  | ex_jmp : rt_read T A VA -> vec_split PC HI VA ->
+             exec (i_jmp A) (mkstate T M P H TR) (mkstate T M (i16 PC) H TR)
+  | ex_jz_t : rt_read T D VD -> is_zero VD -> rt_read T A VA -> vec_split PC HI VA ->
+              exec (i_jz D A) (mkstate T M P H TR) (mkstate T M (i16 PC) H TR)
+  | ex_jz_f : rt_read T D VD -> not_zero VD ->
+              exec (i_jz D A) (mkstate T M P H TR) (mkstate T M P H TR)
+  | ex_invalid : exec (i_invalid OP D A B) (mkstate T M P H TR) (mkstate T M P b1 b1)
+;
+
+LF mstep : mstate -> mstate -> type =
+  | ms_halted : mstep (mkstate T M P b1 TR) (mkstate T M P b1 TR)
+  | ms_step : fetch S I S1 -> exec I S1 S' -> mstep S S'
+;
+
+LF mtyped : mstate -> type =
+  | mt : r0zero T -> rt_depth T (s (s (s (s z)))) -> mtyped (mkstate T M P H TR)
+;
+
+% Fetch always succeeds for a typed machine.
+rec fetch_from_read : [|- mtyped S] -> [|- mem_read M P W] -> [|- fetch S I S1] =
+fn t => fn mr => case t of
+| [|- mt RZ DEP] =>
+  case mr of
+  | [|- mr_base] =>
+    let [|- WO] = word_of_total [|- F P] in
+    case WO of
+    | [|- wof S1 S2 S3] =>
+      let [|- DC] = decode_total [|- mkword (nib F) (nib E) (nib C) (nib A)] in
+      case [|- P] of
+      | [|- i16 PW] =>
+        let [|- INC] = inc_total [|- PW] in
+        [|- do_fetch mr WO DC INC]
+  | [|- mr_hit E] =>
+    let [|- WO] = word_of_total [|- V] in
+    case WO of
+    | [|- wof S1 S2 S3] =>
+      let [|- DC] = decode_total [|- mkword (nib F) (nib E) (nib C) (nib A)] in
+      case [|- P] of
+      | [|- i16 PW] =>
+        let [|- INC] = inc_total [|- PW] in
+        [|- do_fetch mr WO DC INC]
+  | [|- mr_miss NE R] =>
+    let [|- WO] = word_of_total [|- V] in
+    case WO of
+    | [|- wof S1 S2 S3] =>
+      let [|- DC] = decode_total [|- mkword (nib F) (nib E) (nib C) (nib A)] in
+      case [|- P] of
+      | [|- i16 PW] =>
+        let [|- INC] = inc_total [|- PW] in
+        [|- do_fetch mr WO DC INC]
+;
+
+rec fetch_total : [|- mtyped S] -> [|- fetch S I S1] =
+fn t => case t of
+| [|- mt RZ DEP] =>
+  let [|- MR] = mem_read_total [|- M] [|- P] in
+  fetch_from_read [|- t] [|- MR]
+;
+
+% Fetch preserves machine typing (registers untouched).
+rec fetch_mtyped : [|- mtyped S] -> [|- fetch S I S1] -> [|- mtyped S1] =
+fn t => fn f => case f of
+| [|- do_fetch MR WO DC INC] =>
+  let [|- mt RZ DEP] = t in
+  [|- mt RZ DEP]
+;

@@ -1,0 +1,131 @@
+% SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+% Phase 11.E -- Beluga contextual type safety for NaNd Sharp.
+% File 06: Dependent bit-vector typing. Natural-number-indexed word
+% types. Width is structural: a 16-bit instruction word (instr16) and
+% a 32-bit register value (reg32) are different LF types, so no term
+% has both types; mathematical integers (nat) are never conflated
+% with fixed-width modular values (bvec N). NAND is width-preserving
+% by construction (vec_nand relates equal widths); concatenation,
+% prefix/extraction, and zero extension are relations with length
+% lemmas. Uses nat/bit/bit_nand from 05-nand-completeness.bel.
+%
+% STATUS: UNCHECKED. No beluga binary on this host; this proof program
+% has not been type-checked, coverage-checked, or totality-checked.
+% Depends on 05-nand-completeness.bel via nand.cfg. Do not cite as verified.
+
+LF bvec : nat -> type =
+  | bnil : bvec z
+  | bcons : bit -> bvec N -> bvec (s N)
+;
+
+LF vec_len : bvec N -> nat -> type =
+  | vl_nil : vec_len bnil z
+  | vl_cons : vec_len V N -> vec_len (bcons B V) (s N)
+;
+
+LF plus : nat -> nat -> nat -> type =
+  | p_z : plus z M M
+  | p_s : plus N M K -> plus (s N) M (s K)
+;
+
+LF le : nat -> nat -> type =
+  | le_z : le z M
+  | le_s : le N M -> le (s N) (s M)
+;
+
+% Width-preserving bitwise NAND.
+LF vec_nand : bvec N -> bvec N -> bvec N -> type =
+  | vn_nil : vec_nand bnil bnil bnil
+  | vn_cons : bit_nand B1 B2 B -> vec_nand V1 V2 V ->
+              vec_nand (bcons B1 V1) (bcons B2 V2) (bcons B V)
+;
+
+% Concatenation (lengths implicit in the vectors).
+LF vec_concat : bvec N -> bvec M -> bvec K -> type =
+  | vc_nil : vec_concat bnil V V
+  | vc_cons : vec_concat V1 V2 V -> vec_concat (bcons B V1) V2 (bcons B V)
+;
+
+% Prefix: A is the length-N prefix of V, W the remainder.
+LF vec_prefix : bvec N -> bvec K -> bvec M -> type =
+  | vp_nil : vec_prefix bnil V V
+  | vp_cons : vec_prefix A V W -> vec_prefix (bcons B A) (bcons B V) W
+;
+
+% Extraction: drop D bits, then take the prefix A.
+LF vec_extract : nat -> bvec K -> bvec N -> type =
+  | ve_here : vec_prefix A V W -> vec_extract z V A
+  | ve_drop : vec_extract N V A -> vec_extract (s N) (bcons B V) A
+;
+
+% Zero extension: zeros are added only once the source is exhausted,
+% so the result is at least as wide as the source; the width
+% inequality is a consequence of the derivation, not an assumption.
+LF vec_zext : bvec N -> bvec M -> type =
+  | vz_nil : vec_zext bnil bnil
+  | vz_zero : vec_zext bnil W -> vec_zext bnil (bcons b0 W)
+  | vz_cons : vec_zext V W -> vec_zext (bcons B V) (bcons B W)
+;
+
+% Widths. 4 = s(s(s(s z))), 8, 16, 32 likewise.
+LF reg32 : type =
+  | r32 : bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))))))))))))))))) -> reg32
+;
+
+LF instr16 : type =
+  | i16 : bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))) -> instr16
+;
+
+LF imm8 : type =
+  | im8 : bvec (s (s (s (s (s (s (s (s z)))))))) -> imm8
+;
+
+LF imm4 : type =
+  | im4 : bvec (s (s (s (s z)))) -> imm4
+;
+
+% NAND is total on equal-width vectors.
+rec nand_total : [|- bvec N] -> [|- bvec N] -> [|- vec_nand A B C] =
+/ total a (nand_total _ _ _ _ a b)/
+fn a => fn b => case a of
+| [|- bnil] =>
+  let [|- bnil] = b in [|- vn_nil]
+| [|- bcons X V1] =>
+  let [|- bcons Y V2] = b in
+  let [|- R] = nand_total [|- V1] [|- V2] in
+  case [|- X] of
+  | [|- b0] =>
+    (case [|- Y] of
+     | [|- b0] => [|- vn_cons bn_ff R]
+     | [|- b1] => [|- vn_cons bn_ft R])
+  | [|- b1] =>
+    (case [|- Y] of
+     | [|- b0] => [|- vn_cons bn_tf R]
+     | [|- b1] => [|- vn_cons bn_tt R])
+;
+
+% NAND preserves length.
+rec nand_len : [|- vec_nand A B C] -> [|- vec_len A N] -> [|- vec_len C N] =
+/ total d (nand_len _ _ _ _ d l)/
+fn d => fn l => case d of
+| [|- vn_nil] => [|- vl_nil]
+| [|- vn_cons HB R] =>
+  let [|- vl_cons L] = l in
+  let [|- L2] = nand_len [|- R] [|- L] in
+  [|- vl_cons L2]
+;
+
+% Concatenation adds lengths.
+rec concat_len : [|- vec_concat A B C] -> [|- vec_len A N] -> [|- vec_len B M] ->
+                 [|- vec_len C K] -> [|- plus N M K] =
+/ total d (concat_len _ _ _ _ _ _ d l1 l2 l3)/
+fn d => fn l1 => fn l2 => fn l3 => case d of
+| [|- vc_nil] =>
+  let [|- vl_nil] = l1 in
+  [|- p_z]
+| [|- vc_cons R] =>
+  let [|- vl_cons L1] = l1 in
+  let [|- vl_cons L3] = l3 in
+  let [|- P] = concat_len [|- R] [|- L1] [|- l2] [|- L3] in
+  [|- p_s P]
+;

@@ -1,0 +1,189 @@
+% SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+% Phase 11.E -- Beluga contextual type safety for NaNd Sharp.
+% File 04: Contextual reasoning. Weakening, contextual substitution,
+% type uniqueness, determinism of step, and the value/step exclusion
+% lemma. Renaming invariance and capture avoidance are not separate
+% theorems here: binders are HOAS, so alpha-equivalence is the
+% metalanguage's and substitution is LF application, which is
+% capture-avoiding by construction; subst_oft below is the executable
+% form of that fact.
+%
+% STATUS: UNCHECKED. No beluga binary on this host; this proof program
+% has not been type-checked, coverage-checked, or totality-checked.
+% Depends on 01-nand-lf.bel via nand.cfg. Do not cite as verified.
+
+% Empty type, for contradictions (no constructors).
+empty : type.
+
+LF eq_tp : tp -> tp -> type =
+  | eq_tp_refl : eq_tp T T
+  | eq_tp_arr : eq_tp A A' -> eq_tp B B' -> eq_tp (arr A B) (arr A' B')
+;
+
+LF eq_exp : exp -> exp -> type =
+  | eq_refl : eq_exp M M
+  | eq_app : eq_exp M M' -> eq_exp N N' -> eq_exp (app M N) (app M' N')
+  | eq_nand : eq_exp M M' -> eq_exp N N' -> eq_exp (nand M N) (nand M' N')
+  | eq_lam : ({x:exp} eq_exp (M x) (N x)) -> eq_exp (lam A M) (lam A N)
+  | eq_ite : eq_exp M M' -> eq_exp N1 N1' -> eq_exp N2 N2' ->
+             eq_exp (ite M N1 N2) (ite M' N1' N2')
+;
+
+% Weakening: a derivation in g is a derivation in g extended by one
+% typed variable. The `..` substitution is the identity on g.
+rec weaken : {g:ectx} [g |- oft M T] ->
+             [g, b:block x:exp, u:oft x A |- oft M T] =
+mlam g => fn d => [g, b |- d[..]]
+;
+
+% Contextual substitution: replace the extended-context variable by a
+% closed derivation. The substitution [.., _, e] supplies the term
+% (inferred from e) and its typing derivation.
+rec subst_oft : {g:ectx} [g |- oft N A] ->
+                [g, x:exp, u:oft x A |- oft (M x) T] ->
+                [g |- oft (M N) T] =
+mlam g => fn e => fn d => [g |- d[.., _, e]]
+;
+
+% Type uniqueness: one term, one type (up to eq_tp).
+rec unique : {g:ectx} [g |- oft M A] -> [g |- oft M B] -> [|- eq_tp A B] =
+/ total d (unique _ _ _ _ d e)/
+mlam g => fn d => fn e => case d of
+| [g |- t_tru] =>
+  let [g |- t_tru] = e in [|- eq_tp_refl]
+
+| [g |- t_fls] =>
+  let [g |- t_fls] = e in [|- eq_tp_refl]
+
+| [g |- t_lam D] =>
+  let [g |- t_lam E] = e in
+  let [|- F] = unique [g, b:block x:exp, u:oft x A |- D[.., b.1, b.2]]
+                      [g, b:block x:exp, u:oft x A |- E[.., b.1, b.2]] in
+  [|- eq_tp_arr eq_tp_refl F]
+
+| [g |- t_app D2 D1] =>
+  let [g |- t_app E2 E1] = e in
+  let [|- eq_tp_arr F1 F2] = unique [g |- D1] [g |- E1] in
+  [|- F2]
+
+| [g |- t_nand D2 D1] =>
+  let [g |- t_nand E2 E1] = e in
+  [|- eq_tp_refl]
+
+| [g |- t_ite Dc D1 D2] =>
+  let [g |- t_ite Ec E1 E2] = e in
+  let [|- F] = unique [g |- D1] [g |- E1] in
+  [|- F]
+
+| [g |- #p.2] =>
+  let [g |- #q.2] = e in
+  [|- eq_tp_refl]
+;
+
+% No value steps.
+rec val_no_step : [|- val M] -> [|- step M M'] -> [|- empty] =
+fn v => fn s => case v of
+| [|- v_tru] => impossible [|- s]
+| [|- v_fls] => impossible [|- s]
+| [|- v_lam] => impossible [|- s]
+;
+
+% Determinism of step: one term, one successor (up to eq_exp).
+rec det : {g:ectx} [g |- step M M1] -> [g |- step M M2] -> [|- eq_exp M1 M2] =
+/ total d (det _ _ _ _ d e)/
+mlam g => fn d => fn e => case d of
+| [g |- s_app1 S] =>
+  (case e of
+   | [g |- s_app1 S2] =>
+     let [|- E] = det [g |- S] [g |- S2] in
+     [|- eq_app E eq_refl]
+   | [g |- s_app2 V S2] =>
+     let [|- X] = val_no_step [|- V] [|- S] in impossible [|- X]
+   | [g |- s_beta V] =>
+     let [|- X] = val_no_step [|- v_lam] [|- S] in impossible [|- X])
+
+| [g |- s_app2 V S] =>
+  (case e of
+   | [g |- s_app1 S2] =>
+     let [|- X] = val_no_step [|- V] [|- S2] in impossible [|- X]
+   | [g |- s_app2 V2 S2] =>
+     let [|- E] = det [g |- S] [g |- S2] in
+     [|- eq_app eq_refl E]
+   | [g |- s_beta V2] =>
+     let [|- X] = val_no_step [|- V2] [|- S] in impossible [|- X])
+
+| [g |- s_beta V] =>
+  (case e of
+   | [g |- s_app1 S2] =>
+     let [|- X] = val_no_step [|- v_lam] [|- S2] in impossible [|- X]
+   | [g |- s_app2 V2 S2] =>
+     let [|- X] = val_no_step [|- V] [|- S2] in impossible [|- X]
+   | [g |- s_beta V2] =>
+     [|- eq_refl])
+
+| [g |- s_nand1 S] =>
+  (case e of
+   | [g |- s_nand1 S2] =>
+     let [|- E] = det [g |- S] [g |- S2] in
+     [|- eq_nand E eq_refl]
+   | [g |- s_nand2 V S2] =>
+     let [|- X] = val_no_step [|- V] [|- S] in impossible [|- X]
+   | [g |- s_nand_tt] => impossible [|- S]
+   | [g |- s_nand_tf] => impossible [|- S]
+   | [g |- s_nand_ft] => impossible [|- S]
+   | [g |- s_nand_ff] => impossible [|- S])
+
+| [g |- s_nand2 V S] =>
+  (case e of
+   | [g |- s_nand1 S2] =>
+     let [|- X] = val_no_step [|- V] [|- S2] in impossible [|- X]
+   | [g |- s_nand2 V2 S2] =>
+     let [|- E] = det [g |- S] [g |- S2] in
+     [|- eq_nand eq_refl E]
+   | [g |- s_nand_tt] => impossible [|- S]
+   | [g |- s_nand_tf] => impossible [|- S]
+   | [g |- s_nand_ft] => impossible [|- S]
+   | [g |- s_nand_ff] => impossible [|- S])
+
+| [g |- s_nand_tt] =>
+  (case e of
+   | [g |- s_nand1 S2] => impossible [|- S2]
+   | [g |- s_nand2 V S2] => impossible [|- S2]
+   | [g |- s_nand_tt] => [|- eq_refl])
+
+| [g |- s_nand_tf] =>
+  (case e of
+   | [g |- s_nand1 S2] => impossible [|- S2]
+   | [g |- s_nand2 V S2] => impossible [|- S2]
+   | [g |- s_nand_tf] => [|- eq_refl])
+
+| [g |- s_nand_ft] =>
+  (case e of
+   | [g |- s_nand1 S2] => impossible [|- S2]
+   | [g |- s_nand2 V S2] => impossible [|- S2]
+   | [g |- s_nand_ft] => [|- eq_refl])
+
+| [g |- s_nand_ff] =>
+  (case e of
+   | [g |- s_nand1 S2] => impossible [|- S2]
+   | [g |- s_nand2 V S2] => impossible [|- S2]
+   | [g |- s_nand_ff] => [|- eq_refl])
+
+| [g |- s_ite S] =>
+  (case e of
+   | [g |- s_ite S2] =>
+     let [|- E] = det [g |- S] [g |- S2] in
+     [|- eq_ite E eq_refl eq_refl]
+   | [g |- s_ite_t] => impossible [|- S]
+   | [g |- s_ite_f] => impossible [|- S])
+
+| [g |- s_ite_t] =>
+  (case e of
+   | [g |- s_ite S2] => impossible [|- S2]
+   | [g |- s_ite_t] => [|- eq_refl])
+
+| [g |- s_ite_f] =>
+  (case e of
+   | [g |- s_ite S2] => impossible [|- S2]
+   | [g |- s_ite_f] => [|- eq_refl])
+;

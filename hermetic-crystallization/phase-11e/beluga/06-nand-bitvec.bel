@@ -1,0 +1,193 @@
+% SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+% Phase 11.E -- Beluga contextual type safety for NaNd Sharp.
+% File 06: Dependent bit-vector typing. Natural-number-indexed word
+% types. Width is structural: a 16-bit instruction word (instr16) and
+% a 32-bit register value (reg32) are different LF types, so no term
+% has both types; mathematical integers (nat) are never conflated
+% with fixed-width modular values (bvec N). NAND is width-preserving
+% by construction (vec_nand relates equal widths); concatenation,
+% prefix/extraction, and zero extension are relations with length
+% lemmas. Uses nat/bit/bit_nand from 05-nand-completeness.bel.
+%
+% STATUS: CHECKED 2026-12-03 ~01:5x PST, check-run-163: beluga v1.1.3
+% exit 0, Type Reconstruction done, coverage + totality checked.
+% Receipt: CHECK-RUN-163-RECEIPT.txt. Depends on
+% 05-nand-completeness.bel via nand.cfg.
+
+LF bvec : nat -> type =
+  | bnil : bvec z
+  | bcons : bit -> bvec N -> bvec (s N)
+;
+
+LF vec_len : bvec N -> nat -> type =
+  | vl_nil : vec_len bnil z
+  | vl_cons : vec_len V N -> vec_len (bcons B V) (s N)
+;
+
+LF plus : nat -> nat -> nat -> type =
+  | p_z : plus z M M
+  | p_s : plus N M K -> plus (s N) M (s K)
+;
+
+LF le : nat -> nat -> type =
+  | le_z : le z M
+  | le_s : le N M -> le (s N) (s M)
+;
+
+% Width-preserving bitwise NAND.
+LF vec_nand : bvec N -> bvec N -> bvec N -> type =
+  | vn_nil : vec_nand bnil bnil bnil
+  | vn_cons : bit_nand B1 B2 B -> vec_nand V1 V2 V ->
+              vec_nand (bcons B1 V1) (bcons B2 V2) (bcons B V)
+;
+
+% Concatenation (lengths implicit in the vectors).
+LF vec_concat : bvec N -> bvec M -> bvec K -> type =
+  | vc_nil : vec_concat bnil V V
+  | vc_cons : vec_concat V1 V2 V -> vec_concat (bcons B V1) V2 (bcons B V)
+;
+
+% Prefix: A is the length-N prefix of V, W the remainder.
+LF vec_prefix : bvec N -> bvec K -> bvec M -> type =
+  | vp_nil : vec_prefix bnil V V
+  | vp_cons : vec_prefix A V W -> vec_prefix (bcons B A) (bcons B V) W
+;
+
+% Extraction: drop D bits, then take the prefix A.
+LF vec_extract : nat -> bvec K -> bvec N -> type =
+  | ve_here : vec_prefix A V W -> vec_extract z V A
+  | ve_drop : vec_extract N V A -> vec_extract (s N) (bcons B V) A
+;
+
+% Zero extension: zeros are added only once the source is exhausted,
+% so the result is at least as wide as the source; the width
+% inequality is a consequence of the derivation, not an assumption.
+LF vec_zext : bvec N -> bvec M -> type =
+  | vz_nil : vec_zext bnil bnil
+  | vz_zero : vec_zext bnil W -> vec_zext bnil (bcons b0 W)
+  | vz_cons : vec_zext V W -> vec_zext (bcons B V) (bcons B W)
+;
+
+% Widths. 4 = s(s(s(s z))), 8, 16, 32 likewise.
+LF reg32 : type =
+  | r32 : bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (z))))))))))))))))))))))))))))))))) -> reg32
+;
+
+LF instr16 : type =
+  | i16 : bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (z))))))))))))))))) -> instr16
+;
+
+LF imm8 : type =
+  | im8 : bvec (s (s (s (s (s (s (s (s (z))))))))) -> imm8
+;
+
+LF imm4 : type =
+  | im4 : bvec (s (s (s (s z)))) -> imm4
+;
+
+% NAND is total on equal-width vectors. The output vector C is
+% packed in a Sigma (sig_vec_nand): C is determined per-branch,
+% but a free C in the result type is fixed for the whole function.
+% A and B are implicit meta-variables (mlam-bound). B is cased on
+% in the OUTER case and is the totality argument, so the recursive
+% call on the tail V2 is a direct subterm; casing on A outer and
+% B inner makes the totality checker reject the call.
+LF sig_vec_nand : bvec N -> bvec N -> type =
+  | sig_vn : vec_nand A B C -> sig_vec_nand A B
+;
+
+rec nand_total : {A:[|- bvec N]} {B:[|- bvec N]} [|- sig_vec_nand A B] =
+/ total B (nand_total _ B)/
+mlam A => mlam B => case [|- B] of
+| [|- bnil] =>
+  (case [|- A] of
+   | [|- bnil] => [|- sig_vn vn_nil])
+| [|- bcons Y V2] =>
+  (case [|- A] of
+   | [|- bcons X V1] =>
+     let [|- sig_vn R] = nand_total [|- V1] [|- V2] in
+     case [|- X] of
+     | [|- b0] =>
+       (case [|- Y] of
+        | [|- b0] => [|- sig_vn (vn_cons bn_ff R)]
+        | [|- b1] => [|- sig_vn (vn_cons bn_ft R)])
+     | [|- b1] =>
+       (case [|- Y] of
+        | [|- b0] => [|- sig_vn (vn_cons bn_tf R)]
+        | [|- b1] => [|- sig_vn (vn_cons bn_tt R)]))
+;
+
+% Vector equality (bitwise). eq_cons takes the bit as an EXPLICIT
+% argument, so casing on an eq_cons pattern binds the bit.
+LF eq_bvec : bvec N -> bvec N -> type =
+  | eq_nil : eq_bvec bnil bnil
+  | eq_cons : bit -> eq_bvec V1 V2 -> eq_bvec (bcons B V1) (bcons B V2)
+;
+
+% Rebuild a vec_nand derivation together with its result as a TERM.
+% nand_rb takes the input vectors as mlam arguments (typed bvec N,
+% N implicit) and returns a Pi-binder Sigma: the first argument IS
+% the result term W, the same variable as vec_nand's result index,
+% so the value term and the derivation index are one variable.
+% Structural recursion over the vector width.
+LF sig_nand_rb : bvec N -> bvec N -> bvec N -> nat -> type =
+  | sig_nrb : {W : bvec D} vec_nand A B W -> eq_bvec W C -> sig_nand_rb A B C D
+;
+
+rec nand_rb : {A:[|- bvec N]} {B:[|- bvec N]} [|- vec_nand A B C] -> [|- sig_nand_rb A B C N] =
+/ total a (nand_rb _ _ _ _ a)/
+mlam A => mlam B => fn a => case a of
+| [|- vn_nil] => [|- sig_nrb bnil vn_nil eq_nil]
+| [|- vn_cons BN R] =>
+  let [|- sig_nrb W' VN' EQ'] = nand_rb [|- _] [|- _] [|- R] in
+  (case [|- BN] of
+   | [|- bn_tt] => [|- sig_nrb (bcons b0 W') (vn_cons BN VN') (eq_cons b0 EQ')]
+   | [|- bn_tf] => [|- sig_nrb (bcons b1 W') (vn_cons BN VN') (eq_cons b1 EQ')]
+   | [|- bn_ft] => [|- sig_nrb (bcons b1 W') (vn_cons BN VN') (eq_cons b1 EQ')]
+   | [|- bn_ff] => [|- sig_nrb (bcons b1 W') (vn_cons BN VN') (eq_cons b1 EQ')]
+  )
+;
+
+% NAND preserves length. D and L are implicit meta-variables
+% (mlam-bound). L is cased on in the OUTER case and is the
+% totality argument; the totality annotation must list ALL
+% implicit arguments in order (A, B, C, N, D, L), not just the
+% mlam-bound ones -- a short annotation makes the checker reject
+% the recursive call as not structurally smaller.
+rec nand_len : {D:[|- vec_nand A B C]} {L:[|- vec_len A N]} [|- vec_len C N] =
+/ total L (nand_len _ _ _ _ _ L)/
+mlam D => mlam L => case [|- L] of
+| [|- vl_nil] =>
+  (case [|- D] of
+   | [|- vn_nil] => [|- vl_nil])
+| [|- vl_cons L1] =>
+  (case [|- D] of
+   | [|- vn_cons HB R] =>
+     let [|- L2] = nand_len [|- R] [|- L1] in
+     [|- vl_cons L2])
+;
+
+% Concatenation adds lengths. Stated with an existential (Sigma)
+% for the output length: the length K of C and the plus proof are
+% produced, not taken as a separate input. Taking vec_len C K as
+% an input would require vec_len determinism in the vc_nil base
+% case (C = B, so K must equal M); the Sigma form constructs K
+% directly and needs no determinism lemma.
+LF sig_len_plus : nat -> nat -> bvec K -> type =
+  | sig_lp : vec_len C K -> plus N M K -> sig_len_plus N M C
+;
+
+rec concat_len : [|- vec_concat A B C] -> [|- vec_len A N] -> [|- vec_len B M] ->
+                 [|- sig_len_plus N M C] =
+/ total d (concat_len _ _ _ _ d l1 l2)/
+fn d => fn l1 => fn l2 => case d of
+| [|- vc_nil] =>
+  let [|- vl_nil] = l1 in
+  let [|- L2] = l2 in
+  [|- sig_lp L2 p_z]
+| [|- vc_cons R] =>
+  let [|- vl_cons L1] = l1 in
+  let [|- L2] = l2 in
+  let [|- sig_lp L3 P] = concat_len [|- R] [|- L1] [|- L2] in
+  [|- sig_lp (vl_cons L3) (p_s P)]
+;

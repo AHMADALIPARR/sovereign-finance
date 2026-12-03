@@ -1,0 +1,94 @@
+Phase 11.E -- PROOF DEBT LEDGER
+Recorded 2026-12-02 (PST). Staging: ~/workspace/.scratch/phase-11e/phase-11e/
+Delivery target (not yet pushed): hermetic-crystallization/phase-11e/
+in Sovereign Finance. Nothing here has been pushed. Enki handles
+all pushes/PRs after Ahmad approves exact contents.
+
+VERIFIED (measured, this session)
+  V-01  Beluga pin: v1.1.3 = 5e35f62b07a4ef4ce8cf0ee8b0f82fa01f73704f
+        (2025-09-09); master HEAD 820615cc4758086eb7641f62340a3ab93a689303.
+        Source https://github.com/Beluga-lang/Beluga; docs
+        https://beluga-lang.readthedocs.io/. beluga.opam requires
+        dune >= 3.7, ocaml >= 4.14, extlib, gen, linenoise, sedlex,
+        omd, uri. Beluga is GPL-3.0-only; no Beluga source copied
+        into the deliverable.
+  V-02  Toolchain inventory: OCaml 4.14.1, findlib 1.9.6, zarith 1.13,
+        coqc/coqchk 8.18.0, GHC 9.4.7, cabal 3.8.1.0, gcc 13.3.0,
+        GNU Make 4.3 present. opam, dune, beluga, harpoon absent.
+        No unauthorized installation performed.
+  V-03  Reference hashes recorded in REFERENCE-HASHES.txt: 5 Haskell
+        sources, 16 Coq files, 2 spec files, 10 new .bel files,
+        nand.cfg, check.sh. Hashes only; no verified suite re-run.
+  V-04  check.sh runs and fails closed: beluga absent -> UNRESOLVED,
+        exit 2. Zero .py files in the delivery tree (verified).
+  V-05  Phase 11.D receipts V-01..V-09 stand on their records;
+        not re-run (AGENTS.md rule).
+  V-06  Ahmad's verbatim is_app progress case moved 2026-12-02
+        from liquidops-nand/beluga/progress.bel into this
+        delivery as beluga/progress.bel (sha256 recorded in
+        REFERENCE-HASHES.txt; move verified byte-identical
+        before a header note was added). It is the verbatim
+        source record of the application case, NOT in nand.cfg
+        and NOT part of the checked set. The liquidops-nand
+        beluga/ directory was removed; one copy remains, here.
+
+OPEN OBLIGATIONS
+  E-01  Beluga toolchain UNRESOLVED. No .bel file has been
+        type-checked, coverage-checked, or totality-checked.
+        Every proof program in this delivery is UNCHECKED.
+  E-02  01-nand-lf.bel: LF signatures (STLC, bool, NAND, values,
+        typing, CBV step, context schema) unchecked.
+  E-03  02-nand-preservation.bel: preserv unchecked; coverage and
+        totality of the step-derivation recursion unrun.
+  E-04  03-nand-progress.bel: progress, canon_bool, canon_fun
+        unchecked.
+  E-05  04-nand-context.bel: weaken, subst_oft, unique, val_no_step,
+        det unchecked.
+  E-06  05-nand-completeness.bel: lower_sound unchecked. The 16
+        two-variable truth tables were hand-verified only, not
+        machine-checked. Source ops use the exact ISA.hs NAND
+        expansions as denotations.
+  E-07  06-nand-bitvec.bel: bvec operations and width wrappers
+        unchecked.
+  E-08  07a/07b/07c machine files: LF, fetch, exec, exec_total,
+        mpreserv, mprogress, exec_trap0 unchecked.
+  E-09  General n-variable finite-function completeness NOT proved.
+        Only the 2-variable case (tt2, realizes, complete2) is
+        stated. The general theorem is an open obligation; no
+        finite truth-table example substitutes for it.
+  E-10  Renaming invariance and capture avoidance are HOAS
+        metalanguage properties, noted in 04's header and here,
+        not separate theorems.
+  E-11  Cross-language correspondence (08): six families declared
+        with zero constructors -- statements only. Haskell, OCaml,
+        Scheme, Coq, C11, SystemVerilog bridges unestablished.
+        Beluga acceptance does not establish native correctness
+        and vice versa.
+  E-12  Wrap-vs-trap (carries Phase 11.D PO-010, OPEN, needs
+        Ahmad's call): the Beluga machine wraps effective
+        addresses (16-bit vec_add, carry discarded); the Phase
+        11.D VM traps on out-of-range addresses. The Beluga
+        model uses WRAP. This is a correspondence obligation,
+        not a resolved fact. No correspondence in E-11 may be
+        discharged until E-12 is decided.
+  E-13  Symbolic jump targets and memory addresses have no exec
+        derivation; progress through them is not claimed.
+        Symbolic path conditions are preserved; unresolved
+        outcomes stay unresolved. The mprogress theorem covers
+        concrete (constant) machine states only.
+  E-14  check.sh has never run green (beluga absent). The
+        reproducible entry point is untested end-to-end.
+  E-15  Naming divergence: beluga/progress.bel (verbatim source
+        record) uses is_app / of / vs_step / vs_val / s_app3;
+        the integrated files use t_app / oft / progresses /
+        p_step / p_val / canon_fun / s_beta. The two namings
+        must be reconciled into one signature before any
+        check can pass; neither side is checked today.
+
+REJECTED / PRESERVED
+  None. No proposition was rejected in this phase; no
+  counterexample was found. (Mission §11: preserve any that
+  arise; none have.)
+
+CARRIED PHASE 11.D DEBT (unchanged, see phase-11d ledger)
+  PO-001, PO-003, PO-004, PO-006, PO-007, PO-008, PO-010 (see E-12).

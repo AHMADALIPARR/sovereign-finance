@@ -1,0 +1,354 @@
+% SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+% Phase 11.E -- Beluga contextual type safety for NaNd Sharp.
+% File 07c: NaNd Sharp machine, part 3. Execution totality,
+% machine-state preservation, machine progress, and the
+% valid-instruction trap-freedom lemma. A typed machine either
+% takes a valid transition or is halted; the only fault is the
+% invalid-opcode trap, and it cannot occur for a valid instruction.
+% Symbolic jump targets and memory addresses are never resolved
+% silently: a symbolic (non-constant) target has no exec derivation,
+% so progress through it is not claimed. See PROOF-DEBT-11E.txt E-13.
+%
+% STATUS: UNCHECKED. No beluga binary on this host; nothing here has
+% been type-checked, coverage-checked, or totality-checked.
+% Depends on 07a-nand-machine-lf.bel and 07b-nand-machine-exec.bel
+% via nand.cfg. Do not cite as verified.
+
+LF zero_dec : bvec N -> type =
+  | zd_zero : is_zero V -> zero_dec V
+  | zd_nzero : not_zero V -> zero_dec V
+;
+
+rec zero_dec_total : [|- bvec N] -> [|- zero_dec V] =
+/ total v (zero_dec_total _ _ v)/
+fn v => case v of
+| [|- bnil] => [|- zd_zero iz_nil]
+| [|- bcons X V] =>
+  case [|- X] of
+  | [|- b0] =>
+    let [|- D] = zero_dec_total [|- V] in
+    case D of
+    | [|- zd_zero Z] => [|- zd_zero (iz_cons Z)]
+    | [|- zd_nzero NZ] => [|- zd_nzero (nz_tail NZ)]
+  | [|- b1] => [|- zd_nzero nz_head]
+;
+
+% NAND of a known value with a read register.
+rec nand_second : [|- bvec N] -> [|- rt_read T A VB] -> [|- vec_nand VA VB V] =
+fn va => fn r2 => case r2 of
+| [|- rtr_leaf] =>
+  let [|- VN] = nand_total [|- va] [|- V] in
+  [|- VN]
+| [|- rtr_left R2'] =>
+  let [|- VN] = nand_total [|- va] [|- W] in
+  [|- VN]
+| [|- rtr_right R2'] =>
+  let [|- VN] = nand_total [|- va] [|- W] in
+  [|- VN]
+;
+
+% Read by nibble: rt_read_total takes the nibble's underlying vector.
+rec rt_read_nib : [|- rt_depth T (s (s (s (s z))))] -> [|- nibble] -> [|- rt_read T NB R] =
+fn d => fn nb => case nb of
+| [|- nib V] =>
+  let [|- R] = rt_read_total [|- d] [|- V] in
+  [|- R]
+;
+
+% LOAD from a known base value.
+rec load_from : [|- mstate] -> [|- rt_depth T (s (s (s (s z))))] -> [|- bvec N] -> [|- rt_read T A VA] -> [|- nibble] -> [|- nibble] -> [|- exec (i_load D A IM) S S'] =
+fn s => fn dep => fn va => fn r1 => fn d => fn im =>
+case s of
+| [|- mkstate T M P H TR] =>
+  let [|- AO] = addr_of_total [|- va] [|- im] in
+  case AO of
+  | [|- aof S Z A] =>
+    let [|- MR] = mem_read_total [|- M] [|- i16 SUM] in
+    case MR of
+    | [|- mr_base] =>
+      case [|- F (i16 SUM)] of
+      | [|- i16 W16] =>
+        let [|- Z2] = zext16_32_total [|- W16] in
+        let [|- WR] = reg_write_total [|- dep] [|- d] in
+        [|- ex_load r1 AO MR Z2 WR]
+    | [|- mr_hit E] =>
+      case [|- V] of
+      | [|- i16 W16] =>
+        let [|- Z2] = zext16_32_total [|- W16] in
+        let [|- WR] = reg_write_total [|- dep] [|- d] in
+        [|- ex_load r1 AO MR Z2 WR]
+    | [|- mr_miss NE R] =>
+      case [|- V] of
+      | [|- i16 W16] =>
+        let [|- Z2] = zext16_32_total [|- W16] in
+        let [|- WR] = reg_write_total [|- dep] [|- d] in
+        [|- ex_load r1 AO MR Z2 WR]
+;
+
+% STORE from a known base value.
+rec store_from : [|- mstate] -> [|- rt_depth T (s (s (s (s z))))] -> [|- bvec N] -> [|- rt_read T A VA] -> [|- rt_read T D VD] -> [|- nibble] -> [|- nibble] -> [|- exec (i_store D A IM) S S'] =
+fn s => fn dep => fn va => fn r1 => fn r2 => fn d => fn im =>
+case s of
+| [|- mkstate T M P H TR] =>
+  let [|- AO] = addr_of_total [|- va] [|- im] in
+  case AO of
+  | [|- aof S Z A] =>
+    case r2 of
+    | [|- rtr_leaf] =>
+      case [|- V] of
+      | [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 (bcons B16 W'))))))))))))))))] =>
+        [|- ex_store r1 r2 AO (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil)))))))))))))))) mw]
+    | [|- rtr_left R2'] =>
+      case [|- W] of
+      | [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 (bcons B16 W'))))))))))))))))] =>
+        [|- ex_store r1 r2 AO (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil)))))))))))))))) mw]
+    | [|- rtr_right R2'] =>
+      case [|- W] of
+      | [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 (bcons B16 W'))))))))))))))))] =>
+        [|- ex_store r1 r2 AO (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil)))))))))))))))) mw]
+;
+
+% JMP from a known target value.
+rec jmp_from : [|- mstate] -> [|- rt_read T A VA] -> [|- exec (i_jmp A) S S'] =
+fn s => fn r1 =>
+case s of
+| [|- mkstate T M P H TR] =>
+  case r1 of
+  | [|- rtr_leaf] =>
+    case [|- V] of
+    | [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 (bcons B16 W'))))))))))))))))] =>
+      [|- ex_jmp r1 (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil))))))))))))))))]
+  | [|- rtr_left R1'] =>
+    case [|- W] of
+    | [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 (bcons B16 W'))))))))))))))))] =>
+      [|- ex_jmp r1 (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil))))))))))))))))]
+  | [|- rtr_right R1'] =>
+    case [|- W] of
+    | [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 (bcons B16 W'))))))))))))))))] =>
+      [|- ex_jmp r1 (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil))))))))))))))))]
+;
+
+% JZ from a known condition value and target value.
+rec jz_from : [|- mstate] -> [|- rt_read T D VD] -> [|- rt_read T A VA] -> [|- exec (i_jz D A) S S'] =
+fn s => fn r1 => fn r2 =>
+case s of
+| [|- mkstate T M P H TR] =>
+  case r1 of
+  | [|- rtr_leaf] =>
+    let [|- ZD] = zero_dec_total [|- V] in
+    case ZD of
+    | [|- zd_zero Z] =>
+      case r2 of
+      | [|- rtr_leaf] =>
+        case [|- V] of
+        | [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 (bcons B16 W'))))))))))))))))] =>
+          [|- ex_jz_t r1 Z r2 (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil))))))))))))))))]
+      | [|- rtr_left R2'] =>
+        case [|- W] of
+        | [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 (bcons B16 W'))))))))))))))))] =>
+          [|- ex_jz_t r1 Z r2 (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil))))))))))))))))]
+      | [|- rtr_right R2'] =>
+        case [|- W] of
+        | [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 (bcons B16 W'))))))))))))))))] =>
+          [|- ex_jz_t r1 Z r2 (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil))))))))))))))))]
+    | [|- zd_nzero NZ] =>
+      [|- ex_jz_f r1 NZ]
+  | [|- rtr_left R1'] =>
+    let [|- ZD] = zero_dec_total [|- W] in
+    case ZD of
+    | [|- zd_zero Z] =>
+      case r2 of
+      | [|- rtr_leaf] =>
+        case [|- V] of
+        | [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 (bcons B16 W'))))))))))))))))] =>
+          [|- ex_jz_t r1 Z r2 (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil))))))))))))))))]
+      | [|- rtr_left R2'] =>
+        case [|- W] of
+        | [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 (bcons B16 W'))))))))))))))))] =>
+          [|- ex_jz_t r1 Z r2 (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil))))))))))))))))]
+      | [|- rtr_right R2'] =>
+        case [|- W] of
+        | [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 (bcons B16 W'))))))))))))))))] =>
+          [|- ex_jz_t r1 Z r2 (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil))))))))))))))))]
+    | [|- zd_nzero NZ] =>
+      [|- ex_jz_f r1 NZ]
+  | [|- rtr_right R1'] =>
+    let [|- ZD] = zero_dec_total [|- W] in
+    case ZD of
+    | [|- zd_zero Z] =>
+      case r2 of
+      | [|- rtr_leaf] =>
+        case [|- V] of
+        | [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 (bcons B16 W'))))))))))))))))] =>
+          [|- ex_jz_t r1 Z r2 (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil))))))))))))))))]
+      | [|- rtr_left R2'] =>
+        case [|- W] of
+        | [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 (bcons B16 W'))))))))))))))))] =>
+          [|- ex_jz_t r1 Z r2 (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil))))))))))))))))]
+      | [|- rtr_right R2'] =>
+        case [|- W] of
+        | [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 (bcons B16 W'))))))))))))))))] =>
+          [|- ex_jz_t r1 Z r2 (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil))))))))))))))))]
+    | [|- zd_nzero NZ] =>
+      [|- ex_jz_f r1 NZ]
+;
+
+% Every fetched valid-or-invalid instruction executes.
+rec exec_total : [|- mtyped S1] -> [|- fetch S I S1] -> [|- exec I S1 S'] =
+fn t1 => fn f => case t1 of
+| [|- mt RZ DEP] =>
+  case f of
+  | [|- do_fetch MR WO DC INC] =>
+    case [|- DC] of
+    | [|- dec_nand] =>
+      let [|- R1] = rt_read_nib [|- DEP] [|- D] in
+      let [|- R2] = rt_read_nib [|- DEP] [|- A] in
+      case R1 of
+      | [|- rtr_leaf] =>
+        let [|- VN] = nand_second [|- V] [|- R2] in
+        let [|- WR] = reg_write_total [|- DEP] [|- D] in
+        [|- ex_nand R1 R2 VN WR]
+      | [|- rtr_left R1'] =>
+        let [|- VN] = nand_second [|- W] [|- R2] in
+        let [|- WR] = reg_write_total [|- DEP] [|- D] in
+        [|- ex_nand R1 R2 VN WR]
+      | [|- rtr_right R1'] =>
+        let [|- VN] = nand_second [|- W] [|- R2] in
+        let [|- WR] = reg_write_total [|- DEP] [|- D] in
+        [|- ex_nand R1 R2 VN WR]
+    | [|- dec_halt] =>
+      [|- ex_halt]
+    | [|- dec_load] =>
+      let [|- R1] = rt_read_nib [|- DEP] [|- A] in
+      case R1 of
+      | [|- rtr_leaf] =>
+        load_from [|- mkstate T M (i16 PW') H TR] [|- DEP] [|- V] [|- R1] [|- D] [|- B]
+      | [|- rtr_left R1'] =>
+        load_from [|- mkstate T M (i16 PW') H TR] [|- DEP] [|- W] [|- R1] [|- D] [|- B]
+      | [|- rtr_right R1'] =>
+        load_from [|- mkstate T M (i16 PW') H TR] [|- DEP] [|- W] [|- R1] [|- D] [|- B]
+    | [|- dec_store] =>
+      let [|- R1] = rt_read_nib [|- DEP] [|- A] in
+      let [|- R2] = rt_read_nib [|- DEP] [|- D] in
+      case R1 of
+      | [|- rtr_leaf] =>
+        store_from [|- mkstate T M (i16 PW') H TR] [|- DEP] [|- V] [|- R1] [|- R2] [|- D] [|- B]
+      | [|- rtr_left R1'] =>
+        store_from [|- mkstate T M (i16 PW') H TR] [|- DEP] [|- W] [|- R1] [|- R2] [|- D] [|- B]
+      | [|- rtr_right R1'] =>
+        store_from [|- mkstate T M (i16 PW') H TR] [|- DEP] [|- W] [|- R1] [|- R2] [|- D] [|- B]
+    | [|- dec_ldi] =>
+      case [|- HI] of
+      | [|- nib HIV] =>
+        case [|- LO] of
+        | [|- nib LOV] =>
+          case [|- HIV] of
+          | [|- bcons H1 (bcons H2 (bcons H3 (bcons H4 bnil)))] =>
+            case [|- LOV] of
+            | [|- bcons L1 (bcons L2 (bcons L3 (bcons L4 bnil)))] =>
+              let [|- Z] = zext8_32_total [|- bcons H1 (bcons H2 (bcons H3 (bcons H4 (bcons L1 (bcons L2 (bcons L3 (bcons L4 bnil))))))))] in
+              let [|- WR] = reg_write_total [|- DEP] [|- D] in
+              [|- ex_ldi (vc_cons (vc_cons (vc_cons (vc_cons vc_nil)))) Z WR]
+    | [|- dec_jmp] =>
+      let [|- R1] = rt_read_nib [|- DEP] [|- A] in
+      jmp_from [|- mkstate T M (i16 PW') H TR] [|- R1]
+    | [|- dec_jz] =>
+      let [|- R1] = rt_read_nib [|- DEP] [|- D] in
+      let [|- R2] = rt_read_nib [|- DEP] [|- A] in
+      jz_from [|- mkstate T M (i16 PW') H TR] [|- R1] [|- R2]
+    | [|- dec_invalid OI] =>
+      [|- ex_invalid]
+;
+
+% Machine-state preservation: r0 stays zero, depth stays 4.
+rec mpreserv : [|- mtyped S] -> [|- mstep S S'] -> [|- mtyped S'] =
+fn t => fn s => case s of
+| [|- ms_halted] => [|- t]
+| [|- ms_step F E] =>
+  case [|- E] of
+  | [|- ex_nand R1 R2 VN WR] =>
+    let [|- mt RZ DEP] = t in
+    case [|- RZ] of
+    | [|- rz READ ZERO] =>
+      let [|- READ'] = write_read_r0 [|- WR] [|- READ] in
+      let [|- DEP'] = write_depth [|- WR] [|- DEP] in
+      [|- mt (rz READ' ZERO) DEP']
+  | [|- ex_halt] =>
+    let [|- mt RZ DEP] = t in
+    [|- mt RZ DEP]
+  | [|- ex_load R1 AO MR Z WR] =>
+    let [|- mt RZ DEP] = t in
+    case [|- RZ] of
+    | [|- rz READ ZERO] =>
+      let [|- READ'] = write_read_r0 [|- WR] [|- READ] in
+      let [|- DEP'] = write_depth [|- WR] [|- DEP] in
+      [|- mt (rz READ' ZERO) DEP']
+  | [|- ex_store R1 R2 AO SP MW] =>
+    let [|- mt RZ DEP] = t in
+    [|- mt RZ DEP]
+  | [|- ex_ldi C Z WR] =>
+    let [|- mt RZ DEP] = t in
+    case [|- RZ] of
+    | [|- rz READ ZERO] =>
+      let [|- READ'] = write_read_r0 [|- WR] [|- READ] in
+      let [|- DEP'] = write_depth [|- WR] [|- DEP] in
+      [|- mt (rz READ' ZERO) DEP']
+  | [|- ex_jmp R1 SP] =>
+    let [|- mt RZ DEP] = t in
+    [|- mt RZ DEP]
+  | [|- ex_jz_t R1 Z R2 SP] =>
+    let [|- mt RZ DEP] = t in
+    [|- mt RZ DEP]
+  | [|- ex_jz_f R1 NZ] =>
+    let [|- mt RZ DEP] = t in
+    [|- mt RZ DEP]
+  | [|- ex_invalid] =>
+    let [|- mt RZ DEP] = t in
+    [|- mt RZ DEP]
+;
+
+% Machine progress: a typed machine steps or is halted.
+LF moutcome : mstate -> type =
+  | mo_step : mstep S S' -> moutcome S
+  | mo_halt : moutcome (mkstate T M P b1 TR)
+;
+
+rec mprogress : [|- mtyped S] -> [|- moutcome S] =
+fn t => case t of
+| [|- mt RZ DEP] =>
+  case [|- H] of
+  | [|- b1] => [|- mo_halt]
+  | [|- b0] =>
+    let [|- F] = fetch_total [|- t] in
+    let [|- T1] = fetch_mtyped [|- t] [|- F] in
+    let [|- E] = exec_total [|- T1] [|- F] in
+    [|- mo_step (ms_step F E)]
+;
+
+% Valid instructions never trap.
+LF valid_instr : instr -> type =
+  | vi_nand : valid_instr (i_nand D A B)
+  | vi_halt : valid_instr i_halt
+  | vi_load : valid_instr (i_load D A IM)
+  | vi_store : valid_instr (i_store D A IM)
+  | vi_ldi : valid_instr (i_ldi D HI LO)
+  | vi_jmp : valid_instr (i_jmp A)
+  | vi_jz : valid_instr (i_jz D A)
+;
+
+LF trap0 : mstate -> type =
+  | t0 : trap0 (mkstate T M P H b0)
+;
+
+rec exec_trap0 : [|- exec I S S'] -> [|- trap0 S] -> [|- valid_instr I] -> [|- trap0 S'] =
+fn e => fn tr => fn v => case e of
+| [|- ex_nand R1 R2 VN WR] => [|- tr]
+| [|- ex_halt] => [|- tr]
+| [|- ex_load R1 AO MR Z WR] => [|- tr]
+| [|- ex_store R1 R2 AO SP MW] => [|- tr]
+| [|- ex_ldi C Z WR] => [|- tr]
+| [|- ex_jmp R1 SP] => [|- tr]
+| [|- ex_jz_t R1 Z R2 SP] => [|- tr]
+| [|- ex_jz_f R1 NZ] => [|- tr]
+| [|- ex_invalid] => impossible [|- v]
+;

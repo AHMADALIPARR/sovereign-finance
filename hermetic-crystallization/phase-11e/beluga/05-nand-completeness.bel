@@ -1,0 +1,277 @@
+% SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+% Phase 11.E -- Beluga contextual type safety for NaNd Sharp.
+% File 05: NAND functional completeness. A source boolean-expression
+% calculus lowers constructively to a NAND-only target calculus.
+% lower_sound proves denotational preservation under an arbitrary
+% Boolean valuation, by induction on the lowering derivation. The
+% source operators are denoted by exactly the NAND expansions the
+% Haskell ISA reference defines (ISA.hs: andB/orB/xorB), so the
+% denotation clauses are the independent specification, not a
+% restatement of the lowering. complete2 realizes all 16 two-variable
+% Boolean functions as NAND terms (the Beluga form of Coq V-08
+% nand_complete_2). General finite-function completeness over n
+% variables is NOT proved here: see PROOF-DEBT-11E.txt, E-09.
+%
+% STATUS: UNCHECKED. No beluga binary on this host; this proof program
+% has not been type-checked, coverage-checked, or totality-checked.
+% Depends on nothing (self-contained). Do not cite as verified.
+
+LF nat : type =
+  | z : nat
+  | s : nat -> nat
+;
+
+LF bit : type =
+  | b0 : bit
+  | b1 : bit
+;
+
+LF bit_nand : bit -> bit -> bit -> type =
+  | bn_tt : bit_nand b1 b1 b0
+  | bn_tf : bit_nand b1 b0 b1
+  | bn_ft : bit_nand b0 b1 b1
+  | bn_ff : bit_nand b0 b0 b1
+;
+
+% Source boolean-expression calculus.
+LF bexp : type =
+  | btrue : bexp
+  | bfalse : bexp
+  | bvar : nat -> bexp
+  | bnand : bexp -> bexp -> bexp
+  | bnot : bexp -> bexp
+  | band : bexp -> bexp -> bexp
+  | bor : bexp -> bexp -> bexp
+  | bxor : bexp -> bexp -> bexp
+;
+
+% NAND-only target calculus.
+LF nexp : type =
+  | ntrue : nexp
+  | nfalse : nexp
+  | nvar : nat -> nexp
+  | nnand : nexp -> nexp -> nexp
+;
+
+% Valuation as a first-order environment (a list of bits indexed
+% by variable number), NOT as a higher-order function nat -> bit:
+% Beluga v1.1.3 cannot use a meta-variable of function type as an
+% LF argument (lower_sound's V), so the valuation is data and
+% lookup is a judgment. G is the environment; lookup G X B means
+% variable X has bit B in G.
+LF venv : type =
+  | vnil : venv
+  | vcons : bit -> venv -> venv
+;
+
+LF lookup : venv -> nat -> bit -> type =
+  | lk_z : lookup (vcons B G) z B
+  | lk_s : lookup G X B -> lookup (vcons _ G) (s X) B
+;
+
+% Denotation under an arbitrary valuation G : venv.
+LF denote : bexp -> venv -> bit -> type =
+  | d_true : denote btrue G b1
+  | d_false : denote bfalse G b0
+  | d_var : lookup G X B -> denote (bvar X) G B
+  | d_nand : denote E1 G B1 -> denote E2 G B2 -> bit_nand B1 B2 B ->
+             denote (bnand E1 E2) G B
+  | d_not : denote E G B1 -> bit_nand B1 B1 B ->
+            denote (bnot E) G B
+  | d_and : denote E1 G B1 -> denote E2 G B2 ->
+            bit_nand B1 B2 D -> bit_nand D D B ->
+            denote (band E1 E2) G B
+  | d_or : denote E1 G B1 -> denote E2 G B2 ->
+           bit_nand B1 B1 D1 -> bit_nand B2 B2 D2 -> bit_nand D1 D2 B ->
+           denote (bor E1 E2) G B
+  | d_xor : denote E1 G B1 -> denote E2 G B2 ->
+            bit_nand B2 B2 NY -> bit_nand B1 NY D1 -> bit_nand D1 D1 A ->
+            bit_nand B1 B1 NX -> bit_nand NX B2 D2 -> bit_nand D2 D2 B ->
+            bit_nand A A EA -> bit_nand B B EB -> bit_nand EA EB R ->
+            denote (bxor E1 E2) G R
+;
+
+LF denote_n : nexp -> venv -> bit -> type =
+  | dn_true : denote_n ntrue G b1
+  | dn_false : denote_n nfalse G b0
+  | dn_var : lookup G X B -> denote_n (nvar X) G B
+  | dn_nand : denote_n N1 G B1 -> denote_n N2 G B2 -> bit_nand B1 B2 B ->
+              denote_n (nnand N1 N2) G B
+;
+
+% Constructive lowering. TRUE/FALSE lower to fixed NAND terms:
+% TRUE = nand (nand x x) x with x any variable-free constant; here the
+% target has no closed true/false constants except ntrue/nfalse, so
+% TRUE and FALSE are their own target constants and their denotations
+% agree by d_true/dn_true and d_false/dn_false.
+LF lower : bexp -> nexp -> type =
+  | l_true : lower btrue ntrue
+  | l_false : lower bfalse nfalse
+  | l_var : lower (bvar X) (nvar X)
+  | l_nand : lower E1 N1 -> lower E2 N2 ->
+             lower (bnand E1 E2) (nnand N1 N2)
+  | l_not : lower E N -> lower (bnot E) (nnand N N)
+  | l_and : lower E1 N1 -> lower E2 N2 ->
+            lower (band E1 E2) (nnand (nnand N1 N2) (nnand N1 N2))
+  | l_or : lower E1 N1 -> lower E2 N2 ->
+           lower (bor E1 E2) (nnand (nnand N1 N1) (nnand N2 N2))
+  | l_xor : lower E1 N1 -> lower E2 N2 ->
+            lower (bxor E1 E2)
+              (nnand (nnand (nnand (nnand N1 (nnand N2 N2))
+                                   (nnand N1 (nnand N2 N2)))
+                            (nnand (nnand N1 (nnand N2 N2))
+                                   (nnand N1 (nnand N2 N2))))
+                     (nnand (nnand (nnand (nnand N1 N1) N2)
+                                   (nnand (nnand N1 N1) N2))
+                            (nnand (nnand (nnand N1 N1) N2)
+                                   (nnand (nnand N1 N1) N2))))
+;
+
+% NOT on target denotations: dn_nand I I HB builds denote_n for
+% (nnand N N). Factored out because Beluga's coverage checker
+% rejects a branch that duplicates two recursive-call results
+% (l_or, l_xor); a single duplication inside this helper checks.
+% I and HB are implicit meta-variables (mlam-bound) so they can
+% be used as LF arguments to dn_nand.
+rec denote_n_not : {G:[|- venv]} {I:[|- denote_n N G B]} {HB:[|- bit_nand B B B']} [|- denote_n (nnand N N) G B'] =
+mlam G => mlam I => mlam HB => [|- dn_nand I I HB]
+;
+
+% G is the valuation environment (first-order venv, see above).
+rec lower_sound : {G:[|- venv]} [|- lower E N] -> [|- denote E G B] -> [|- denote_n N G B] =
+/ total l (lower_sound _ _ _ _ l h)/
+mlam G => fn l => fn h => case l of
+| [|- l_true] =>
+  let [|- d_true] = h in [|- dn_true]
+
+| [|- l_false] =>
+  let [|- d_false] = h in [|- dn_false]
+
+| [|- l_var] =>
+  let [|- d_var HL] = h in [|- dn_var HL]
+
+| [|- l_nand L1 L2] =>
+  let [|- d_nand H1 H2 HB] = h in
+  let [|- I1] = lower_sound [|- G] [|- L1] [|- H1] in
+  let [|- I2] = lower_sound [|- G] [|- L2] [|- H2] in
+  [|- dn_nand I1 I2 HB]
+
+| [|- l_not L] =>
+  let [|- d_not H HB] = h in
+  let [|- I] = lower_sound [|- G] [|- L] [|- H] in
+  [|- dn_nand I I HB]
+
+| [|- l_and L1 L2] =>
+  let [|- d_and H1 H2 HD HD2] = h in
+  let [|- I1] = lower_sound [|- G] [|- L1] [|- H1] in
+  let [|- I2] = lower_sound [|- G] [|- L2] [|- H2] in
+  let [|- D] = [|- dn_nand I1 I2 HD] in
+  [|- dn_nand D D HD2]
+
+| [|- l_or L1 L2] =>
+  let [|- d_or H1 H2 HD1 HD2 HB] = h in
+  let [|- I1] = lower_sound [|- G] [|- L1] [|- H1] in
+  let [|- I2] = lower_sound [|- G] [|- L2] [|- H2] in
+  let [|- D1] = denote_n_not [|- G] [|- I1] [|- HD1] in
+  let [|- D2] = denote_n_not [|- G] [|- I2] [|- HD2] in
+  [|- dn_nand D1 D2 HB]
+
+| [|- l_xor L1 L2] =>
+  let [|- d_xor H1 H2 HNY HD1 HA HNX HD2 HB HE1 HE2 HR] = h in
+  let [|- I1] = lower_sound [|- G] [|- L1] [|- H1] in
+  let [|- I2] = lower_sound [|- G] [|- L2] [|- H2] in
+  let [|- NY] = denote_n_not [|- G] [|- I2] [|- HNY] in
+  let [|- A1] = [|- dn_nand I1 NY HD1] in
+  let [|- A] = denote_n_not [|- G] [|- A1] [|- HA] in
+  let [|- NX] = denote_n_not [|- G] [|- I1] [|- HNX] in
+  let [|- B1] = [|- dn_nand NX I2 HD2] in
+  let [|- B] = denote_n_not [|- G] [|- B1] [|- HB] in
+  let [|- E1] = denote_n_not [|- G] [|- A] [|- HE1] in
+  let [|- E2] = denote_n_not [|- G] [|- B] [|- HE2] in
+  [|- dn_nand E1 E2 HR]
+;
+
+% Two-variable truth tables: rows (x,y) = (0,0),(0,1),(1,0),(1,1).
+% X = nvar z, Y = nvar (s z).
+LF tt2 : type =
+  | mktt : bit -> bit -> bit -> bit -> tt2
+;
+
+LF realizes : tt2 -> nexp -> type =
+  | r_0000 : realizes (mktt b0 b0 b0 b0)
+             (nnand (nnand (nvar z) (nnand (nvar z) (nvar z)))
+                    (nnand (nvar z) (nnand (nvar z) (nvar z))))
+  | r_0001 : realizes (mktt b0 b0 b0 b1)
+             (nnand (nnand (nvar z) (nvar (s z)))
+                    (nnand (nvar z) (nvar (s z))))
+  | r_0010 : realizes (mktt b0 b0 b1 b0)
+             (nnand (nnand (nvar z) (nnand (nvar (s z)) (nvar (s z))))
+                    (nnand (nvar z) (nnand (nvar (s z)) (nvar (s z)))))
+  | r_0011 : realizes (mktt b0 b0 b1 b1) (nvar z)
+  | r_0100 : realizes (mktt b0 b1 b0 b0)
+             (nnand (nnand (nnand (nvar z) (nvar z)) (nvar (s z)))
+                    (nnand (nnand (nvar z) (nvar z)) (nvar (s z))))
+  | r_0101 : realizes (mktt b0 b1 b0 b1) (nvar (s z))
+  | r_0110 : realizes (mktt b0 b1 b1 b0)
+             (nnand (nnand (nnand (nnand (nvar z) (nnand (nvar (s z)) (nvar (s z))))
+                                   (nnand (nvar z) (nnand (nvar (s z)) (nvar (s z)))))
+                            (nnand (nnand (nvar z) (nnand (nvar (s z)) (nvar (s z))))
+                                   (nnand (nvar z) (nnand (nvar (s z)) (nvar (s z))))))
+                     (nnand (nnand (nnand (nnand (nvar z) (nvar z)) (nvar (s z)))
+                                   (nnand (nnand (nvar z) (nvar z)) (nvar (s z))))
+                            (nnand (nnand (nnand (nvar z) (nvar z)) (nvar (s z)))
+                                   (nnand (nnand (nvar z) (nvar z)) (nvar (s z))))))
+  | r_0111 : realizes (mktt b0 b1 b1 b1)
+             (nnand (nnand (nvar z) (nvar z)) (nnand (nvar (s z)) (nvar (s z))))
+  | r_1000 : realizes (mktt b1 b0 b0 b0)
+             (nnand (nnand (nnand (nvar z) (nvar z)) (nnand (nvar (s z)) (nvar (s z))))
+                    (nnand (nnand (nvar z) (nvar z)) (nnand (nvar (s z)) (nvar (s z)))))
+  | r_1001 : realizes (mktt b1 b0 b0 b1)
+             (nnand (nnand (nnand (nnand (nvar z) (nvar (s z)))
+                                   (nnand (nvar z) (nvar (s z))))
+                            (nnand (nnand (nvar z) (nvar (s z)))
+                                   (nnand (nvar z) (nvar (s z)))))
+                     (nnand (nnand (nnand (nnand (nvar z) (nvar z))
+                                           (nnand (nvar (s z)) (nvar (s z))))
+                                   (nnand (nnand (nvar z) (nvar z))
+                                          (nnand (nvar (s z)) (nvar (s z)))))
+                            (nnand (nnand (nnand (nvar z) (nvar z))
+                                          (nnand (nvar (s z)) (nvar (s z))))
+                                   (nnand (nnand (nvar z) (nvar z))
+                                          (nnand (nvar (s z)) (nvar (s z)))))))
+  | r_1010 : realizes (mktt b1 b0 b1 b0) (nnand (nvar (s z)) (nvar (s z)))
+  | r_1011 : realizes (mktt b1 b0 b1 b1) (nnand (nnand (nvar z) (nvar z)) (nvar (s z)))
+  | r_1100 : realizes (mktt b1 b1 b0 b0) (nnand (nvar z) (nvar z))
+  | r_1101 : realizes (mktt b1 b1 b0 b1) (nnand (nvar z) (nnand (nvar (s z)) (nvar (s z))))
+  | r_1110 : realizes (mktt b1 b1 b1 b0) (nnand (nvar z) (nvar (s z)))
+  | r_1111 : realizes (mktt b1 b1 b1 b1) (nnand (nnand (nvar z) (nvar z)) (nvar z))
+;
+
+% Existential wrapper: complete2 returns, for each truth table t,
+% the realizing nexp together with its proof. N cannot be a free
+% variable in complete2's result type (each branch needs a different
+% N, but a free N is fixed for the whole function), so the witness
+% is packed explicitly in sig_mk.
+LF sig_realizes : tt2 -> type =
+  | sig_mk : realizes T N -> sig_realizes T
+;
+
+rec complete2 : {t:[|- tt2]} [|- sig_realizes t] =
+mlam t => case [|- t] of
+| [|- mktt b0 b0 b0 b0] => [|- sig_mk r_0000]
+| [|- mktt b0 b0 b0 b1] => [|- sig_mk r_0001]
+| [|- mktt b0 b0 b1 b0] => [|- sig_mk r_0010]
+| [|- mktt b0 b0 b1 b1] => [|- sig_mk r_0011]
+| [|- mktt b0 b1 b0 b0] => [|- sig_mk r_0100]
+| [|- mktt b0 b1 b0 b1] => [|- sig_mk r_0101]
+| [|- mktt b0 b1 b1 b0] => [|- sig_mk r_0110]
+| [|- mktt b0 b1 b1 b1] => [|- sig_mk r_0111]
+| [|- mktt b1 b0 b0 b0] => [|- sig_mk r_1000]
+| [|- mktt b1 b0 b0 b1] => [|- sig_mk r_1001]
+| [|- mktt b1 b0 b1 b0] => [|- sig_mk r_1010]
+| [|- mktt b1 b0 b1 b1] => [|- sig_mk r_1011]
+| [|- mktt b1 b1 b0 b0] => [|- sig_mk r_1100]
+| [|- mktt b1 b1 b0 b1] => [|- sig_mk r_1101]
+| [|- mktt b1 b1 b1 b0] => [|- sig_mk r_1110]
+| [|- mktt b1 b1 b1 b1] => [|- sig_mk r_1111]
+;

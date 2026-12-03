@@ -1,0 +1,439 @@
+% SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+% Phase 11.E -- Beluga contextual type safety for NaNd Sharp.
+% File 07a: NaNd Sharp machine, part 1. Nibbles (4-bit vectors), the
+% 4-4-4-4 word, encode/decode, bit-vector arithmetic (increment,
+% addition), memory as an update list over a base function, and the
+% 16-entry register file as a depth-4 binary tree indexed by nibble
+% bits. Widths are structural: addresses and instruction words are
+% 16-bit vectors, register values 32-bit vectors. The effective
+% address of LOAD/STORE is the low-16-bit sum (vec_add, final carry
+% discarded), i.e. WRAPPING address arithmetic; the Coq/Haskell trap
+% on out-of-range addresses (PO-010, wrap-vs-trap) is therefore NOT
+% modelled as a machine fault here. It is recorded as correspondence
+% obligation E-12 in 08-nand-correspondence.bel and PROOF-DEBT-11E.txt,
+% not silently resolved.
+%
+% STATUS: UNCHECKED. No beluga binary on this host; nothing here has
+% been type-checked, coverage-checked, or totality-checked.
+% Depends on 05-nand-completeness.bel and 06-nand-bitvec.bel via
+% nand.cfg. Do not cite as verified.
+
+% --- Nibbles and words: OP[15:12] DST[11:8] A[7:4] B[3:0] ---
+% A nibble is a 4-bit vector, LSB-first. All indices and immediates
+% are nibbles, so validity is structural: every nibble is a valid
+% index, every 4-bit immediate is in range.
+
+LF nibble : type =
+  | nib : bvec (s (s (s (s z)))) -> nibble
+;
+
+LF word : type =
+  | mkword : nibble -> nibble -> nibble -> nibble -> word
+;
+
+% Four-bit literals, LSB-first (bit 0 first in the list).
+% OP0  = 0000, OP1 = 1000, OP2 = 0100, OP3 = 1100,
+% OP4  = 0010, OP5 = 1010, OP6 = 0110, OP7  = 1110,
+% OP8  = 0001, OP9 = 1001, OP10 = 0101, OP11 = 1101,
+% OP12 = 0011, OP13 = 1011, OP14 = 0111, OP15 = 1111.
+
+LF op_invalid : nibble -> type =
+  | oi_7 : op_invalid (nib (bcons b1 (bcons b1 (bcons b1 (bcons b0 bnil)))))
+  | oi_8 : op_invalid (nib (bcons b0 (bcons b0 (bcons b0 (bcons b1 bnil)))))
+  | oi_9 : op_invalid (nib (bcons b1 (bcons b0 (bcons b0 (bcons b1 bnil)))))
+  | oi_10 : op_invalid (nib (bcons b0 (bcons b1 (bcons b0 (bcons b1 bnil)))))
+  | oi_11 : op_invalid (nib (bcons b1 (bcons b1 (bcons b0 (bcons b1 bnil)))))
+  | oi_12 : op_invalid (nib (bcons b0 (bcons b0 (bcons b1 (bcons b1 bnil)))))
+  | oi_13 : op_invalid (nib (bcons b1 (bcons b0 (bcons b1 (bcons b1 bnil)))))
+  | oi_14 : op_invalid (nib (bcons b0 (bcons b1 (bcons b1 (bcons b1 bnil)))))
+  | oi_15 : op_invalid (nib (bcons b1 (bcons b1 (bcons b1 (bcons b1 bnil)))))
+;
+
+% --- Instructions (fields are nibbles; LDI carries hi and lo) ---
+
+LF instr : type =
+  | i_nand : nibble -> nibble -> nibble -> instr
+  | i_halt : instr
+  | i_load : nibble -> nibble -> nibble -> instr
+  | i_store : nibble -> nibble -> nibble -> instr
+  | i_ldi : nibble -> nibble -> nibble -> instr
+  | i_jmp : nibble -> instr
+  | i_jz : nibble -> nibble -> instr
+  | i_invalid : nibble -> nibble -> nibble -> nibble -> instr
+;
+
+% Decode: the op nibble selects the constructor. Opcodes 7-15 trap.
+LF decode : word -> instr -> type =
+  | dec_nand : decode (mkword (nib (bcons b0 (bcons b0 (bcons b0 (bcons b0 bnil))))) D A B)
+               (i_nand D A B)
+  | dec_halt : decode (mkword (nib (bcons b1 (bcons b0 (bcons b0 (bcons b0 bnil))))) D A B)
+               i_halt
+  | dec_load : decode (mkword (nib (bcons b0 (bcons b1 (bcons b0 (bcons b0 bnil))))) D A B)
+               (i_load D A B)
+  | dec_store : decode (mkword (nib (bcons b1 (bcons b1 (bcons b0 (bcons b0 bnil))))) D A B)
+                (i_store D A B)
+  | dec_ldi : decode (mkword (nib (bcons b0 (bcons b0 (bcons b1 (bcons b0 bnil))))) D HI LO)
+              (i_ldi D HI LO)
+  | dec_jmp : decode (mkword (nib (bcons b1 (bcons b0 (bcons b1 (bcons b0 bnil))))) D A B)
+              (i_jmp A)
+  | dec_jz : decode (mkword (nib (bcons b0 (bcons b1 (bcons b1 (bcons b0 bnil))))) D A B)
+             (i_jz D A)
+  | dec_invalid : op_invalid OP ->
+                  decode (mkword OP D A B) (i_invalid OP D A B)
+;
+
+% Encode is decode mirrored, one constructor per opcode.
+LF encode : instr -> word -> type =
+  | enc_nand : encode (i_nand D A B)
+               (mkword (nib (bcons b0 (bcons b0 (bcons b0 (bcons b0 bnil))))) D A B)
+  | enc_halt : encode i_halt
+               (mkword (nib (bcons b1 (bcons b0 (bcons b0 (bcons b0 bnil))))) D A B)
+  | enc_load : encode (i_load D A B)
+               (mkword (nib (bcons b0 (bcons b1 (bcons b0 (bcons b0 bnil))))) D A B)
+  | enc_store : encode (i_store D A B)
+                (mkword (nib (bcons b1 (bcons b1 (bcons b0 (bcons b0 bnil))))) D A B)
+  | enc_ldi : encode (i_ldi D HI LO)
+              (mkword (nib (bcons b0 (bcons b0 (bcons b1 (bcons b0 bnil))))) D HI LO)
+  | enc_jmp : encode (i_jmp A)
+              (mkword (nib (bcons b1 (bcons b0 (bcons b1 (bcons b0 bnil))))) D A B)
+  | enc_jz : encode (i_jz D A)
+             (mkword (nib (bcons b0 (bcons b1 (bcons b1 (bcons b0 bnil))))) D A B)
+  | enc_invalid : op_invalid OP ->
+                  encode (i_invalid OP D A B) (mkword OP D A B)
+;
+
+% Encode then decode is the identity on instructions.
+rec enc_dec : [|- encode I W] -> [|- decode W I] =
+fn e => case e of
+| [|- enc_nand] => [|- dec_nand]
+| [|- enc_halt] => [|- dec_halt]
+| [|- enc_load] => [|- dec_load]
+| [|- enc_store] => [|- dec_store]
+| [|- enc_ldi] => [|- dec_ldi]
+| [|- enc_jmp] => [|- dec_jmp]
+| [|- enc_jz] => [|- dec_jz]
+| [|- enc_invalid OI] => [|- dec_invalid OI]
+;
+
+% Decode then encode is the identity on words.
+rec dec_enc : [|- decode W I] -> [|- encode I W] =
+fn d => case d of
+| [|- dec_nand] => [|- enc_nand]
+| [|- dec_halt] => [|- enc_halt]
+| [|- dec_load] => [|- enc_load]
+| [|- dec_store] => [|- enc_store]
+| [|- dec_ldi] => [|- enc_ldi]
+| [|- dec_jmp] => [|- enc_jmp]
+| [|- dec_jz] => [|- enc_jz]
+| [|- dec_invalid OI] => [|- enc_invalid OI]
+;
+
+% --- Bit-vector equality (for memory read) ---
+
+LF eq_vec : bvec N -> bvec N -> type =
+  | eqv_nil : eq_vec bnil bnil
+  | eqv_cons : eq_vec V1 V2 -> eq_vec (bcons B V1) (bcons B V2)
+;
+
+LF neq_vec : bvec N -> bvec N -> type =
+  | nqv_head01 : neq_vec (bcons b0 V1) (bcons b1 V2)
+  | nqv_head10 : neq_vec (bcons b1 V1) (bcons b0 V2)
+  | nqv_tail : neq_vec V1 V2 -> neq_vec (bcons B V1) (bcons B V2)
+;
+
+LF vec_eq_dec : bvec N -> bvec N -> type =
+  | ved_yes : eq_vec A B -> vec_eq_dec A B
+  | ved_no : neq_vec A B -> vec_eq_dec A B
+;
+
+rec vec_dec : [|- bvec N] -> [|- bvec N] -> [|- vec_eq_dec A B] =
+/ total a (vec_dec _ _ _ a b)/
+fn a => fn b => case a of
+| [|- bnil] =>
+  let [|- bnil] = b in [|- ved_yes eqv_nil]
+| [|- bcons X V1] =>
+  let [|- bcons Y V2] = b in
+  let [|- D] = vec_dec [|- V1] [|- V2] in
+  case D of
+  | [|- ved_yes E] =>
+    (case [|- X] of
+     | [|- b0] =>
+       (case [|- Y] of
+        | [|- b0] => [|- ved_yes (eqv_cons E)]
+        | [|- b1] => [|- ved_no nqv_head01])
+     | [|- b1] =>
+       (case [|- Y] of
+        | [|- b0] => [|- ved_no nqv_head10]
+        | [|- b1] => [|- ved_yes (eqv_cons E)]))
+  | [|- ved_no NE] =>
+    [|- ved_no (nqv_tail NE)]
+;
+
+% --- Increment (ripple carry, LSB-first; all-ones wraps to zeros) ---
+
+LF inc16 : bvec N -> bvec N -> type =
+  | inc_nil : inc16 bnil bnil
+  | inc_zero : inc16 (bcons b0 V) (bcons b1 V)
+  | inc_one : inc16 V V' -> inc16 (bcons b1 V) (bcons b0 V')
+;
+
+rec inc_total : [|- bvec N] -> [|- inc16 V V'] =
+/ total v (inc_total _ _ _ v)/
+fn v => case v of
+| [|- bnil] => [|- inc_nil]
+| [|- bcons X V] =>
+  case [|- X] of
+  | [|- b0] => [|- inc_zero]
+  | [|- b1] =>
+    let [|- I] = inc_total [|- V] in
+    [|- inc_one I]
+;
+
+% --- Addition (full adder, LSB-first; final carry is the output) ---
+
+LF bit_add : bit -> bit -> bit -> bit -> bit -> type =
+  | ba_000 : bit_add b0 b0 b0 b0 b0
+  | ba_001 : bit_add b0 b0 b1 b1 b0
+  | ba_010 : bit_add b0 b1 b0 b1 b0
+  | ba_011 : bit_add b0 b1 b1 b0 b1
+  | ba_100 : bit_add b1 b0 b0 b1 b0
+  | ba_101 : bit_add b1 b0 b1 b0 b1
+  | ba_110 : bit_add b1 b1 b0 b0 b1
+  | ba_111 : bit_add b1 b1 b1 b1 b1
+;
+
+LF vec_add : bit -> bvec N -> bvec N -> bvec N -> bit -> type =
+  | va_nil : vec_add C bnil bnil bnil C
+  | va_cons : bit_add A B Cin S Cout -> vec_add Cout V1 V2 V C ->
+              vec_add Cin (bcons A V1) (bcons B V2) (bcons S V) C
+;
+
+rec vec_add_total : [|- bit] -> [|- bvec N] -> [|- bvec N] -> [|- vec_add Cin A B S Cout] =
+/ total a (vec_add_total _ _ _ _ _ _ _ a b)/
+fn cin => fn a => fn b => case a of
+| [|- bnil] =>
+  let [|- bnil] = b in [|- va_nil]
+| [|- bcons X V1] =>
+  let [|- bcons Y V2] = b in
+  case cin of
+  | [|- b0] =>
+    (case [|- X] of
+     | [|- b0] =>
+       (case [|- Y] of
+        | [|- b0] =>
+          let [|- R] = vec_add_total [|- b0] [|- V1] [|- V2] in
+          [|- va_cons ba_000 R]
+        | [|- b1] =>
+          let [|- R] = vec_add_total [|- b0] [|- V1] [|- V2] in
+          [|- va_cons ba_010 R])
+     | [|- b1] =>
+       (case [|- Y] of
+        | [|- b0] =>
+          let [|- R] = vec_add_total [|- b0] [|- V1] [|- V2] in
+          [|- va_cons ba_100 R]
+        | [|- b1] =>
+          let [|- R] = vec_add_total [|- b1] [|- V1] [|- V2] in
+          [|- va_cons ba_110 R]))
+  | [|- b1] =>
+    (case [|- X] of
+     | [|- b0] =>
+       (case [|- Y] of
+        | [|- b0] =>
+          let [|- R] = vec_add_total [|- b0] [|- V1] [|- V2] in
+          [|- va_cons ba_001 R]
+        | [|- b1] =>
+          let [|- R] = vec_add_total [|- b1] [|- V1] [|- V2] in
+          [|- va_cons ba_011 R])
+     | [|- b1] =>
+       (case [|- Y] of
+        | [|- b0] =>
+          let [|- R] = vec_add_total [|- b1] [|- V1] [|- V2] in
+          [|- va_cons ba_101 R]
+        | [|- b1] =>
+          let [|- R] = vec_add_total [|- b1] [|- V1] [|- V2] in
+          [|- va_cons ba_111 R]))
+;
+
+% --- Split (first part is the low bits, LSB-first) ---
+
+LF vec_split : bvec N -> bvec M -> bvec K -> type =
+  | vsp_nil : vec_split bnil V V
+  | vsp_cons : vec_split A B W -> vec_split (bcons X A) B (bcons X W)
+;
+
+% --- Memory: base function plus an update list; read by hit/miss ---
+
+LF mem : type =
+  | mbase : (instr16 -> instr16) -> mem
+  | mupd : mem -> instr16 -> instr16 -> mem
+;
+
+LF mem_read : mem -> instr16 -> instr16 -> type =
+  | mr_base : mem_read (mbase F) A (F A)
+  | mr_hit : eq_vec W W' -> mem_read (mupd M (i16 W) V) (i16 W') V
+  | mr_miss : neq_vec W W' -> mem_read M (i16 W') V ->
+              mem_read (mupd M (i16 W) V) (i16 W') V
+;
+
+LF mem_write : mem -> instr16 -> instr16 -> mem -> type =
+  | mw : mem_write M A V (mupd M A V)
+;
+
+rec mem_read_total : [|- mem] -> [|- instr16] -> [|- mem_read M A V] =
+/ total m (mem_read_total _ _ _ m a)/
+fn m => fn a => case m of
+| [|- mbase F] => [|- mr_base]
+| [|- mupd M' A' V'] =>
+  case a of
+  | [|- i16 W] =>
+    case [|- A'] of
+    | [|- i16 W'] =>
+      let [|- D] = vec_dec [|- W'] [|- W] in
+      case D of
+      | [|- ved_yes E] => [|- mr_hit E]
+      | [|- ved_no NE] =>
+        let [|- R] = mem_read_total [|- M'] [|- i16 W] in
+        [|- mr_miss NE R]
+;
+
+% --- Register file: depth-4 binary tree, r0 is the all-left leaf ---
+% Leaves hold raw 32-bit vectors (reg32 in 06-nand-bitvec.bel is the
+% named wrapper for the same width; r32 converts definitionally).
+% A nibble selects the leaf by its bits, LSB-first: b0 goes left.
+
+LF regtree : type =
+  | rfleaf : bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))))))))))))))))) -> regtree
+  | rfnode : regtree -> regtree -> regtree
+;
+
+LF rt_depth : regtree -> nat -> type =
+  | rtd_leaf : rt_depth (rfleaf V) z
+  | rtd_node : rt_depth L N -> rt_depth R N -> rt_depth (rfnode L R) (s N)
+;
+
+LF rt_read : regtree -> nibble -> bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))))))))))))))))) -> type =
+  | rtr_leaf : rt_read (rfleaf V) (nib bnil) V
+  | rtr_left : rt_read L (nib V) W -> rt_read (rfnode L R0) (nib (bcons b0 V)) W
+  | rtr_right : rt_read R0 (nib V) W -> rt_read (rfnode L R0) (nib (bcons b1 V)) W
+;
+
+LF rt_write : regtree -> nibble -> bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))))))))))))))))) -> regtree -> type =
+  | rtw_leaf : rt_write (rfleaf V) (nib bnil) W (rfleaf W)
+  | rtw_left : rt_write L (nib V) W L' ->
+               rt_write (rfnode L R0) (nib (bcons b0 V)) W (rfnode L' R0)
+  | rtw_right : rt_write R0 (nib V) W R0' ->
+                rt_write (rfnode L R0) (nib (bcons b1 V)) W (rfnode L R0')
+;
+
+% A write to r0 (the zero nibble) is the identity; any other write
+% descends the tree. The zero nibble is 0000, LSB-first.
+LF reg_write : regtree -> nibble -> bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))))))))))))))))) -> regtree -> type =
+  | rgw_zero : reg_write T (nib (bcons b0 (bcons b0 (bcons b0 (bcons b0 bnil))))) V T
+  | rgw_node : rt_write T NB V T' -> reg_write T NB V T'
+;
+
+LF is_zero : bvec N -> type =
+  | iz_nil : is_zero bnil
+  | iz_cons : is_zero V -> is_zero (bcons b0 V)
+;
+
+LF not_zero : bvec N -> type =
+  | nz_head : not_zero (bcons b1 V)
+  | nz_tail : not_zero V -> not_zero (bcons b0 V)
+;
+
+LF r0zero : regtree -> type =
+  | rz : rt_read T (nib (bcons b0 (bcons b0 (bcons b0 (bcons b0 bnil))))) W ->
+         is_zero W -> r0zero T
+;
+
+% A register write preserves the r0 read. The write and the r0 read
+% descend different paths when the write goes right: then the read
+% subtree is untouched and the read is returned unchanged.
+rec write_read_r0 : [|- reg_write T NB V T'] -> [|- rt_read T' NB0 R] -> [|- rt_read T NB0 R] =
+/ total w (write_read_r0 _ _ _ _ _ _ w r)/
+fn w => fn r => case w of
+| [|- rgw_zero] => [|- r]
+| [|- rgw_node W] =>
+  case [|- W] of
+  | [|- rtw_left W'] =>
+    let [|- rtr_left R'] = r in
+    let [|- R0] = write_read_r0 [|- rgw_node W'] [|- R'] in
+    [|- rtr_left R0]
+  | [|- rtw_right W'] =>
+    let [|- rtr_left R'] = r in
+    [|- rtr_left R']
+;
+
+% A register write preserves the tree depth.
+rec write_depth : [|- reg_write T NB V T'] -> [|- rt_depth T N] -> [|- rt_depth T' N] =
+/ total w (write_depth _ _ _ _ w d)/
+fn w => fn d => case w of
+| [|- rgw_zero] => [|- d]
+| [|- rgw_node W] =>
+  case [|- W] of
+  | [|- rtw_left W'] =>
+    let [|- rtd_node DL DR] = d in
+    let [|- DL2] = write_depth [|- rgw_node W'] [|- DL] in
+    [|- rtd_node DL2 DR]
+  | [|- rtw_right W'] =>
+    let [|- rtd_node DL DR] = d in
+    let [|- DR2] = write_depth [|- rgw_node W'] [|- DR] in
+    [|- rtd_node DL DR2]
+;
+
+% Reading is total for trees whose depth matches the index length.
+rec rt_read_total : [|- rt_depth T N] -> [|- bvec N] -> [|- rt_read T (nib V) R] =
+/ total d (rt_read_total _ _ _ _ d v)/
+fn d => fn v => case d of
+| [|- rtd_leaf] =>
+  let [|- bnil] = v in [|- rtr_leaf]
+| [|- rtd_node DL DR] =>
+  case v of
+  | [|- bcons X V] =>
+    case [|- X] of
+    | [|- b0] =>
+      let [|- R] = rt_read_total [|- DL] [|- V] in
+      [|- rtr_left R]
+    | [|- b1] =>
+      let [|- R] = rt_read_total [|- DR] [|- V] in
+      [|- rtr_right R]
+;
+
+% Writing is total for trees whose depth matches the index length.
+rec rt_write_total : [|- rt_depth T N] -> [|- bvec N] -> [|- rt_write T (nib V) Val T'] =
+/ total d (rt_write_total _ _ _ _ _ d v)/
+fn d => fn v => case d of
+| [|- rtd_leaf] =>
+  let [|- bnil] = v in [|- rtw_leaf]
+| [|- rtd_node DL DR] =>
+  case v of
+  | [|- bcons X V] =>
+    case [|- X] of
+    | [|- b0] =>
+      let [|- W] = rt_write_total [|- DL] [|- V] in
+      [|- rtw_left W]
+    | [|- b1] =>
+      let [|- W] = rt_write_total [|- DR] [|- V] in
+      [|- rtw_right W]
+;
+
+% A write to any nibble of a depth-4 tree exists; the zero nibble is
+% the identity write. The four non-zero cases are disjoint by the
+% position of the first set bit, LSB-first.
+rec reg_write_total : [|- rt_depth T (s (s (s (s z))))] -> [|- nibble] -> [|- reg_write T NB V T'] =
+fn d => fn nb => case nb of
+| [|- nib (bcons b0 (bcons b0 (bcons b0 (bcons b0 bnil))))] => [|- rgw_zero]
+| [|- nib (bcons b1 V)] =>
+  let [|- W] = rt_write_total [|- d] [|- bcons b1 V] in
+  [|- rgw_node W]
+| [|- nib (bcons b0 (bcons b1 V))] =>
+  let [|- W] = rt_write_total [|- d] [|- bcons b0 (bcons b1 V)] in
+  [|- rgw_node W]
+| [|- nib (bcons b0 (bcons b0 (bcons b1 V)))] =>
+  let [|- W] = rt_write_total [|- d] [|- bcons b0 (bcons b0 (bcons b1 V))] in
+  [|- rgw_node W]
+| [|- nib (bcons b0 (bcons b0 (bcons b0 (bcons b1 bnil))))] =>
+  let [|- W] = rt_write_total [|- d] [|- bcons b0 (bcons b0 (bcons b0 (bcons b1 bnil)))] in
+  [|- rgw_node W]
+;

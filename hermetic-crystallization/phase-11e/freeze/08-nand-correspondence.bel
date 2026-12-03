@@ -1,0 +1,48 @@
+% SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+% Phase 11.E -- Beluga contextual type safety for NaNd Sharp.
+% File 08: Cross-language correspondence obligations (Mission §10).
+%
+% Each family below is declared with NO constructors. That is
+% deliberate: a family with no constructors is the STATEMENT of a
+% correspondence obligation, not a proof of it. Nothing in this file
+% claims any bridge is established.
+%
+% Beluga proof acceptance does not automatically establish native
+% implementation correctness. Coq proof acceptance does not
+% automatically establish Beluga source-language correctness. The
+% complete bridge requires separately established compiler-
+% correctness and refinement obligations, one per family below.
+%
+% E-12 (wrap-vs-trap): the Beluga machine wraps effective addresses
+% (16-bit vec_add, final carry discarded); the Phase 11.D VM traps
+% on out-of-range addresses (PO-010, open, needs Ahmad's call).
+% No correspondence below may be discharged until E-12 is decided.
+% Do not present the wrap model as the trap model.
+%
+% STATUS: UNCHECKED. No beluga binary on this host; nothing here has
+% been type-checked, coverage-checked, or totality-checked.
+% Do not cite as verified.
+
+% Haskell: LiquidOps symbolic semantics agrees with the Beluga
+% denotation of the same source expression.
+LF corr_haskell : exp -> type.
+
+% OCaml: the typed compilation of a source expression preserves
+% the Beluga typing and step semantics.
+LF corr_ocaml : exp -> type.
+
+% Scheme: independent evaluation of a source expression agrees
+% with the Beluga denotation.
+LF corr_scheme : exp -> type.
+
+% Coq: the Coq machine-refinement theory of the same machine
+% state agrees with the Beluga machine-state typing.
+LF corr_coq : mstate -> type.
+
+% C11: the freestanding native VM executes the same transitions
+% as the Beluga machine on the same binary.
+LF corr_c11 : mstate -> type.
+
+% SystemVerilog: the hardware model executes the same transitions
+% as the Beluga machine on the same binary.
+LF corr_sv : mstate -> type.
