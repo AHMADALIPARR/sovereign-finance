@@ -1,0 +1,26 @@
+gcc -std=c11 -O3 -Wall -Wextra -Werror black_linalg_test.c -o black_linalg_test -lm
+compile rc=0 (0 warnings)
+BLACK-LINALG independent reference: dense direct solvers + __int128 F_p arithmetic
+CHECK FSL-fp-arith-exhaustive-small-p: PASS
+CHECK FSL-fp-arith-large-p-edges: PASS
+CHECK FSL-wiedemann-exact-and-dense-agree: PASS
+CHECK FSL-wiedemann-random-triangular: PASS
+CHECK FSL-wiedemann-singular-rejects: PASS
+CHECK FSL-cg-residual-and-dense-agree: PASS
+CHECK FSL-cg-csr37-vs-dense: PASS
+CHECK FSL-csr-apply-f64-vs-dense: PASS
+CHECK FSL-csr-apply-fp-vs-dense: PASS
+CHECK FSL-tridiag-apply-vs-dense: PASS
+CHECK FSL-linop-linear: PASS
+CHECK FSL-hadamard-apply-vs-dense: PASS
+CHECK FSL-block2x2-shape: PASS
+CHECK FSL-block2x2-apply-vs-dense: PASS
+CHECK FSL-lanczos-ortho-bound: PASS
+CHECK FSL-lanczos-rec-bound: PASS
+  lanczos qtAq max|G-T| = 6.22e-15
+CHECK FSL-lanczos-qtAq: PASS
+TESTS: 17/17 passed
+TEST EXIT=0
+sha256 black_linalg_test.c: 1c2ab11db386d85c5b226f7098ad454aa46e90c7406aabab3eb16c9a31ea3843
+sha256 black-linalg.fsl: e57d48ad0d7d0f4b546261a4f5843157c333a49f288f11f723c891349b1027c1
+sha256 black_linalg.c (implementation, unchanged): 66c9cbe481a19962fec2dfa72ce9ef62a21a1e850602c83bf919377f90aefe23
