@@ -1,0 +1,78 @@
+SPDX-License-Identifier: AGPL-3.0-only
+Copyright (C) 2026 AHMADALIPARR
+HEE STEP 2 RECEIPT — HEEObligations.v (Coq formalization of the six HEE obligations)
+Date: 2026-12-03 ~09:11 PST (this chat, LOCAL). Pushed 2026-12-03 to branch hee-fermat (sovereign-finance); verification by owner.
+
+ROUTE A (DONE 2026-12-03 ~08:43 PST): PocklingtonM31.v — Q = 2147483647 prime.
+  coqc exit 0 (~15s); coqchk exit 0 (~2m7s, Axioms: none);
+  Print Assumptions 5/5 Closed; l0_gate ADMIT exit 0.
+  SHA3-512 .v 3e4bdc1b48090e4c0238344f92f6932eaeae7ad471aac0477c74b634020291bb25e7f9221503d62a6473306f862080e7e24c9c1ce436d19b44a3c94094d13d20
+  SHA3-512 .vo 840f7c4e9228f06a3716c3f05546e99afda61ca0bdf8f976531542e1e890bfe70f88aba48e1fa5f958252f7bb7c1725051c657047311abcd23203a2d83a737e1
+  Receipt: POCKLINGTON-M31-RECEIPT.txt. The "Fermat: Q prime" assumption is DISCHARGED.
+
+ROUTE B (THIS RECEIPT): HEEObligations.v — six HEE obligations over F_Q.
+  File: ~/workspace/.scratch/hee/HEEObligations.v, 373 lines, 13,407 B.
+  Check file: ~/workspace/.scratch/hee/CheckHEE.v, 19 lines, 662 B (header line added before push).
+  Oracle (perl, exit 0, no warnings): hee-oracle.pl — all six witness values confirmed
+    before the Coq port (O1 anomaly=0 psi=MID; O2a Ua=MID Da2=MZERO;
+    O2b Ub=I+8A Db2=MZERO; O3 identity; O4 sorted 0..15; O5 psi=MID;
+    O6 bridges (1,0)/(1001,0), kappa-equal).
+
+VERIFICATION (all measured):
+  coqc -Q ~/workspace/liquidops-nand/coq "" -Q . "" HEEObligations.v — exit 0, 5.3s.
+  coqchk -Q ~/workspace/liquidops-nand/coq "" -Q . "" -silent -o HEEObligations
+    — exit 0, 2m27s. CONTEXT SUMMARY: Theory Set predicative; Axioms: <none>;
+    no type-in-type; no unsafe (co)fixpoints; no assumed positivity.
+  coqc CheckHEE.v — exit 0, 17/17 "Closed under the global context":
+    Q_prime, ifact_correct_10, anomaly_scalar_0, er_bridge_kappa_tau_indep,
+    mod_add_Q, bmul_one_r, anomaly_op_go_alpha_0, anomaly_op_alpha_0,
+    obligation_1, obligation_1_values, obligation_2a, obligation_2b,
+    obligation_3, obligation_4, obligation_5, obligation_6, obligation_6_values.
+  l0_gate.pl HEEObligations.v — ADMIT, exit 0.
+
+SHA3-512:
+  HEEObligations.v  0a481ab2727004eacfdf7087254c69252678117d0a7d82b2d68696e4a99a4c074b8e1a9e4699daf33a4fb5cfa73ae6a1836ee3cfe2fecbe6d9dd230a865d622e
+  HEEObligations.vo b6ddae41c954f48d110cc69e25fc699c754f36332724a01ba6af4c4fae3b41b6804bdcb37f91d673efcc41736634006bfa67a03324ba054b31ad7a8db3c7f817
+  CheckHEE.v        5c155960a05ad12a19b1e7cadb42f4f58c4d2c73596b15a41bb62c1a8a3477d9923a073a46d0f9384b2f117483bb14895384edd5420e4bb3f0e45556fcabb125
+  (CheckHEE.v hash is for the headed bytes; the header is a Coq comment, semantically inert; the kernel run above was on the pre-header bytes and the re-run is the owner's.)
+  sha256 HEEObligations.v  b30b63218b89a2f91653d42e176a34635e84e83c197604d0eafa1af0a878c1a9
+  sha256 HEEObligations.vo c8ff87c6ef79667edd49503c1dd67793c4d41fc81e61deab60a7943e6a9c9492
+
+PROVED (all over F_Q, Q prime by PocklingtonM31):
+  ifact_correct_10: fact m * ifact m mod Q = 1 for m <= 10.
+  anomaly_scalar_0 / anomaly_op_go_alpha_0 / anomaly_op_alpha_0: alpha=0 is identity.
+  bmul_one_r: reduced x * (1,0) = x (via mod_add_Q helper).
+  er_bridge_kappa_tau_indep: kappa-jump independent of tau.
+  obligation_1: hee deterministic (reflexivity) + values anomaly=false, psi=MID.
+  obligation_2a: (U-I)^2 = 0 at d=1,t=1 (U=MID).
+  obligation_2b: (U-I)^2 = 0 at d=0,t=8 (U=I+8A, A=i*I nilpotent).
+  obligation_3: anomaly_op at alpha=0 is identity on ledger1.
+  obligation_4: isort of (x+3) mod 16 images = 0..15.
+  obligation_5: fp_recur bulk5 0 500 = MID (stronger than source shape check).
+  obligation_6: er_bridge kappa equal for tau 0 vs 1000 + values (1,0)/(1001,0).
+
+COMPILE-PERFORMANCE ROOT CAUSE (measured by prefix bisection, P1/P2 fast, P3 timeout):
+  Bare `cbn` on a goal containing Z.modulo with symbolic arguments HANGS
+  (unfolds Z.div_eucl / Pos.div_eucl without progress). Cure: `cbn zeta`
+  (let-substitution only) + `cbn [fst snd]` (projection reduction only).
+  Lesson: never use bare cbn/simpl on Z.modulo goals with symbolic args.
+  Two further measured Coq behaviors recorded in the file:
+  - `rewrite L` fixes the FIRST unified instance only (a second `?*1` instance
+    in another component is NOT rewritten); use `!L` for all instances.
+  - `rewrite` unifies up to conversion: `? * 0` matched `(Q-d) * (0 mod Q)`
+    because `0 mod Q` is convertible to 0 — a later `Z.mul_0_r` then finds
+    nothing; the chain must not assume the term is still present.
+  - `*` in %type and the `(a,b,c)` tuple notation are LEFT-nested here:
+    Mat = ((B*B)*B)*B; hee : ((list Mat * bool) * Mat), so anomaly =
+    snd (fst (hee ...)) and psi = snd (hee ...), NOT fst (snd ...).
+  - `In` equations are oriented `(1,0) = e`; destruct intro-pattern needs `<-`.
+  - `lia` does not unfold a Defined constant Q; `unfold Q` first.
+
+SCOPE: the six obligations as stated in hee-theorems.kg, over the prime field
+F_Q, with the measured Klong semantics (% = integer division; sc = t/(2^ks);
+nc = n/4; kidx clamp). The dropped hee-theorems.kg and hp-otr-reference.py are
+untouched frozen inputs. The Galois fixture x |-> x^(2k+1) was NOT implemented
+(only -x). No Klong rewrite was attempted.
+
+STILL OWED (per the Route A+B directive): resume the parked Phase 11.B
+verify.sh + SHA256SUMS fix ON AHMAD'S SIGNAL. Pushed 2026-12-03 to branch hee-fermat.
