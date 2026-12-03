@@ -1,0 +1,297 @@
+ALLOY VACUOUS + BY-DECIDE AUDIT — PHASE 2 REPORT
+====================================================
+Repo: AHMADALIPARR/sovereign-finance, qc-debt-compiler/
+Audit lane: Alloy only, report only. No pushes, no repo edits, no Lean
+re-runs. Work dir: ~/workspace/.scratch/alloy-qc/ (phase2/ subdir).
+Date: 2026-12-03 ~11:2x PST. Order: Ahmad 2026-12-03 ~11:17 PST
+("Check for all vaccous and by devise with alloy" / "By decide" /
+"The goal is to eliminate that and floating point. Drift").
+
+PINNING
+-------
+By-decide inventory pinned to main 8e097c60 (files fetched from main;
+AlgCRing v3, 21 theorems, zero by-decide). Current main at report time
+is 2cc41ac44f44bcbbc4f3908d9c01d8715ac520c8 ("AlgCRing: hand-written
+normalize homomorphism"). The commits after 8e097c60 (f2182251 adds
+horn_chainer.c; 4a7283b8 adds qc-circuit-unitary-unsupported.jsonl +
+qc-lean-signatures.txt; 2cc41ac4 adds 6 hand-written AlgCRing theorems)
+do NOT touch QCGates, QCMatrixAdjoint, QCCircuitUnitary, QCMatrix,
+QCKernel, or the batch files, so the by-decide counts below are
+unchanged. AlgCRing is 27 theorems at 2cc41ac4, still zero by-decide.
+Alloy 6.2.0, Java 21, driver AlloyRun.java (SAT4J). For a `check`,
+SATISFIABLE = a counterexample exists (the assertion is FALSE in
+scope); UNSATISFIABLE = no counterexample in scope.
+
+1. BY-DECIDE INVENTORY (actual `:= by decide` proof terms, not
+   comment mentions; inventory script phase2/inventory_decide.pl)
+-----------------------------------------------------------------
+TOTAL: 1,288 by-decide theorems.
+  QCGates.lean           73   (of 107 theorems)
+  QCMatrixAdjoint.lean   48
+  QCCircuitUnitary.lean  15
+  QCKernel.lean           0
+  QCMatrix.lean          12
+  QCDebtBatch001.lean   167
+  QCDebtBatch002.lean   165
+  QCDebtBatch003.lean   164
+  QCDebtBatch004.lean   163
+  QCDebtBatch005.lean   171
+  QCDebtBatch006.lean   178
+  QCDebtBatch007.lean   132
+  Batches subtotal: 1,140
+  AlgCRing.lean           0   (v2/v3: hand-written lemmas + rfl)
+No `native_decide` anywhere.
+Full per-theorem list (file, theorem, form, statement):
+phase2/by_decide_inventory.tsv (1,288 rows).
+Corrections to the approximate counts given in the task: QCGates 73
+not 74 (one grep hit is a comment); QCMatrix 12 not 15 (three grep
+hits are comments); batches 1,140 not ~1,229; AlgCRing 0 not 13 (the
+13 was v1, superseded by the v2/v3 hand-written rewrite).
+
+FORM: ALL 1,288 are ground (closed computations, no quantifier or
+implication); 0 quantified/conditional. So criterion (a) (antecedent
+satisfiable) is N/A for all 1,288 -- there is no antecedent. The
+operative test is criterion (b) / rules-something-out: does the
+statement hold for every relaxed instance (vacuous), or does it fail
+for some other assignment of the defined objects (substantive)?
+Batch qcdt patterns (1,140): depth=4 positive 406, depth=4 negated
+219, width=8 negated 74, width=5 negated 74, width=7 negated 73,
+width=6 negated 73, width=4 negated 73, width=2 negated 42, width=3
+negated 41, width=3 positive 33, width=2 positive 31, width=4
+positive 1. (The 549 decompose-term theorems are proved by explicit
+witness terms, NOT by decide, so they are not in the 1,288.)
+The 625 decompose ids are covered by 549 shared theorems (one theorem
+discharges several ids); the 625 width ids are covered by 515 shared
+width by-decide theorems (65 positive + 450 negated). No discrepancy.
+
+2. VACUITY VERDICTS
+--------------------
+SUBSTANTIVE: 1,265.  VACUOUS: 19.  NOT ADJUDICABLE by Alloy: 4.
+(1,265 + 19 + 4 = 1,288.)
+
+V1 -- basis actions (QCGates 73). Model phase2/vacuity_v1_basis.als,
+output phase2/out_v1.txt. Relax the gate to an ARBITRARY total
+function on basis states ({0,1} for 1-qubit, {00,01,10,11} for
+2-qubit) and check whether the action holds for every f. All 6
+checks SATISFIABLE (counterexample found, e.g. the constant-0
+function for xKet0): X(0)=1, X(1)=0, Z(1)=1 (basis component),
+CNOT(10)=11, CNOT(11)=10, CNOT(00)=00. The basis-state component
+rules out other functions -> SUBSTANTIVE. Caveat: the complex
+phase/amplitude component (Y/S/T/H/RX/RY/RZ factors ii, halfS,
+ePi4, cosPi8, sinPi8) needs complex arithmetic Alloy does not have;
+it is NOT adjudicated here. QCGates breakdown: 52 matVec basis
+actions (40 single-gate + 12 rotation), 8 matMul squares/inverses,
+8 decompAct basis actions, 3 ctrlMat (= matCNOT/matCZ/matCH),
+2 decompMat = matCCNOT. All 73 SUBSTANTIVE on the basis/matrix
+component.
+
+V2/V2b -- matrix identities (QCMatrix 12, QCMatrixAdjoint 48, and
+the matrix parts of QCCircuitUnitary). Models
+phase2/vacuity_v2_matrix.als (SUPERSEDED) and
+phase2/vacuity_v2b_matrix.als (authoritative),
+output phase2/out_v2b.txt. 2x2 matrices over Int, entries in
+{-1,0,1} (integer-entry gates X/Z/CNOT directly modelled; H/S/T/Y
+complex entries not adjudicable -- see below). matMul entrywise with
+explicit mul/plus; adjoint modelled as transpose (conjugation is
+the identity on {-1,0,1}). Matrices compared by ENTRY equality
+(matEq). Results:
+  square (A*A=I): SATISFIABLE -> SUBSTANTIVE.
+  unitR (A*A^T=I): SATISFIABLE -> SUBSTANTIVE.
+  unitL (A^T*A=I): SATISFIABLE -> SUBSTANTIVE.
+  involution (A^T^T=A): UNSATISFIABLE -> VACUOUS.
+Methodology fix recorded: the first V2 model compared matrices by
+ATOM identity, which made the involution check spuriously
+SATISFIABLE (two distinct Mat atoms can carry identical entries).
+Lean matrices are lists, so equality IS entry equality; V2b fixes
+this with matEq. The V2 involution result is discarded; V2b is
+authoritative.
+Consequences:
+  * QCMatrixAdjoint 32 unitarity theorems (16 right M*M^dag=I +
+    16 left M^dag*M=I; 10 named gates + 6 rotation gateMatrix):
+    SUBSTANTIVE. Directly modelled for integer-entry gates (X, Z,
+    CNOT); complex-entry gates (Y, H, S, Sdg, T, Tdg, CH, RX/RY/RZ)
+    via the real/transpose proxy -- the statement pins a specific
+    matrix and rules out non-unitary ones.
+  * QCMatrixAdjoint 16 involution theorems (adjoint (adjoint matG)
+    = matG; 10 named + 6 rotation): VACUOUS. The identity holds for
+    EVERY matrix (transpose and conjugation are both involutions),
+    so these ground instances carry no gate-specific content. They
+    should be replaced by ONE general lemma (forall A,
+    adjoint (adjoint A) = A), hand-written, not 16 by-decide
+    instances. (This is the NAND chat's rewrite job, not this audit.)
+  * QCMatrix 8 squares (h_sq, x_sq, s_sq, t_sq, sdg_s, tdg_t,
+    cnot_sq, ch_sq): SUBSTANTIVE (V2b square; x_sq and cnot_sq
+    directly modelled, the rest via proxy).
+  * QCMatrix 4 complex (ePi8_sq, ePi8_mul_eNegPi8, rx_half_sq,
+    rz_quarter_sq): NOT ADJUDICABLE by Alloy (entries ePi8/ePi4/ii
+    are complex/irrational; Alloy has no complex arithmetic). They
+    are specific computations, not tautologies; they need the AlgC
+    ring laws to become lemmas.
+
+V2c -- composition (QCCircuitUnitary 3 matVec_comp). Model
+phase2/vacuity_v2c_composition.als, output phase2/out_v2c.txt.
+Relax A, B to arbitrary 2x2 matrices over {-1,0,1} and v to an
+arbitrary 2-vector; keep matMul/matVec as the actual operations.
+Check: matVec (matMul A B) v = matVec A (matVec B v) for all A, B,
+v. Result: UNSATISFIABLE (scope 4 Mat, 6 Vec, 4-bit Int) -- the
+identity holds for ALL matrices and vectors (it is a general ring
+theorem). So the 3 matVec_comp instances (matVec_comp_h,
+matVec_comp_x, matVec_comp_cnot) are VACUOUS -- ground instances of
+a general law with no gate-specific content. They should be replaced
+by the ONE general composition lemma (forall A B v, matVec
+(matMul A B) v = matVec A (matVec B v)), hand-written; that lemma
+is currently OPEN (needs the AlgC ring laws). (NAND chat's job.)
+
+V3 -- batch depth / width / decompose (1,140). Model
+phase2/vacuity_v3_batch.als, output phase2/out_v3.txt (scope
+8 Node, 8 G, 3 Circ, 5-bit Int). Generic circuit tree (Gate leaf
+depth 1; Seq depth = sum; Par depth = max); a circuit as a set of
+gates on qubits 0..7, width = #distinct qubits. All 8 commands
+SATISFIABLE:
+  depthFour check SAT (a tree of depth != 4 exists) + run
+  depthFourExists SAT + run depthOtherExists SAT -> both the
+  positive depth=4 (406) and negated (219) theorems are SUBSTANTIVE.
+  allComposite check SAT (a bare gate exists) + run
+  compositeExists SAT -> composite claims rule out bare gates ->
+  SUBSTANTIVE (covers the 549 decompose-term theorems too, which
+  are not by decide but are substantive for the same reason).
+  widthSix check SAT + run widthSixExists SAT + run
+  widthOtherExists SAT -> both the positive width=n (65) and
+  negated (450) theorems are SUBSTANTIVE.
+All 1,140 batch by-decide theorems: SUBSTANTIVE.
+
+V4 -- QCCircuitUnitary Option results (15). Model
+phase2/vacuity_v4_option.als, output phase2/out_v4.txt. Model the
+result as an arbitrary partial function Input -> lone Output.
+  alwaysDefined check SATISFIABLE (a non-total partial function
+  exists) -> the =none theorems have content.
+  alwaysUndefined check SATISFIABLE (a non-empty partial function
+  exists) -> the =some theorems have content.
+QCCircuitUnitary breakdown: 2 kron (= matId 4 / explicit 4x4),
+3 embed1, 1 embed2, 2 embedGate = none (nonadjacent, out-of-range),
+4 circuitUnitary = some (X, X;X, H;H, CNOT;CNOT), 3 matVec_comp.
+12 SUBSTANTIVE (kron/embed/circuitUnitary, V2 matrix class + V4
+Option); 3 VACUOUS (matVec_comp, V2c).
+
+VACUOUS LIST (19 -- the elimination target)
+---------------------------------------------
+QCMatrixAdjoint (16): adjoint (adjoint matG) = matG for
+  matX, matY, matZ, matH, matS, matSdg, matT, matTdg, matCNOT,
+  matCH, and gateMatrix (RX/RY/RZ half/quarter) -- 16 theorems.
+QCCircuitUnitary (3): matVec_comp_h, matVec_comp_x,
+  matVec_comp_cnot.
+Replacement: one general adjoint-involution lemma (forall A) and
+one general matVec-matMul composition lemma (forall A B v),
+hand-written by the NAND chat. No by-decide instance of either
+should remain.
+
+NOT ADJUDICABLE BY ALLOY (4)
+-----------------------------
+QCMatrix: ePi8_sq (ePi8 * ePi8 = ePi4), ePi8_mul_eNegPi8
+(ePi8 * eNegPi8 = 1), rx_half_sq, rz_quarter_sq. Reason: complex /
+irrational entries (ePi8, ePi4, ii, cosPi8/sinPi8) -- Alloy has no
+complex arithmetic. These are specific computations, not
+tautologies; they need the AlgC ring laws.
+Also not adjudicated (caveat, not counted): the phase/amplitude
+component of the QCGates basis actions and of the complex-entry
+unitarity theorems (same reason).
+
+3. FLOATING-POINT INVENTORY (qc-debt-compiler/ on main)
+-------------------------------------------------------
+Lean files: EXACT. No `double` or `float` in any generated/*.lean
+(QRat/AlgC dyadic rationals). Confirmed by grep.
+Perl files: no floating point. qc_match.pl has one `double` hit at
+line 511, which is the English word in a comment ("a :utf8 layer
+would double-encode them") -- NOT a float site.
+C files: TWO files use double-precision floating point. No `float`
+anywhere (0 in both files).
+(a) born_ref.c (5,929 B, 28 `double` lines):
+  - Lines 10-11: c64_t struct { double re; double im; } -- complex
+    number representation.
+  - Line 14: c_make(double re, double im).
+  - Line 31: c_norm2 -- returns double |a|^2.
+  - Line 44: vec_norm2 -- returns double ||v||^2.
+  - Lines 49-51: born_prob -- double nb, np; returns double
+    probability |<b|psi>|^2.
+  - Lines 82-91: check_unitary_residual -- double max_err, target,
+    err; hypot(acc.re - target, acc.im) at line 91; returns double
+    residual.
+  - Lines 99-121: verify_born_lemmas -- double tol parameter;
+    sum_p, max_cs_violation, np, p, ip2, cs, sum_res; fabs at
+    line 118; pass/fail by tolerance comparison (sum_res <= tol).
+  - Line 125: const double tol = 1e-13.
+  - Line 126: inv_s2 = 1.0 / sqrt(2.0).
+  - Lines 136-137: phi1 = pi/4, phi2 = pi/3 (double constants).
+  - Line 153: u_res (double); line 155: comparison to tol.
+  - Lines 160, 173, 178, 184: verify_born_lemmas calls with tol.
+  - Lines 163-168: Ramanujan RR(1) -- s5 = sqrt(5.0), rr1, rr_comp
+    (double sqrt computations).
+  - Line 180: Bell state comment (|00>+|11>)/sqrt(2).
+  What it computes: Born probabilities, unitarity residuals, and
+  Born-lemma verification (bounds + completeness) for dMZ,
+  Ramanujan RR(1), and Bell states -- all by double-precision
+  tolerance checks, NOT exact arithmetic.
+(b) horn_chainer.c (17,391 B, 497 lines, 9 `double` lines):
+  - Line 30: #define TOL 1e-12.
+  - Lines 33-34: c64_t struct { double re; double im; }.
+  - Line 37: c_mk(double r, double i).
+  - Line 152: s2 = 1.0 / sqrt(2.0).
+  - Lines 212, 230, 233, 238: decide_equiv_small oracle -- double
+    *max_err_out; double max_err; double err = hypot(Ua-Ub) at
+    line 233; `return max_err <= TOL` at line 238.
+  - Lines 353, 391: double err / double sub_err (recursive chaining).
+  What it computes: the <=3-qubit "decide" oracle is a
+  double-precision TOLERANCE check (max entry error <= 1e-12),
+  not an exact decision -- despite the name `decide` and the
+  file's "exact" comment. Its verdicts are evidence only after an
+  exact AlgC/QRat re-derivation. Gate set has NO RX/RY/RZ, so
+  rotation obligations cannot be closed by it.
+Elimination note (audit only, no rewrite done): both C files must
+be re-derived in exact arithmetic (QRat/AlgC dyadic rationals, as
+the Lean files already are) to eliminate floating point. The Lean
+side is already exact; the C side is not.
+
+4. SUMMARY
+----------
+By-decide theorems: 1,288 (QCGates 73, QCMatrixAdjoint 48,
+QCCircuitUnitary 15, QCMatrix 12, batches 1,140; QCKernel 0,
+AlgCRing 0). No native_decide.
+  SUBSTANTIVE: 1,265 (all batch depth/width 1,140; QCGates 73;
+  QCMatrixAdjoint unitarity 32; QCMatrix squares 8;
+  QCCircuitUnitary kron/embed/circuitUnitary 12).
+  VACUOUS: 19 -- QCMatrixAdjoint adjoint-involution 16 +
+  QCCircuitUnitary matVec_comp 3. These are ground instances of
+  two general identities (adjoint involution; matVec-matMul
+  composition) that hold for ALL matrices; replace with the two
+  general hand-written lemmas.
+  NOT ADJUDICABLE by Alloy: 4 -- QCMatrix complex-entry identities
+  (ePi8_sq, ePi8_mul_eNegPi8, rx_half_sq, rz_quarter_sq).
+Floating point: Lean exact (0 sites); Perl 0 sites;
+born_ref.c 28 double lines; horn_chainer.c 9 double lines + TOL
+1e-12 tolerance oracle. Total 37 double lines across 2 C files.
+No `float` anywhere.
+Files: inventory phase2/by_decide_inventory.tsv; models
+phase2/vacuity_v1_basis.als, vacuity_v2_matrix.als (superseded),
+vacuity_v2b_matrix.als, vacuity_v2c_composition.als,
+vacuity_v3_batch.als, vacuity_v4_option.als; outputs
+phase2/out_v1.txt, out_v2.txt, out_v2b.txt, out_v2c.txt,
+out_v3.txt, out_v4.txt; C files phase2/born_ref.c,
+phase2/horn_chainer.c (fetched from main, sizes verified:
+5,929 B and 17,391 B / 497 lines).
+
+LIMITATIONS
+-----------
+- Bounded scope (stated per model above). The involution and
+  composition UNSAT verdicts are general ring/structural theorems,
+  so they hold beyond the checked scope, but Alloy only checked
+  the stated scope.
+- Alloy has no complex/irrational arithmetic: the phase/amplitude
+  components and the 4 complex-entry QCMatrix identities are not
+  adjudicated. The V2/V2b/V2c models use a {-1,0,1} real proxy;
+  complex-entry theorems are covered by the proxy for their
+  transpose/matrix structure only.
+- All 1,288 theorems are ground, so the antecedent-satisfiability
+  criterion (a) is N/A; only the rules-something-out criterion (b)
+  was applied.
+- The hand-written-lemma replacement is the NAND chat's job; this
+  audit is report-only.
