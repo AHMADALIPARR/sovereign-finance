@@ -191,7 +191,7 @@ static HV *merge_frame(size_t frank, const size_t *fshape, size_t n, HV **cells)
     }
     size_t rank = frank + crank;
     if (rank > 64) hb_error("rank error: rank too large");
-    size_t sh[64];
+    size_t sh[64] = {0};
     if (frank) memcpy(sh, fshape, frank * sizeof(size_t));
     if (crank) memcpy(sh + frank, cshape, crank * sizeof(size_t));
     HV *r = hv_arr(rank, sh);
@@ -457,13 +457,15 @@ static HV *join2(HV *w, HV *x) {
     if (r > 64) hb_error("rank error");
     if ((wr + 1 < r) || (xr + 1 < r)) hb_error("rank error: ∾ ranks differ by more than one");
     HV *hi = wr >= xr ? w : x;
-    if (wr == r && xr == r) {
-        for (size_t i = 1; i < r; i++) if (w->shape[i] != x->shape[i]) hb_error("length error: ∾ cell shapes differ");
-    } else {
-        HV *lo = wr < xr ? w : x;
-        size_t lr = wr < xr ? wr : xr;
-        for (size_t i = 0; i < lr; i++) if (lo->shape[i] != hi->shape[i + 1]) hb_error("length error: ∾ cell shapes differ");
-    }
+    /* Cells must agree. Each operand contributes its cell shape: its shape
+       after the major axis when it has the result rank, or its whole shape
+       when it is a single cell (rank one less than the result rank).
+       A single loop over the r-1 cell axes replaces the old two-branch
+       check, whose equal-rank branch was miscompiled at -O2 (it executed
+       the unequal-rank comparison and read w->shape[r] out of bounds). */
+    const size_t *ws = (wr == r) ? w->shape + 1 : w->shape;
+    const size_t *xs = (xr == r) ? x->shape + 1 : x->shape;
+    for (size_t i = 0; i + 1 < r; i++) if (ws[i] != xs[i]) hb_error("length error: ∾ cell shapes differ");
     size_t wl = (wr == r) ? w->shape[0] : 1, xl = (xr == r) ? x->shape[0] : 1;
     size_t sh[64];
     sh[0] = wl + xl;
