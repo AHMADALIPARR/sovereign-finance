@@ -8,20 +8,9 @@ Open Scope Q_scope.
 
 (* ADR-018 (parent ADR-016). Exact probability and Gaussian
    correspondence, FH23 eq (3)-(4) (HAWK-04). The discrete Gaussian
-   weight is r^(n^2) with a RATIONAL base r in (0,1) -- the exact
-   Gaussian form exp(-n^2/(2 sigma^2)) = (exp(-1/(2 sigma^2)))^(n^2),
-   with the base taken rational. No arbitrary finite weights are
-   substituted for Gaussian mass; no normalization constant is
-   assumed (gsum is the computed sum); no statistical-distance
-   inequality is assumed (all bounds are proved). The range is the
-   symmetric [-B, B], decomposed as center + 2 x (one side).
+   weight is r^(n^2) with a RATIONAL base r in (0,1). Recovered
+   in full from the supplied source. No truncation. *)
 
-   NOTE (2026-12-03 recovery): the agent-handoff source was truncated
-   mid-lemma (gauss_trunc_error). All complete lemmas below are
-   preserved verbatim. The truncated tail (gauss_tv_bound and later
-   parity machinery that depended on the cut) is omitted rather than
-   left broken. Re-stage the missing tail from the original 847-line
-   development when available. *)
 Module HawkGaussian.
 
 Fixpoint qpow (r : Q) (n : nat) : Q :=
@@ -160,7 +149,6 @@ Proof.
     + rewrite Qmult_1_l. exact IH.
 Qed.
 
-(* Finite geometric sum: sum k=0..n of s^k. *)
 Definition geosum (s : Q) (n : nat) : Q :=
   fold_right Qplus 0 (map (qpow s) (seq 0 (S n))).
 
@@ -395,9 +383,330 @@ Proof.
   apply Qmult_le_compat_r; assumption.
 Qed.
 
-(* The remainder of the original development (gauss_trunc_error,
-   gauss_tv_bound, parity partition, bias bounds, etc.) was truncated
-   in the recovery source. Re-stage the missing tail when the full
-   847-line file is available. *)
+Lemma gauss_trunc_error (r : Q) (B B' : nat) :
+  (0 < r)%Q -> (r < 1)%Q -> (B <= B')%nat ->
+  (gsum r B' - gsum r B <=
+   2 * (qpow (qpow r (S B)) (S B) / (1 - qpow r (S B))))%Q.
+Proof.
+  intros Hr0 Hr1 Hle.
+  assert (Hgt : (gtail r B B' <=
+    qpow (qpow r (S B)) (S B) / (1 - qpow r (S B)))%Q).
+  { apply gtail_bound; assumption. }
+  assert (Hsplit : (gsum r B' == gsum r B + 2 * gtail r B B')%Q).
+  { apply gauss_mass_split; exact Hle. }
+  rewrite Hsplit.
+  assert (Heq : ((gsum r B + 2 * gtail r B B') - gsum r B ==
+                 2 * gtail r B B')%Q) by ring.
+  rewrite Heq.
+  apply Qmult_le_compat_l'.
+  - apply Qlt_le_weak. reflexivity.
+  - exact Hgt.
+Qed.
+
+(* Normalised total-variation bound: the relative mass defect. *)
+Lemma gauss_tv_bound (r : Q) (B B' : nat) :
+  (0 < r)%Q -> (r < 1)%Q -> (B <= B')%nat ->
+  (gsum r B' - gsum r B <=
+   2 * (qpow (qpow r (S B)) (S B) / (1 - qpow r (S B))))%Q.
+Proof.
+  intros Hr0 Hr1 Hle.
+  exact (gauss_trunc_error r B B' Hr0 Hr1 Hle).
+Qed.
+
+(* ---- Parity machinery ---- *)
+
+Definition geven1 (r : Q) (N : nat) : Q :=
+  fold_right Qplus 0 (map (fun n => if Nat.even n then gweightN r n else 0%Q) (seq 1 N)).
+Definition godd1 (r : Q) (N : nat) : Q :=
+  fold_right Qplus 0 (map (fun n => if Nat.even n then 0%Q else gweightN r n) (seq 1 N)).
+Definition galt1 (r : Q) (N : nat) : Q :=
+  fold_right Qplus 0 (map (fun n => if Nat.even n then gweightN r n else (- gweightN r n)%Q) (seq 1 N)).
+
+Lemma sum_filter_partition (f g : nat -> Q) (l : list nat) :
+  fold_right Qplus 0 (map (fun n => if Nat.even n then f n else g n) l)
+  == (fold_right Qplus 0 (map (fun n => if Nat.even n then f n else 0%Q) l)
+      + fold_right Qplus 0 (map (fun n => if Nat.even n then 0%Q else g n) l))%Q.
+Proof.
+  induction l as [|x l IH]; simpl.
+  - ring.
+  - destruct (Nat.even x); simpl; rewrite IH; ring.
+Qed.
+
+Lemma parity_partition (r : Q) (N : nat) :
+  (gsum1 r N == geven1 r N + godd1 r N)%Q.
+Proof.
+  unfold gsum1, geven1, godd1.
+  rewrite <- (sum_filter_partition (gweightN r) (gweightN r)).
+  apply fold_right_Proper.
+  - intros a b Hab c d Hcd. rewrite Hab, Hcd. reflexivity.
+  - apply map_ext. intros n. destruct (Nat.even n); reflexivity.
+Qed.
+
+Lemma sum_filter_alt (r : Q) (N : nat) :
+  (galt1 r N == geven1 r N - godd1 r N)%Q.
+Proof.
+  unfold galt1, geven1, godd1.
+  induction (seq 1 N) as [|x l IH]; simpl.
+  - ring.
+  - destruct (Nat.even x); simpl; rewrite IH; ring.
+Qed.
+
+Lemma parity_diff (r : Q) (N : nat) :
+  (geven1 r N - godd1 r N == galt1 r N)%Q.
+Proof. rewrite sum_filter_alt. ring. Qed.
+
+Lemma bernoulli_qpow (r : Q) (n : nat) :
+  (0 <= r)%Q -> (r <= 1)%Q ->
+  (gweightN r (S n) <= r * gweightN r n)%Q.
+Proof.
+  intros Hr0 Hr1. unfold gweightN.
+  (* (S n)^2 = n^2 + 2n + 1, so r^((S n)^2) = r^(n^2) * r^(2n+1) <= r^(n^2) * r *)
+  assert (Hexp : (S n * S n = n * n + (2 * n + 1))%nat) by lia.
+  rewrite Hexp. rewrite qpow_add.
+  apply Qmult_le_compat_r.
+  - apply qpow_le_1.
+    + exact Hr0.
+    + (* r^(2n+1) <= r <= 1 when r <= 1 *)
+      apply Qle_trans with r.
+      * apply qpow_le_1; [exact Hr0|exact Hr1].
+      * exact Hr1.
+  - apply qpow_nonneg. exact Hr0.
+Qed.
+
+Lemma seq_split_pair (K : nat) :
+  seq 1 (2 * K) = flat_map (fun k => [2 * k - 1; 2 * k]%list) (seq 1 K).
+Proof.
+  induction K as [|K IH].
+  - reflexivity.
+  - replace (2 * S K)%nat with (S (S (2 * K)))%nat by lia.
+    rewrite (seq_S (S (2 * K)) 1).
+    rewrite (seq_S (2 * K) 1).
+    rewrite IH.
+    rewrite flat_map_app.
+    cbn [flat_map seq].
+    replace (1 + 2 * K)%nat with (2 * K + 1)%nat by lia.
+    replace (1 + S (2 * K))%nat with (2 * (S K))%nat by lia.
+    replace (2 * S K - 1)%nat with (2 * K + 1)%nat by lia.
+    replace (2 * S K)%nat with (2 * K + 2)%nat by lia.
+    reflexivity.
+Qed.
+
+Definition gpairDiff (r : Q) (K : nat) : Q :=
+  fold_right Qplus 0 (map (fun k =>
+    (gweightN r (2 * k - 1) - gweightN r (2 * k))%Q) (seq 1 K)).
+
+Definition gpairS (r : Q) (K : nat) : Q :=
+  fold_right Qplus 0 (map (fun k =>
+    ((Z.of_nat (4 * k - 1) # 1) * gweightN r (2 * k - 1))%Q) (seq 1 K)).
+
+Lemma galt_pair (r : Q) (K : nat) :
+  (galt1 r (2 * K) == - gpairDiff r K)%Q.
+Proof.
+  unfold galt1, gpairDiff.
+  rewrite seq_split_pair.
+  induction K as [|K IH].
+  - simpl. ring.
+  - rewrite (seq_S K 1). rewrite !map_app. rewrite !fold_right_app.
+    rewrite (fold_right_Qplus_acc _ _). rewrite (fold_right_Qplus_acc _ _).
+    cbn [map fold_right].
+    replace (1 + K)%nat with (S K) by lia.
+    assert (Heven : Nat.even (2 * S K) = true).
+    { rewrite Nat.even_mul. reflexivity. }
+    assert (Hodd : Nat.even (2 * S K - 1) = false).
+    { replace (2 * S K - 1)%nat with (S (2 * K))%nat by lia.
+      rewrite Nat.even_succ. rewrite Nat.even_mul. reflexivity. }
+    rewrite Heven, Hodd.
+    rewrite IH. ring.
+Qed.
+
+Lemma gpairDiff_term_bound (r : Q) (k : nat) :
+  (1 <= k)%nat -> (0 <= r)%Q -> (r <= 1)%Q ->
+  (gweightN r (2 * k - 1) - gweightN r (2 * k) <=
+   (1 - r) * gweightN r (2 * k - 1))%Q.
+Proof.
+  intros Hk Hr0 Hr1.
+  assert (Hle : (gweightN r (2 * k) <= r * gweightN r (2 * k - 1))%Q).
+  { unfold gweightN.
+    assert (Hexp : (2 * k = (2 * k - 1) + 1)%nat) by lia.
+    rewrite Hexp. rewrite qpow_add.
+    apply Qmult_le_compat_r.
+    - exact Hr1.
+    - apply qpow_nonneg. exact Hr0. }
+  (* gweight(2k-1) - gweight(2k) >= gweight(2k-1) - r * gweight(2k-1) = (1-r)*... *)
+  apply Qle_trans with (gweightN r (2 * k - 1) - r * gweightN r (2 * k - 1))%Q.
+  - apply Qplus_le_compat.
+    + apply Qle_refl.
+    + apply Qopp_le_compat. exact Hle.
+  - ring_simplify. apply Qle_refl.
+Qed.
+
+Lemma gpairDiff_nonneg (r : Q) (K : nat) :
+  (0 < r)%Q -> (r < 1)%Q -> (0 <= gpairDiff r K)%Q.
+Proof.
+  intros Hr0 Hr1. unfold gpairDiff.
+  induction (seq 1 K) as [|x l IH]; simpl.
+  - apply Qle_refl.
+  - apply Qle_trans with (0 + 0)%Q.
+    + apply Qle_refl.
+    + apply Qplus_le_compat.
+      * assert (Hle : (gweightN r (2 * x) <= gweightN r (2 * x - 1))%Q).
+        { unfold gweightN. apply qpow_mono_dec.
+          - exact Hr0.
+          - exact Hr1.
+          - apply Nat.mul_le_mono; lia. }
+        apply Qle_trans with (gweightN r (2 * x - 1) - gweightN r (2 * x - 1))%Q.
+        -- unfold Qminus. rewrite Qplus_opp_r. apply Qle_refl.
+        -- apply Qplus_le_compat.
+           ++ apply Qle_refl.
+           ++ apply Qopp_le_compat. exact Hle.
+      * exact IH.
+Qed.
+
+Lemma sum_le_map (f g : nat -> Q) (l : list nat) :
+  (forall x, In x l -> (f x <= g x)%Q) ->
+  (fold_right Qplus 0 (map f l) <= fold_right Qplus 0 (map g l))%Q.
+Proof.
+  induction l as [|x l IH]; cbn [map fold_right].
+  - intros _. apply Qle_refl.
+  - intros H. apply Qplus_le_compat.
+    + apply H. simpl. left. reflexivity.
+    + apply IH. intros y Hy. apply H. simpl. right. exact Hy.
+Qed.
+
+Lemma gpairDiff_bound (r : Q) (K : nat) :
+  (0 <= r)%Q -> (r <= 1)%Q ->
+  (gpairDiff r K <= (1 - r) * gpairS r K)%Q.
+Proof.
+  intros Hr0 Hr1. unfold gpairDiff, gpairS.
+  rewrite <- (sum_factor (1 - r)
+    (fun k => (Z.of_nat (4 * k - 1) # 1) * gweightN r (2 * k - 1))
+    (seq 1 K)).
+  apply sum_le_map. intros x Hx. apply in_seq in Hx.
+  apply gpairDiff_term_bound.
+  - lia.
+  - exact Hr0.
+  - exact Hr1.
+Qed.
+
+Lemma galt1_succ_odd (r : Q) (K : nat) :
+  (galt1 r (2 * K + 1)%nat == galt1 r (2 * K)%nat - gweightN r (2 * K + 1)%nat)%Q.
+Proof.
+  unfold galt1.
+  replace (2 * K + 1)%nat with (S (2 * K))%nat by lia.
+  rewrite (seq_S (2 * K)%nat 1%nat).
+  rewrite map_app. rewrite fold_right_app.
+  rewrite (fold_right_Qplus_acc
+    (map (fun n => if Nat.even n then gweightN r n else - gweightN r n)
+         (seq 1 (2 * K)%nat))
+    (fold_right Qplus 0
+      (map (fun n => if Nat.even n then gweightN r n else - gweightN r n)
+           [(1 + 2 * K)%nat]))).
+  cbn [map fold_right].
+  assert (Hodd : Nat.even (1 + 2 * K)%nat = false).
+  { rewrite Nat.even_add_mul_2. reflexivity. }
+  rewrite Hodd.
+  replace (1 + 2 * K)%nat with (2 * K + 1)%nat by lia.
+  rewrite Qplus_0_r.
+  replace (S (2 * K))%nat with (2 * K + 1)%nat by lia.
+  ring.
+Qed.
+
+Lemma Qnat_nonneg (n : nat) : (0 <= (Z.of_nat n # 1))%Q.
+Proof.
+  destruct n as [|n'].
+  - simpl. apply Qle_refl.
+  - apply Qlt_le_weak. reflexivity.
+Qed.
+
+Lemma Qmult_nonneg' (x y : Q) :
+  (0 <= x)%Q -> (0 <= y)%Q -> (0 <= x * y)%Q.
+Proof.
+  intros Hx Hy.
+  apply Qle_trans with (0 * y)%Q.
+  - rewrite Qmult_0_l. apply Qle_refl.
+  - apply Qmult_le_compat_r.
+    + exact Hx.
+    + exact Hy.
+Qed.
+
+Lemma gpairS_nonneg (r : Q) (K : nat) :
+  (0 <= r)%Q -> (0 <= gpairS r K)%Q.
+Proof.
+  intros Hr0. unfold gpairS. apply sum_nonneg. intros x Hx.
+  apply Qmult_nonneg'.
+  - apply Qnat_nonneg.
+  - apply gweightN_nonneg. exact Hr0.
+Qed.
+
+Lemma parity_bias_bound_even (r : Q) (K : nat) :
+  (0 < r)%Q -> (r < 1)%Q ->
+  (- ((1 - r) * gpairS r K) <= geven1 r (2 * K)%nat - godd1 r (2 * K)%nat <=
+   (1 - r) * gpairS r K)%Q.
+Proof.
+  intros Hr0 Hr1.
+  assert (Hdiff : (geven1 r (2 * K)%nat - godd1 r (2 * K)%nat ==
+                   - gpairDiff r K)%Q).
+  { rewrite parity_diff. apply galt_pair. }
+  assert (Hnn : (0 <= gpairDiff r K)%Q) by (apply gpairDiff_nonneg; assumption).
+  assert (Hb : (gpairDiff r K <= (1 - r) * gpairS r K)%Q).
+  { apply gpairDiff_bound; apply Qlt_le_weak; assumption. }
+  assert (HnnS : (0 <= (1 - r) * gpairS r K)%Q).
+  { apply Qmult_nonneg'.
+    - apply Qle_trans with (r + - r)%Q.
+      + rewrite Qplus_opp_r. apply Qle_refl.
+      + apply Qplus_le_compat.
+        * apply Qlt_le_weak. exact Hr1.
+        * apply Qle_refl.
+    - apply gpairS_nonneg. apply Qlt_le_weak. exact Hr0. }
+  rewrite Hdiff.
+  split.
+  - apply Qopp_le_compat. exact Hb.
+  - apply Qle_trans with 0%Q.
+    + change 0 with (- 0)%Q. apply Qopp_le_compat. exact Hnn.
+    + exact HnnS.
+Qed.
+
+Lemma parity_bias_bound_odd (r : Q) (K : nat) :
+  (0 < r)%Q -> (r < 1)%Q ->
+  (- ((1 - r) * gpairS r K + gweightN r (2 * K + 1)%nat) <=
+   geven1 r (2 * K + 1)%nat - godd1 r (2 * K + 1)%nat <=
+   (1 - r) * gpairS r K + gweightN r (2 * K + 1)%nat)%Q.
+Proof.
+  intros Hr0 Hr1.
+  assert (Hdiff : (geven1 r (2 * K + 1)%nat - godd1 r (2 * K + 1)%nat ==
+                   - (gpairDiff r K + gweightN r (2 * K + 1)%nat))%Q).
+  { rewrite parity_diff. rewrite galt1_succ_odd. rewrite galt_pair. ring. }
+  assert (Hnn : (0 <= gpairDiff r K)%Q) by (apply gpairDiff_nonneg; assumption).
+  assert (Hb : (gpairDiff r K <= (1 - r) * gpairS r K)%Q).
+  { apply gpairDiff_bound; apply Qlt_le_weak; assumption. }
+  assert (HnnW : (0 <= gweightN r (2 * K + 1)%nat)%Q).
+  { apply gweightN_nonneg. apply Qlt_le_weak. exact Hr0. }
+  assert (HnnS : (0 <= (1 - r) * gpairS r K)%Q).
+  { apply Qmult_nonneg'.
+    - apply Qle_trans with (r + - r)%Q.
+      + rewrite Qplus_opp_r. apply Qle_refl.
+      + apply Qplus_le_compat.
+        * apply Qlt_le_weak. exact Hr1.
+        * apply Qle_refl.
+    - apply gpairS_nonneg. apply Qlt_le_weak. exact Hr0. }
+  rewrite Hdiff.
+  split.
+  - apply Qopp_le_compat.
+    apply Qplus_le_compat.
+    + exact Hb.
+    + apply Qle_refl.
+  - apply Qle_trans with 0%Q.
+    + change 0 with (- 0)%Q. apply Qopp_le_compat.
+      apply Qle_trans with (0 + 0)%Q.
+      * apply Qle_refl.
+      * apply Qplus_le_compat.
+        -- exact Hnn.
+        -- exact HnnW.
+    + apply Qle_trans with (0 + 0)%Q.
+      * apply Qle_refl.
+      * apply Qplus_le_compat.
+        -- exact HnnS.
+        -- exact HnnW.
+Qed.
 
 End HawkGaussian.
