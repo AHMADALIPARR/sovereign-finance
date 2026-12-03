@@ -107,6 +107,72 @@ V-09  ELF encoding, exit(42) (elf/, C++20, g++ 13.3.0 -Wall -Wextra
       cases, embedded bytes == pasted.elf). Files: elf/build.sh,
       elf/elf64.h, elf/exit42.asm, elf/exit42_elf.h, elf/pasted.elf,
       elf/test_exit42_elf.cpp.
+V-10  Phase 11.D atomic continuation: historical NAND semantics
+      recovered and two defects registered and proved (2026-12-02).
+      Sources: sovereign-finance devflow-finance-twin-csharp
+      NandVm.cs (port of he-binary-functor/nand-architecture/rust/
+      src/lib.rs, sha256 a4797e03...688) and NandDag.cs (port of
+      he-binary-functor/gfnand/src/nand_lowering.rs, sha256
+      883dda70...063), read at origin/main 5e3e3ff, verified
+      identical to the phase-11b worktree copies; the Rust
+      originals are not on disk, so the sha256 records are the
+      provenance as embedded in the C# headers, not independently
+      verified. PH11D-ISA-001: historical 3-bit-opcode Boolean
+      machine (OP[15:13], B 5-bit, bool regs/mem) vs current
+      4-bit-opcode word machine (OP[15:12], B 4-bit, Word32 regs /
+      Word16 mem) -- 7 of 8 probe words decode differently (only
+      0x0000 agrees); the two architectures stay distinct.
+      PH11D-GF-002: AddWords seeds its carry with Nand(x, Not(x)),
+      commented "constant false"; it is constant TRUE, so AddWords
+      computes a+b+1. Proved symbolically (exhaustive 1-var AND
+      ANF canonical form, no enumeration) and in Coq (V-11).
+      Faithful Haskell model (src/LiquidOps/NandDag.hs) + driver
+      app/DefectMain.hs (nand-defect-run): 0 failures -- buggy
+      AddWords == a+b+1 on 256/256 4-bit pairs, == a+b on 0/256,
+      counterexample AddWords(0,0) = 1; corrected AddWords with
+      explicit carry-in: cin=0 == a+b 256/256, cin=1 on (a, ~b)
+      == a-b 256/256 (Sub preserved). Consumers investigated:
+      NandAlu.Add correct (own cin = And(x, Not(x)) = 0); NandAlu.
+      Sub correct ONLY because of the defect (a + ~b + 1 = a - b);
+      AddVm 9-NAND full-adder ROM correct 8/8 on the historical VM
+      (carries from Memory[2], not AddWords); SystemPipeline
+      transfers use Alu.Add/Sub and check both against the registry
+      -- the live financial path is NOT corrupted today; the defect
+      is latent in the AddWords primitive. Benchmarks call Alu, not
+      AddWords. dotnet NOT installed: the C# was not executed
+      directly; the defect is demonstrated on the faithful model
+      and proved symbolically and in Coq. Symbolic ceiling removed
+      by construction, not by raising the threshold: ANF over GF(2)
+      (src/LiquidOps/Anf.hs, canonical form, exact equivalence, no
+      enumeration) and path-condition execution (src/LiquidOps/
+      SymPath.hs: symbolic JZ splits into two paths with explicit
+      path conditions; symbolic JMP/STORE address stops Unresolved,
+      never guessed; bounded exploration, out-of-fuel reported, not
+      a verdict). The 20-variable brute-force cap is unchanged.
+      Full records: defects/PH11D-ISA-001.md, defects/PH11D-GF-002.md.
+V-11  Coq additions + per-instruction native differential (2026-12-02).
+      coq/NandAddWords.v: b2n, full_sum/full_carry (exactly the DAG's
+      FullAdder), full_adder_correct, addList + val (LSB-first),
+      addList_val (val (addList a b cin) = val a + val b + b2n cin,
+      equal lengths), nand_not_self (buggy seed = true),
+      and_not_self (corrected seed = false), addList_buggy_is_plus_one,
+      addList_corrected_is_add, computed counterexample
+      AddWords(0,0) = 1. coq/NandSerialization.v: little-endian
+      word <-> 2 bytes, word_bytes_roundtrip (w < 256*256) and
+      bytes_word_roundtrip (lo, hi < 256); the bound is written
+      256 * 256 because lia cannot evaluate the 65536 literal
+      (mul256_256 records 256 * 256 = 65536). Both files compile
+      (coqc 8.18.0); coqchk passes both; Print Assumptions 7/7
+      "Closed under the global context" (zero axioms). Kernel is now
+      15 files; the 13 originals were rebuilt and still compile.
+      Per-instruction step-diff (native/nand_stepdiff.c +
+      app/StepDiffMain.hs + native/stepdiff.sh): Haskell vs C state
+      after EVERY instruction (regs, pc, halted, trap, FNV-1a
+      64-bit memory hash, changed cells) -- 21/21 files identical
+      (5 goldens + 16 NAND# binaries; 2-46 states each). Reference
+      drivers still green after all additions: nand-isa-run 30/30,
+      nand-sym-run 18/18, nand-sharp-run 30/30, test_nand 27/27,
+      cabal build all zero warnings.
 
 CLOSED (not applicable / discharged by owner direction)
 PO-002  CLOSED 2026-12-02 by Ahmad's direction: "We're not using rust".
@@ -177,6 +243,37 @@ PO-011  Garbage-collection port-out (OPEN as a migration statement).
         from was never supplied in this chat and is not on disk here,
         so there is no GC code in this tree to remove. If that source
         is supplied, it gets ported, not wrapped.
+PH11D-ISA-001  Incompatible ISA encodings (REGISTERED 2026-12-02,
+        V-10, defects/PH11D-ISA-001.md). Historical 3-bit-opcode
+        Boolean machine and current 4-bit-opcode word machine are
+        distinct architectures; 7 of 8 probe words decode
+        differently. No merge proposed. The native port targets the
+        current machine only. Stays registered as the architecture
+        boundary, not as a fix.
+PH11D-GF-002  Nand(x, Not(x)) carry initialization (REGISTERED and
+        PROVED 2026-12-02, V-10/V-11, defects/PH11D-GF-002.md).
+        AddWords computes a+b+1; proved symbolically, in Coq, and
+        by exhaustive 4-bit execution; corrected AddWords with an
+        explicit carry-in verified (cin=0 adds, cin=1 on (a, ~b)
+        subtracts). The historical C# source is preserved, NOT
+        edited. OPEN question for Ahmad: whether the C# AddWords in
+        sovereign-finance gets the same explicit-carry-in correction
+        (which must also update NandAlu.Sub, whose correctness today
+        depends on the buggy seed). Direct C# execution is blocked
+        on the .NET 8 SDK being absent from this host.
 
-NOT PUSHED. No remote. Awaiting Enki/Ahmad confirmation of the exact
-target repo and contents before any push.
+DELIVERY STATE (2026-12-02, updated)
+PR #9 (phase-11d, 87 files) was MERGED by Ahmad as 5e3e3ff
+(2026-12-02 18:46 PST). The ELF files went up separately as PR #10
+(Enki, branch phase-11d 6a1e9c8c to main 5e3e3ffc, 7 files: 6 elf/ +
+proof-obligations.txt V-09), open and read back by Enki; Ahmad asked
+when to merge and Enki said now (clean, mergeable). The local tree is
+now 104 files (source only, zero .py, zero build artifacts) including
+the ELF files and the atomic-continuation work (defects/, NandDag/Anf/
+SymPath, NandAddWords/NandSerialization, step-diff harness) plus the
+Beluga progress start (beluga/progress.bel, Phase 11.E).
+NOT PUSHED. No remote change made by this chat. The proposed nested
+path hermetic-crystallization/phase-11d/liquidops-nand/ is Enki's
+question to Ahmad; nothing moves on the branch/repo until he answers.
+Awaiting Enki/Ahmad confirmation of the exact target repo, path, and
+contents before any push.

@@ -11,6 +11,9 @@ library
     , LiquidOps.Symbolic
     , LiquidOps.NANDSharp
     , LiquidOps.FSL
+    , LiquidOps.NandDag
+    , LiquidOps.Anf
+    , LiquidOps.SymPath
   hs-source-dirs: src
   build-depends:
       base >= 4.17 && < 5
@@ -58,6 +61,27 @@ executable nand-sharp-run
     , array
     , bytestring
     , directory
+    , liquidops-nand
+  default-language: Haskell2010
+  ghc-options: -Wall
+
+executable nand-defect-run
+  main-is: DefectMain.hs
+  hs-source-dirs: app
+  build-depends:
+      base >= 4.17 && < 5
+    , array
+    , liquidops-nand
+  default-language: Haskell2010
+  ghc-options: -Wall
+
+executable nand-stepdiff-run
+  main-is: StepDiffMain.hs
+  hs-source-dirs: app
+  build-depends:
+      base >= 4.17 && < 5
+    , array
+    , bytestring
     , liquidops-nand
   default-language: Haskell2010
   ghc-options: -Wall
