@@ -92,4 +92,4 @@ ab3e5114c89c4f829cf4adba13223b2af5a6cad0b3d47a560d39e2e410997c68  ./tests/fixtur
 2db33d98c3968085955ee221030d5244d10e4c0a3c5cbecdbe3b12792031ad72  ./tests/fixtures/l01_lines.src
 7512f61224fd5bd484740b18dc9f511ef1ce01482b88f02a8cefe6d4ee87d20f  ./tests/ml_driver.ml
 d01a4502fc7b202175d79ecd937997ecf5dd97928c0eecbaecb323ba07d1f28b  ./tests/extracted_driver.ml
-f802c316a2dbfed273b1f5fd22409e125c9dfe522ae993421ec474dbce32b30d  ./verify.sh
+70a29a7bbdda72fb880dfdda549f9bcefce571f8f97f971af06d63f921e72bcc  ./verify.sh
