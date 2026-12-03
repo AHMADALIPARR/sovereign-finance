@@ -24,7 +24,7 @@ Definition noncircular (c : Claim) : Prop :=
 
 Theorem confirm_not_self : forall c e,
   confirms c e -> e <> cid c.
-Proof. intros c e [H _]. exact H. Qed.
+Proof. intros c e [_ H]. exact H. Qed.
 
 Theorem circular_rejected : forall c,
   In (cid c) (evidence c) -> ~ confirms c (cid c).

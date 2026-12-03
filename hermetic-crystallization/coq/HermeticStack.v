@@ -47,7 +47,7 @@ Proof.
   intros s i s1 s2 H1 H2. rewrite H1 in H2. inversion H2. reflexivity.
 Qed.
 
-Theorem push_size : forall s n, length (n :: s) = S (length s).
+Theorem push_size : forall (s : stack) (n : nat), length (n :: s) = S (length s).
 Proof. intros s n. reflexivity. Qed.
 
 Theorem add_preserves_tail : forall a b s s',
