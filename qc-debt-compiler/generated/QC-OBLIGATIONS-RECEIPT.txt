@@ -3,22 +3,23 @@ generated: 5000 propositions
 kernel_ok: yes
 kernel_sha3_512: 1d0d282970b04bba7732137b0173619dd4566acb3c67bb8af83e99ea18a188bd6ac60265059e06b6c9da3a68a668af257577152b4ece5865207b0a559ce508cc
 batches: 7
-verdict missing_semantics: 2500
+verdict missing_semantics: 1946
 verdict proved: 1109
 verdict proved_by_reference: 625
-verdict refuted: 766
+verdict refuted: 1320
 kind_verdict circuitEquivalence|missing_semantics: 625
 kind_verdict depthBound|proved: 406
 kind_verdict depthBound|refuted: 219
 kind_verdict entanglementWitness|missing_semantics: 625
-kind_verdict errorCorrection|missing_semantics: 625
+kind_verdict errorCorrection|missing_semantics: 71
+kind_verdict errorCorrection|refuted: 554
 kind_verdict gateCorrectness|proved_by_reference: 625
 kind_verdict measurementValidity|missing_semantics: 625
 kind_verdict recursiveDecomposition|proved: 625
 kind_verdict widthBound|proved: 78
 kind_verdict widthBound|refuted: 547
 missing born_rule_layer: 625
-missing error_correction_semantics: 625
+missing error_correction_semantics: 71
 missing unitary_matrix_layer: 625
 missing witness_operator_semantics: 625
 batch 1: /home/hatch/workspace/.scratch/qcdebt-inspect/generated/QCDebtBatch001.lean sha3_512=5729167a73dd649b9a55300dd87fb28fd782235fdee1c8f82a44380f36e38b9f9b119535490ad4d0fbe6ca7121e03eb1eda3a6c01851fd958a34390f963017f3
@@ -29,3 +30,4 @@ batch 5: /home/hatch/workspace/.scratch/qcdebt-inspect/generated/QCDebtBatch005.
 batch 6: /home/hatch/workspace/.scratch/qcdebt-inspect/generated/QCDebtBatch006.lean sha3_512=1797a487f83e400dff5952bb3f8794b39c9fef18c1b3ae5c0f4cf707a2db03853924bf60dbcd740a3177c170ef22f7ca47657fda02f210dd4a7e38c5ab08d2ee
 batch 7: /home/hatch/workspace/.scratch/qcdebt-inspect/generated/QCDebtBatch007.lean sha3_512=9968596e129046944da8798b2af69a9414aa1d611f65e14d60733813cc4316d27b83f6cfaeee0e6a9df56f445b16844a3170c10fc6f22c82493dbd1fca7cff45
 obligations: /home/hatch/workspace/.scratch/qcdebt-inspect/generated/qc-obligations.jsonl
+alloy_refutations: 554 errorCorrection refuted by Alloy depth counterexamples (ec_depth_1.als .. ec_depth_32.als); 8 structurally impossible (Singleton bound, n<5, not counted); 63 not refuted (depth 4, >=5 qubits, need the Lean error-correction layer)
