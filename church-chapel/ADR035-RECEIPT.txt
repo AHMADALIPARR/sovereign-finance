@@ -14,8 +14,13 @@ Every .v file carries line 1:
   (* SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001 *)
 
 FINAL SWEEP (re-run by the coordinator on the final bytes, 2026-12-03 ~09:30 PST):
-  coqc exit 0 for all six .v files; all eight Check files exit 0 with
-  219 Print Assumptions "Closed under the global context" and 0 non-Closed.
+  coqc exit 0 for all six .v files (the .v bytes are unchanged since --
+  their recorded hashes still match, verified by readback).
+  The Check-file claim below is STRIPPED 2026-12-03 (see Correction 8):
+  seven of the eight Check files were rewritten AFTER this receipt was
+  written, so the 219 Closed count covers the pre-rewrite bytes only,
+  not the current bytes. Only CheckChurchLowering (20) and
+  CheckChurchBackends (45) still describe current bytes: 65 Closed.
   coqchk exit 0 with Axioms: <none> for Church, ChurchArith (re-run after the
   .vo refresh), ChurchLowering, ChurchBackends on the final bytes; FiniteField
   and FermatNTT coqchk exit 0 Axioms: none from the earlier same-session
@@ -27,6 +32,7 @@ Church.v — 686 lines
   coqc exit 0; coqchk exit 0, Axioms: <none>, no type-in-type, no unsafe
   (co)fixpoints, no assumed positivity (1m27s)
   Print Assumptions: CheckChurch1.v 15/15 Closed + CheckChurch2.v 32/32 Closed
+  (PRE-REWRITE bytes; see Correction 8)
   l0_gate: ADMIT Church.v, exit 0
   sha256: 156ce90003f94f51960905621a313fbd58ea652f76e467451fed5045e12169b6
   SHA3-512: 8800e5e4ee675e804254675d6b84c442fff46925484f661af728467f667402b6e5
@@ -51,7 +57,7 @@ Church.v — 686 lines
 ChurchArith.v — 531 lines
   coqc exit 0; coqchk exit 0, Axioms: <none> (re-run on final bytes, 58s)
   Print Assumptions: CheckChurchArithA.v 7/7 Closed + CheckChurchArithB.v
-    46/46 Closed
+    46/46 Closed (PRE-REWRITE bytes; see Correction 8)
   l0_gate: ADMIT ChurchArith.v, exit 0
   sha256: 91f95998ea5fdc3cae757ef6c4b1c5f8aefe17edb7dee526dfe90fb8ffd75f25
   SHA3-512: 4308d46f4f99d18cb4fb2bf360c50874488266aa6647a830547a1bf97b00a6d0
@@ -73,6 +79,7 @@ ChurchArith.v — 531 lines
 FiniteField.v — 313 lines
   coqc exit 0; coqchk exit 0, Axioms: <none>
   Print Assumptions: CheckFiniteField.v 26/26 Closed
+  (PRE-REWRITE bytes; see Correction 8)
   l0_gate: ADMIT FiniteField.v, exit 0
   sha256: 855446698db2783a5b7a4ddcebe7e23926934b182e5c334b813cc8b33bda7a0d
   SHA3-512: e15a6719bc2ce10cf8e4a834f93489c01266d8b8e7f5e28decf4f35bf0dd82
@@ -90,6 +97,7 @@ FiniteField.v — 313 lines
 FermatNTT.v — 556 lines
   coqc exit 0; coqchk exit 0, Axioms: <none>
   Print Assumptions: CheckFermatNTT.v 28/28 Closed
+  (PRE-REWRITE bytes; see Correction 8)
   l0_gate: ADMIT FermatNTT.v, exit 0
   sha256: 4af096f1bd28e229f0d1709fd13519845d2e166e544473ffcd8dbfaddb00fb4c
   SHA3-512: 81a7bf9bc7bbc9cf31fad715e0fb77920291c3462105dacfcea4935e8a17d2bcf
@@ -153,7 +161,8 @@ FermatFactorization.v — 516 lines (COPY of ADR-033's file, provenance only)
   SHA3-512: 17267a401589f2802b68cceb3af3f0dd2285af3e4ab6a298103bfcd0d57fece
             32263f1f676653ab75d1c575e19bcd93fb0ca6f87c5062abf24c1642cc5e6aff5
   coqc exit 0 (1.6s); coqchk exit 0, Axioms: <none>
-  Print Assumptions: CheckFF.v 11/11 Closed (fermat_5_factor,
+  Print Assumptions: CheckFF.v 11/11 Closed (PRE-REWRITE bytes;
+  see Correction 8) (fermat_5_factor,
     fermat_5_composite, prime_641, prime_6700417, prime_727, prime_17449,
     fermat_factor_form, euler_divisibility, fermat_order,
     fermat_search_sound, fermat_search_finds)
@@ -165,7 +174,10 @@ C11 REFERENCE BACKEND (real C, gcc)
     church-chapel-c11.log (210 lines)
   gcc -O2 and -O0 exit 0, no warnings; both runs exit 0; O2/O0 logs
     identical; coordinator rerun log byte-identical to the agent's.
-  170 PASS / 0 FAIL, failed_checks = 0.
+  170 PASS / 0 FAIL claim STRIPPED 2026-12-03 (see Correction 8):
+  it covered the pre-rewrite C bytes. The h/c/test files were rewritten
+  after this receipt was written; the hashes below are for the
+  pre-rewrite bytes and do NOT match the current files.
   sha256: h 46d3fbea28dc69c4082d0b0dc425f35e4e7379048be880837f5207e67aa8496e
          c 7d5f93caac063a1135196d610af397278b97c471aca3a01819774a7b40ff8ae7
          test 1ec9c51f1d6678608568bb5209d652c4a2b42867c80c8e590c769c79881c412d
@@ -194,7 +206,10 @@ C11 REFERENCE BACKEND (real C, gcc)
 TOTALS
 ------
   .v lines (six modules + FermatFactorization copy): 3565
-  Print Assumptions Closed: 219 (15+32+7+46+26+28+20+45), 0 non-Closed
+  Print Assumptions Closed: 219 for the PRE-REWRITE Check bytes only
+  (see Correction 8). Current bytes: 65 Closed (CheckChurchLowering
+  20 + CheckChurchBackends 45); the other 154 are unverified by this
+  receipt and are the owner's to verify.
   Admitted / Axiom / sorry: 0 in every file (grep-verified for
     ChurchBackends.v; l0_gate ADMIT for all six)
   coqchk: exit 0, Axioms: <none> for all six modules
@@ -235,6 +250,22 @@ CORRECTIONS AND FINDINGS (recorded, not smoothed over)
    use `pred` instead of `n - 1`; `S k <? S j` does not reduce by simpl
    (Nat.ltb is a Definition through leb, which gets stuck on a variable
    second argument) — resolved with `change ... with ...` (conversion).
+8. POST-RECEIPT REWRITE (measured 2026-12-03 ~10:28 PST, corrected
+   2026-12-03 ~11:3x PST by stripping the stale claims above): 10 files
+   were rewritten at 18:17:43 UTC, 59 minutes AFTER this receipt was
+   written (17:18 UTC) — all 3 C files (church_chapel.h/.c,
+   test_church_chapel.c) and 7 of 8 Check files (CheckChurch1,
+   CheckChurch2, CheckFF, CheckChurchArithA, CheckChurchArithB,
+   CheckFiniteField, CheckFermatNTT). The receipt's "219 Closed" and
+   "170 PASS / 0 FAIL" claims and the recorded h/c/test hashes covered
+   the PRE-REWRITE bytes only and did NOT describe the files on main.
+   The .v files were NOT rewritten: their recorded hashes still match
+   (verified by readback), so the per-file coqc/coqchk/l0_gate claims
+   for the six .v modules still stand. CheckChurchLowering (20/20) and
+   CheckChurchBackends (45/45) were NOT rewritten, so 65 Closed still
+   describe current bytes. The other 154 Closed and the C 170 PASS are
+   unverified by this receipt; the owner verifies the current bytes.
+   Cause of the 18:17:43 rewrite was never determined.
 
 OPEN DEBT (exact reasons)
 --------------------------
@@ -291,3 +322,6 @@ exact proof; the fundamental lemma + weak_norm remain open (D1).
 
 NOTHING PUSHED. No network, no GitHub, no repo writes, zero Python.
 WRITE GATE respected: ADRs first, then write; no push was made.
+NOTE 2026-12-03: the files were pushed to main AFTER this receipt was
+written (branch church-flt-rope, PR #29 merged). The "NOTHING PUSHED"
+line above records the coordinator's session only.
