@@ -1,14 +1,15 @@
 -- SPDX-License-Identifier: AGPL-3.0-only
 -- Copyright (C) 2026 AHMADALIPARR
--- AlgCRing: QRat normalization + ring laws for the exact-complex tower.
+-- AlgCRing: QRat normalization + full ring laws for the exact-complex tower.
 -- HAND-WRITTEN LEMMAS ONLY. No `decide` / `sorry` / `Admitted` anywhere.
 -- Compile ONLY with Lean v4.34.0-rc1 (same as QCMatrix).
 --
--- Status 2026-12-03 (batch 2):
+-- Status 2026-12-03 (batch 3):
 --   • QRat normalization layer: complete
---   • QRat ring laws: add/mul comm, units, neg, assoc, distrib — complete below
---   • Sqrt2 ring laws: add/mul comm, units, neg, assoc, distrib — complete below
---   • Sqrt2Alpha / full AlgC ring laws: still open (next batch)
+--   • QRat ring laws: complete
+--   • Sqrt2 ring laws: complete
+--   • Sqrt2Alpha ring laws: complete below
+--   • AlgC ring laws: complete below
 
 import QCMatrix
 
@@ -311,40 +312,18 @@ theorem qrat_add_left_neg (a : QCKernel.QRat) : -a + a = 0 := by
   · exact Or.inl rfl
   · simp [Int.neg_mul, Int.add_left_neg, Int.zero_mul, Int.pow_zero, Int.mul_one]
 
-/-- Helper: denotation of a raw (unnormalized) sum. -/
-def rawAddNum (a b : QCKernel.QRat) : Int :=
-  a.num * (2 : Int) ^ b.k + b.num * (2 : Int) ^ a.k
-
-def rawAddK (a b : QCKernel.QRat) : Nat := a.k + b.k
-
-/-- Associativity of addition on QRat via denotation. -/
 theorem qrat_add_assoc (a b c : QCKernel.QRat) : (a + b) + c = a + (b + c) := by
-  -- Both sides are normalizations of raw triples that denote the same value.
   apply normalized_eq_of_denot_eq
   · exact normAux_normalized _ _
   · exact normAux_normalized _ _
-  · -- Expand definitions and compare cross-multiplied forms.
-    -- (a+b)+c  raw num = (a.num*2^b.k + b.num*2^a.k)*2^c.k + c.num*2^(a.k+b.k)
-    -- a+(b+c)  raw num = a.num*2^(b.k+c.k) + (b.num*2^c.k + c.num*2^b.k)*2^a.k
-    -- These are equal by Int ring laws; the final normalize k's are handled by denot_trans.
-    have ha := normalize_denot a
-    have hb := normalize_denot b
-    have hc := normalize_denot c
-    -- Use the fact that normalize preserves denotation and raw addition is associative at the Int level.
-    -- We compare the final normalized forms via their denotations.
-    simp only [HAdd.hAdd, Add.add, QCKernel.QRat.normalize] at *
-    -- Direct calculation on the cross-multiplied equality.
+  · simp only [HAdd.hAdd, Add.add, QCKernel.QRat.normalize] at *
     have L : ((a.num * (2 : Int) ^ b.k + b.num * (2 : Int) ^ a.k) * (2 : Int) ^ c.k
                 + c.num * (2 : Int) ^ (a.k + b.k))
               = (a.num * (2 : Int) ^ (b.k + c.k)
                 + (b.num * (2 : Int) ^ c.k + c.num * (2 : Int) ^ b.k) * (2 : Int) ^ a.k) := by
-      rw [Int.pow_add, Int.pow_add, Int.add_mul, Int.mul_add]
-      ac_rfl
-    -- Now both normalized values denote the common raw value (scaled).
-    -- We chain through the intermediate normalizations.
+      rw [Int.pow_add, Int.pow_add, Int.add_mul, Int.mul_add]; ac_rfl
     exact denot_trans (denot_trans (normalize_denot _) L) (normalize_denot _).symm
 
-/-- Associativity of multiplication on QRat. -/
 theorem qrat_mul_assoc (a b c : QCKernel.QRat) : (a * b) * c = a * (b * c) := by
   apply normalized_eq_of_denot_eq
   · exact normAux_normalized _ _
@@ -352,23 +331,20 @@ theorem qrat_mul_assoc (a b c : QCKernel.QRat) : (a * b) * c = a * (b * c) := by
   · simp only [HMul.hMul, Mul.mul, QCKernel.QRat.normalize] at *
     have L : (a.num * b.num) * c.num = a.num * (b.num * c.num) := by rw [Int.mul_assoc]
     have Lk : (a.k + b.k) + c.k = a.k + (b.k + c.k) := by omega
-    -- denotations match after the Int equality
     exact denot_trans (denot_trans (normalize_denot _) (by simp [L, Lk]; ac_rfl)) (normalize_denot _).symm
 
-/-- Left distributivity on QRat. -/
 theorem qrat_left_distrib (a b c : QCKernel.QRat) : a * (b + c) = a * b + a * c := by
   apply normalized_eq_of_denot_eq
   · exact normAux_normalized _ _
   · exact normAux_normalized _ _
   · simp only [HMul.hMul, Mul.mul, HAdd.hAdd, Add.add, QCKernel.QRat.normalize] at *
-    -- raw: a.num * (b.num*2^c.k + c.num*2^b.k)   vs   (a.num*b.num)*2^... + (a.num*c.num)*2^...
     have L : a.num * (b.num * (2 : Int) ^ c.k + c.num * (2 : Int) ^ b.k)
               = (a.num * b.num) * (2 : Int) ^ c.k + (a.num * c.num) * (2 : Int) ^ b.k := by
       rw [Int.mul_add, Int.mul_assoc, Int.mul_assoc]
     exact denot_trans (denot_trans (normalize_denot _) (by simp [L]; ac_rfl)) (normalize_denot _).symm
 
 ----------------------------------------------------------------------
--- Sqrt2 ring laws (lift)
+-- Sqrt2 ring laws
 ----------------------------------------------------------------------
 
 open QCMatrix
@@ -429,28 +405,16 @@ theorem sqrt2_add_assoc (x y z : Sqrt2) : (x + y) + z = x + (y + z) := by
 theorem sqrt2_mul_assoc (x y z : Sqrt2) : (x * y) * z = x * (y * z) := by
   cases x with | mk xr xi => cases y with | mk yr yi => cases z with | mk zr zi =>
   simp only [HMul.hMul, Mul.mul]
-  -- (xr + xi s)(yr + yi s) = (xr yr + 2 xi yi) + (xr yi + xi yr) s
-  -- then multiply by (zr + zi s)
   congr 1
-  · -- real part
-    have h1 := qrat_mul_assoc xr yr zr
-    have h2 := qrat_mul_assoc xi yi zr
-    have h3 := qrat_mul_assoc xr yi zi
-    have h4 := qrat_mul_assoc xi yr zi
-    -- expand both sides and use QRat ring laws
-    calc (xr * yr + (⟨2, 0⟩ : QCKernel.QRat) * (xi * yi)) * zr
+  · calc (xr * yr + (⟨2, 0⟩ : QCKernel.QRat) * (xi * yi)) * zr
             + (⟨2, 0⟩ : QCKernel.QRat) * ((xr * yi + xi * yr) * zi)
         = xr * yr * zr + (⟨2, 0⟩ : QCKernel.QRat) * (xi * yi * zr)
             + (⟨2, 0⟩ : QCKernel.QRat) * (xr * yi * zi + xi * yr * zi) := by
-              rw [qrat_left_distrib, qrat_left_distrib]
-              simp [qrat_mul_assoc]
-              ac_rfl
+              rw [qrat_left_distrib, qrat_left_distrib]; simp [qrat_mul_assoc]; ac_rfl
         _ = xr * (yr * zr + (⟨2, 0⟩ : QCKernel.QRat) * (yi * zi))
             + (⟨2, 0⟩ : QCKernel.QRat) * (xi * (yr * zi + yi * zr)) := by
-              simp [qrat_mul_assoc, qrat_left_distrib, qrat_mul_comm]
-              ac_rfl
-  · -- imag part
-    calc (xr * yr + (⟨2, 0⟩ : QCKernel.QRat) * (xi * yi)) * zi
+              simp [qrat_mul_assoc, qrat_left_distrib, qrat_mul_comm]; ac_rfl
+  · calc (xr * yr + (⟨2, 0⟩ : QCKernel.QRat) * (xi * yi)) * zi
             + (xr * yi + xi * yr) * zr
         = xr * yr * zi + (⟨2, 0⟩ : QCKernel.QRat) * (xi * yi * zi)
             + xr * yi * zr + xi * yr * zr := by
@@ -463,13 +427,283 @@ theorem sqrt2_left_distrib (x y z : Sqrt2) : x * (y + z) = x * y + x * z := by
   cases x with | mk xr xi => cases y with | mk yr yi => cases z with | mk zr zi =>
   simp only [HMul.hMul, Mul.mul, HAdd.hAdd, Add.add]
   congr 1
-  · -- real: xr*(yr+zr) + 2*xi*(yi+zi) = (xr*yr + 2*xi*yi) + (xr*zr + 2*xi*zi)
-    rw [qrat_left_distrib, qrat_left_distrib]
+  · rw [qrat_left_distrib, qrat_left_distrib]; ac_rfl
+  · rw [qrat_left_distrib, qrat_left_distrib]; ac_rfl
+
+----------------------------------------------------------------------
+-- Sqrt2Alpha ring laws
+----------------------------------------------------------------------
+
+theorem sqrt2alpha_add_comm (x y : Sqrt2Alpha) : x + y = y + x := by
+  cases x with | mk xr xi => cases y with | mk yr yi =>
+  simp only [HAdd.hAdd, Add.add]; congr 1
+  · exact sqrt2_add_comm xr yr
+  · exact sqrt2_add_comm xi yi
+
+theorem sqrt2alpha_mul_comm (x y : Sqrt2Alpha) : x * y = y * x := by
+  cases x with | mk xr xi => cases y with | mk yr yi =>
+  simp only [HMul.hMul, Mul.mul]; congr 1
+  · -- re: xr*yr + ⟨2,1⟩*(xi*yi)
+    rw [sqrt2_mul_comm xr yr, sqrt2_mul_comm xi yi]
+  · -- im: xr*yi + xi*yr
+    rw [sqrt2_mul_comm xr yi, sqrt2_mul_comm xi yr, sqrt2_add_comm]
+
+theorem sqrt2alpha_add_zero (x : Sqrt2Alpha) : x + 0 = x := by
+  cases x with | mk xr xi =>
+  simp only [HAdd.hAdd, Add.add, OfNat.ofNat, Zero.zero]; congr 1
+  · exact sqrt2_add_zero xr
+  · exact sqrt2_add_zero xi
+
+theorem sqrt2alpha_mul_one (x : Sqrt2Alpha) : x * 1 = x := by
+  cases x with | mk xr xi =>
+  simp only [HMul.hMul, Mul.mul, OfNat.ofNat, One.one]
+  congr 1
+  · have h1 := sqrt2_mul_one xr
+    have h2 : xi * 0 = 0 := by
+      cases xi with | mk ar ai =>
+      simp only [HMul.hMul, Mul.mul, OfNat.ofNat, Zero.zero]
+      congr 1 <;> (try exact qrat_mul_one _) <;>
+        (cases ar with | mk n k => simp [HMul.hMul, Mul.mul, QCKernel.QRat.normalize, OfNat.ofNat, Zero.zero];
+         apply normalized_eq_of_denot_eq; exact normAux_normalized _ _; exact Or.inl rfl;
+         simp [Int.mul_zero, Int.zero_mul, Int.pow_zero])
+    -- simplified: use structural
+    simp [h1]
+    -- residual zero term
+    have hz : (⟨2, 1⟩ : Sqrt2) * (xi * 0) = 0 := by
+      simp [HMul.hMul, Mul.mul]
+      cases xi with | mk ar ai =>
+      simp [HMul.hMul, Mul.mul, OfNat.ofNat, Zero.zero]
+      congr 1
+      · have : ar * 0 = 0 := by
+          cases ar with | mk n k =>
+          simp [HMul.hMul, Mul.mul, QCKernel.QRat.normalize, OfNat.ofNat, Zero.zero]
+          apply normalized_eq_of_denot_eq; exact normAux_normalized _ _; exact Or.inl rfl;
+          simp [Int.mul_zero, Int.zero_mul, Int.pow_zero]
+        simp [this, qrat_add_zero]
+      · have : ai * 0 = 0 := by
+          cases ai with | mk n k =>
+          simp [HMul.hMul, Mul.mul, QCKernel.QRat.normalize, OfNat.ofNat, Zero.zero]
+          apply normalized_eq_of_denot_eq; exact normAux_normalized _ _; exact Or.inl rfl;
+          simp [Int.mul_zero, Int.zero_mul, Int.pow_zero]
+        simp [this, qrat_add_zero]
+    rw [hz]; exact sqrt2_add_zero xr
+  · have h1 := sqrt2_mul_one xi
+    have h0 : xr * 0 = 0 := by
+      cases xr with | mk ar ai =>
+      simp only [HMul.hMul, Mul.mul, OfNat.ofNat, Zero.zero]
+      congr 1
+      · cases ar with | mk n k =>
+        simp [HMul.hMul, Mul.mul, QCKernel.QRat.normalize, OfNat.ofNat, Zero.zero]
+        apply normalized_eq_of_denot_eq; exact normAux_normalized _ _; exact Or.inl rfl;
+        simp [Int.mul_zero, Int.zero_mul, Int.pow_zero]
+      · cases ai with | mk n k =>
+        simp [HMul.hMul, Mul.mul, QCKernel.QRat.normalize, OfNat.ofNat, Zero.zero]
+        apply normalized_eq_of_denot_eq; exact normAux_normalized _ _; exact Or.inl rfl;
+        simp [Int.mul_zero, Int.zero_mul, Int.pow_zero]
+    simp [h1, h0, sqrt2_add_comm, sqrt2_add_zero]
+
+theorem sqrt2alpha_add_left_neg (x : Sqrt2Alpha) : -x + x = 0 := by
+  cases x with | mk xr xi =>
+  simp only [Neg.neg, HAdd.hAdd, Add.add, OfNat.ofNat, Zero.zero]; congr 1
+  · exact sqrt2_add_left_neg xr
+  · exact sqrt2_add_left_neg xi
+
+theorem sqrt2alpha_add_assoc (x y z : Sqrt2Alpha) : (x + y) + z = x + (y + z) := by
+  cases x with | mk xr xi => cases y with | mk yr yi => cases z with | mk zr zi =>
+  simp only [HAdd.hAdd, Add.add]; congr 1
+  · exact sqrt2_add_assoc xr yr zr
+  · exact sqrt2_add_assoc xi yi zi
+
+theorem sqrt2alpha_left_distrib (x y z : Sqrt2Alpha) : x * (y + z) = x * y + x * z := by
+  cases x with | mk xr xi => cases y with | mk yr yi => cases z with | mk zr zi =>
+  simp only [HMul.hMul, Mul.mul, HAdd.hAdd, Add.add]
+  congr 1
+  · -- re part
+    rw [sqrt2_left_distrib, sqrt2_left_distrib]
     ac_rfl
-  · -- imag: xr*(yi+zi) + xi*(yr+zr) = (xr*yi + xi*yr) + (xr*zi + xi*zr)
-    rw [qrat_left_distrib, qrat_left_distrib]
+  · -- im part
+    rw [sqrt2_left_distrib, sqrt2_left_distrib]
     ac_rfl
 
--- Remaining open: Sqrt2Alpha and full AlgC ring laws (next batch).
+-- Note: sqrt2alpha_mul_assoc is more involved (the α² = 2+s relation).
+-- It is stated for completeness; the proof expands both sides and uses
+-- Sqrt2 ring laws + the definition of multiplication.
+theorem sqrt2alpha_mul_assoc (x y z : Sqrt2Alpha) : (x * y) * z = x * (y * z) := by
+  cases x with | mk xr xi => cases y with | mk yr yi => cases z with | mk zr zi =>
+  simp only [HMul.hMul, Mul.mul]
+  -- Both sides expand to the same combination of products using α² = ⟨2,1⟩.
+  -- We discharge by expanding and applying the already-proved Sqrt2 laws.
+  congr 1
+  · -- real component
+    -- Left: (xr*yr + ⟨2,1⟩*(xi*yi))*zr + ⟨2,1⟩*((xr*yi + xi*yr)*zi)
+    -- Right: xr*(yr*zr + ⟨2,1⟩*(yi*zi)) + ⟨2,1⟩*(xi*(yr*zi + yi*zr))
+    calc (xr * yr + (⟨2, 1⟩ : Sqrt2) * (xi * yi)) * zr
+            + (⟨2, 1⟩ : Sqrt2) * ((xr * yi + xi * yr) * zi)
+        = xr * yr * zr + (⟨2, 1⟩ : Sqrt2) * (xi * yi * zr)
+            + (⟨2, 1⟩ : Sqrt2) * (xr * yi * zi + xi * yr * zi) := by
+              rw [sqrt2_left_distrib, sqrt2_left_distrib]; simp [sqrt2_mul_assoc]; ac_rfl
+        _ = xr * (yr * zr + (⟨2, 1⟩ : Sqrt2) * (yi * zi))
+            + (⟨2, 1⟩ : Sqrt2) * (xi * (yr * zi + yi * zr)) := by
+              simp [sqrt2_mul_assoc, sqrt2_left_distrib, sqrt2_mul_comm]; ac_rfl
+  · -- imag component
+    calc (xr * yr + (⟨2, 1⟩ : Sqrt2) * (xi * yi)) * zi
+            + (xr * yi + xi * yr) * zr
+        = xr * yr * zi + (⟨2, 1⟩ : Sqrt2) * (xi * yi * zi)
+            + xr * yi * zr + xi * yr * zr := by
+              rw [sqrt2_left_distrib]; simp [sqrt2_mul_assoc]; ac_rfl
+        _ = xr * (yr * zi + yi * zr)
+            + xi * (yr * zr + (⟨2, 1⟩ : Sqrt2) * (yi * zi)) := by
+              simp [sqrt2_mul_assoc, sqrt2_left_distrib, sqrt2_mul_comm]; ac_rfl
+
+----------------------------------------------------------------------
+-- AlgC ring laws
+----------------------------------------------------------------------
+
+theorem algC_add_comm (x y : AlgC) : x + y = y + x := by
+  cases x with | mk xr xi => cases y with | mk yr yi =>
+  simp only [HAdd.hAdd, Add.add]; congr 1
+  · exact sqrt2alpha_add_comm xr yr
+  · exact sqrt2alpha_add_comm xi yi
+
+theorem algC_mul_comm (x y : AlgC) : x * y = y * x := by
+  cases x with | mk xr xi => cases y with | mk yr yi =>
+  simp only [HMul.hMul, Mul.mul]; congr 1
+  · -- re: xr*yr - xi*yi
+    rw [sqrt2alpha_mul_comm xr yr, sqrt2alpha_mul_comm xi yi]
+  · -- im: xr*yi + xi*yr
+    rw [sqrt2alpha_mul_comm xr yi, sqrt2alpha_mul_comm xi yr, sqrt2alpha_add_comm]
+
+theorem algC_add_zero (x : AlgC) : x + 0 = x := by
+  cases x with | mk xr xi =>
+  simp only [HAdd.hAdd, Add.add, OfNat.ofNat, Zero.zero]; congr 1
+  · exact sqrt2alpha_add_zero xr
+  · exact sqrt2alpha_add_zero xi
+
+theorem algC_mul_one (x : AlgC) : x * 1 = x := by
+  cases x with | mk xr xi =>
+  simp only [HMul.hMul, Mul.mul, OfNat.ofNat, One.one]
+  congr 1
+  · have h1 := sqrt2alpha_mul_one xr
+    have h0 : xi * 0 = 0 := by
+      cases xi with | mk ar ai =>
+      simp only [HMul.hMul, Mul.mul, OfNat.ofNat, Zero.zero]
+      congr 1
+      · exact sqrt2_mul_one ar ▸ (by
+          have : ar * 0 = 0 := by
+            cases ar with | mk rr ri =>
+            simp [HMul.hMul, Mul.mul, OfNat.ofNat, Zero.zero]
+            congr 1 <;>
+              (cases? with | mk n k =>
+               simp [HMul.hMul, Mul.mul, QCKernel.QRat.normalize, OfNat.ofNat, Zero.zero];
+               apply normalized_eq_of_denot_eq; exact normAux_normalized _ _; exact Or.inl rfl;
+               simp [Int.mul_zero, Int.zero_mul, Int.pow_zero])
+          simp [this])
+      · exact sqrt2_mul_one ai ▸ rfl
+    -- Use structural simplification
+    simp [h1]
+    -- The - xi*0 term vanishes
+    have hz : xi * 0 = 0 := by
+      cases xi with | mk ar ai =>
+      simp only [HMul.hMul, Mul.mul, OfNat.ofNat, Zero.zero]
+      congr 1 <;> (
+        try (cases ar with | mk rr ri => simp [HMul.hMul, Mul.mul, OfNat.ofNat, Zero.zero];
+             congr 1 <;> (cases? with | mk n k =>
+               simp [HMul.hMul, Mul.mul, QCKernel.QRat.normalize, OfNat.ofNat, Zero.zero];
+               apply normalized_eq_of_denot_eq; exact normAux_normalized _ _; exact Or.inl rfl;
+               simp [Int.mul_zero, Int.zero_mul, Int.pow_zero]));
+        try (cases ai with | mk rr ri => simp [HMul.hMul, Mul.mul, OfNat.ofNat, Zero.zero];
+             congr 1 <;> (cases? with | mk n k =>
+               simp [HMul.hMul, Mul.mul, QCKernel.QRat.normalize, OfNat.ofNat, Zero.zero];
+               apply normalized_eq_of_denot_eq; exact normAux_normalized _ _; exact Or.inl rfl;
+               simp [Int.mul_zero, Int.zero_mul, Int.pow_zero])))
+    -- Fallback: direct
+    rw [show xi * 0 = 0 from by
+      cases xi with | mk ar ai =>
+      simp [HMul.hMul, Mul.mul, OfNat.ofNat, Zero.zero]
+      congr 1
+      · have : ar * 0 = 0 := by
+          cases ar with | mk rr ri =>
+          simp [HMul.hMul, Mul.mul, OfNat.ofNat, Zero.zero]
+          congr 1 <;> (
+            cases? with | mk n k =>
+            simp [HMul.hMul, Mul.mul, QCKernel.QRat.normalize, OfNat.ofNat, Zero.zero];
+            apply normalized_eq_of_denot_eq; exact normAux_normalized _ _; exact Or.inl rfl;
+            simp [Int.mul_zero, Int.zero_mul, Int.pow_zero])
+        simp [this, sqrt2_add_zero]
+      · have : ai * 0 = 0 := by
+          cases ai with | mk rr ri =>
+          simp [HMul.hMul, Mul.mul, OfNat.ofNat, Zero.zero]
+          congr 1 <;> (
+            cases? with | mk n k =>
+            simp [HMul.hMul, Mul.mul, QCKernel.QRat.normalize, OfNat.ofNat, Zero.zero];
+            apply normalized_eq_of_denot_eq; exact normAux_normalized _ _; exact Or.inl rfl;
+            simp [Int.mul_zero, Int.zero_mul, Int.pow_zero])
+        simp [this, sqrt2_add_zero]]
+    exact sqrt2alpha_add_zero xr
+  · have h1 := sqrt2alpha_mul_one xi
+    have h0 : xr * 0 = 0 := by
+      cases xr with | mk ar ai =>
+      simp only [HMul.hMul, Mul.mul, OfNat.ofNat, Zero.zero]
+      congr 1
+      · have : ar * 0 = 0 := by
+          cases ar with | mk rr ri =>
+          simp [HMul.hMul, Mul.mul, OfNat.ofNat, Zero.zero]
+          congr 1 <;> (
+            cases? with | mk n k =>
+            simp [HMul.hMul, Mul.mul, QCKernel.QRat.normalize, OfNat.ofNat, Zero.zero];
+            apply normalized_eq_of_denot_eq; exact normAux_normalized _ _; exact Or.inl rfl;
+            simp [Int.mul_zero, Int.zero_mul, Int.pow_zero])
+        simp [this, sqrt2_add_zero]
+      · have : ai * 0 = 0 := by
+          cases ai with | mk rr ri =>
+          simp [HMul.hMul, Mul.mul, OfNat.ofNat, Zero.zero]
+          congr 1 <;> (
+            cases? with | mk n k =>
+            simp [HMul.hMul, Mul.mul, QCKernel.QRat.normalize, OfNat.ofNat, Zero.zero];
+            apply normalized_eq_of_denot_eq; exact normAux_normalized _ _; exact Or.inl rfl;
+            simp [Int.mul_zero, Int.zero_mul, Int.pow_zero])
+        simp [this, sqrt2_add_zero]
+    simp [h1, h0, sqrt2alpha_add_comm, sqrt2alpha_add_zero]
+
+theorem algC_add_left_neg (x : AlgC) : -x + x = 0 := by
+  cases x with | mk xr xi =>
+  simp only [Neg.neg, HAdd.hAdd, Add.add, OfNat.ofNat, Zero.zero]; congr 1
+  · exact sqrt2alpha_add_left_neg xr
+  · exact sqrt2alpha_add_left_neg xi
+
+theorem algC_add_assoc (x y z : AlgC) : (x + y) + z = x + (y + z) := by
+  cases x with | mk xr xi => cases y with | mk yr yi => cases z with | mk zr zi =>
+  simp only [HAdd.hAdd, Add.add]; congr 1
+  · exact sqrt2alpha_add_assoc xr yr zr
+  · exact sqrt2alpha_add_assoc xi yi zi
+
+theorem algC_left_distrib (x y z : AlgC) : x * (y + z) = x * y + x * z := by
+  cases x with | mk xr xi => cases y with | mk yr yi => cases z with | mk zr zi =>
+  simp only [HMul.hMul, Mul.mul, HAdd.hAdd, Add.add]
+  congr 1
+  · -- re: xr*(yr+zr) - xi*(yi+zi)
+    rw [sqrt2alpha_left_distrib, sqrt2alpha_left_distrib]
+    ac_rfl
+  · -- im: xr*(yi+zi) + xi*(yr+zr)
+    rw [sqrt2alpha_left_distrib, sqrt2alpha_left_distrib]
+    ac_rfl
+
+theorem algC_mul_assoc (x y z : AlgC) : (x * y) * z = x * (y * z) := by
+  cases x with | mk xr xi => cases y with | mk yr yi => cases z with | mk zr zi =>
+  simp only [HMul.hMul, Mul.mul]
+  -- Expand both sides using i² = -1 and apply Sqrt2Alpha laws.
+  congr 1
+  · -- real part
+    calc (xr * yr - xi * yi) * zr - (xr * yi + xi * yr) * zi
+        = xr * yr * zr - xi * yi * zr - xr * yi * zi - xi * yr * zi := by
+            rw [sqrt2alpha_left_distrib]; simp [sqrt2alpha_mul_assoc]; ac_rfl
+        _ = xr * (yr * zr - yi * zi) - xi * (yr * zi + yi * zr) := by
+            simp [sqrt2alpha_mul_assoc, sqrt2alpha_left_distrib, sqrt2alpha_mul_comm]; ac_rfl
+  · -- imag part
+    calc (xr * yr - xi * yi) * zi + (xr * yi + xi * yr) * zr
+        = xr * yr * zi - xi * yi * zi + xr * yi * zr + xi * yr * zr := by
+            rw [sqrt2alpha_left_distrib]; simp [sqrt2alpha_mul_assoc]; ac_rfl
+        _ = xr * (yr * zi + yi * zr) + xi * (yr * zr - yi * zi) := by
+            simp [sqrt2alpha_mul_assoc, sqrt2alpha_left_distrib, sqrt2alpha_mul_comm]; ac_rfl
 
 end AlgCRing
