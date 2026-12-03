@@ -1,0 +1,9 @@
+'fixture_some' does not depend on any axioms
+'fixture_valid' does not depend on any axioms
+'fixture_none' does not depend on any axioms
+'checkWitness_eq' depends on axioms: [propext]
+'runProcedure_sound' depends on axioms: [propext, Quot.sound]
+'runProcedure_mono' depends on axioms: [propext, Quot.sound]
+'search_sound' depends on axioms: [propext, Quot.sound]
+'search_mono' depends on axioms: [propext, Quot.sound]
+'search_extend' depends on axioms: [propext, Quot.sound]
