@@ -1,0 +1,217 @@
+CONTINUOUS-ASSURANCE TEST RECEIPT
+Mission: SOVEREIGN-BOM (SnapKitty Collective)
+Workdir: /home/hatch/workspace/.scratch/sovereign-bom
+Date (UTC): 2026-12-03
+Toolchain: Perl 5.38.2 core only (JSON::PP 4.16, no CPAN); hashing via
+  `openssl dgst -sha3-512` (OpenSSL 3.0.13). Fully offline. No Python used
+  anywhere in the tools, the fixture, or this test.
+
+RESULT: PASS. Every assertion below was produced by actually running the
+commands shown; outputs are quoted from the real runs.
+
+================================================================
+1. COMMANDS RUN (exact, from the workdir) AND EXIT CODES
+================================================================
+$ perl sovereign-bom.pl --source-dir ca-test/src --policy sovereign-bom-policy.json --out ca-test/run1
+  exit code: 0
+
+$ perl sovereign-bom.pl --source-dir ca-test/src --policy sovereign-bom-policy.json --out ca-test/run2
+  exit code: 0
+
+$ perl continuous-assurance.pl --baseline ca-test/run1/manifest.tsv --current ca-test/run2/manifest.tsv --receipts-dir ca-test/receipts --out ca-test/
+  exit code: 0
+
+Error-path checks (bad inputs must fail non-zero):
+$ perl sovereign-bom.pl
+  exit code: 2   (stderr: ERROR: at least one --source-dir is required.)
+$ perl sovereign-bom.pl --source-dir /nonexistent --policy sovereign-bom-policy.json --out /tmp/x
+  exit code: 1   (stderr: ERROR: source dir not found or not a directory: /nonexistent)
+$ perl continuous-assurance.pl --baseline /nonexistent.tsv --current ca-test/run2/manifest.tsv
+  exit code: 1   (stderr: ERROR: baseline manifest not found: /nonexistent.tsv)
+
+================================================================
+2. FIXTURE (ca-test/src/)
+================================================================
+  main.lean   Lean file, 2 theorems + 1 lemma, AGPL-3.0-only header
+  crypto.c    C file mentioning AES (AES-128 stub), AGPL-3.0-only header
+  crypto.h    header declaring aes_encrypt, AGPL-3.0-only header
+  app.c       includes "crypto.c" (deliberate, so the SBOM dependency edge
+              app.c -> crypto.c exists for the assurance test)
+  LICENSE     AGPL-3.0-only stand-in text
+  README.md   no license header (exercises NONE-DETECTED /
+              license-noncompliant-per-policy path)
+  util.pl     small Perl script, AGPL-3.0-only header
+  notes.md    ADDED between run1 and run2 (the added file)
+
+Change made between run1 and run2 (exactly one file edited, one added):
+  - src/crypto.c: "AES-128 encryption stub" changed to "AES-256 encryption
+    stub", and one line added mentioning HMAC.
+  - src/notes.md: added.
+
+Receipts (ca-test/receipts/, built from run1 manifest hashes):
+  TEST-RECEIPT.txt   covers src/crypto.c + its baseline SHA3-512
+  OTHER-RECEIPT.txt  covers src/main.lean + its baseline SHA3-512
+
+================================================================
+3. BASELINE RUN (run1) -- ACTUAL OUTPUT
+================================================================
+sovereign-bom.pl 1.0.0 run complete.
+  policy: sovereign-bom-policy.json
+  source dirs: ca-test/src
+  files scanned: 7 (2139 bytes)
+  components (SBOM): 7
+  crypto assets (CBOM): 1 (2 hits)
+  license-noncompliant-per-policy files: 1
+  outputs in: ca-test/run1
+
+Baseline census (from run1/inventory-summary.json): license tally
+AGPL-3.0-only 6, NONE-DETECTED 1 (README.md); proof census lean 1 file /
+3 theorems, pl 1 file / 0 theorems; crypto hits AES src/crypto.c:8 and
+src/crypto.c:12; CBOM classifies AES "unverified" with file:line evidence.
+SBOM dependency edge present: app.c -> crypto.c.
+
+================================================================
+4. SECOND RUN (run2) -- ACTUAL OUTPUT
+================================================================
+sovereign-bom.pl 1.0.0 run complete.
+  policy: sovereign-bom-policy.json
+  source dirs: ca-test/src
+  files scanned: 8 (2386 bytes)
+  components (SBOM): 8
+  crypto assets (CBOM): 2 (3 hits)
+  license-noncompliant-per-policy files: 2
+  outputs in: ca-test/run2
+
+Manifest diff (run1 vs run2, from `diff`): only src/crypto.c changed
+(416 bytes -> 473 bytes, new SHA3-512) and src/notes.md added; all other
+files byte-identical.
+
+================================================================
+5. CONTINUOUS-ASSURANCE RUN -- ACTUAL OUTPUT
+================================================================
+continuous-assurance.pl 1.0.0 run complete.
+  baseline: ca-test/run1/manifest.tsv
+  current: ca-test/run2/manifest.tsv
+  changed: 1 (src/crypto.c)
+  added: 1 (src/notes.md)
+  removed: 0 ()
+  unchanged: 6
+  dependency impact method: sbom-dependency-edges
+    dependents of src/crypto.c: src/app.c
+  receipts: 2 checked, 1 STALE, 1 CURRENT, 0 UNKNOWN
+    OTHER-RECEIPT.txt: CURRENT
+    TEST-RECEIPT.txt: STALE (changed covered: src/crypto.c)
+  crypto exposure: baseline assets 1, current assets 2
+    src/crypto.c: baseline [AES] -> current [AES, HMAC] (added: HMAC)
+  diff artifact: ca-test/BOM-DIFF.json
+
+================================================================
+6. ASSERTIONS VERIFIED (all true in the run above)
+================================================================
+  [x] Diff detects the changed file: src/crypto.c (hash differs).
+  [x] Diff detects the added file: src/notes.md.
+  [x] No removed files; 6 files unchanged.
+  [x] Receipt covering the changed file INVALIDATED:
+      TEST-RECEIPT.txt -> STALE (changed covered: src/crypto.c).
+  [x] Receipt covering an unchanged file stays CURRENT:
+      OTHER-RECEIPT.txt -> CURRENT (covers src/main.lean).
+  [x] Crypto exposure recalculated on changed files only:
+      src/crypto.c baseline [AES] -> current [AES, HMAC]; HMAC added;
+      total crypto assets 1 -> 2.
+  [x] Dependency impact via sbom-dependency-edges: dependents of
+      src/crypto.c: src/app.c (from the baseline SBOM's dependency edges).
+  [x] continuous-assurance.pl exits 0 despite changes found.
+  [x] Full diff artifact written: ca-test/BOM-DIFF.json.
+
+================================================================
+7. DEFECTS FOUND AND FIXED DURING THIS TEST (before the passing run)
+================================================================
+  1. sovereign-bom.pl seed-hash block opened `openssl dgst -sha3-512`
+     with no file argument in read mode, so openssl blocked reading
+     stdin and the first baseline run hung. Fixed: seed is written to a
+     temp file in --out, hashed by path, temp file removed. Re-ran;
+     baseline then completed in ~0.6 s.
+  2. iso_utc_now() in both scripts used wrong gmtime indices
+     (produced e.g. "2026-12-17T03:11:126Z"). Fixed in both files to
+     year/mon/mday/hour/min/sec = $t[5]+1900, $t[4]+1, $t[3], $t[2],
+     $t[1], $t[0]. Verified: timestamp now matches `date -u`
+     (2026-12-03T17:43:07Z at baseline re-run). Baseline was re-run
+     after both fixes; the receipts above are from the fixed code.
+
+================================================================
+8. SHA3-512 OF ARTIFACTS PRODUCED
+================================================================
+Tools and policy:
+  sovereign-bom.pl
+    f035db8d062d85b85f5af28582793593b82d7aa59c9222a4e74a3b181c63e403251dcfc24c3b4364aa0c0323b771964a06c8c7ea12a60c9ee85c7118ec1bea46
+  sovereign-bom-policy.json
+    64ac1b6377226f9b64e34378298c6614fe2f18736c8c37b4b4a540a166271f84e6746e23e68bf4f39d8953dd4dbfbb0560bb3c4e1706c1778f6a6296a5d796da
+  continuous-assurance.pl
+    7f2b0b1a1b85ddffc2dc127319c15253dea2ba2f4887dab34569fef3beee72d947ab6ca1acee795180afb63128de980abc8a32c351358b5e395d64c1337b0f66
+
+Baseline run (ca-test/run1/):
+  manifest.tsv
+    9ea80ba1994676d208b6b428f68928faec3edfd58abdd721c416ef83d70296d59816374b2ea6c05d7dd3c94173eefbc5b21e2774b006d2b8fd396ab3710e819e
+  SBOM.cyclonedx.xml
+    9006c23a2c8708c6129de521e323b0d18d228eb523074c5db318ab78ea6254a1f6f99489ff30842bc29d821245063e8f8f5c8aa4086b0da6ae8fc442ba1de1ed
+  CBOM.cyclonedx.json
+    8ea8bdd99290105f01c9bd8030e6db54f1de88a13bd300deaec141e2914ed2737a21e11d631941ad47eec19b354e6170439a521845c870ea0197d9c6194c10db
+  inventory-summary.json
+    c58fe69bda6a1b3d500941d92218a10e5c345d83f4ffbbe459a83792133a9c47873e8d6061077e3de7743937c561ac9c5f0d8b96e927f48c09307194463604ee
+
+Second run (ca-test/run2/):
+  manifest.tsv
+    19a976d6a36bf12a8e84bbbdf7b486afb298efafd6c6e554dba2828d58cc00f17e8d87008e6b0b453ced9f6bc217f56542d624ff476fc045a21e32beb05aa2f8
+  SBOM.cyclonedx.xml
+    3154d42ff541b5eea2e1c6e85a1a6c006058a8864204fffc186d88ca05361076d82873497b9177b40236e41a790e3cca0ab4810eb97c3a6d85469b48a4d5d128
+  CBOM.cyclonedx.json
+    bda738586f130fb4704afdb5ff84bf4facf0748d175bcce2f294e2b18fc1ee9a118102c17793f9acd9c2e151a299c67b0562324dd1eceb6b7eb849e5158dba60
+  inventory-summary.json
+    91f47f89c56099115688b4e26cc6d1e67c436798ec4482c9da9676b8ae8d366f33cb737381780dfbcad13aa737960165cdc5913dcc68047f611de21108c0b6bf
+
+Diff artifact:
+  ca-test/BOM-DIFF.json
+    806520a4a68397518ba77f79c3746dd2d1e9168422ed0fcf6dc58341abeec8e81dd8a86091026c71983da69719edd5b16dd2125e9d251abfdf01f4a4364387f4
+
+Receipts used by the test:
+  ca-test/receipts/TEST-RECEIPT.txt
+    2abc37094e7953670d30ae8378227b8bc4300f9017c62283442500430811827b6e4bb8be002767edb3743d346dccb1a204f0ccea28fbcaa8ca92011c4a4c4033
+  ca-test/receipts/OTHER-RECEIPT.txt
+    8b981999fe75723dd4d7497691c2d9a24176f23ee2f8afb4dfed17418967b97e89bf49d576714d9209e74f99c604bee7eaace95f5cd8d452dd7e18fde3d0091d
+
+Fixture source files (final state, after the change):
+  ca-test/src/crypto.c (changed file, current hash)
+    841fb956b6011e5e826565df0fbe2c79e86cdb0d8db278dabd2dfc73e562c0a5e2b4c33aef90b27175665a6ba3dc5ba34b24305183f63a817b4566c1612a2e32
+  ca-test/src/main.lean (unchanged; matches run1 manifest)
+    ca8a8d618304c79503bfca6c8520a89bf35ba9abdb504460b77ae2ca1d4a13431ebe06655e2409318e614a9e17dc0e371fe0f0390d72ce050dca31601aadc770
+  ca-test/src/notes.md (added file)
+    92e72a2b3f1d9be59c7b48786270a4472ddde159c652627f6a38b38e5e6c79f127c7b42d03863fdebefda7f3eee62b9e6ba122f0b0a03c40ee2772bb1657d40b
+
+Baseline hash of the changed file (from run1/manifest.tsv, as covered by
+TEST-RECEIPT.txt):
+  src/crypto.c baseline
+    26301ca2d42047fb91267796d9ddc6d304d0189a5b9f947374a291a6041da01b9675c10f6e3c358eee13e2fcb6213f4b0f95ef1de4ed937147064d3b09843aaf
+
+Note: this receipt does not contain its own hash (it cannot); its SHA3-512
+is reported by the workstream agent in the delivery message.
+
+================================================================
+9. LIMITATIONS
+================================================================
+  - Dependency impact used the baseline SBOM's dependency edges
+    (method "sbom-dependency-edges"); edges come from an import scan
+    with basename matching in sovereign-bom.pl, not from a real build
+    graph, so a same-basename file in another directory could be
+    mis-attributed. If no SBOM edges exist the tool says so
+    ("none-no-dependency-data") instead of inventing edges; an
+    --source-dir import-scan fallback exists in the tool.
+  - Crypto sweep is fixed-string matching only; classification
+    ("unverified" / "standardized post-quantum") is a name match, never
+    a verification of any implementation.
+  - License detection reads only the first 60 lines of each file; a
+    license stated later in a file is recorded as NONE-DETECTED.
+  - The fixture LICENSE is a short stand-in text, not the full AGPL-3.0
+    license; it exists only for the license-scan path.
+  - Receipt coverage is by manifest relpath or baseline hash appearing
+    in the receipt text; a receipt covering no baseline-known file is
+    reported UNKNOWN, never assumed CURRENT.
