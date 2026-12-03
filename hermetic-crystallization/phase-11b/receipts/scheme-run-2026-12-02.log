@@ -1,0 +1,42 @@
+Phase 11.B — Scheme leg: RUN, 8/8 PASS
+Date: 2026-12-02
+Command:
+  cd hermetic-crystallization/phase-11b/scheme
+  racket reference.scm
+Racket: v8.10 [cs] (/usr/bin/racket)
+
+Output:
+  PASS arith
+  PASS precedence
+  PASS arrays
+  PASS fn
+  PASS div0
+  PASS oob
+  PASS overflow
+  PASS neg-div
+  selftest: 8 passed, 0 failed
+Exit: 0
+
+Supersedes receipts/scheme-not-run-2026-12-02.log. The NOT_RUN note was
+stale: the broken symlink ~/workspace/.tools/racket/bin/racket was not
+the system binary — /usr/bin/racket (v8.10) was present all along.
+The selftest did NOT pass on first run; three genuine source defects
+and one test defect were found and fixed first (all in the phase-11b
+tree, local only, unpushed):
+
+1. scheme/pmachine.scm line 203 (ALOAD clause): one excess ')' —
+   the clause-closing sequence had 6 ')' before the final ']' where
+   5 close the open forms. Deleted one ')' (col 79).
+2. scheme/pmachine.scm line 223 (ASTORE clause): one excess ')' —
+   same shape, deleted one ')' (col 52). Both found by a bracket
+   balance check and confirmed by racket's read-syntax error
+   (pmachine.scm:203:78: missing ']' to close '[' on line 186).
+3. scheme/reference.scm line 309 (precedence test): used '/' which
+   the admitted subset spells 'div'. Changed to (div (- 10 4) 2).
+4. scheme/grammar.scm valid-expr?: the '-' clause required length 2
+   before the binop clause could see length-3 subtraction, so binary
+   minus was rejected although it is in the admitted subset and in
+   'binops'. The '-' clause now accepts length 2 (negation) or
+   length 3 (subtraction).
+
+Ledger: PH11B-SCM-001 ADMIT (was UNRESOLVED).

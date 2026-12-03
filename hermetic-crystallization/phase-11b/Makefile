@@ -20,9 +20,9 @@ ML_FILES := ast int64_checked types effects normalize ir lowering \
   obligations certificate cloq_bridge
 ML_CMO := $(ML_FILES:%=ml/%.cmo)
 
-.PHONY: all coq ml cpp diff verify clean
+.PHONY: all coq ml cpp scheme diff verify clean
 
-all: coq ml cpp
+all: coq ml cpp scheme
 
 # Coq: fresh compile of all 11 theories in dependency order, copy the
 # fresh .vo objects to generated/vo/, then coqchk the 5 admitted
@@ -49,6 +49,16 @@ ml/%.cmo: ml/%.ml
 
 tests/ml_driver: tests/ml_driver.ml $(ML_CMO)
 	$(OCAMLC) -I ml $(ML_CMO) tests/ml_driver.ml -o $@
+
+# Scheme: run the reference selftest with Racket. Fails closed when
+# racket is absent; verify.sh records that case as NOT_RUN instead.
+scheme:
+	@if command -v racket >/dev/null 2>&1; then \
+	  echo "racket scheme/reference.scm"; \
+	  (cd scheme && racket reference.scm) || exit 1; \
+	else \
+	  echo "racket absent: Scheme leg NOT_RUN (PH11B-SCM-001)"; exit 1; \
+	fi
 
 # C++: build the differential driver against the real P-machine.
 cpp: tests/differential

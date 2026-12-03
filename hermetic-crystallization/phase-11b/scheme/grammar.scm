@@ -46,7 +46,12 @@
      (let ([head (car e)])
        (cond
          [(eq? head '-)
-          (and (= (length e) 2) (valid-expr? (cadr e)))]
+          ;; '-' is both unary negation (length 2) and binary
+          ;; subtraction (length 3); both are in the admitted subset.
+          (or (and (= (length e) 2) (valid-expr? (cadr e)))
+              (and (= (length e) 3)
+                   (valid-expr? (cadr e))
+                   (valid-expr? (caddr e))))]
          [(binop? head)
           (and (= (length e) 3)
                (valid-expr? (cadr e))
