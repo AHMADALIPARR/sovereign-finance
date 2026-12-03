@@ -1,5 +1,5 @@
-{"id":"QC-DEBT-000001","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
-{"id":"QC-DEBT-000009","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-000001","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-000009","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
 {"id":"QC-DEBT-000017","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-000025","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-000033","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
@@ -34,8 +34,8 @@
 {"id":"QC-DEBT-000265","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-000273","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-000281","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
-{"id":"QC-DEBT-000289","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
-{"id":"QC-DEBT-000297","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-000289","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-000297","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
 {"id":"QC-DEBT-000305","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-000313","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-000321","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
@@ -71,7 +71,7 @@
 {"id":"QC-DEBT-000561","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-000569","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-000577","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
-{"id":"QC-DEBT-000585","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-000585","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
 {"id":"QC-DEBT-000593","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-000601","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-000609","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
@@ -106,8 +106,8 @@
 {"id":"QC-DEBT-000841","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-000849","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-000857","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
-{"id":"QC-DEBT-000865","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
-{"id":"QC-DEBT-000873","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-000865","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-000873","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
 {"id":"QC-DEBT-000881","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-000889","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-000897","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
@@ -142,8 +142,8 @@
 {"id":"QC-DEBT-001129","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-001137","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-001145","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
-{"id":"QC-DEBT-001153","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
-{"id":"QC-DEBT-001161","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-001153","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-001161","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
 {"id":"QC-DEBT-001169","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-001177","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-001185","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
@@ -179,7 +179,7 @@
 {"id":"QC-DEBT-001425","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-001433","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-001441","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
-{"id":"QC-DEBT-001449","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-001449","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
 {"id":"QC-DEBT-001457","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-001465","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-001473","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
@@ -214,8 +214,8 @@
 {"id":"QC-DEBT-001705","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-001713","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-001721","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
-{"id":"QC-DEBT-001729","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
-{"id":"QC-DEBT-001737","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-001729","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-001737","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
 {"id":"QC-DEBT-001745","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-001753","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-001761","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
@@ -250,8 +250,8 @@
 {"id":"QC-DEBT-001993","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-002001","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-002009","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
-{"id":"QC-DEBT-002017","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
-{"id":"QC-DEBT-002025","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-002017","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-002025","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
 {"id":"QC-DEBT-002033","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-002041","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-002049","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
@@ -287,7 +287,7 @@
 {"id":"QC-DEBT-002289","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-002297","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-002305","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
-{"id":"QC-DEBT-002313","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-002313","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
 {"id":"QC-DEBT-002321","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-002329","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-002337","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
@@ -322,8 +322,8 @@
 {"id":"QC-DEBT-002569","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-002577","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-002585","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
-{"id":"QC-DEBT-002593","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
-{"id":"QC-DEBT-002601","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-002593","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-002601","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
 {"id":"QC-DEBT-002609","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-002617","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-002625","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
@@ -358,8 +358,8 @@
 {"id":"QC-DEBT-002857","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-002865","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-002873","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
-{"id":"QC-DEBT-002881","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
-{"id":"QC-DEBT-002889","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-002881","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-002889","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
 {"id":"QC-DEBT-002897","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-002905","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-002913","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
@@ -395,7 +395,7 @@
 {"id":"QC-DEBT-003153","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-003161","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-003169","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
-{"id":"QC-DEBT-003177","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-003177","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
 {"id":"QC-DEBT-003185","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-003193","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-003201","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
@@ -430,8 +430,8 @@
 {"id":"QC-DEBT-003433","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-003441","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-003449","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
-{"id":"QC-DEBT-003457","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
-{"id":"QC-DEBT-003465","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-003457","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-003465","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
 {"id":"QC-DEBT-003473","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-003481","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-003489","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
@@ -466,8 +466,8 @@
 {"id":"QC-DEBT-003721","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-003729","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-003737","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
-{"id":"QC-DEBT-003745","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
-{"id":"QC-DEBT-003753","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-003745","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-003753","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
 {"id":"QC-DEBT-003761","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-003769","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-003777","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
@@ -503,7 +503,7 @@
 {"id":"QC-DEBT-004017","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-004025","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-004033","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
-{"id":"QC-DEBT-004041","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-004041","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
 {"id":"QC-DEBT-004049","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-004057","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-004065","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
@@ -538,8 +538,8 @@
 {"id":"QC-DEBT-004297","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-004305","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-004313","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
-{"id":"QC-DEBT-004321","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
-{"id":"QC-DEBT-004329","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-004321","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-004329","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
 {"id":"QC-DEBT-004337","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-004345","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-004353","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
@@ -574,8 +574,8 @@
 {"id":"QC-DEBT-004585","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-004593","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-004601","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
-{"id":"QC-DEBT-004609","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
-{"id":"QC-DEBT-004617","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-004609","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-004617","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
 {"id":"QC-DEBT-004625","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-004633","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-004641","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
@@ -611,7 +611,7 @@
 {"id":"QC-DEBT-004881","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-004889","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-004897","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
-{"id":"QC-DEBT-004905","kind":"circuitEquivalence","route":"decide_ready","verdict":"missing_semantics","missing":"unitary_matrix_layer","decide_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
+{"id":"QC-DEBT-004905","kind":"circuitEquivalence","route":"lemma_needed","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"needs_lemma_proof","lemma_n":3,"evidence_files":["qc-debt-compiler/generated/QCCircuitUnitary.lean"]}
 {"id":"QC-DEBT-004913","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-004921","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
 {"id":"QC-DEBT-004929","kind":"circuitEquivalence","route":"unsupported","verdict":"missing_semantics","missing":"unitary_matrix_layer","reason":"n_too_large"}
