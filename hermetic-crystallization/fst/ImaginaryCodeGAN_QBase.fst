@@ -5,14 +5,16 @@
   No Python. Recursive generation and lateral token chaining.
 *)
 
+module ImaginaryCodeGAN_QBase
+
 open FStar.List
 open FStar.String
 
 (* Easy crypt: pure deterministic hash *)
-let rec simple_hash (s: string) : string =
+let rec simple_hash (s: string) : Tot string (decreases (String.length s)) =
   if String.length s = 0 then "0"
   else
-    let h = String.length s * 31 + Char.code (String.get s 0) in
+    let h = String.length s * 31 + FStar.Char.int_of_char (String.index s 0) in
     string_of_int h ^ simple_hash (String.sub s 1 (String.length s - 1))
 
 (* Imaginary error alphabet (non-physical, for formal QEC-like syndromes) *)
@@ -45,7 +47,7 @@ let encode_imag (e: imag_error) (seed: string) : imag_encoding =
   let rec mk_bits (n: int) (acc: list bool) : list bool =
     if n = 0 then acc
     else
-      let bit = (Char.code (String.get h (n % String.length h)) mod 2) = 1 in
+      let bit = (FStar.Char.int_of_char (String.index h (n % String.length h)) % 2) = 1 in
       mk_bits (n - 1) (bit :: acc)
   in
   let b = mk_bits 8 [] in
@@ -66,7 +68,7 @@ let rec codegan_generate (seed: string) (depth: int) (fuel: int) : list imag_enc
   if fuel <= 0 || depth <= 0 then []
   else
     let errs = [Iota; Jota; Kappa; Lambda; Mu; Nu; Xi; Omicron] in
-    let idx = (Char.code (String.get seed 0) mod List.length errs) in
+    let idx = (FStar.Char.int_of_char (String.index seed 0) % List.length errs) in
     let chosen = List.nth errs idx in
     let enc = encode_imag chosen seed in
     let next_seed = simple_hash (seed ^ imag_to_string chosen) in
@@ -91,7 +93,7 @@ let build_qbase (logical: string) (seed: string) (depth: int) : qbase_state =
     logical = logical;
     stabilizers = encs;
     syndrome = sy;
-    debt_class = if List.exists (fun b -> b) sy then "QED-001-imag" else "QED-000-clean";
+    debt_class = if existsb (fun b -> b) sy then "QED-001-imag" else "QED-000-clean";
     prev_hash = simple_hash payload;
   }
 

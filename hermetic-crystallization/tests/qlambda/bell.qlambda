@@ -1,0 +1,8 @@
+# Bell state: H on q0, CNOT q0->q1, measure both.
+# Expected: (|00> + |11>) / sqrt(2); measurements agree (both 0 or both 1).
+qubits 2
+seed 42
+H 0
+CNOT 0 1
+measure 0
+measure 1

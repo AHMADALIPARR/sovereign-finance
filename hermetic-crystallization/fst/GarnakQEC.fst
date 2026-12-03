@@ -4,14 +4,16 @@
   No Python. Recursive definitions for correction cycle and token generation.
 *)
 
+module GarnakQEC
+
 open FStar.List
 open FStar.String
 
 (* Easy crypto: simple deterministic hash for chain integrity. Pure function. *)
-let rec simple_hash (s: string) : string =
+let rec simple_hash (s: string) : Tot string (decreases (String.length s)) =
   if String.length s = 0 then "0"
   else
-    let h = String.length s * 31 + Char.code (String.get s 0) in
+    let h = String.length s * 31 + FStar.Char.int_of_char (String.index s 0) in
     string_of_int h ^ simple_hash (String.sub s 1 (String.length s - 1))
 
 (* Liability classes *)
@@ -146,7 +148,7 @@ let rec correction_cycle (st: answer_state) (fuel: int) : option answer_state =
 
 (* Prune contradicted propositions from admitted set *)
 let prune_admitted (admitted: list answer_state) (contradicted: list string) : list answer_state =
-  List.filter (fun st -> not (List.exists (fun c -> st.proposition = c) contradicted)) admitted
+  List.filter (fun st -> not (existsb (fun c -> st.proposition = c) contradicted)) admitted
 
 (* Recursive token generation: start recursive token to lateral.
    Generates a chain of verification tokens laterally (side-chain style). *)

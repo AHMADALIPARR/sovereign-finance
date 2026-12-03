@@ -19,12 +19,17 @@ let at #n v i = Seq.index v i
 val reshape : #n:nat -> #m:nat{m = n} -> v:vec n -> vec m
 let reshape #n #m v = v
 
-(* Reduction is exact over integers; the sum of an empty vector is 0. *)
+(* Reduction is exact over integers; the sum of an empty vector is 0.
+   Implemented by recursion on an index (not by slicing), so the
+   recursive call carries an explicit decreasing measure (n - i) and
+   no implicit length has to be inferred for a sliced vector. *)
+val sum_from : #n:nat -> v:vec n -> i:nat{i <= n} -> Tot int (decreases (n - i))
+let rec sum_from #n v i =
+  if i = n then 0
+  else Seq.index v i + sum_from #n v (i + 1)
+
 val sum : #n:nat -> v:vec n -> int
-let rec sum #n v =
-  if Seq.length v = 0 then 0
-  else Seq.index v 0 + sum (Seq.slice v 1 (Seq.length v))
-  (* decreases (Seq.length v) *)
+let sum #n v = sum_from #n v 0
 
 (* Transpose of a 2D matrix swaps its dimensions.
    Implementation: result (c x r) flat index k holds source element
