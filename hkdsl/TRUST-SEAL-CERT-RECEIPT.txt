@@ -1,0 +1,85 @@
+SPDX-License-Identifier: AGPL-3.0-only
+Copyright (C) 2026 AHMADALIPARR
+TRUST-SEAL TRANSITIVE CLOSURE — RECEIPT
+ADR-034 (parent ADR-032), issued 2026-12-03 ~07:25 PST.
+Date: 2026-12-03 ~07:2x PST. Environment: local sandbox (SANDBOX_ONLY).
+No repository writes. No pushes. GitHub DENIED.
+
+TARGET
+  SnapKittyProofs.snapkitty_proofs_trust_seal (original statement, preserved
+  verbatim):
+    prime_seal_32 = 525896479052627740771371797072411912900610967452630 ∧
+    all_32_primes.length = 32 ∧
+    theorem_pack.length = 8
+
+ORIGINAL (preserved, untouched)
+  Source: hkdsl/SnapKittyProofs.lean from sovereign-finance main 5bbc756,
+    sha256 eddb5671c5f2d5d2444a0401c1a65c9282b76801e0f56d9f12af9d7180a72299
+    (byte-identical local copy: ~/workspace/.scratch/mathlib-reval/).
+  Original proof: `by native_decide` (SnapKittyProofs.lean:236-241).
+  The original file's native_decide axiom for prime_seal_32_value (MR-051)
+  is what the seal's first conjunct depended on.
+
+CERTIFICATE
+  File: ~/workspace/.scratch/mathlib-reval/TrustSealCert.lean (41 lines)
+  sha256:    4aa61a5ff7ee1caff467de878065e990ae543a979ff3207e4a29ff10cc386681
+  SHA3-512:  a596eda0396bbae1483d23ef02b1db13639e8f497512c347afa6cc6ec4d0f55eb1e4ca0060d8d8c31ec7f6b5409bb282e20accc9bb4530bb6fdda7496512f7d3
+  Dependency: PrimeSeal32Cert.olean (built from PrimeSeal32Cert.lean,
+    sha256 d1f9acbf6752366f7552d641f70069d394db8a19e72c1e44e7f330bc269c54fa),
+    olean sha256 eb94cf1c951d0756db99b0a68c75171c9bf78ceae4369b28ece1b2c802f8c794.
+  Contents: `import PrimeSeal32Cert` (true reuse of the ADR-032 certificate,
+    not a re-proof of the value); namespace SnapKittyProofs; theorem_pack def
+    copied verbatim from the original (diff-verified identical, comments
+    included); theorem_pack_length + spine_32_length, each `by decide`
+    (statements identical to the originals); the seal proved by anonymous
+    constructor ⟨prime_seal_32_value, spine_32_length, theorem_pack_length⟩;
+    `#print axioms SnapKittyProofs.snapkitty_proofs_trust_seal`.
+  No Mathlib import: core Lean only. Compile: LEAN_PATH=<dir> lean
+    TrustSealCert.lean under the pinned toolchain v4.34.0-rc1.
+
+VERIFICATION (all fresh, this run)
+  Toolchain: Lean 4.34.0-rc1 (commit 3447a668783dbce1a8fdb97101dd067687b2b418).
+  PrimeSeal32Cert.olean build: lean -o PrimeSeal32Cert.olean
+    PrimeSeal32Cert.lean, exit 0 (re-confirmed "does not depend on any
+    axioms" for prime_seal_32_value).
+  lean TrustSealCert.lean: exit 0 (0.38s, unheaded bytes). Log: trust-seal-cert.log.
+  Re-verified 2026-12-03 ~08:13 PST after adding the AGPL header (comment-only change): olean rebuilt exit 0, lean exit 0, #print axioms still zero axioms, l0_gate.pl ADMIT exit 0. Hashes above are the headed bytes.
+  #print axioms: 'SnapKittyProofs.snapkitty_proofs_trust_seal' does not
+    depend on any axioms — ZERO axioms ("zero axioms where achievable":
+    achieved).
+  l0_gate.pl (LEAN_PATH set, PATH pinned to v4.34.0-rc1): ADMIT
+    TrustSealCert.lean, exit 0. Gate checks: no sorry/sorryAx/Admitted/
+    Lean.ofReduceBool/native_decide in code; no global axiom declarations;
+    lean exit 0; no vacuity signature. The single `native_decide` mention
+    is a `--` header comment (the dependency identification, line 3);
+    the gate strips comments and admitted the file. No native_decide in code.
+  Statement preservation: theorem_pack def diff-identical; seal statement
+    diff-identical except the proof-introduction line (`:= by` + native_decide
+    vs `:=` + constructor term); length lemmas diff-identical.
+
+ALL_32_PRIME NOTE
+  all_32_prime is listed in ADR-034's reuse block but is NOT a conjunct of
+  the seal statement, so it is not used in the proof (adding it would change
+  the proposition, which ADR-034 forbids). It is already proved kernel-clean
+  by `decide` in the original file. The operative reuse is PrimeSeal32Cert.lean
+  + prime_seal_32_value, both actually used.
+
+OUT OF SCOPE (not touched, not claimed)
+  Original SnapKittyProofs.lean untouched. ADR-030 independent verification
+  (Codespace dispatch, stage 3 running) preserved and unaffected; its verdict
+  still applies to the ORIGINAL file. ADR-032 certificate + receipt preserved
+  (the olean was built from the recorded file, hashes match).
+
+ADDENDUM — AGPL HEADER + RE-VERIFICATION (2026-12-03 ~08:15 PST)
+  Header added (SPDX AGPL-3.0-only + Copyright (C) 2026 AHMADALIPARR),
+  matching SnapKittyProofs.lean. No other bytes changed.
+  New hashes (header-carrying files):
+    sha256:    4aa61a5ff7ee1caff467de878065e990ae543a979ff3207e4a29ff10cc386681
+    SHA3-512:  a596eda0396bbae1483d23ef02b1db13639e8f497512c347afa6cc6ec4d0f55eb1e4ca0060d8d8c31ec7f6b5409bb282e20accc9bb4530bb6fdda7496512f7d3
+  Dependency olean rebuilt from the header-carrying PrimeSeal32Cert.lean:
+    PrimeSeal32Cert.olean sha256 eb94cf1c951d0756db99b0a68c75171c9bf78ceae4369b28ece1b2c802f8c794
+  Fresh verification (this run, Lean 4.34.0-rc1, LEAN_PATH=.):
+    lean TrustSealCert.lean exit 0;
+    #print axioms: 'SnapKittyProofs.snapkitty_proofs_trust_seal' does not
+    depend on any axioms (zero axioms); l0_gate.pl ADMIT exit 0 (LEAN_PATH=. set).
+  The pre-header hashes above remain the record of the original verification.

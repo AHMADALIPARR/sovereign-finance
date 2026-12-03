@@ -1,0 +1,65 @@
+SPDX-License-Identifier: AGPL-3.0-only
+Copyright (C) 2026 AHMADALIPARR
+ADR-030 INDEPENDENT MATHLIB REVALIDATION — VERDICT RECEIPT
+Scope: EXISTING_THREE_FILE_VERIFICATION_ONLY (QAL.lean, SnapKittyProofs.lean,
+ParrPapers.lean from sovereign-finance main 5bbc756).
+Toolchain: Lean v4.34.0-rc1, pinned Mathlib v4.34.0-rc1.
+Environment: Codespace ant-2-xrw67wvgr77vcprpp (id 54717926), repo
+AHMADALIPARR/sovereign-finance, branch ant2. Work dir /workspaces/mathlib-reval/.
+Date: 2026-12-03, stage 3 done 16:08:13Z (08:08 PST). Verified independently
+by this chat via direct read of the codespace log ~08:09 PST.
+
+SOURCE PROVENANCE (verified in-codespace, sha256)
+  QAL.lean           cc13a076ba8f4abfe514445cf4e51b1ad166b0f2c01654232d3afec0d10ccf92
+  SnapKittyProofs.lean eddb5671c5f2d5d2444a0401c1a65c9282b76801e0f56d9f12af9d7180a72299
+  ParrPapers.lean    277dd23a8b4dcb66de859721d8e0f9f93c015e85f5555265faeb202f8ea540b1
+  All three byte-identical to the 5bbc756 originals (match the local copies).
+  dispatch-stage3.log sha256 968071aae218fdc1344c5b8535abc6ee0f60136f782bb659fa5b285406daa930
+
+COMPILE EXIT CODES (all six, read from dispatch-stage3.log)
+  QAL_EXIT=0, SnapKittyProofs_EXIT=0, ParrPapers_EXIT=0,
+  QAL-axioms2_EXIT=0, Snap-axioms2_EXIT=0, Parr-axioms2_EXIT=0.
+  Stage marker: "== stage3 done 2026-12-03T16:08:13Z".
+
+TRANSITIVE AXIOM INVENTORIES (fully qualified, from the dispatch's own grep
+of the three *-axioms2.log files; re-read by this chat from dispatch-stage3.log)
+  QAL.mutation_unitary               [propext, Classical.choice, Quot.sound]  PASS
+  QAL.replication_fidelity_bound     [propext, Classical.choice, Quot.sound]  PASS
+  QAL.ising_unitary                 [propext, Classical.choice, Quot.sound]  PASS
+  QAL.povm_complete                 [propext, Classical.choice, Quot.sound]  PASS
+  SnapKittyProofs.thermal_window_ordering [propext, Quot.sound]               PASS
+  SnapKittyProofs.five_pass_acceptance    [propext]                           PASS
+  SnapKittyProofs.prime_seal_32_value
+    [SnapKittyProofs.prime_seal_32_value._native.native_decide.ax_1_1]        REJECT
+  ParrPapers.golden_ratio_identity  [propext, Classical.choice, Quot.sound]  PASS
+  ParrPapers.phi_inv_sum_one        [propext, Classical.choice, Quot.sound]  PASS
+  ParrPapers.parr_conjecture        [propext, Classical.choice, Quot.sound]  PASS
+
+SORRY / ADMIT GREP
+  Raw: one match only — ParrPapers.lean:120, a COMMENT line ("-- Contraction
+  rate statement (formal statement, sorry-free path via Lean 4 metric)").
+  Code-only (excluding comment lines): no match — zero sorry/admit/Axiom/
+  Admitted in code.
+
+VERDICT: 9 PASS / 1 REJECT, exactly as recorded in advance.
+  REJECT: SnapKittyProofs.prime_seal_32_value — native_decide auxiliary
+  axiom (MR-051). The compile exit 0 stands; the axiom inventory is NOT
+  clean, so formal admission stays at exit 1 for that theorem.
+
+RESTART NOTE
+  Run 1 (started 15:09:06Z) was killed by the codespace auto-shutdown at
+  ~15:27Z while compiling Snap-axioms2 (connection step failed: state
+  ShuttingDown; first start-codespace returned 409 already-running; second
+  start succeeded, Available 15:29:42Z). The monitor relaunched stage 3
+  from scratch detached (PID 1043, ~15:30Z); run 2 was slower (cold caches
+  after restart; QAL ~10 min vs ~1 min) and completed cleanly at 16:08:13Z
+  with no second shutdown. Nothing pushed; /workspaces/sovereign-finance
+  untouched; nothing started beyond stage 3.
+
+REMEDY (already in place, separate work, this chat)
+  ADR-032 PrimeSeal32Cert.lean — prime_seal_32_value proved by kernel
+  decide, ZERO axioms, l0_gate.pl ADMIT (receipt PRIME-SEAL-32-CERT-RECEIPT.txt).
+  ADR-034 TrustSealCert.lean — snapkitty_proofs_trust_seal derived from the
+  certified lemmas, ZERO axioms, l0_gate.pl ADMIT (receipt
+  TRUST-SEAL-CERT-RECEIPT.txt). These are new artifacts; the ADR-030 verdict
+  above applies to the ORIGINAL file and is unchanged by them.
