@@ -415,6 +415,7 @@ val outcome_of : state -> outcome
 
 type aexpr =
 | AInt of z
+| AVar of nat
 | ANeg of aexpr
 | ABin of binop * aexpr * aexpr
 
