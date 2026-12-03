@@ -16,7 +16,7 @@
 
 (* ---------- Typed expressions ---------- *)
 
-type texpr = { ty : Types.ty; node : texpr_node }
+type texpr = { ty : Types.ty; node : texpr_node; line : int }
 
 and texpr_node =
   | TInt of int64
@@ -35,7 +35,8 @@ type tstmt =
   | TPrint of texpr
   | TReturn of texpr
 
-type tfn_def = { name : string; params : string list; body : tstmt list }
+type tfn_def =
+  { name : string; params : string list; body : tstmt list; line : int }
 
 type tprogram = { functions : tfn_def list; stmts : tstmt list }
 
@@ -48,7 +49,7 @@ let rec annotate (env : Types.env) (e : Ast.expr)
     : (texpr, string) result =
   Types.check_expr env e >>= fun ty ->
   let node : (texpr_node, string) result =
-    match e with
+    match e.Ast.node with
     | Ast.Int n -> Ok (TInt n)
     | Ast.Var x -> Ok (TVar x)
     | Ast.Neg e1 ->
@@ -76,7 +77,7 @@ let rec annotate (env : Types.env) (e : Ast.expr)
         in
         go [] args
   in
-  node >>= fun n -> Ok { ty; node = n }
+  node >>= fun n -> Ok { ty; node = n; line = e.Ast.line }
 
 (* Annotate a function body. The environment holds the signatures of
    the functions already checked (its callees, by topological order)
@@ -96,7 +97,7 @@ let annotate_fn (genv : Types.env) (f : Ast.fn_def)
         | None ->
             Error
               (Printf.sprintf "function '%s' must end with return" f.Ast.name))
-    | Ast.Return e :: rest -> (
+    | { Ast.snode = Ast.Return e } :: rest -> (
         annotate env e >>= fun te ->
         match ret_ty with
         | None -> go env (Some te.ty) (TReturn te :: acc) rest
@@ -106,16 +107,20 @@ let annotate_fn (genv : Types.env) (f : Ast.fn_def)
               (Printf.sprintf "function '%s' returns both %s and %s"
                  f.Ast.name (Types.ty_to_string t)
                  (Types.ty_to_string te.ty)))
-    | Ast.Let (x, e) :: rest ->
+    | { Ast.snode = Ast.Let (x, e) } :: rest ->
         annotate env e >>= fun te ->
         go (Types.extend env x te.ty) ret_ty (TLet (x, te) :: acc) rest
-    | Ast.Assign (x, e) :: rest ->
+    | { Ast.snode = Ast.Assign (x, e) } :: rest ->
         annotate env e >>= fun te -> go env ret_ty (TAssign (x, te) :: acc) rest
-    | Ast.Print e :: rest ->
+    | { Ast.snode = Ast.Print e } :: rest ->
         annotate env e >>= fun te -> go env ret_ty (TPrint te :: acc) rest
   in
   go local None [] f.Ast.body >>= fun body ->
-  Ok { name = f.Ast.name; params = f.Ast.params; body }
+  Ok
+    { name = f.Ast.name;
+      params = f.Ast.params;
+      body;
+      line = f.Ast.line }
 
 (* Annotate a whole program. Assumes the program already passed
    Types.check_program; per-node failures are internal errors. *)
@@ -144,16 +149,16 @@ let of_program (prog : Ast.program) : (tprogram, string) result =
   annotate_fns [] [] ordered >>= fun (genv, tfns) ->
   let rec annotate_top env acc = function
     | [] -> Ok { functions = tfns; stmts = List.rev acc }
-    | Ast.Let (x, e) :: rest ->
+    | { Ast.snode = Ast.Let (x, e) } :: rest ->
         annotate env e >>= fun te ->
         annotate_top (Types.extend env x te.ty) (TLet (x, te) :: acc) rest
-    | Ast.Assign (x, e) :: rest ->
+    | { Ast.snode = Ast.Assign (x, e) } :: rest ->
         annotate env e >>= fun te ->
         annotate_top env (TAssign (x, te) :: acc) rest
-    | Ast.Print e :: rest ->
+    | { Ast.snode = Ast.Print e } :: rest ->
         annotate env e >>= fun te ->
         annotate_top env (TPrint te :: acc) rest
-    | Ast.Return _ :: _ -> Error "return outside function"
+    | { Ast.snode = Ast.Return _ } :: _ -> Error "return outside function"
   in
   annotate_top genv [] prog.Ast.stmts
 

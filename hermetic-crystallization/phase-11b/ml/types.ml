@@ -55,7 +55,7 @@ let is_cmp : Ast.binop -> bool = function
   | _ -> false
 
 let rec check_expr (env : env) (e : Ast.expr) : (ty, string) result =
-  match e with
+  match e.Ast.node with
   | Ast.Int _ -> Ok TInt
   | Ast.Var x -> (
       match lookup env x with
@@ -142,7 +142,7 @@ let rec check_expr (env : env) (e : Ast.expr) : (ty, string) result =
           Error ("'" ^ f ^ "' is not a function (type " ^ ty_to_string t ^ ")"))
 
 (* Collect the function names called anywhere in a statement/expression. *)
-let rec called_in_expr acc = function
+let rec called_in_expr acc e = match e.Ast.node with
   | Ast.Int _ | Ast.Var _ -> acc
   | Ast.Neg e -> called_in_expr acc e
   | Ast.Bin (_, a, b) -> called_in_expr (called_in_expr acc a) b
@@ -152,7 +152,7 @@ let rec called_in_expr acc = function
   | Ast.Call (f, args) ->
       List.fold_left called_in_expr (f :: acc) args
 
-let called_in_stmt acc = function
+let called_in_stmt acc s = match s.Ast.snode with
   | Ast.Let (_, e) | Ast.Assign (_, e) | Ast.Print e | Ast.Return e ->
       called_in_expr acc e
 
@@ -227,7 +227,7 @@ let check_fn (env : env) (f : Ast.fn_def) : ((ty list * ty), string) result =
         | None ->
             Error
               (Printf.sprintf "function '%s' must end with return" f.Ast.name))
-    | Ast.Return e :: rest -> (
+    | { Ast.snode = Ast.Return e } :: rest -> (
         match check_expr env e with
         | Error _ as err -> err
         | Ok t -> (
@@ -239,11 +239,11 @@ let check_fn (env : env) (f : Ast.fn_def) : ((ty list * ty), string) result =
                   (Printf.sprintf
                      "function '%s' returns both %s and %s" f.Ast.name
                      (ty_to_string t') (ty_to_string t))))
-    | Ast.Let (x, e) :: rest -> (
+    | { Ast.snode = Ast.Let (x, e) } :: rest -> (
         match check_expr env e with
         | Error _ as err -> err
         | Ok t -> check_body (extend env x t) ret_ty rest)
-    | Ast.Assign (x, e) :: rest -> (
+    | { Ast.snode = Ast.Assign (x, e) } :: rest -> (
         match lookup env x, check_expr env e with
         | None, _ -> Error ("assignment to undefined variable '" ^ x ^ "'")
         | Some t, Ok t' when t = t' -> check_body env ret_ty rest
@@ -252,7 +252,7 @@ let check_fn (env : env) (f : Ast.fn_def) : ((ty list * ty), string) result =
               ("assignment to '" ^ x ^ "' has type " ^ ty_to_string t'
               ^ ", variable has type " ^ ty_to_string t)
         | _, (Error _ as err) -> err)
-    | Ast.Print e :: rest -> (
+    | { Ast.snode = Ast.Print e } :: rest -> (
         match check_expr env e with
         | Error _ as err -> err
         | Ok _ -> check_body env ret_ty rest)
@@ -274,11 +274,11 @@ let check_program (prog : Ast.program) : (env, string) result =
   check_fns [] ordered >>= fun genv ->
   let rec check_top env = function
     | [] -> Ok env
-    | Ast.Let (x, e) :: rest -> (
+    | { Ast.snode = Ast.Let (x, e) } :: rest -> (
         match check_expr env e with
         | Error _ as err -> err
         | Ok t -> check_top (extend env x t) rest)
-    | Ast.Assign (x, e) :: rest -> (
+    | { Ast.snode = Ast.Assign (x, e) } :: rest -> (
         match lookup env x, check_expr env e with
         | None, _ -> Error ("assignment to undefined variable '" ^ x ^ "'")
         | Some t, Ok t' when t = t' -> check_top env rest
@@ -287,10 +287,10 @@ let check_program (prog : Ast.program) : (env, string) result =
               ("assignment to '" ^ x ^ "' has type " ^ ty_to_string t'
               ^ ", variable has type " ^ ty_to_string t)
         | _, (Error _ as err) -> err)
-    | Ast.Print e :: rest -> (
+    | { Ast.snode = Ast.Print e } :: rest -> (
         match check_expr env e with
         | Error _ as err -> err
         | Ok _ -> check_top env rest)
-    | Ast.Return _ :: _ -> Error "return outside function"
+    | { Ast.snode = Ast.Return _ } :: _ -> Error "return outside function"
   in
   check_top genv prog.Ast.stmts

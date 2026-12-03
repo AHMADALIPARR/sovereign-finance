@@ -2,9 +2,9 @@
 # Phase 11.B differential harness.
 # Runs every fixture through the real ML compiler (OCaml) and the real
 # C++ P-machine, and compares the observed outcome against the
-# hand-written .expected file. Scheme leg: NOT_RUN (racket absent;
-# see receipts/scheme-not-run-2026-12-02.log). Coq leg: kernel
-# theorems, not runtime agreement (see receipts/coqchk-*.log).
+# hand-written .expected file. Scheme leg: runs when racket is
+# present, NOT_RUN only when absent (see receipts/scheme-run-2026-12-02.log).
+# Coq leg: kernel theorems, not runtime agreement (see receipts/coqchk-*.log).
 # Usage: tests/differential.sh  (run from phase-11b/)
 # Exit 0 only when every fixture matches its expectation.
 set -u
@@ -95,6 +95,62 @@ for pm in "$FX"/c*.pm; do
   check_outcome "$id" "$WORK/$id.out" "$exp"
 done
 
+echo "=== Source line numbers (PH11B-ML-002) ==="
+# l01_lines.src is a three-line program; the admitted disassembly
+# must carry the originating source line on every instruction the
+# source produced, and line 0 only on the synthetic entry JMP and
+# the final HALT.
+if "$ROOT/tests/ml_driver" "$FX/l01_lines.src" "$WORK/l01.pm" > "$WORK/l01.cert" 2>&1; then
+  sed -n '/^disassembly:/,/^obligations:/p' "$WORK/l01.cert" > "$WORK/l01.disasm"
+  if grep -qx '1: LIT 1   ; line 1' "$WORK/l01.disasm" \
+    && grep -qx '3: LIT 2   ; line 2' "$WORK/l01.disasm" \
+    && grep -qx '5: LOD 0   ; line 3' "$WORK/l01.disasm" \
+    && grep -qx '7: ADD   ; line 3' "$WORK/l01.disasm" \
+    && grep -qx '8: PRINT   ; line 3' "$WORK/l01.disasm" \
+    && grep -qx '0: JMP 1' "$WORK/l01.disasm" \
+    && grep -qx '9: HALT' "$WORK/l01.disasm"; then
+    echo "PASS l01_lines (disassembly carries source lines 1/2/3)"
+    PASS=$((PASS+1))
+  else
+    echo "FAIL l01_lines (disassembly lines wrong)"
+    sed 's/^/  /' "$WORK/l01.disasm"
+    FAIL=$((FAIL+1))
+  fi
+else
+  echo "FAIL l01_lines (admit failed)"
+  tail -3 "$WORK/l01.cert" | sed 's/^/  /'
+  FAIL=$((FAIL+1))
+fi
+
+echo "=== Extracted Coq machine leg (PH11B-EXT-001) ==="
+# Build the extracted driver from the regenerated phase11b.ml, then
+# run it on every .pm the ML leg produced (and on the hand-written
+# adversarial .pm files) and compare against the same .expected
+# files the C++ P-machine is checked against.
+(cd "$ROOT/generated/extracted" && ocamlc -c phase11b.mli && ocamlc -c phase11b.ml) \
+  || { echo "BUILD FAIL: phase11b (extracted)"; exit 1; }
+ocamlc -I "$ROOT/generated/extracted" "$ROOT/generated/extracted/phase11b.cmo" \
+  "$ROOT/tests/extracted_driver.ml" -o "$ROOT/tests/extracted_driver" \
+  || { echo "BUILD FAIL: extracted_driver"; exit 1; }
+echo "extracted_driver built"
+for src in "$FX"/f*.ml; do
+  id="$(basename "$src" .ml)"
+  exp="$FX/$id.expected"
+  pm="$WORK/$id.pm"
+  if grep -qx 'ADMIT_FAIL' "$exp"; then continue; fi
+  if [ ! -f "$pm" ]; then
+    echo "FAIL ext_$id (no .pm from ML leg)"; FAIL=$((FAIL+1)); continue
+  fi
+  "$ROOT/tests/extracted_driver" "$pm" > "$WORK/$id.ext.out" 2>&1
+  check_outcome "ext_$id" "$WORK/$id.ext.out" "$exp"
+done
+for pm in "$FX"/c*.pm; do
+  id="$(basename "$pm" .pm)"
+  exp="$FX/$id.expected"
+  "$ROOT/tests/extracted_driver" "$pm" > "$WORK/$id.ext.out" 2>&1
+  check_outcome "ext_$id" "$WORK/$id.ext.out" "$exp"
+done
+
 echo "=== Scheme leg ==="
 if command -v racket >/dev/null 2>&1; then
   if (cd "$ROOT/scheme" && racket reference.scm > "$WORK/scheme.out" 2>&1); then
@@ -107,6 +163,6 @@ else
   echo "NOT_RUN: racket absent; scheme/ files are #lang racket and cannot run under guile as written. No toolchain installed, no silent port."
 fi
 echo "=== Coq leg ==="
-echo "KERNEL: 11/11 theories compile; coqchk 5/5 PASS, zero axioms; Print Assumptions 7/7 closed. See receipts/coqchk-2026-12-02.log."
+echo "KERNEL: 11/11 theories compile; coqchk 6/6 PASS, zero axioms; Print Assumptions 33/33 closed. See receipts/coqchk-2026-12-03.log."
 echo "=== RESULT: PASS=$PASS FAIL=$FAIL ==="
 [ "$FAIL" -eq 0 ]

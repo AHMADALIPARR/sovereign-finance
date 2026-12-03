@@ -7,8 +7,10 @@
    portfolio variance. All amounts are exact integers (Z); no
    floating-point value enters exact balance accounting. An
    FP64-to-ledger conversion needs an explicit rounding contract
-   (the [round_div] bound below); the conversion itself is an
-   open obligation (PH11B-FIN-001). The propositions mirror the
+   (the [round_div] bound below); the conversion contract itself
+   is proved below ([fp64_to_ledger_error],
+   [ledger_convert_conservation], [balanced_conversion];
+   PH11B-FIN-001). The propositions mirror the
    repo's coq/ theories (LedgerConservation, DoubleEntry,
    Settlement, RoundingBounds, NetPresentValue,
    PortfolioVariance); this file is self-contained and does not
@@ -17,6 +19,7 @@
 *)
 
 From Coq Require Import ZArith List Bool Lia.
+Require Import Phase11B.CloqBridge.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -129,6 +132,252 @@ Proof.
     by (apply Z.mod_pos_bound; lia).
   apply Z.abs_le. split; nia.
 Qed.
+
+(* --- FIN-001: FP64-to-ledger conversion contract --- *)
+
+Lemma round_div_nonneg : forall n d,
+  0 <= n -> 0 < d -> 0 <= round_div n d.
+Proof.
+  intros n d Hn Hd. unfold round_div.
+  apply Z.div_pos; [| lia].
+  assert (0 <= d / 2) by (apply Z.div_pos; lia). lia.
+Qed.
+
+(* Convert an exact dyadic value m * 2^e to integer ledger units
+   at [scale] (units per 1.0), rounding half away from zero. *)
+Definition fp64_to_ledger (d : dyadic) (scale : Z) : Z :=
+  let '(m, e) := d in
+  if 0 <=? e then m * 2 ^ e * scale
+  else
+    let den := 2 ^ (- e) in
+    if 0 <=? m then round_div (m * scale) den
+    else - round_div ((- m) * scale) den.
+
+Lemma fp64_to_ledger_nonneg : forall d scale,
+  0 <= fst d -> 0 < scale -> 0 <= fp64_to_ledger d scale.
+Proof.
+  intros [m e] scale Hm Hs. simpl in Hm.
+  unfold fp64_to_ledger.
+  destruct (0 <=? e) eqn:He.
+  - apply Z.leb_le in He.
+    assert (Hpow : 0 < 2 ^ e) by (apply Z.pow_pos_nonneg; lia).
+    apply Z.mul_nonneg_nonneg; [apply Z.mul_nonneg_nonneg; lia | lia].
+  - apply Z.leb_gt in He.
+    destruct (0 <=? m) eqn:Hm2.
+    + apply round_div_nonneg; [| apply Z.pow_pos_nonneg; lia].
+      apply Z.mul_nonneg_nonneg; lia.
+    + apply Z.leb_gt in Hm2. lia.
+Qed.
+
+Lemma fp64_to_ledger_exact_nonneg_exp : forall m e scale,
+  0 <= e -> fp64_to_ledger (m, e) scale = m * 2 ^ e * scale.
+Proof.
+  intros m e scale He. unfold fp64_to_ledger.
+  destruct (0 <=? e) eqn:He2.
+  - reflexivity.
+  - apply Z.leb_gt in He2. lia.
+Qed.
+
+(* The per-item error bound: scaled by 2^K, the converted value
+   is within half a ledger unit (2^K / 2) of the exact value. *)
+Lemma fp64_to_ledger_error : forall m e scale K,
+  0 <= K -> 0 < scale -> - K <= e ->
+  Z.abs (fp64_to_ledger (m, e) scale * 2 ^ K
+         - m * scale * 2 ^ (K + e)) <= 2 ^ K / 2.
+Proof.
+  intros m e scale K HK Hs HKe.
+  destruct (Z_le_gt_dec 0 e) as [He | He].
+  - (* e >= 0: conversion is exact *)
+    rewrite fp64_to_ledger_exact_nonneg_exp by lia.
+    assert (Hpow : 2 ^ (K + e) = 2 ^ K * 2 ^ e)
+      by (rewrite Z.pow_add_r by lia; reflexivity).
+    rewrite Hpow.
+    replace (m * 2 ^ e * scale * 2 ^ K - m * scale * (2 ^ K * 2 ^ e))
+      with 0 by ring.
+    rewrite Z.abs_0.
+    assert (0 < 2 ^ K) by (apply Z.pow_pos_nonneg; lia).
+    apply Z.div_pos; lia.
+  - (* e < 0: rounding error, at most half a unit *)
+    assert (HK1 : 1 <= K) by lia.
+    assert (HKe0 : 0 <= K + e) by lia.
+    assert (Hne : 0 < - e) by lia.
+    assert (HpowK : 2 ^ K = 2 ^ (- e) * 2 ^ (K + e)).
+    { rewrite <- Z.pow_add_r by lia. f_equal. lia. }
+    unfold fp64_to_ledger.
+    destruct (0 <=? e) eqn:He2; [apply Z.leb_le in He2; lia |].
+    destruct (Z_le_gt_dec 0 m) as [Hm | Hm].
+    + (* m >= 0 *)
+      destruct (0 <=? m) eqn:Hm2; [| apply Z.leb_gt in Hm2; lia].
+      assert (Hdpos : 0 < 2 ^ (- e)) by (apply Z.pow_pos_nonneg; lia).
+      assert (Hq : 0 < 2 ^ (K + e)) by (apply Z.pow_pos_nonneg; lia).
+      assert (Hrd : Z.abs (round_div (m * scale) (2 ^ (- e)) * 2 ^ (- e)
+                            - m * scale) <= 2 ^ (- e) / 2).
+      { apply round_div_error; [apply Z.mul_nonneg_nonneg; lia | lia]. }
+      assert (Hd2 : 2 ^ (- e) / 2 = 2 ^ (- e - 1)).
+      { assert (Hpow2 : 2 ^ (- e) = 2 * 2 ^ (- e - 1)).
+        { rewrite <- (Z.pow_succ_r 2 (- e - 1)) by lia. f_equal. lia. }
+        rewrite Hpow2. rewrite Z.mul_comm. rewrite Z.div_mul by lia.
+        reflexivity. }
+      assert (Hhalf : 2 ^ (- e) / 2 * 2 ^ (K + e) = 2 ^ K / 2).
+      { rewrite Hd2.
+        assert (H1 : 2 ^ (- e - 1) * 2 ^ (K + e) = 2 ^ (K - 1)).
+        { rewrite <- Z.pow_add_r by lia. f_equal. lia. }
+        rewrite H1.
+        assert (H2 : 2 ^ K = 2 * 2 ^ (K - 1)).
+        { rewrite <- (Z.pow_succ_r 2 (K - 1)) by lia. f_equal. lia. }
+        rewrite H2. rewrite Z.mul_comm. rewrite Z.div_mul by lia.
+        reflexivity. }
+      rewrite HpowK at 1.
+      replace (round_div (m * scale) (2 ^ (- e)) * (2 ^ (- e) * 2 ^ (K + e))
+               - m * scale * 2 ^ (K + e))
+        with ((round_div (m * scale) (2 ^ (- e)) * 2 ^ (- e) - m * scale)
+              * 2 ^ (K + e)) by ring.
+      rewrite Z.abs_mul.
+      rewrite (Z.abs_eq (2 ^ (K + e))) by lia.
+      rewrite <- Hhalf.
+      apply Z.mul_le_mono_nonneg; [lia | exact Hrd | lia | lia].
+    + (* m < 0 *)
+      destruct (0 <=? m) eqn:Hm2; [apply Z.leb_le in Hm2; lia |].
+      assert (Hdpos : 0 < 2 ^ (- e)) by (apply Z.pow_pos_nonneg; lia).
+      assert (Hq : 0 < 2 ^ (K + e)) by (apply Z.pow_pos_nonneg; lia).
+      assert (Hrd : Z.abs (round_div ((- m) * scale) (2 ^ (- e)) * 2 ^ (- e)
+                            - (- m) * scale) <= 2 ^ (- e) / 2).
+      { apply round_div_error; [apply Z.mul_nonneg_nonneg; lia | lia]. }
+      assert (Hd2 : 2 ^ (- e) / 2 = 2 ^ (- e - 1)).
+      { assert (Hpow2 : 2 ^ (- e) = 2 * 2 ^ (- e - 1)).
+        { rewrite <- (Z.pow_succ_r 2 (- e - 1)) by lia. f_equal. lia. }
+        rewrite Hpow2. rewrite Z.mul_comm. rewrite Z.div_mul by lia.
+        reflexivity. }
+      assert (Hhalf : 2 ^ (- e) / 2 * 2 ^ (K + e) = 2 ^ K / 2).
+      { rewrite Hd2.
+        assert (H1 : 2 ^ (- e - 1) * 2 ^ (K + e) = 2 ^ (K - 1)).
+        { rewrite <- Z.pow_add_r by lia. f_equal. lia. }
+        rewrite H1.
+        assert (H2 : 2 ^ K = 2 * 2 ^ (K - 1)).
+        { rewrite <- (Z.pow_succ_r 2 (K - 1)) by lia. f_equal. lia. }
+        rewrite H2. rewrite Z.mul_comm. rewrite Z.div_mul by lia.
+        reflexivity. }
+      rewrite HpowK at 1.
+      replace (- round_div ((- m) * scale) (2 ^ (- e))
+               * (2 ^ (- e) * 2 ^ (K + e)) - m * scale * 2 ^ (K + e))
+        with (- (round_div ((- m) * scale) (2 ^ (- e)) * 2 ^ (- e)
+                  - (- m) * scale) * 2 ^ (K + e)) by ring.
+      rewrite Z.abs_mul.
+      rewrite Z.abs_opp.
+      rewrite (Z.abs_eq (2 ^ (K + e))) by lia.
+      rewrite <- Hhalf.
+      apply Z.mul_le_mono_nonneg; [lia | exact Hrd | lia | lia].
+Qed.
+
+(* --- list-level conservation --- *)
+
+Definition ledger_exact (d : dyadic) (scale K : Z) : Z :=
+  let '(m, e) := d in m * scale * 2 ^ (K + e).
+
+Definition ledger_convert (ds : list dyadic) (scale : Z) : list Z :=
+  map (fun d => fp64_to_ledger d scale) ds.
+
+Lemma ledger_convert_conservation : forall ds scale K,
+  0 <= K -> 0 < scale ->
+  (forall d, In d ds -> - K <= snd d) ->
+  Z.abs (zsum (ledger_convert ds scale) * 2 ^ K
+         - zsum (map (fun d => ledger_exact d scale K) ds))
+  <= Z.of_nat (length ds) * (2 ^ K / 2).
+Proof.
+  intros ds scale K HK Hs Hexp.
+  induction ds as [| [m e] rest IH].
+  - simpl. lia.
+  - assert (Hhead : zsum (ledger_convert ((m, e) :: rest) scale)
+                    = fp64_to_ledger (m, e) scale + zsum (ledger_convert rest scale))
+      by reflexivity.
+    assert (Hhead2 : zsum (map (fun d => ledger_exact d scale K) ((m, e) :: rest))
+                     = m * scale * 2 ^ (K + e)
+                       + zsum (map (fun d => ledger_exact d scale K) rest))
+      by reflexivity.
+    rewrite Hhead, Hhead2.
+    change (length ((m, e) :: rest)) with (S (length rest)).
+    assert (Hitem : Z.abs (fp64_to_ledger (m, e) scale * 2 ^ K
+                          - m * scale * 2 ^ (K + e)) <= 2 ^ K / 2)
+      by (apply fp64_to_ledger_error; [lia | lia | apply (Hexp (m, e)); left; reflexivity]).
+    assert (HIH : Z.abs (zsum (ledger_convert rest scale) * 2 ^ K
+                        - zsum (map (fun d => ledger_exact d scale K) rest))
+               <= Z.of_nat (length rest) * (2 ^ K / 2))
+      by (apply IH; intros d Hd; apply Hexp; right; exact Hd).
+    assert (Hsplit : (fp64_to_ledger (m, e) scale + zsum (ledger_convert rest scale)) * 2 ^ K
+                     - (m * scale * 2 ^ (K + e) + zsum (map (fun d => ledger_exact d scale K) rest))
+                     = (fp64_to_ledger (m, e) scale * 2 ^ K - m * scale * 2 ^ (K + e))
+                       + (zsum (ledger_convert rest scale) * 2 ^ K
+                          - zsum (map (fun d => ledger_exact d scale K) rest))) by ring.
+    rewrite Hsplit.
+    assert (Htri : Z.abs ((fp64_to_ledger (m, e) scale * 2 ^ K - m * scale * 2 ^ (K + e))
+                          + (zsum (ledger_convert rest scale) * 2 ^ K
+                             - zsum (map (fun d => ledger_exact d scale K) rest)))
+                  <= Z.abs (fp64_to_ledger (m, e) scale * 2 ^ K - m * scale * 2 ^ (K + e))
+                     + Z.abs (zsum (ledger_convert rest scale) * 2 ^ K
+                              - zsum (map (fun d => ledger_exact d scale K) rest)))
+      by apply Z.abs_triangle.
+    assert (Hmul : (Z.of_nat (length rest) + 1) * (2 ^ K / 2)
+                  = Z.of_nat (length rest) * (2 ^ K / 2) + 2 ^ K / 2) by ring.
+    rewrite Nat2Z.inj_succ.
+    replace (Z.succ (Z.of_nat (length rest))) with (Z.of_nat (length rest) + 1) by lia.
+    rewrite Hmul. lia.
+Qed.
+
+(* Balanced books stay balanced up to the per-item half-unit
+   error: two lists with equal exact totals convert to totals
+   whose difference is bounded by the item count times 2^K/2. *)
+Lemma balanced_conversion : forall ds1 ds2 scale K,
+  0 <= K -> 0 < scale ->
+  (forall d, In d (ds1 ++ ds2) -> - K <= snd d) ->
+  zsum (map (fun d => ledger_exact d scale K) ds1)
+  = zsum (map (fun d => ledger_exact d scale K) ds2) ->
+  Z.abs (zsum (ledger_convert ds1 scale) - zsum (ledger_convert ds2 scale)) * 2 ^ K
+  <= (Z.of_nat (length ds1) + Z.of_nat (length ds2)) * (2 ^ K / 2).
+Proof.
+  intros ds1 ds2 scale K HK Hs Hexp Heq.
+  assert (H1 : Z.abs (zsum (ledger_convert ds1 scale) * 2 ^ K
+                      - zsum (map (fun d => ledger_exact d scale K) ds1))
+               <= Z.of_nat (length ds1) * (2 ^ K / 2)).
+  { apply ledger_convert_conservation; [lia | lia |].
+    intros d Hd. apply Hexp. apply in_or_app. left. exact Hd. }
+  assert (H2 : Z.abs (zsum (ledger_convert ds2 scale) * 2 ^ K
+                      - zsum (map (fun d => ledger_exact d scale K) ds2))
+               <= Z.of_nat (length ds2) * (2 ^ K / 2)).
+  { apply ledger_convert_conservation; [lia | lia |].
+    intros d Hd. apply Hexp. apply in_or_app. right. exact Hd. }
+  assert (Hid : (zsum (ledger_convert ds1 scale) - zsum (ledger_convert ds2 scale)) * 2 ^ K
+                = (zsum (ledger_convert ds1 scale) * 2 ^ K
+                   - zsum (map (fun d => ledger_exact d scale K) ds1))
+                  - (zsum (ledger_convert ds2 scale) * 2 ^ K
+                     - zsum (map (fun d => ledger_exact d scale K) ds2)))
+    by (rewrite Heq; ring).
+  rewrite <- (Z.abs_eq (2 ^ K)) at 1 by (assert (0 < 2 ^ K) by (apply Z.pow_pos_nonneg; lia); lia).
+  rewrite <- Z.abs_mul. rewrite Hid.
+  replace ((zsum (ledger_convert ds1 scale) * 2 ^ K
+            - zsum (map (fun d => ledger_exact d scale K) ds1))
+           - (zsum (ledger_convert ds2 scale) * 2 ^ K
+              - zsum (map (fun d => ledger_exact d scale K) ds2)))
+    with ((zsum (ledger_convert ds1 scale) * 2 ^ K
+           - zsum (map (fun d => ledger_exact d scale K) ds1))
+          + - (zsum (ledger_convert ds2 scale) * 2 ^ K
+               - zsum (map (fun d => ledger_exact d scale K) ds2))) by ring.
+  rewrite Z.abs_triangle. rewrite Z.abs_opp.
+  assert (Hmul : (Z.of_nat (length ds1) + Z.of_nat (length ds2)) * (2 ^ K / 2)
+                = Z.of_nat (length ds1) * (2 ^ K / 2)
+                  + Z.of_nat (length ds2) * (2 ^ K / 2)) by ring.
+  rewrite Hmul. lia.
+Qed.
+
+(* --- FP64-word entry point --- *)
+
+Definition fp64_to_ledger_bytes (bs : list Z) (scale : Z) : option Z :=
+  match fp64_decode bs with
+  | Some d => Some (fp64_to_ledger d scale)
+  | None => None
+  end.
+
+Example ledger_one : fp64_to_ledger_bytes [63;240;0;0;0;0;0;0] 100 = Some 100.
+Proof. reflexivity. Qed.
 
 (* --- present value (exact integer discounting) --- *)
 

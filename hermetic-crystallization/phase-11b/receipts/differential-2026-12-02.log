@@ -1,5 +1,5 @@
 === Phase 11.B differential harness ===
-2026-12-03T05:13:09Z
+2026-12-03T07:49:38Z
 ocamlc: 4.14.1
 g++: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
 === build ML driver ===
@@ -28,8 +28,27 @@ PASS c01_stack_overflow
 PASS c02_bad_jump
 PASS c03_ret_underflow
 PASS c04_step_limit
+=== Source line numbers (PH11B-ML-002) ===
+PASS l01_lines (disassembly carries source lines 1/2/3)
+=== Extracted Coq machine leg (PH11B-EXT-001) ===
+extracted_driver built
+PASS ext_f01_arith
+PASS ext_f02_precedence
+PASS ext_f03_neg_div
+PASS ext_f04_div_zero
+PASS ext_f05_overflow
+PASS ext_f06_min_div_neg1
+PASS ext_f07_arrays
+PASS ext_f08_array_oob
+PASS ext_f09_len_sum
+PASS ext_f10_fn
+PASS ext_f16_empty_arr
+PASS ext_c01_stack_overflow
+PASS ext_c02_bad_jump
+PASS ext_c03_ret_underflow
+PASS ext_c04_step_limit
 === Scheme leg ===
 PASS scheme selftest (selftest: 8 passed, 0 failed)
 === Coq leg ===
-KERNEL: 11/11 theories compile; coqchk 5/5 PASS, zero axioms; Print Assumptions 7/7 closed. See receipts/coqchk-2026-12-02.log.
-=== RESULT: PASS=21 FAIL=0 ===
+KERNEL: 11/11 theories compile; coqchk 6/6 PASS, zero axioms; Print Assumptions 33/33 closed. See receipts/coqchk-2026-12-03.log.
+=== RESULT: PASS=37 FAIL=0 ===

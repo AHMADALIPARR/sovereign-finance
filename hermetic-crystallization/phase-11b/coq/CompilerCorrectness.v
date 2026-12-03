@@ -8,13 +8,17 @@
    operators. The proof is by induction on the big-step
    evaluation derivation of [eval_aexpr], using the fuel-splitting
    lemma [run_add] and the exact step semantics of
-   OperationalSemantics.v. The subset is explicit: function calls,
-   arrays, variables, and statements are NOT covered here (the
-   call semantics is PH11B-COQ-004, the statement semantics is
-   PH11B-COQ-006). The arithmetic subset is the fragment whose
-   correctness is needed to trust the compiled numerical kernels.
-   Stack space is bounded by [asize]: the initial stack plus the
-   size of the expression must fit in [stack_max].
+   OperationalSemantics.v. The subset is explicit: arrays,
+   variables, and statements are NOT covered here (the statement
+   semantics is PH11B-COQ-006). Function calls are covered by
+   [call_correct] (PH11B-COQ-004, discharged): argument lists
+   compile by [compile_list_correct], [step_call]/[step_ret]
+   compute the CALL/RET steps, and the callee region's behaviour
+   is an explicit hypothesis of the theorem -- it is exactly what
+   PH11B-COQ-006 discharges for a compiled statement body, and
+   it is stated openly here, not hidden. Stack space is bounded
+   by [asize]: the initial stack plus the size of the expression
+   must fit in [stack_max].
 *)
 
 From Coq Require Import ZArith List Bool Lia.
@@ -511,6 +515,54 @@ Proof.
   - inversion Hop. subst v. exact (step_ge prog st x y rest Hfail Hnth Hstk Hlen).
 Qed.
 
+(* --- CALL and RET steps (PH11B-COQ-004) --- *)
+(* [step] for CALL: the return address pushed is the already-advanced
+   pc (cur+1), and the jump target is the immediate. RET pops that
+   address back into pc. *)
+
+Lemma step_call : forall prog st t,
+  st_fail st = None ->
+  nth_error prog (st_pc st) = Some (CALL t) ->
+  valid_target prog t = true ->
+  (length (st_calls st) < call_max)%nat ->
+  step prog st =
+  mkState (Z.to_nat t) (st_stack st) ((st_pc st + 1)%nat :: st_calls st)
+          (st_mem st) (st_out st) ((st_steps st + 1)%nat) None.
+Proof.
+  intros prog st t Hfail Hnth Hvt Hlen.
+  assert (Hb : (length (st_calls st) <? call_max)%nat = true)
+    by (apply Nat.ltb_lt; exact Hlen).
+  unfold step. rewrite Hfail, Hnth.
+  unfold tick, advance, exec.
+  simpl. rewrite Hvt, Hb, Hfail. reflexivity.
+Qed.
+
+Lemma step_ret : forall prog st ret cs,
+  st_fail st = None ->
+  nth_error prog (st_pc st) = Some RET ->
+  st_calls st = ret :: cs ->
+  step prog st =
+  mkState ret (st_stack st) cs (st_mem st) (st_out st) ((st_steps st + 1)%nat) None.
+Proof.
+  intros prog st ret cs Hfail Hnth Hcalls.
+  unfold step. rewrite Hfail, Hnth.
+  unfold tick, advance, exec.
+  simpl. rewrite Hcalls, Hfail. reflexivity.
+Qed.
+
+Lemma ret_returns : forall prog st ret cs,
+  st_fail st = None ->
+  nth_error prog (st_pc st) = Some RET ->
+  st_calls st = ret :: cs ->
+  run 1 prog st =
+  mkState ret (st_stack st) cs (st_mem st) (st_out st) ((st_steps st + 1)%nat) None.
+Proof.
+  intros prog st ret cs Hfail Hnth Hcalls.
+  rewrite run_S, Hfail.
+  rewrite (step_ret prog st ret cs Hfail Hnth Hcalls).
+  reflexivity.
+Qed.
+
 (* --- left-nested form of the three-part location lemma --- *)
 
 Lemma nth_error_pre_three_left : forall (A : Type) (pre l1 l2 : list A) (x : A) (rest : list A),
@@ -691,4 +743,214 @@ Proof.
   - exact Ho.
   - exact Hc.
   - exact Hsteps.
+Qed.
+
+(* --- compiling argument lists and the conditional call theorem --- *)
+(* (PH11B-COQ-004) *)
+
+Inductive eval_aexpr_list : list aexpr -> list Z -> Prop :=
+  | EAL_Nil : eval_aexpr_list [] []
+  | EAL_Cons : forall a args v vs,
+      eval_aexpr a v -> eval_aexpr_list args vs ->
+      eval_aexpr_list (a :: args) (v :: vs).
+
+Fixpoint compile_list (args : list aexpr) : list instr :=
+  match args with
+  | [] => []
+  | a :: rest => compile a ++ compile_list rest
+  end.
+
+Fixpoint asize_list (args : list aexpr) : nat :=
+  match args with
+  | [] => 0%nat
+  | a :: rest => (asize a + asize_list rest)%nat
+  end.
+
+Lemma compile_list_correct : forall args vs,
+  eval_aexpr_list args vs ->
+  forall pre rest st,
+    st_fail st = None ->
+    st_pc st = length pre ->
+    (length (st_stack st) + asize_list args <= stack_max)%nat ->
+    exists st',
+      run (length (compile_list args)) (pre ++ compile_list args ++ rest) st = st'
+      /\ st_fail st' = None
+      /\ st_pc st' = (length pre + length (compile_list args))%nat
+      /\ st_stack st' = rev vs ++ st_stack st
+      /\ st_mem st' = st_mem st
+      /\ st_out st' = st_out st
+      /\ st_calls st' = st_calls st
+      /\ st_steps st' = (st_steps st + length (compile_list args))%nat.
+Proof.
+  intros args vs Heval.
+  induction Heval as [| a args v vs He Hevs IH];
+    intros pre rest st Hfail Hpc Hlen.
+  - (* [] *)
+    exists st.
+    assert (Hcl : compile_list [] = []) by reflexivity.
+    rewrite Hcl. simpl.
+    repeat split.
+    + exact Hfail.
+    + rewrite Hpc. lia.
+    + lia.
+  - (* a :: args *)
+    assert (Hcl : compile_list (a :: args) = compile a ++ compile_list args)
+      by reflexivity.
+    rewrite Hcl.
+    assert (HlenA : (length (st_stack st) + asize a <= stack_max)%nat)
+      by (simpl in Hlen; pose proof (asize_pos a); lia).
+    rewrite <- (app_assoc (compile a) (compile_list args) rest).
+    assert (HlenC : length (compile a ++ compile_list args)
+                    = (length (compile a) + length (compile_list args))%nat)
+      by (rewrite app_length; reflexivity).
+    rewrite HlenC.
+    destruct (compile_correct a v He pre (compile_list args ++ rest) st
+                Hfail Hpc HlenA)
+      as [st1 [Hrun1 [Hfail1 [Hpc1 [Hstk1 [Hmem1 [Hout1 [Hcalls1 Hsteps1]]]]]]]].
+    rewrite run_add, Hrun1.
+    assert (Hpc1' : st_pc st1 = length (pre ++ compile a))
+      by (rewrite app_length; exact Hpc1).
+    assert (HlenB : (length (st_stack st1) + asize_list args <= stack_max)%nat)
+      by (rewrite Hstk1; simpl in Hlen; pose proof (asize_pos a); simpl; lia).
+    destruct (IH (pre ++ compile a) rest st1 Hfail1 Hpc1' HlenB)
+      as [st2 [Hrun2 [Hfail2 [Hpc2 [Hstk2 [Hmem2 [Hout2 [Hcalls2 Hsteps2]]]]]]]].
+    exists st2. repeat split.
+    + rewrite (app_assoc pre (compile a) (compile_list args ++ rest)).
+      rewrite Hrun2. reflexivity.
+    + exact Hfail2.
+    + rewrite app_length in Hpc2. rewrite Hpc2. lia.
+    + rewrite Hstk2, Hstk1. simpl. rewrite <- app_assoc. reflexivity.
+    + rewrite Hmem2, Hmem1. reflexivity.
+    + rewrite Hout2, Hout1. reflexivity.
+    + rewrite Hcalls2, Hcalls1. reflexivity.
+    + rewrite Hsteps2, Hsteps1. lia.
+Qed.
+
+(* The conditional call theorem. Layout of the program:
+     pre ++ compile_list args ++ [CALL t] ++ post ++ callee_code
+   where t points at the callee region and the return address is
+   the first instruction of [post]. The callee region's behaviour
+   is an explicit hypothesis: from the entry state it runs for
+   [fuel_callee] steps and ends at the return pc with [r] on the
+   stack and the call stack restored. That hypothesis is exactly
+   what PH11B-COQ-006 discharges for a compiled statement body. *)
+
+Theorem call_correct : forall (args : list aexpr) (vs : list Z)
+    (pre post callee_code : list instr) (st : state) (r : Z)
+    (fuel_callee : nat),
+  eval_aexpr_list args vs ->
+  st_fail st = None ->
+  st_pc st = length pre ->
+  (length (st_stack st) + asize_list args <= stack_max)%nat ->
+  (length (st_calls st) < call_max)%nat ->
+  (0 < length callee_code)%nat ->
+  (forall st_entry,
+     st_fail st_entry = None ->
+     st_pc st_entry = (length pre + length (compile_list args) + 1 + length post)%nat ->
+     st_stack st_entry = rev vs ++ st_stack st ->
+     st_calls st_entry = ((length pre + length (compile_list args) + 1)%nat :: st_calls st) ->
+     st_mem st_entry = st_mem st ->
+     st_out st_entry = st_out st ->
+     exists st_ret,
+       run fuel_callee
+           (pre ++ compile_list args ++
+            [CALL (Z.of_nat (length pre + length (compile_list args) + 1 + length post))] ++
+            post ++ callee_code)
+           st_entry = st_ret
+       /\ st_fail st_ret = None
+       /\ st_pc st_ret = (length pre + length (compile_list args) + 1)%nat
+       /\ st_stack st_ret = r :: st_stack st
+       /\ st_calls st_ret = st_calls st
+       /\ st_mem st_ret = st_mem st
+       /\ st_out st_ret = st_out st) ->
+  exists st',
+    run (length (compile_list args) + 1 + fuel_callee)
+        (pre ++ compile_list args ++
+         [CALL (Z.of_nat (length pre + length (compile_list args) + 1 + length post))] ++
+         post ++ callee_code)
+        st = st'
+    /\ st_fail st' = None
+    /\ st_pc st' = (length pre + length (compile_list args) + 1)%nat
+    /\ st_stack st' = r :: st_stack st
+    /\ st_mem st' = st_mem st
+    /\ st_out st' = st_out st
+    /\ st_calls st' = st_calls st.
+Proof.
+  intros args vs pre post callee_code st r fuel_callee
+         Heval Hfail Hpc Hlen Hcalls Hcode Hcallee.
+  set (A := compile_list args) in *.
+  set (t := Z.of_nat (length pre + length A + 1 + length post)) in *.
+  set (P := pre ++ A ++ [CALL t] ++ post ++ callee_code) in *.
+  (* Run the arguments. *)
+  assert (HrunA : exists st1,
+    run (length A) P st = st1
+    /\ st_fail st1 = None
+    /\ st_pc st1 = (length pre + length A)%nat
+    /\ st_stack st1 = rev vs ++ st_stack st
+    /\ st_mem st1 = st_mem st
+    /\ st_out st1 = st_out st
+    /\ st_calls st1 = st_calls st
+    /\ st_steps st1 = (st_steps st + length A)%nat).
+  { destruct (compile_list_correct args vs Heval pre
+                ([CALL t] ++ post ++ callee_code) st
+                Hfail Hpc Hlen)
+      as [st1 [Hr1 [Hf1 [Hp1 [Hs1 [Hm1 [Ho1 [Hc1 Hsteps1]]]]]]]].
+    exists st1. repeat split.
+    - exact Hr1.
+    - exact Hf1.
+    - exact Hp1.
+    - exact Hs1.
+    - exact Hm1.
+    - exact Ho1.
+    - exact Hc1.
+    - exact Hsteps1. }
+  destruct HrunA as [st1 [Hr1 [Hf1 [Hp1 [Hs1 [Hm1 [Ho1 [Hc1 _]]]]]]]].
+  (* The CALL instruction sits at pc = length pre + length A. *)
+  assert (Hnth : nth_error P (st_pc st1) = Some (CALL t)).
+  { unfold P. rewrite Hp1. rewrite <- app_length.
+    rewrite (app_assoc pre A ([CALL t] ++ post ++ callee_code)).
+    apply nth_error_pre_single. }
+  (* The target is valid: the callee region is non-empty. *)
+  assert (Hvt : valid_target P t = true).
+  { unfold valid_target. rewrite andb_true_iff.
+    split.
+    - unfold t. rewrite Z.leb_le. lia.
+    - unfold t. rewrite Z.ltb_lt. apply Nat2Z.inj_lt. unfold P.
+      rewrite !app_length. simpl. lia. }
+  (* The CALL step, and the entry state it produces. *)
+  assert (Ht : Z.to_nat t = (length pre + length A + 1 + length post)%nat).
+  { unfold t. apply Nat2Z.id. }
+  assert (Hentry : step P st1 =
+    mkState (length pre + length A + 1 + length post)%nat
+            (rev vs ++ st_stack st)
+            ((length pre + length A + 1)%nat :: st_calls st)
+            (st_mem st) (st_out st) ((st_steps st1 + 1)%nat) None).
+  { assert (Hcall : step P st1 =
+      mkState (Z.to_nat t) (st_stack st1) ((st_pc st1 + 1)%nat :: st_calls st1)
+              (st_mem st1) (st_out st1) ((st_steps st1 + 1)%nat) None).
+    { apply (step_call P st1 t Hf1 Hnth Hvt).
+      rewrite Hc1. exact Hcalls. }
+    rewrite Hcall, Hs1, Hp1, Hc1, Hm1, Ho1, Ht. reflexivity. }
+  (* Run the callee region from the entry state. *)
+  destruct (Hcallee
+    (mkState (length pre + length A + 1 + length post)%nat
+             (rev vs ++ st_stack st)
+             ((length pre + length A + 1)%nat :: st_calls st)
+             (st_mem st) (st_out st) ((st_steps st1 + 1)%nat) None)
+    eq_refl eq_refl eq_refl eq_refl eq_refl eq_refl)
+    as [st_ret [HrunR [HfR [HpR [HsR [HcR [HmR HoR]]]]]]].
+  (* Combine: arguments, then CALL, then the callee region. *)
+  exists st_ret. repeat split.
+  - assert (Hfuel : (length A + 1 + fuel_callee)%nat
+                    = (length A + (1 + fuel_callee))%nat) by lia.
+    rewrite Hfuel, run_add, Hr1.
+    change (1 + fuel_callee)%nat with (S fuel_callee).
+    rewrite run_S, Hf1, Hentry.
+    exact HrunR.
+  - exact HfR.
+  - exact HpR.
+  - exact HsR.
+  - exact HmR.
+  - exact HoR.
+  - exact HcR.
 Qed.
