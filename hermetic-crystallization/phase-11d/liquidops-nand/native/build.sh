@@ -14,4 +14,9 @@ CC="${CC:-gcc}"
     nand_codec.c nand_registers.c nand_memory.c nand_alu.c \
     nand_transition.c nand_vm.c nand_assembler.c nand_disassembler.c \
     nand_loader.c
+"$CC" -std=c11 -O2 -Wall -Wextra -Werror -pedantic -I. \
+    -o nand_stepdiff nand_stepdiff.c \
+    nand_codec.c nand_registers.c nand_memory.c nand_alu.c \
+    nand_transition.c nand_vm.c nand_assembler.c nand_disassembler.c \
+    nand_loader.c
 ./test_nand ../tests/golden
