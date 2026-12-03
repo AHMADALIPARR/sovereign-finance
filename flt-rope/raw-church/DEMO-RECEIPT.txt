@@ -1,0 +1,6 @@
+FLT probe (n<=5, val<=15): no counterexample = True
+Rope bits: 111111100
+Inductive rope hash: 03e6a61ccf653db9
+Ropes content-equivalent: 1
+ER Bridge holds: 1
+Final sealed certificate: 9bbbe8e59bb82d3b

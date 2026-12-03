@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Pure lambda calculus. Definitions are macro bindings; no host arithmetic.
+I = \x. x;
+TRUE = \x y. x;
+FALSE = \x y. y;
+IF = \p t e. p t e I;
+NOT = \p. p FALSE TRUE;
+AND = \p q. p q FALSE;
+OR = \p q. p TRUE q;
+XOR = \p q. p (NOT q) q;
+BEQ = \p q. NOT (XOR p q);
+PAIR = \a b f. f a b;
+FST = \p. p TRUE;
+SND = \p. p FALSE;
+ZERO = \f x. x;
+SUCC = \n f x. f (n f x);
+ONE = SUCC ZERO;
+TWO = SUCC ONE;
+THREE = SUCC TWO;
+ADD = \m n f x. m f (n f x);
+MUL = \m n f. m (n f);
+POW = \m n. n (MUL m) ONE;
+ISZERO = \n. n (\x. FALSE) TRUE;
+PRED = \n. FST (n (\p. PAIR (SND p) (SUCC (SND p))) (PAIR ZERO ZERO));
+SUB = \m n. n PRED m;
+LE = \m n. ISZERO (SUB m n);
+EQ = \m n. AND (LE m n) (LE n m);
+# Applicative-order fixed point; IF branches are delayed explicitly.
+FIX = \f. (\x. f (\v. x x v)) (\x. f (\v. x x v));
+# Scott lists, encoded solely with lambda abstractions.
+NIL = \n c. n I;
+CONS = \h t n c. c h t;
+EMPTY = \xs. xs (\u. TRUE) (\h t. FALSE);
+HEAD = \xs. xs (\u. FALSE) (\h t. h);
+TAIL = \xs. xs (\u. NIL) (\h t. t);
+FOLD = FIX (\r f acc xs. xs (\u. acc) (\h t. r f (f acc h) t));
+REV = \xs. FOLD (\a h. CONS h a) NIL xs;
+APPEND = \xs ys. FOLD (\a h. CONS h a) ys (REV xs);
+MAP = \f xs. REV (FOLD (\a h. CONS (f h) a) NIL xs);
+LISTEQ = FIX (\r eq xs ys. xs (\u. EMPTY ys) (\h t. ys (\u. FALSE) (\j v. IF (eq h j) (\u. r eq t v) (\u. FALSE))));
+# Canonical little-endian binary naturals: lists of Church booleans.
+# Empty = zero; most significant stored bit is always true.
+BZERO = NIL;
+BONE = CONS TRUE NIL;
+BCONS = \b t. IF (AND (NOT b) (EMPTY t)) (\u. NIL) (\u. CONS b t);
+BADD_C = FIX (\r a b c. IF (AND (EMPTY a) (EMPTY b)) (\u. BCONS c NIL) (\u. (\x y. BCONS (XOR (XOR x y) c) (r (TAIL a) (TAIL b) (OR (AND x y) (AND c (XOR x y))))) (HEAD a) (HEAD b)));
+BADD = \a b. BADD_C a b FALSE;
+BINC = \a. BADD a BONE;
+BSHIFT = \a. BCONS FALSE a;
+BMUL = FIX (\r a b. IF (EMPTY b) (\u. NIL) (\u. (\p. IF (HEAD b) (\u. BADD a p) (\u. p)) (BSHIFT (r a (TAIL b)))));
+BPOW = \a n. n (BMUL a) BONE;
+BEQUAL = LISTEQ BEQ;
+# Compare tails first: higher bits dominate lower bits.
+BLT = FIX (\r a b. IF (EMPTY a) (\u. NOT (EMPTY b)) (\u. IF (EMPTY b) (\u. FALSE) (\u. IF (BEQUAL (TAIL a) (TAIL b)) (\u. AND (NOT (HEAD a)) (HEAD b)) (\u. r (TAIL a) (TAIL b)))));
+BLE = \a b. NOT (BLT b a);
+# Subtraction on a >= b, with a borrow bit.
+BSUB_C = FIX (\r a b c. IF (EMPTY a) (\u. NIL) (\u. (\x y. BCONS (XOR (XOR x y) c) (r (TAIL a) (TAIL b) (OR (AND (NOT x) y) (AND c (NOT (XOR x y)))))) (HEAD a) (HEAD b)));
+BSUB = \a b. BSUB_C a b FALSE;
+# Positive modulus; scan most-significant bit first. Intermediate < 2m.
+BMOD = \a m. FOLD (\r bit. (\v. IF (BLE m v) (\u. BSUB v m) (\u. v)) (BCONS bit r)) NIL (REV a);
+NTOB = \n. n BINC NIL;
+# Inclusive 1..n, using Church iteration.
+RANGE = \n. REV (SND (n (\p. (\j. PAIR j (CONS j (SND p))) (SUCC (FST p))) (PAIR ZERO NIL)));
+# Optional witness represented as (found, witness); witness = [a,b,c,n].
+NONE = PAIR FALSE NIL;
+SOME = \a b c n. PAIR TRUE (CONS a (CONS b (CONS c (CONS n NIL))));
+# Each exponent caches all powers. Search preserves original n,a,b,c order.
+POWER_ROW = \n vals. MAP (\v. PAIR v (BPOW (NTOB v) n)) vals;
+SEARCH_C = \n a b row. FOLD (\r c. IF (FST r) (\u. r) (\u. IF (AND (NOT (LE (FST c) (FST b))) (BEQUAL (BADD (SND a) (SND b)) (SND c))) (\u. SOME (FST a) (FST b) (FST c) n) (\u. r))) NONE row;
+SEARCH_B = \n a row. FOLD (\r b. IF (FST r) (\u. r) (\u. IF (LE (FST a) (FST b)) (\u. SEARCH_C n a b row) (\u. r))) NONE row;
+SEARCH_A = \n row. FOLD (\r a. IF (FST r) (\u. r) (\u. SEARCH_B n a row)) NONE row;
+PROBE = \maxn maxval. (\vals. FOLD (\r n. IF (FST r) (\u. r) (\u. IF (LE THREE n) (\u. SEARCH_A n (POWER_ROW n vals)) (\u. r))) NONE (RANGE maxn)) (RANGE maxval);
+# Rope is a Scott list of (bit,core-id) pairs, newest first.
+EMPTY_ROPE = NIL;
+WEAVE = \prev bit core. CONS (PAIR bit core) prev;
+CONTENT = \rope. MAP FST (REV rope);
+EQUIVALENT = \a b. LISTEQ BEQ (CONTENT a) (CONTENT b);
+# Original 0xFE prefix, flag and optional 4 big-endian 8-bit fields.
+MAGIC = CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS FALSE NIL)))))));
+EIGHT = ADD (ADD THREE THREE) TWO;
+BYTE = \n. FST (EIGHT (\p. PAIR (CONS (HEAD (SND p)) (FST p)) (TAIL (SND p))) (PAIR NIL (NTOB n)));
+CERT = \result. APPEND MAGIC (CONS (FST result) (IF (FST result) (\u. FOLD (\a n. APPEND a (BYTE n)) NIL (SND result)) (\u. NIL)));
+SEED = (CONS TRUE (CONS TRUE (CONS TRUE (CONS FALSE (CONS TRUE (CONS FALSE (CONS FALSE (CONS FALSE (CONS FALSE (CONS TRUE (CONS FALSE (CONS TRUE (CONS TRUE (CONS FALSE (CONS TRUE NIL)))))))))))))));
+FACTOR = (CONS TRUE (CONS TRUE (CONS FALSE (CONS FALSE (CONS FALSE (CONS FALSE (CONS FALSE (CONS TRUE NIL))))))));
+CORECOUNT = (CONS FALSE (CONS FALSE (CONS FALSE (CONS FALSE (CONS FALSE (CONS FALSE (CONS TRUE (CONS TRUE NIL))))))));
+MODULUS = (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE (CONS TRUE NIL)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))));
+HASH = \rope seed. FOLD (\h bit. BMOD (BADD (BMUL h FACTOR) (IF bit (\u. BONE) (\u. NIL))) MODULUS) (BMOD seed MODULUS) (CONTENT rope);
+WEAVE_BITS = \bits offset. SND (FOLD (\p bit. PAIR (BINC (FST p)) (WEAVE (SND p) bit (BMOD (FST p) CORECOUNT))) (PAIR offset EMPTY_ROPE) bits);
+ER_BRIDGE = \a b. IF (EQUIVALENT a b) (\u. BEQUAL (HASH a SEED) (HASH b SEED)) (\u. FALSE);
+PIPE = \maxn maxval. (\r. (\rope. PAIR rope (PAIR (HASH rope SEED) (NOT (FST r)))) (WEAVE_BITS (CERT r) NIL)) (PROBE maxn maxval);

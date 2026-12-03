@@ -1,0 +1,9 @@
+PASS Church add
+PASS Church mul
+PASS Church pow
+PASS 35 binary operand pairs (add/mul/compare/sub/mod where defined)
+PASS positive search control n=2
+PASS empty FLT range
+PASS witness certificate encoding
+PASS ER positive
+PASS ER negative
