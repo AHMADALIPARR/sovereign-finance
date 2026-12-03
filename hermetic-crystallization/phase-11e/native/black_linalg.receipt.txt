@@ -1,0 +1,12 @@
+gcc -std=c11 -O3 -Wall -Wextra -Werror black_linalg.c -o black_linalg -lm
+compile rc=0 (0 warnings)
+DIM= 17 | Lanczos(m=17): ortho_err=1.13e-15 rec_err=1.28e-15 | CG(iters=17): rel_res=3.71e-16
+DIM= 64 | Lanczos(m=24): ortho_err=3.17e-15 rec_err=2.65e-15 | CG(iters=22): rel_res=7.78e-14
+DIM=128 | Lanczos(m=24): ortho_err=7.91e-15 rec_err=7.38e-15 | CG(iters=22): rel_res=6.72e-14
+DIM=256 | Lanczos(m=24): ortho_err=1.73e-14 rec_err=1.49e-14 | CG(iters=22): rel_res=4.84e-14
+BLOCK2x2(n=128): Lanczos(m=20) ortho_err=1.79e-15 rec_err=9.70e-16
+WIEDEMANN(F_1000000007, n=17, nnz=33): minpoly_deg=17 exact_Ax_eq_b=VERIFIED_EXACT
+WIEDEMANN(F_1000000007, n=64, nnz=127): minpoly_deg=64 exact_Ax_eq_b=VERIFIED_EXACT
+CSR_FP64(n=37, nnz=109): CG(iters=21) rel_res=5.80e-14
+EXIT_CODE=0
+sha256: 66c9cbe481a19962fec2dfa72ce9ef62a21a1e850602c83bf919377f90aefe23
