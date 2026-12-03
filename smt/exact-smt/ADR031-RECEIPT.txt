@@ -1,0 +1,134 @@
+SPDX-License-Identifier: AGPL-3.0-only
+Copyright (C) 2026 AHMADALIPARR
+ADR-031 RECEIPT — ExactSMT Extraction and Semantic Conservation
+Parent: ADR-025. Recorded 2026-12-03 ~07:14 PST. Completed 2026-12-03 ~07:30 PST (LOCAL).
+Work dir: ~/workspace/.scratch/exactpropsat/
+Policy: SANDBOX_ONLY, PURE_PERL, GitHub DENIED, EVIDENCE_OR_SILENCE.
+
+HEADER + RE-VERIFICATION (2026-12-03 ~10:02-10:15 PST, ahead of the PR):
+AGPL-3.0-only headers added to 29 files (all Coq/OCaml/Prolog/Perl/Twelf
++ the two receipts). twelf-cmds.txt takes NO header: the Twelf server
+rejects `%` lines as unrecognized commands (run 23 log lines 3-6, two
+%% ABORT %% from the header lines alone; file restored to bare commands,
+run 24 clean). twelf-run22.log takes NO header: it is a verbatim compiler-
+output record whose sha256 is recorded in the Twelf receipt. CheckAx.v
+Require fixed: `From Coq Require Import ExactPropSat.` -> plain
+`Require Import ExactPropSat.` (the `From Coq` prefix has no physical
+path under `-Q . ""`; same convention as every other file in the package).
+The four Coq-extraction outputs (exactpropsat.ml/.mli,
+exactsmt_solver.ml/.mli) were re-headed AFTER coqc Extract.v/Extract031.v
+regenerated them unheaded, then OCaml re-verified on the headed bytes.
+VM replacement ~10:10 PST wiped /usr/bin/coqc, coqchk, swipl; swipl
+reinstalled 9.0.4 via apt; coq 8.18.0 reinstall in flight via the os-intent
+replay (ledger carries coq/libcoq-core-ocaml/libcoq-stdlib). All
+re-verification below is on the headed bytes that go up in the PR.
+
+FREEZE (preserved, not reopened): ExactSMT.v at ADR-025 state (1594 lines,
+SHA3-512 54158873…4938c1), all 26 closed assumption checks, mixed-width
+counterexample. The ADR-031 additions append below the freeze; no frozen
+theorem was edited.
+
+1. COQ CORE — ExactSMT.v, now 2204 lines (2202 + 2 header lines)
+   SHA3-512 01c73b3607f18940dd07a428634b236730b489ae7aea2d0f21418e8af5082a7c7c1b30e478215502348097a7ba61dae317ef82a5811fc22f08826779efbe83ed
+   sha256 0e61799717bea07558c4dcb4004ee8378113460a8f5f6190e29875a0fd5fb4d8
+   coqc 8.18.0 exit 0 on the headed bytes (all 9 files: ExactPropSat,
+   ExactSMT, Extract, Extract031, CheckAx, CheckAx025, CheckAx025b,
+   CheckAx031, CheckAx031b). grep Admitted/Axiom/sorry = 0.
+   Print Assumptions on headed bytes: CheckAx031.v 21/21 Closed;
+   CheckAx031b.v 4/4 Closed; CheckAx.v 2/2 Closed.
+   coqchk ExactPropSat exit 0 (headed bytes): Axioms <none>, no unsafe
+   (co)fixpoints, no assumed positivity.
+   coqchk ExactSMT (headed bytes): PENDING AT PR TIME — the first re-run
+   was killed mid-check by the VM replacement (~10:10 PST); coq 8.18.0
+   reinstall is in flight via the os-intent replay and has not landed
+   yet. The PR goes up with this line honestly pending, per the owner's
+   order to push now and stop sitting on completed work. The pre-header
+   coqchk was exit 0 twice (Axioms <none>) on the same theorems — cited
+   here as PRIOR evidence only, NOT as the headed-bytes claim (the
+   header is a comment and cannot change kernel checking, but the
+   headed-bytes re-run is still owed). Its result will be pushed as a
+   follow-up commit to this branch the moment coq is back.
+   New: width_consistent + sound/complete; all_bits/all_envs + shape lemmas;
+   normalize + normalize_fst/lookup/length; bveval_ext; normalize_sat;
+   solver_result (SatResult | UnsatResult | InvalidResult); check_bv;
+   solve_constraint; check_bv_correct, solve_sat_wf, solve_unsat_wf,
+   solve_invalid_cases, normalize_witness, solve_sound_sat,
+   solve_sound_unsat, solve_complete, solve_sat_eval;
+   bv_wf_width_uniform, bvc_wf_width_consistent_aux,
+   bvc_wf_width_consistent; solve_invalid_iff (Invalid fires exactly on
+   ill-formed inputs).
+
+2. OCAML EXTRACTION + NATIVE DRIVER — Extract031.v (sha256 69cfaf56…),
+   exactsmt_solver.ml 13,606 bytes (sha256 ffeecf78…), .mli 3,797 bytes
+   (sha256 79ea55b4…). Zero "Z." references in the .ml (no Z in the
+   extracted closure). drive_solver.ml (sha256 a74398da…), 63 lines.
+   DRIVER_EXIT=0, all 10 cases correct on the headed bytes (incl.
+   wrap-around x+1<2 Sat [11]; mixed-width x@2/x@3 Invalid; x=y Sat
+   [11,11]); drive_sat 7/7 on the headed bytes. Extraction outputs were
+   re-headed after coqc regenerated them unheaded; the OCaml compile
+   (ocamlc -c .mli/.ml, link, run) was re-done on the headed bytes.
+
+3. PROLOG RELATIONAL CORRESPONDENCE — exactsmt.pl (436 lines,
+   sha256 c11c5c9b…, SHA3-512 7aeea2e50783625c2fc11252af7b2996ecfc0f5834730d1179764d868172841e5622e2857defd8ecf17d0c91e7540fd9cff0f7ab0568e63b9fbb8eec197df688).
+   SWI-Prolog mirror of bvexpr, bvconstraint, width_consistent, bveval
+   (faithful LSB-first ripple carry, NOT nat conversion), blast_bits,
+   blast_constraint, to_env, all_bits/all_envs, solve_constraint.
+   swipl -g main -t halt exactsmt.pl → 16/16 PASS, exit 0, re-run on the
+   headed bytes with SWI-Prolog 9.0.4 (reinstalled after the VM
+   replacement wiped /usr/bin/swipl):
+   9 solver cases (same as driver) + 3 validator spot-checks +
+   2 semantic witness checks (bvconstraint_sat agrees with check_bv) +
+   2 exhaustive unsat checks (no enumerated env satisfies).
+
+4. TWELF LF DERIVATIONS — exactsmt.elf (1,219 lines, 52,789 bytes,
+   sha256 b78fa05c…, SHA3-512 4719a0c60d8f8713f7dda79d6f7af7aff75ba4d4cfd076f6d82e72d966ded5374bbf39d288e862cd6952c414d1cd6a7fedf1a9445f0eabe4823a450c4c4a9b52).
+   LF encoding of the syntax, width/agree/wcons, bveval/feval/blast/
+   check/solve judgments, the five ADR-031 theorem statements as LF
+   types, and a concrete wcons derivation for [(x,2),(y,3)].
+   CLOSED (2026-12-03 ~09:55 PST, run 22 green; re-run 24 green on the
+   headed bytes, 2026-12-03 ~10:09 PST): the Twelf 1.7.1 compiler was
+   BUILT from the archived tarball (see ADR031-TWELF-RECEIPT.txt);
+   run 24 log is byte-identical to run 22 (sha256 27d30c17…), %% OK %%,
+   0 ABORT, 0 Error, 11/11 %query cases with exactly one solution each,
+   every answer matching the OCaml driver and Prolog. The old "binary
+   NOT installed" blocker is gone. Full record:
+   ADR031-TWELF-RECEIPT.txt (this package).
+
+5. TEMPORAL DATALOG AUTHORIZATION — datalog031.pl (124 lines,
+   sha256 0b886e8d…, SHA3-512 e9253ed72f2c3a0e10625d6b9a6897af24c5c4a6bbfcf2697da7dbf2a93e36b745be717a20167e5ea3b39a6ca2c543761a0dfde06d59d6392a0b024596d80098).
+   Stratified Perl evaluator over actual ADR-031 evidence (digest H =
+   SHA3-512 of ExactSMT.v; TP values are on-disk mtimes / handoff
+   completion times of the verification artifacts; TG = evaluator run
+   time). Re-run on the headed bytes: proof_ready for all 11 claims,
+   approval for all 11 (TP < TG), bad_claim: none,
+   VERDICT: AUTHORIZED, exit 0.
+   Temporal-law control PASS: a proof with TP = TG+1 is NOT approved.
+
+6. SEDONA ADMISSION KERNEL — l0_gate.pl ADMIT ExactSMT.v, exit 0;
+   ADMIT Extract031.v, exit 0 (forbidden-token + global-axiom gate),
+   re-run on the headed bytes.
+
+REQUIREMENTS CHECK:
+  SAT assignments satisfy original constraints — solve_sound_sat (Coq)
+    + Prolog witness checks. YES.
+  UNSAT establishes absence of valid assignments — solve_sound_unsat
+    + solve_complete + Prolog exhaustive checks. YES.
+  Invalid inputs distinct from UNSAT — solve_invalid_iff. YES.
+  Signed/unsigned semantics unchanged — slt_bool/ult_bool correctness
+    (ADR-025, frozen) + driver cases 2/3/4. YES.
+  Proof receipts precede authorization — Datalog verdict AUTHORIZED
+    with TP < TG for every claim. YES.
+
+FORBIDDEN: no silent width coercion (width_consistent is explicit,
+Invalid on disagreement); no invalid classified as UNSAT
+(solve_invalid_iff); no hardcoded solver responses (enumeration over
+all_envs); no unverified extraction claims (driver + Prolog agree on
+all 10 cases); no artificial proof closure (0 Admitted/Axiom/sorry;
+coqchk Axioms <none>).
+
+RESIDUAL: Twelf totality check CLOSED (run 24 green on headed bytes).
+One line pending: coqchk ExactSMT on the headed bytes (coq reinstall in
+flight; see section 1). Everything else re-verified on the headed bytes.
+PR goes up under REMOTE_DELIVERY_ENFORCEMENT (2026-12-03 ~10:02 PST,
+supersedes LOCAL_ONLY / SCRATCH_ONLY / REMOTE_WRITE_DENIAL): branch
+adr-031-exact-smt off main d3714c1, path smt/exact-smt/, 30 files.
