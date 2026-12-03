@@ -79,7 +79,8 @@ Qed.
 
 Definition obl_compile_correct : obligation :=
   mkObligation 100
-    (forall a v, eval_aexpr a v -> forall pre rest st,
+    (forall mem a v, eval_aexpr mem a v -> forall pre rest st,
+       mem = st_mem st ->
        st_fail st = None ->
        st_pc st = length pre ->
        (length (st_stack st) + asize a <= stack_max)%nat ->
@@ -103,8 +104,8 @@ Qed.
 
 Definition obl_validate_run : obligation :=
   mkObligation 101
-    (forall a v code rest st,
-       eval_aexpr a v -> validate a code = true ->
+    (forall mem a v code rest st,
+       eval_aexpr mem a v -> mem = st_mem st -> validate a code = true ->
        st_fail st = None -> st_pc st = 0%nat ->
        (length (st_stack st) + asize a <= stack_max)%nat ->
        exists st',
