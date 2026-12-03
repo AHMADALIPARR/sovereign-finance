@@ -38,16 +38,12 @@ theorem was edited.
    CheckAx031b.v 4/4 Closed; CheckAx.v 2/2 Closed.
    coqchk ExactPropSat exit 0 (headed bytes): Axioms <none>, no unsafe
    (co)fixpoints, no assumed positivity.
-   coqchk ExactSMT (headed bytes): PENDING AT PR TIME — the first re-run
-   was killed mid-check by the VM replacement (~10:10 PST); coq 8.18.0
-   reinstall is in flight via the os-intent replay and has not landed
-   yet. The PR goes up with this line honestly pending, per the owner's
-   order to push now and stop sitting on completed work. The pre-header
-   coqchk was exit 0 twice (Axioms <none>) on the same theorems — cited
-   here as PRIOR evidence only, NOT as the headed-bytes claim (the
-   header is a comment and cannot change kernel checking, but the
-   headed-bytes re-run is still owed). Its result will be pushed as a
-   follow-up commit to this branch the moment coq is back.
+   coqchk ExactSMT (headed bytes): CLOSED 2026-12-03 ~10:3x PST — exit 0,
+   Axioms: <none>, no unsafe (co)fixpoints, no assumed positivity.
+   Run after the source was preserved on main (remote readback 30/30
+   MATCH first), per PERSISTENT_REMOTE_CHECKPOINT. The pre-header coqchk
+   (exit 0 twice, Axioms <none>) is now superseded by this headed-bytes
+   run; it is no longer cited as evidence.
    New: width_consistent + sound/complete; all_bits/all_envs + shape lemmas;
    normalize + normalize_fst/lookup/length; bveval_ext; normalize_sat;
    solver_result (SatResult | UnsatResult | InvalidResult); check_bv;
@@ -127,8 +123,11 @@ all 10 cases); no artificial proof closure (0 Admitted/Axiom/sorry;
 coqchk Axioms <none>).
 
 RESIDUAL: Twelf totality check CLOSED (run 24 green on headed bytes).
-One line pending: coqchk ExactSMT on the headed bytes (coq reinstall in
-flight; see section 1). Everything else re-verified on the headed bytes.
-PR goes up under REMOTE_DELIVERY_ENFORCEMENT (2026-12-03 ~10:02 PST,
-supersedes LOCAL_ONLY / SCRATCH_ONLY / REMOTE_WRITE_DENIAL): branch
-adr-031-exact-smt off main d3714c1, path smt/exact-smt/, 30 files.
+coqchk ExactSMT on the headed bytes CLOSED (exit 0, Axioms <none>,
+2026-12-03 ~10:3x PST). Nothing pending. Delivered under
+REMOTE_DELIVERY_ENFORCEMENT (2026-12-03 ~10:02 PST) +
+PERSISTENT_REMOTE_CHECKPOINT (2026-12-03 ~10:23 PST): branch
+adr-031-exact-smt off main, 30 files to smt/exact-smt/, remote readback
+30/30 sha256 MATCH, merged to main (f4b80abd) — PR attempt 422'd "no
+commits between main and adr-031-exact-smt" because the branch was
+already fully merged.
