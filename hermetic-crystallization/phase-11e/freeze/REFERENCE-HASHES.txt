@@ -1,0 +1,46 @@
+Phase 11.E -- REFERENCE HASHES (sha256)
+Recorded 2026-12-02 (PST). Hashes only; no suite was re-run.
+
+== Haskell reference (~/workspace/liquidops-nand/src/LiquidOps/) ==
+d979ec724ff86ee2f8a118be72294ca36a4b56f6280bf6d7850317c00a69c45f  /home/hatch/workspace/liquidops-nand/src/LiquidOps/ISA.hs
+ceb627a07781fa7c9c2c44c75d73fe8b3712e28fb6884d958fd53decc02d65a2  /home/hatch/workspace/liquidops-nand/src/LiquidOps/Symbolic.hs
+3f6b8f5493e411cc39a47e105bed13ce7a314001f621e0c9943c1ba03dd94077  /home/hatch/workspace/liquidops-nand/src/LiquidOps/NAND.hs
+b799ed8a3ea43591835e33a804bc3e3b7c8baef0eacac3a72526ab7a3ac7f638  /home/hatch/workspace/liquidops-nand/src/LiquidOps/NANDSharp.hs
+ae7d825ae6a375ad91ab305ab8b735285691d5f0fc13df13ed45d05eb96d94b2  /home/hatch/workspace/liquidops-nand/src/LiquidOps/FSL.hs
+
+== Coq reference (~/workspace/liquidops-nand/coq/) ==
+d4ccdd66aa02dadc2e45ef48f1c8c3706069ceffde11d0e289c8099234fbc65b  /home/hatch/workspace/liquidops-nand/coq/NandAddWords.v
+b6f4183d36a4dfc947a9e528206d2861cb51e8fed06eec542c6562f0c0003781  /home/hatch/workspace/liquidops-nand/coq/NandBitVector.v
+1680b265a120414017515d27bef9372d9a37f6e6770b611256ab79009ca2d46c  /home/hatch/workspace/liquidops-nand/coq/NandBoolean.v
+528faa2f0ad7cda160a6aadaeefef94771103514797e428f94bce2f5dddb7674  /home/hatch/workspace/liquidops-nand/coq/NandCompleteness.v
+c91e0f706c91b9d954bff247288451ca8c0cbbcb6b478093884e19da03690720  /home/hatch/workspace/liquidops-nand/coq/NandDecoding.v
+2b846f3741990326123627f815d2517e8eca9f0de705f10538556c555186b4c7  /home/hatch/workspace/liquidops-nand/coq/NandEncoding.v
+e0e2fe3f7dfbf41e1f9f9ebfc45e95a8fa9f4ff5fefa656d07b0b9d02cf0f64a  /home/hatch/workspace/liquidops-nand/coq/NandExtraction.v
+23d46b4abe0761eba1f5471ea3ac9524b5185772a1d3ad33e9078d30d7ac64c2  /home/hatch/workspace/liquidops-nand/coq/NandInstruction.v
+0db2e9c707500e6a1cb2db21ca796aa9bb31cb745367e30670d5f84fcaa5d5a2  /home/hatch/workspace/liquidops-nand/coq/NandInvariant.v
+994cd640b0c051e4ec84f2ffe20c6f830da5387760cd189267cab6f9bf264387  /home/hatch/workspace/liquidops-nand/coq/NandMemory.v
+92c881f3b9835fa2e21f7100fc38e6b4dabdeb1e1fa930c677ee1e08bca17a8e  /home/hatch/workspace/liquidops-nand/coq/NandRefinement.v
+7c28400f3152b528de835648e9a4b673981d5cd99d2aa0ee1077d12f4d1bc1e3  /home/hatch/workspace/liquidops-nand/coq/NandRegisters.v
+8a8a7fb63503e5353a7656e29e609c2f850fed67c506a199b8bf37fe98171366  /home/hatch/workspace/liquidops-nand/coq/NandSerialization.v
+eadf378d86318f3361a1ab45281b50338c6b421bc06dd05750ed945ca3df98fe  /home/hatch/workspace/liquidops-nand/coq/NandTermination.v
+17d158a734e6f973548e9c94cf6b80692df3ad39a455a0b22be7c2191d3a3961  /home/hatch/workspace/liquidops-nand/coq/NandTransition.v
+ecd054afb1da619ca9ef929d5b71cf282c1cb7b34c20db4a7fdfeb1ead0a9184  /home/hatch/workspace/liquidops-nand/coq/_assumptions.v
+
+== Spec (~/workspace/liquidops-nand/spec/) ==
+e5d7906d4ed8e754b8213adb37bc1f1e704bee5420fa6b9714a7ac3e308ff820  /home/hatch/workspace/liquidops-nand/spec/nandsharp-language.txt
+4dadfb2f76a19a2da8220ab6b4f067abafc54c896f431150bcc4c3abe61598bf  /home/hatch/workspace/liquidops-nand/spec/nandsharp-vm.fsl
+
+== New Beluga files (beluga/) ==
+42e07eed2f40c16cf52d209a1ea8ed741f1d23e29012ebbfa233e6dae2285a2d  beluga/01-nand-lf.bel
+f5b1e0768f01bbec9fa6379518a38b19f3ce10ec3e3ddf4747d73e0ed6072e25  beluga/02-nand-preservation.bel
+97518743675198f5f6ec3c44e82117d65bb06d00c247283109d228424bb4773a  beluga/03-nand-progress.bel
+a19955fd33de778d24bdfc5b2480d16ba3f9cb5d4b3c3fac329ed8364988bc4b  beluga/04-nand-context.bel
+9834ab7f167fd3b2c9b087b9bffab451a2d6f6397c65e5d6e2807729c25d0d8e  beluga/05-nand-completeness.bel
+2e92e191c73e9ff70095d2173c70f9ebdbf1babaf551cac8325d01d6a5878462  beluga/06-nand-bitvec.bel
+124433ba804ef234651f704a02cde6de5a591347c52793a50c9de1728242a59f  beluga/07a-nand-machine-lf.bel
+cef6044ba6b35be268db708b441d5556ce79ecc001d9e734b88c72cd8186db77  beluga/07b-nand-machine-exec.bel
+efe21453df0c6253ada8f0c60707b0fded8070f7772bdce9e40ceb1384ab7d14  beluga/07c-nand-machine-safety.bel
+790d97caf8c14fab7392833db1293bd31083aa6770ca1bcad8eedfd1c6902cf7  beluga/08-nand-correspondence.bel
+155bcddb49163462016274450f3829c2dfaefe290fd68d34a9d0b3403cd48d99  beluga/progress.bel
+6b9896b6e36b6261202d208c8702be537ae6438aa116c2ccb378eb461d4abbb3  beluga/nand.cfg
+b449f56bbbf86371c994ae33ea2b06eee26634cb6b7534f7e8f534fc737d689d  check.sh
