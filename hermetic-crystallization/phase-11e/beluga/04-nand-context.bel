@@ -1,0 +1,241 @@
+% SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+% Phase 11.E -- Beluga contextual type safety for NaNd Sharp.
+% File 04: Contextual reasoning. Weakening, contextual substitution,
+% type uniqueness, determinism of step, and the value/step exclusion
+% lemma. Renaming invariance and capture avoidance are not separate
+% theorems here: binders are HOAS, so alpha-equivalence is the
+% metalanguage's and substitution is LF application, which is
+% capture-avoiding by construction; subst_oft below is the executable
+% form of that fact.
+%
+% Beluga notes (established by checker runs, v1.1.3):
+% - A block's type must be declared as an explicit contextual
+%   implicit {A:[g |- tp]} and bound by `mlam A`; a free A in a
+%   result type cannot be used in a let-pattern's block annotation.
+%   Inside a block it is used as A[..] (weakening into [g, x]).
+% - The `..` substitution cannot drop a block on its own, so
+%   weaken is proved by induction on the derivation D; D is an
+%   implicit meta-variable (mlam-bound), which is what lets the
+%   variable case weaken it directly by D[..]. A fn-bound
+%   derivation cannot take a substitution.
+% - `impossible` takes a computation variable directly
+%   (`impossible s`); `impossible [|- v]` on a fn-bound v is invalid.
+% - The t_lam binder case weakens the body by D[.., x, u]
+%   (target [g, b, x, u], source [g, x, u]).
+%
+% STATUS: UNCHECKED. No beluga binary on this host; this proof program
+% has not been type-checked, coverage-checked, or totality-checked.
+% Depends on 01-nand-lf.bel via nand.cfg. Do not cite as verified.
+
+% Empty type, for contradictions (no constructors).
+empty : type.
+
+LF eq_tp : tp -> tp -> type =
+  | eq_tp_refl : eq_tp T T
+  | eq_tp_arr : eq_tp A A' -> eq_tp B B' -> eq_tp (arr A B) (arr A' B')
+;
+
+LF eq_exp : exp -> exp -> type =
+  | eq_refl : eq_exp M M
+  | eq_app : eq_exp M M' -> eq_exp N N' -> eq_exp (app M N) (app M' N')
+  | eq_nand : eq_exp M M' -> eq_exp N N' -> eq_exp (nand M N) (nand M' N')
+  | eq_lam : ({x:exp} eq_exp (M x) (N x)) -> eq_exp (lam A M) (lam A N)
+  | eq_ite : eq_exp M M' -> eq_exp N1 N1' -> eq_exp N2 N2' ->
+             eq_exp (ite M N1 N2) (ite M' N1' N2')
+;
+
+% Weakening: a derivation in g is a derivation in g extended by one
+% typed variable. The derivation D is an implicit meta-variable
+% (bound by mlam), so the variable case can weaken it directly by
+% D[..]; the t_lam case weakens the body by D[.., x, u] (the new
+% block sits between g and the lambda's own binder). The block
+% type A is declared as {A:[g |- tp]} and bound by mlam so the
+% let-pattern annotations can name it. Proved by induction on D.
+rec weaken : {g:ectx} {A:[g |- tp]} {D:[g |- oft M T]}
+             [g, b:block x:exp, u:oft x A[..] |- oft M[..] T[..]] =
+/ total D (weaken _ _ _ D)/
+mlam g => mlam A => mlam D => case [g |- D] of
+| [g |- t_tru] => [g, b |- t_tru]
+| [g |- t_fls] => [g, b |- t_fls]
+| [g |- t_lam \x.\u. D] => [g, b |- t_lam \x.\u. D[.., x, u]]
+| [g |- t_app D2 D1] =>
+  let [g, b:block x:exp, u:oft x A[..] |- D2'] = weaken [g] [g |- A] [g |- D2] in
+  let [g, b:block x:exp, u:oft x A[..] |- D1'] = weaken [g] [g |- A] [g |- D1] in
+  [g, b |- t_app D2' D1']
+| [g |- t_nand D2 D1] =>
+  let [g, b:block x:exp, u:oft x A[..] |- D2'] = weaken [g] [g |- A] [g |- D2] in
+  let [g, b:block x:exp, u:oft x A[..] |- D1'] = weaken [g] [g |- A] [g |- D1] in
+  [g, b |- t_nand D2' D1']
+| [g |- t_ite Dc D1 D2] =>
+  let [g, b:block x:exp, u:oft x A[..] |- Dc'] = weaken [g] [g |- A] [g |- Dc] in
+  let [g, b:block x:exp, u:oft x A[..] |- D1'] = weaken [g] [g |- A] [g |- D1] in
+  let [g, b:block x:exp, u:oft x A[..] |- D2'] = weaken [g] [g |- A] [g |- D2] in
+  [g, b |- t_ite Dc' D1' D2']
+| [g |- #p.2] => [g, b |- D[..]]
+;
+
+% Contextual substitution: replace the extended-context variable by a
+% closed derivation. e and d are implicit meta-variables (bound by
+% mlam) so the substitution [.., _, e] can be applied to d; the `_`
+% for the term is inferred from e's type. M, N, A, T are declared
+% as explicit contextual implicits: a free higher-order M is not
+% supported, and A/M/T need weakening ([..]) where they are used
+% in the extended context [g, x:exp, u:oft x A[..]].
+rec subst_oft : {g:ectx} {A:[g |- tp]} {N:[g |- exp]} {T:[g |- tp]} {M:[g |- exp -> exp]}
+                {e:[g |- oft N A]}
+                {d:[g, x:exp, u:oft x A[..] |- oft (M[..] x) T[..]]}
+                [g |- oft (M N) T] =
+mlam g => mlam A => mlam N => mlam T => mlam M => mlam e => mlam d => [g |- d[.., _, e]]
+;
+
+% Type uniqueness: one term, one type (up to eq_tp). The types are
+% closed (tp has no term variables), so they are written A[]/B[]
+% in the statement (empty substitution into g) and the result is
+% in the empty context. g is an explicit context argument, bound
+% implicitly from the type; the t_lam block annotation uses `_`
+% for the domain type (a free A there is illegal), inferred from D.
+rec unique : (g:ectx) [g |- oft M A[]] -> [g |- oft M B[]] -> [|- eq_tp A B] =
+/ total d (unique g m a b d)/
+fn d => fn e => case d of
+| [g |- t_tru] =>
+  let [g |- t_tru] = e in [|- eq_tp_refl]
+
+| [g |- t_fls] =>
+  let [g |- t_fls] = e in [|- eq_tp_refl]
+
+| [g |- t_lam \x.\u. D] =>
+  let [g |- t_lam \x.\u. E] = e in
+  let [|- F] = unique [g, b:block x:exp, u:oft x _ |- D[.., b.1, b.2]]
+                      [g, b:block x:exp, u:oft x _ |- E[.., b.1, b.2]] in
+  [|- eq_tp_arr eq_tp_refl F]
+
+| [g |- t_app D2 D1] =>
+  let [g |- t_app E2 E1] = e in
+  (case (unique [g |- D2] [g |- E2]) of
+   | [|- eq_tp_arr F1 F2] => [|- F2]
+   | [|- eq_tp_refl] => [|- eq_tp_refl])
+
+| [g |- t_nand D2 D1] =>
+  let [g |- t_nand E2 E1] = e in
+  [|- eq_tp_refl]
+
+| [g |- t_ite Dc D1 D2] =>
+  let [g |- t_ite Ec E1 E2] = e in
+  let [|- F] = unique [g |- D1] [g |- E1] in
+  [|- F]
+
+| [g |- #p.2] =>
+  let [g |- #q.2] = e in
+  [|- eq_tp_refl]
+;
+
+% No value steps. Generalized to context g (det needs it in g);
+% the empty-context form is the g = [|-] instance.
+rec val_no_step : {g:ectx} [g |- val M] -> [g |- step M M'] -> [g |- empty] =
+mlam g => fn v => fn s => case v of
+| [g |- v_tru] => impossible s
+| [g |- v_fls] => impossible s
+| [g |- v_lam] => impossible s
+;
+
+% Determinism of step: one term, one successor (up to eq_exp).
+% The result is in context g (successor terms can mention g
+% variables, so the empty-context form is ill-typed).
+rec det : {g:ectx} [g |- step M M1] -> [g |- step M M2] -> [g |- eq_exp M1 M2] =
+/ total d (det _ _ _ _ d e)/
+mlam g => fn d => fn e => case d of
+| [g |- s_app1 S] =>
+  (case e of
+   | [g |- s_app1 S2] =>
+     let [g |- E] = det [g] [g |- S] [g |- S2] in
+     [g |- eq_app E eq_refl]
+   | [g |- s_app2 V S2] =>
+     let [g |- X] = val_no_step [g] [g |- V] [g |- S] in impossible [g |- X]
+   | [g |- s_beta V] =>
+     let [g |- X] = val_no_step [g] [g |- v_lam] [g |- S] in impossible [g |- X])
+
+| [g |- s_app2 V S] =>
+  (case e of
+   | [g |- s_app1 S2] =>
+     let [g |- X] = val_no_step [g] [g |- V] [g |- S2] in impossible [g |- X]
+   | [g |- s_app2 V2 S2] =>
+     let [g |- E] = det [g] [g |- S] [g |- S2] in
+     [g |- eq_app eq_refl E]
+   | [g |- s_beta V2] =>
+     let [g |- X] = val_no_step [g] [g |- V2] [g |- S] in impossible [g |- X])
+
+| [g |- s_beta V] =>
+  (case e of
+   | [g |- s_app1 S2] =>
+     let [g |- X] = val_no_step [g] [g |- v_lam] [g |- S2] in impossible [g |- X]
+   | [g |- s_app2 V2 S2] =>
+     let [g |- X] = val_no_step [g] [g |- V] [g |- S2] in impossible [g |- X]
+   | [g |- s_beta V2] =>
+     [g |- eq_refl])
+
+| [g |- s_nand1 S] =>
+  (case e of
+   | [g |- s_nand1 S2] =>
+     let [g |- E] = det [g] [g |- S] [g |- S2] in
+     [g |- eq_nand E eq_refl]
+   | [g |- s_nand2 V S2] =>
+     let [g |- X] = val_no_step [g] [g |- V] [g |- S] in impossible [g |- X]
+   | [g |- s_nand_tt] => impossible [g |- S]
+   | [g |- s_nand_tf] => impossible [g |- S]
+   | [g |- s_nand_ft] => impossible [g |- S]
+   | [g |- s_nand_ff] => impossible [g |- S])
+
+| [g |- s_nand2 V S] =>
+  (case e of
+   | [g |- s_nand1 S2] =>
+     let [g |- X] = val_no_step [g] [g |- V] [g |- S2] in impossible [g |- X]
+   | [g |- s_nand2 V2 S2] =>
+     let [g |- E] = det [g] [g |- S] [g |- S2] in
+     [g |- eq_nand eq_refl E]
+   | [g |- s_nand_tt] => impossible [g |- S]
+   | [g |- s_nand_tf] => impossible [g |- S]
+   | [g |- s_nand_ft] => impossible [g |- S]
+   | [g |- s_nand_ff] => impossible [g |- S])
+
+| [g |- s_nand_tt] =>
+  (case e of
+   | [g |- s_nand1 S2] => impossible [g |- S2]
+   | [g |- s_nand2 V S2] => impossible [g |- S2]
+   | [g |- s_nand_tt] => [g |- eq_refl])
+
+| [g |- s_nand_tf] =>
+  (case e of
+   | [g |- s_nand1 S2] => impossible [g |- S2]
+   | [g |- s_nand2 V S2] => impossible [g |- S2]
+   | [g |- s_nand_tf] => [g |- eq_refl])
+
+| [g |- s_nand_ft] =>
+  (case e of
+   | [g |- s_nand1 S2] => impossible [g |- S2]
+   | [g |- s_nand2 V S2] => impossible [g |- S2]
+   | [g |- s_nand_ft] => [g |- eq_refl])
+
+| [g |- s_nand_ff] =>
+  (case e of
+   | [g |- s_nand1 S2] => impossible [g |- S2]
+   | [g |- s_nand2 V S2] => impossible [g |- S2]
+   | [g |- s_nand_ff] => [g |- eq_refl])
+
+| [g |- s_ite S] =>
+  (case e of
+   | [g |- s_ite S2] =>
+     let [g |- E] = det [g] [g |- S] [g |- S2] in
+     [g |- eq_ite E eq_refl eq_refl]
+   | [g |- s_ite_t] => impossible [g |- S]
+   | [g |- s_ite_f] => impossible [g |- S])
+
+| [g |- s_ite_t] =>
+  (case e of
+   | [g |- s_ite S2] => impossible [g |- S2]
+   | [g |- s_ite_t] => [g |- eq_refl])
+
+| [g |- s_ite_f] =>
+  (case e of
+   | [g |- s_ite S2] => impossible [g |- S2]
+   | [g |- s_ite_f] => [g |- eq_refl])
+;
