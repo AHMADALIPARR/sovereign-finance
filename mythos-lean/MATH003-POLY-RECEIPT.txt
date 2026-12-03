@@ -1,0 +1,97 @@
+MATH003-POLY-RECEIPT.txt
+Polymorphic kernel refactor + HAWK wiring (Math003ProcedurePoly.lean)
+Verified 2026-12-03 ~07:17 PST, this chat (Bot), per Ahmad's 2026-12-03 ~06:53 PST
+instruction in this chat ("Kernel refactor + HAWK wiring").
+
+FILE
+  Math003ProcedurePoly.lean — 17,861 bytes
+  sha256    2506545a08524e59c11e84d70b81719e56df37eab38adbd76571e2f442155e20
+  SHA3-512  e4a49d98305e7bc791133395294f0f65e86f71afb7f42a1558b33113e2481f3d76e5e50e48f9747227bf3a57ce8dbd8891f3bbe35781e2a26091afe5d83b4b05
+  Originals untouched (byte-identical):
+    Math003Procedure.lean — SHA3-512 427af5b9853a922959e148d935b5cd96401ed3e2cd55ccb7509392087cb6219c0aa717062ffa3b07ce4c5a2b791f11883c5a18cb3b6ac6c3015b49f3824a46b0
+    HawkAutoOracle.lean v2 — SHA3-512 a6ed688d672fd5102ce2bd7daf3b246ecb7a65d69d6df786b0cc2c0e7c711dfea76ce6f829807130c6035dbaad84563a88ae84fbebca7e1028fec6cfe45f7ea9
+  Location: ~/workspace/.scratch/mythos-original-four/ — LOCAL ONLY (no push;
+  ADR-027/029 posture is SANDBOX_ONLY, GitHub DENIED).
+
+TOOLCHAIN
+  Lean v4.19.0 (elan): /home/hatch/.elan/toolchains/leanprover--lean4---v4.19.0/bin/lean
+  LEAN_PATH=.:/home/hatch/.elan/toolchains/leanprover--lean4---v4.19.0/lib/lean
+  (HawkAutoOracle.olean built with lean -o in the same dir; the Poly file imports it.)
+
+VERIFICATION
+  lean Math003ProcedurePoly.lean — exit 0, 2.2 s, DEFAULT limits
+    (no set_option maxRecDepth / maxHeartbeats in the file).
+  perl l0_gate.pl Math003ProcedurePoly.lean — ADMIT, exit 0.
+  grep sorry|Admitted|native_decide|sorryAx — 0 in code. The only grep hit is
+    the header comment line 4 ("no native_decide"), stripped by the gate.
+
+THEOREMS PROVED (#print axioms, all 16 lines)
+  fixture_some            [propext]
+  fixture_valid           []            (no axioms)
+  fixture_none            [propext]
+  fixture_sound           [propext, Quot.sound]
+  natCheck_eq             [propext]
+  search_sound            [propext, Quot.sound]
+  runProcedure_sound      [propext, Quot.sound]
+  search_mono             [propext, Quot.sound]
+  runProcedure_mono       [propext, Quot.sound]
+  neIdCheck_eq            [propext, Classical.choice, Quot.sound]
+  hawkCheck_eq            [propext, Classical.choice, Quot.sound]
+  hawkValidRange_valid    []            (no axioms)
+  hawk_run_some           [propext, Classical.choice, Quot.sound]
+  hawk_run_none_neg       [propext, Classical.choice, Quot.sound]
+  hawk_run_sound          [propext, Classical.choice, Quot.sound]
+  hawk_run_mono           [propext, Classical.choice, Quot.sound]
+  Zero sorryAx anywhere. Zero custom axioms.
+
+WHAT IT IS
+  Polymorphic kernel: State / OracleResponse / Instance parameterized by
+  witness type W; Spec W bundles valid, check, and the proved reflection
+  check_eq. search / runProcedure generalized; search_sound,
+  runProcedure_sound, search_mono, runProcedure_mono proved with the same
+  axiom profile as the original Nat-pair kernel ([propext, Quot.sound]).
+  Nat instantiation recovers the original kernel (fixture_some/none by rfl,
+  fixture_valid [], fixture_sound).
+  HAWK instantiation: W := Nat -> Poly. neIdCheck is a decidable
+  range-restricted non-identity check (differs from id at some k<256,
+  coefficient i<256); it implies tau != id via hawkValidRange_valid [].
+  hawkCheck = (dim == 256) && neIdCheck && endoCheck && gramCheck.
+  hawk_run_some: runProcedure hawkSpec hawkInst 1 = some tauPos.
+  hawk_run_none_neg: runProcedure hawkSpec hawkNegInst 1 = none.
+  hawk_run_sound / hawk_run_mono: the generic soundness/monotonicity at the
+  HAWK instantiation.
+
+KEY FINDING — the whnf blowup and the fix
+  Identifying `hawkSpec.check` (a Spec projection) with `hawkCheck` by defeq
+  timed out even at maxHeartbeats 1,000,000 (4m33s compile, whnf timeouts at
+  the two `have hcheck` lines). Cause: whnf unfolds hawkCheck and tries to
+  EVALUATE the 256x256 endo/Gram checks; polyPow makes the term grow
+  exponentially (endoCheck at k evaluates polyPow (tauPos 1) k, unshared).
+  Never put search/runProcedure with the HAWK Spec, or hawkCheck itself,
+  into a defeq/rfl/simp check.
+  Fix: @[irreducible] on hawkCheck. whnf then stops at the hawkCheck
+  application; the LHS projection reduces to the identical application and
+  defeq succeeds. Compile dropped from 4m33s (timeout) to 2.2s at DEFAULT
+  limits. simp only [hawkCheck] still works (equation lemmas are unaffected
+  by irreducibility), so hawkCheck_eq, hawkCheck_tauPos, hawkCheck_tauNeg
+  are unchanged. The raised set_option limits were removed after the fix.
+  The calc proofs unfold search one step via its equation lemmas
+  (runProcedure.eq_def / search.eq_def as terms, no defeq) and discharge
+  the if by if_pos / if_neg with the proved hcheck.
+
+NOTES / OPEN
+  - fixture_some / fixture_none are [propext], not [] as in the original:
+    their statements mention natSpec, whose value embeds the natCheck_eq
+    proof ([propext]). fixture_valid is [].
+  - Classical.choice enters via core lemmas (likely List.all_eq_false) in
+    neIdCheck_eq / hawkCheck_eq; it is a standard Lean axiom, not sorryAx,
+    not a custom axiom. The HAWK layer therefore carries
+    [propext, Classical.choice, Quot.sound] where the abstract kernel
+    carries [propext, Quot.sound].
+  - ADR-027 Order 3 (Galois automorphism correspondence, x |-> x^{2k+1})
+    is NOT in this file; the Galois fixture remains unimplemented anywhere.
+  - Quot.sound elimination from the soundness theorems remains an open
+    optional item (only if Ahmad directs).
+  - ADR-027 was recorded FROZEN by ADR-028 / PARKED by ADR-029 (FERMAT_ONLY);
+    this receipt records the verification step Ahmad ordered in this chat
+    at 06:53 PST as complete. Order 3 remains open.
