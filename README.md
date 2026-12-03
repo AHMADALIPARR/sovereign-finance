@@ -665,6 +665,12 @@ make sf026-ops     # gcc c/sf026_ops.c; expects TOTAL=48
 
 **Current gate state.** The `verify.sh` zero-Python gate currently **fails** (17 Python files in `mythos-compiler/`). The sorry/admit gate scans `coq lean haskell k` and passes on those directories. Do not run `verify.sh` and report it green while the zero-Python gate fails.
 
+## Church numerals on rope memory
+
+![Church numerals on rope memory](flt-rope/church-numerals-rope.mp4)
+
+Church numerals on the ferrite rope memory: 0 ≜ λf.λx.x, 1 ≜ λf.λx.f x, 2 ≜ λf.λx.f(f x), 3 ≜ λf.λx.f(f(f x)). Rope implementation: [flt-rope/FLTRope.hpp](flt-rope/FLTRope.hpp), [flt-rope/FLTRope.cpp](flt-rope/FLTRope.cpp), [flt-rope/AGC.agc](flt-rope/AGC.agc), [flt-rope/raw-church/](flt-rope/raw-church/). Church formalization: [church-chapel/](church-chapel/). Lean rope file: [lean/FLTRope.lean](lean/FLTRope.lean).
+
 ## Repository Navigation
 
 | Directory | Contents |
@@ -694,6 +700,8 @@ make sf026-ops     # gcc c/sf026_ops.c; expects TOTAL=48
 | [hermetic-array/](hermetic-array/) | 167 files — HERMETIC-Ω geometric array language (C11 engine, BQN interpreter) |
 | [vanishing-calculator/](vanishing-calculator/) | 123 files — vanishing calculator |
 | [cloq/](cloq/) | 26 files — CLOQ v0.1 q / Coq numerical solver (`check_sound` kernel-checked) |
+| [flt-rope/](flt-rope/) | Ferrite rope memory — FLTRope C++ implementation, AGC model, raw Church / AGC rope micro-model, Church numerals demo video |
+| [church-chapel/](church-chapel/) | Church encoding, typed lambda calculus, beta reduction, type preservation, normalization, Fermat arithmetic |
 | [docs/REFERENCE.md](docs/REFERENCE.md) | Complete file-by-file reference (316 files at time of writing; predates the PR #8 merge and the Cloq fold-in) |
 
 Total: **762 tracked files**. The complete inventory, with every file's path, language, and line count, is [docs/REFERENCE.md](docs/REFERENCE.md) (316 files at time of writing; the total above is the current count).
