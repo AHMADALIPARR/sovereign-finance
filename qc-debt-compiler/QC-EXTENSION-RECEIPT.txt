@@ -1,0 +1,54 @@
+QC compiler extension receipt (Bot chat, 2026-12-03)
+Directive: Ahmad 2026-12-03 ~09:17 PST (extend the pure Perl proof-obligation
+compiler; BMH match; backward proof search; gate lemmas; CCNOT phase-polynomial
+decomposition + reversible NAND; generalize via seq/par/tensor; map every
+QC-DEBT id; no new ADRs; no duplicate kernels; Pure Perl; verify in Lean).
+
+QCGates.lean (generated/QCGates.lean, 386 lines, 107 theorems, 74 by decide)
+  toolchain: Lean v4.34.0-rc1 (bare lean, no Mathlib)
+  compile: lean -o QCGates.olean QCGates.lean, exit 0, 5m14.8s
+  sha3-512 (.lean): fe9c4d40a400d4e3bfa4a4d9abf622f869d3d4b4f673e56b343c22281d3a66c030c3f771632aa406701608c2eecf1d455cee89f0a2512a8b76dae085b9847fd9
+  sha3-512 (.olean): (see below)
+  axioms sampled (22 theorems): 13 axiom-free, 9 [propext] only, 0 sorryAx
+  zero sorry / Admitted / axiom / native_decide in the file
+  base: QCKernel.lean v2 (sha3-512 1d0d2829...) + QCMatrix.lean v2 (1e8dab06...),
+  both re-verified compiling exit 0 under rc1 (kernel 7.4s, matrix 45.5s)
+  compile gotcha: 8-element list patterns need `set_option maxRecDepth 100000`
+  (fails at default 512 AND at 10000; verified in isolation)
+
+qc_extract.pl (qc_extract.pl, perl -c OK)
+  catalog: generated/qc-decide-catalog.jsonl (1,229 rows)
+  per-id map: generated/qc-debt-generalization.jsonl (5,000 rows)
+  decide_total=1229 base_case=85 generalized=1144 unmapped=0
+  theorems_total=1824 reuse_by_reference=29
+  per-id: proved 1109 (decompose-term 625, depth_gate-decide 406,
+  width_eq_qubits_length-decide 78), refuted 766 (depth_gate 219, width 547),
+  missing_semantics 3125 (generalization none) -- reconciles exactly with
+  the first compiler run's verdicts.
+
+  RE-RUN 2026-12-03 ~10:2x PST (after the compile-logic chat's rc1 re-run
+  landed on main as d687927b): extractor re-run against the re-run batches
+  (QRat angles). decide_total=1234 base_case=85 generalized=1146
+  unmapped=3 (the 3 are template_matrix_test.lean gate_x/gate_h/gate_cnot,
+  about gateMatrix dispatch, not QC-DEBT obligations). theorems_total=1829.
+  Per-id map UNCHANGED: proved 1109, refuted 766, missing_semantics 3125.
+  Two re-run theorems now generalize to QCGates lemmas (rx_half_ket0,
+  rz_half_ket0). The re-run reproduced the first run's verdicts exactly
+  (1109/766/3125) under the fixed kernel.
+
+OPEN (not claimed):
+  - general matVec-matMul composition lemma + Kronecker mixed-product law
+    (need the AlgC ring laws, which need the QRat normalize-homomorphism
+    lemmas) -- the next obligation after this extension
+  - 8x8 matrix-product form of the CCNOT decomposition (15-fold 8x8 matMul
+    infeasible for decide); the operator correspondence on all basis states
+    is proved instead
+  - entanglement / error correction / fault tolerance (no semantics, none
+    invented); the 3,125 missing_semantics ids stay fail-closed
+  - qc_match.pl re-pin to rc1 + angle emitter + full 7-batch re-run +
+    matrix wiring for the 809 decide-sized entries (compile-logic chat's
+    lane, in flight); qc_extract.pl must be re-run after it (batch files
+    still carry the old QGate.RX (1/2) Nat-literal angles)
+  - backward proof search emitting lemma applications into the compiler
+    (design stage; the catalog + QCGates library it consumes are done)
+SHA3-512(generated/QCGates.olean)= 2286a337fefcf62747469700b305c7c84e65c05e9b53633d7310e575ecd98a7a61db4b4bf218000bc4acfa014b63132955ba01ee878d1859234ec3f61c429a21
