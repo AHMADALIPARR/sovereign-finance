@@ -1,0 +1,20 @@
+BLACK-LINALG independent reference: dense direct solvers + __int128 F_p arithmetic
+CHECK FSL-fp-arith-exhaustive-small-p: PASS
+CHECK FSL-fp-arith-large-p-edges: PASS
+CHECK FSL-wiedemann-exact-and-dense-agree: PASS
+CHECK FSL-wiedemann-random-triangular: PASS
+CHECK FSL-wiedemann-singular-rejects: PASS
+CHECK FSL-cg-residual-and-dense-agree: PASS
+CHECK FSL-cg-csr37-vs-dense: PASS
+CHECK FSL-csr-apply-f64-vs-dense: PASS
+CHECK FSL-csr-apply-fp-vs-dense: PASS
+CHECK FSL-tridiag-apply-vs-dense: PASS
+CHECK FSL-linop-linear: PASS
+CHECK FSL-hadamard-apply-vs-dense: PASS
+CHECK FSL-block2x2-shape: PASS
+CHECK FSL-block2x2-apply-vs-dense: PASS
+CHECK FSL-lanczos-ortho-bound: PASS
+CHECK FSL-lanczos-rec-bound: PASS
+  lanczos qtAq max|G-T| = 6.22e-15
+CHECK FSL-lanczos-qtAq: PASS
+TESTS: 17/17 passed

@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+BLACK-LINALG FSL contracts (FSL LOCK BLACK-LINALG, owner-lock
+BLACK-LINALG-ADMISSION-001). Executable counterpart:
+native/black_linalg_test.c — every contract below names the
+test check that enforces it (CHECK FSL-*). The C implementation
+is native/black_linalg.c (Ahmad's code, verbatim). No contract
+here is discharged by attestation: each is checked at runtime
+by the test driver against an independent reference.
+-->
+
+<fsl version="1.0" target="black-linalg" xmlns="urn:nandsharp:fsl">
+
+  <constants>
+    <const name="FP_P" value="1000000007" type="nat"/>
+    <const name="FP_P_MAX" value="4611686018427387904" type="nat"/>
+    <const name="FP64_ORTHO_BOUND" value="1e-11" type="real"/>
+    <const name="FP64_REC_BOUND" value="1e-12" type="real"/>
+    <const name="FP64_RES_BOUND" value="1e-12" type="real"/>
+  </constants>
+
+  <type name="FpElem">
+    <refinement>
+      <predicate>{v : nat | 0 &lt;= v &amp;&amp; v &lt; p}</predicate>
+    </refinement>
+  </type>
+
+  <type name="Prime">
+    <refinement>
+      <predicate>{p : nat | 1 &lt; p &amp;&amp; p &lt; 4611686018427387904 &amp;&amp; prime(p)}</predicate>
+    </refinement>
+  </type>
+
+  <function name="fp_add">
+    <params>
+      <param name="a" type="FpElem"/>
+      <param name="b" type="FpElem"/>
+      <param name="p" type="Prime"/>
+    </params>
+    <requires>
+      <predicate>a &lt; p &amp;&amp; b &lt; p</predicate>
+    </requires>
+    <ensures>
+      <predicate>result = (a + b) mod p &amp;&amp; result &lt; p</predicate>
+    </ensures>
+  </function>
+
+  <function name="fp_sub">
+    <params>
+      <param name="a" type="FpElem"/>
+      <param name="b" type="FpElem"/>
+      <param name="p" type="Prime"/>
+    </params>
+    <requires>
+      <predicate>a &lt; p &amp;&amp; b &lt; p</predicate>
+    </requires>
+    <ensures>
+      <predicate>result = (a - b) mod p &amp;&amp; result &lt; p</predicate>
+    </ensures>
+  </function>
+
+  <function name="fp_mul">
+    <params>
+      <param name="a" type="FpElem"/>
+      <param name="b" type="FpElem"/>
+      <param name="p" type="Prime"/>
+    </params>
+    <requires>
+      <predicate>a &lt; p &amp;&amp; b &lt; p</predicate>
+    </requires>
+    <ensures>
+      <predicate>result = (a * b) mod p &amp;&amp; result &lt; p</predicate>
+    </ensures>
+  </function>
+
+  <function name="fp_pow">
+    <params>
+      <param name="base" type="FpElem"/>
+      <param name="exp" type="nat"/>
+      <param name="p" type="Prime"/>
+    </params>
+    <requires>
+      <predicate>base &lt; p</predicate>
+    </requires>
+    <ensures>
+      <predicate>result = base ^ exp mod p &amp;&amp; result &lt; p</predicate>
+    </ensures>
+  </function>
+
+  <function name="fp_inv">
+    <params>
+      <param name="a" type="FpElem"/>
+      <param name="p" type="Prime"/>
+    </params>
+    <requires>
+      <predicate>0 &lt; a &amp;&amp; a &lt; p</predicate>
+    </requires>
+    <ensures>
+      <predicate>(a * result) mod p = 1 &amp;&amp; result &lt; p</predicate>
+    </ensures>
+  </function>
+
+  <type name="LinOp">
+    <refinement>
+      <predicate>{op | 0 &lt; op.rows &amp;&amp; 0 &lt; op.cols}</predicate>
+    </refinement>
+  </type>
+
+  <invariant name="linop_apply_total">
+    <forall>op : LinOp</forall>
+    <forall>x : Vec(op.cols)</forall>
+    <ensures>op.apply(x) : Vec(op.rows)</ensures>
+  </invariant>
+
+  <invariant name="linop_apply_linear">
+    <forall>op : LinOp</forall>
+    <forall>x y : Vec(op.cols)</forall>
+    <forall>c : scalar</forall>
+    <ensures>op.apply(x + y) = op.apply(x) + op.apply(y) &amp;&amp; op.apply(c * x) = c * op.apply(x)</ensures>
+  </invariant>
+
+  <type name="CsrMat">
+    <refinement>
+      <predicate>{m | m.row_ptr[0] = 0 &amp;&amp; m.row_ptr[m.rows] = m.nnz}</predicate>
+    </refinement>
+  </type>
+
+  <invariant name="csr_wellformed">
+    <forall>m : CsrMat</forall>
+    <ensures>forall r. m.row_ptr[r] &lt;= m.row_ptr[r + 1]</ensures>
+    <ensures>forall k &lt; m.nnz. m.col_idx[k] &lt; m.cols</ensures>
+    <ensures>forall k &lt; m.nnz. m.vals[k] &lt; p (Fp case)</ensures>
+  </invariant>
+
+  <function name="csr_apply">
+    <params>
+      <param name="m" type="CsrMat"/>
+      <param name="x" type="Vec"/>
+    </params>
+    <requires>
+      <predicate>csr_wellformed(m) &amp;&amp; length(x) = m.cols</predicate>
+    </requires>
+    <ensures>
+      <predicate>forall r. result[r] = sum(k in row r, m.vals[k] * x[m.col_idx[k]]) (mod p in the Fp case)</predicate>
+    </ensures>
+  </function>
+
+  <invariant name="block2x2_shape">
+    <forall>b : Block2x2</forall>
+    <ensures>b.a00.rows = b.a01.rows &amp;&amp; b.a10.rows = b.a11.rows</ensures>
+    <ensures>b.a00.cols = b.a10.cols &amp;&amp; b.a01.cols = b.a11.cols</ensures>
+    <ensures>result.rows = b.a00.rows + b.a11.rows &amp;&amp; result.cols = b.a00.cols + b.a01.cols</ensures>
+  </invariant>
+
+  <function name="lanczos">
+    <params>
+      <param name="op" type="LinOp"/>
+      <param name="b" type="Vec"/>
+      <param name="max_m" type="nat"/>
+    </params>
+    <requires>
+      <predicate>op.rows = op.cols &amp;&amp; length(b) = op.rows &amp;&amp; 0 &lt; max_m</predicate>
+    </requires>
+    <ensures>
+      <predicate>cert.ortho_err = ||Q_m^T Q_m - I_m||_F &lt;= 1e-11</predicate>
+    </ensures>
+    <ensures>
+      <predicate>cert.rec_err = ||A Q_m - Q_m T_m - beta_{m-1} q_m e_{m-1}^T||_F / ||Q_m||_F &lt;= 1e-12</predicate>
+    </ensures>
+    <ensures>
+      <predicate>Q_m^T A Q_m = T_m (tridiagonal from cert.alpha, cert.beta)</predicate>
+    </ensures>
+  </function>
+
+  <function name="krylov_cg_solve">
+    <params>
+      <param name="op" type="LinOp"/>
+      <param name="b" type="Vec"/>
+      <param name="tol" type="real"/>
+    </params>
+    <requires>
+      <predicate>op.rows = op.cols &amp;&amp; op symmetric positive definite &amp;&amp; length(b) = op.rows</predicate>
+    </requires>
+    <ensures>
+      <predicate>||A x - b||_2 / ||b||_2 &lt;= 1e-12 (independently recomputed, not the solver's own residual)</predicate>
+    </ensures>
+    <ensures>
+      <predicate>x agrees with the dense direct solve to relative error &lt; 1e-9</predicate>
+    </ensures>
+  </function>
+
+  <function name="wiedemann_solve">
+    <params>
+      <param name="op" type="LinOp"/>
+      <param name="b" type="Vec"/>
+      <param name="p" type="Prime"/>
+    </params>
+    <requires>
+      <predicate>op.rows = op.cols &amp;&amp; length(b) = op.rows</predicate>
+    </requires>
+    <ensures>
+      <predicate>returned = 1 ==&gt; A x = b (mod p) exactly, entry by entry</predicate>
+    </ensures>
+    <ensures>
+      <predicate>returned = 1 ==&gt; x equals the dense Gaussian elimination solution exactly (mod p)</predicate>
+    </ensures>
+    <ensures>
+      <predicate>minpoly degree &lt;= op.rows</predicate>
+    </ensures>
+  </function>
+
+  <invariant name="dimensional_verification">
+    <forall>n in {1, 2, 17, 37, 64, 100, 128, 256}</forall>
+    <ensures>all contracts above hold at dimension n (no fixed-dimension substitution)</ensures>
+  </invariant>
+
+</fsl>

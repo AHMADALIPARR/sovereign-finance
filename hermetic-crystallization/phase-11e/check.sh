@@ -7,7 +7,11 @@
 #      failure fails the run (exit 1). Runs independently of the
 #      Beluga gate, so a missing Beluga binary never hides a C
 #      failure.
-#   2. Beluga (beluga/nand.cfg): type-check, coverage, totality.
+#   2. BLACK-LINALG independent reference (native/black_linalg_test.c):
+#      same gcc build, then run; checks every FSL contract against
+#      an independent reference (17/17 CHECKs). Any failure fails
+#      the run (exit 1).
+#   3. Beluga (beluga/nand.cfg): type-check, coverage, totality.
 # Fail-closed: a missing beluga binary is UNRESOLVED (exit 2),
 # never a pass. A beluga failure is a failure (exit 1).
 # Usage: ./check.sh   (run from the phase-11e delivery directory)
@@ -38,6 +42,24 @@ if ! "$_bl_tmp/black_linalg" > native/black_linalg.check-output.txt 2>&1; then
 fi
 echo "black_linalg: PASS (exit 0; output in native/black_linalg.check-output.txt)"
 rm -rf "$_bl_tmp"
+
+if [ ! -f native/black_linalg_test.c ]; then
+  echo "FAIL: native/black_linalg_test.c missing from the delivery"
+  exit 1
+fi
+echo "black_linalg_test: building (gcc -std=c11 -O3 -Wall -Wextra -Werror)"
+_blt_tmp="$(mktemp -d)"
+if ! gcc -std=c11 -O3 -Wall -Wextra -Werror native/black_linalg_test.c -o "$_blt_tmp/black_linalg_test" -lm > "$_blt_tmp/build.log" 2>&1; then
+  echo "FAIL: black_linalg_test.c did not compile"
+  cat "$_blt_tmp/build.log"
+  exit 1
+fi
+if ! "$_blt_tmp/black_linalg_test" > native/black_linalg_test.check-output.txt 2>&1; then
+  echo "FAIL: black_linalg_test exited nonzero (see native/black_linalg_test.check-output.txt)"
+  exit 1
+fi
+echo "black_linalg_test: PASS (exit 0; output in native/black_linalg_test.check-output.txt)"
+rm -rf "$_blt_tmp"
 
 if ! command -v beluga >/dev/null 2>&1; then
   echo "UNRESOLVED: beluga binary not found in PATH"
