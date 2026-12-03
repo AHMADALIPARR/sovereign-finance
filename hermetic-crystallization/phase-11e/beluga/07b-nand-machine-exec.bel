@@ -1,0 +1,471 @@
+% SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+% Phase 11.E -- Beluga contextual type safety for NaNd Sharp.
+% File 07b: NaNd Sharp machine, part 2. Splitting and zero-extension
+% totals, effective addresses, word splitting, decode totality, and
+% fetch. Proof style throughout: case on input vectors to expose
+% their bits as named variables, then build derivations from
+% explicit terms. No totality lemma is ever consumed for its
+% implicit outputs through a let-binding.
+%
+% STATUS: UNCHECKED. No beluga binary on this host; nothing here has
+% been type-checked, coverage-checked, or totality-checked.
+% Depends on 06-nand-bitvec.bel and 07a-nand-machine-lf.bel via
+% nand.cfg. Do not cite as verified.
+
+% Split outputs are per-input, so they are packaged in a Sigma.
+LF sig_split16 : bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))))))))))))))))))) -> type =
+  | sig_sp16 : {A : bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))} {B : bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))} vec_split A B W -> sig_split16 W
+;
+
+% Split a 32-bit vector into low 16 and high 16.
+rec split16_total : {W:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))]} [|- sig_split16 W] =
+mlam W => case [|- W] of
+| [|- bcons X1 (bcons X2 (bcons X3 (bcons X4 (bcons X5 (bcons X6 (bcons X7 (bcons X8 (bcons X9 (bcons X10 (bcons X11 (bcons X12 (bcons X13 (bcons X14 (bcons X15 (bcons X16 W')))))))))))))))] =>
+  [|- sig_sp16 (bcons X1 (bcons X2 (bcons X3 (bcons X4 (bcons X5 (bcons X6 (bcons X7 (bcons X8 (bcons X9 (bcons X10 (bcons X11 (bcons X12 (bcons X13 (bcons X14 (bcons X15 (bcons X16 bnil)))))))))))))))) W' (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil))))))))))))))))]
+;
+
+% Zero-extension outputs are per-input, so they are packaged in Sigmas.
+LF sig_zext4_16 : bvec (s (s (s (s z)))) -> type =
+  | sig_z4 : vec_zext V W -> sig_zext4_16 V
+;
+LF sig_zext8_32 : bvec (s (s (s (s (s (s (s (s z)))))))) -> type =
+  | sig_z8 : vec_zext V W -> sig_zext8_32 V
+;
+LF sig_zext16_32 : bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))) -> type =
+  | sig_z16 : vec_zext V W -> sig_zext16_32 V
+;
+
+% Zero-extend 4 bits to 16 bits.
+rec zext4_16_total : {V:[|- bvec (s (s (s (s z))))]} [|- sig_zext4_16 V] =
+mlam V => case [|- V] of
+| [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 bnil)))] =>
+  [|- sig_z4 (vz_cons (vz_cons (vz_cons (vz_cons (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero vz_nil))))))))))))))))]
+;
+
+% Zero-extend 8 bits to 32 bits.
+rec zext8_32_total : {V:[|- bvec (s (s (s (s (s (s (s (s z))))))))]} [|- sig_zext8_32 V] =
+mlam V => case [|- V] of
+| [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 bnil)))))))] =>
+  [|- sig_z8 (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero vz_nil))))))))))))))))))))))))))))))))]
+;
+
+% Zero-extend 16 bits to 32 bits.
+rec zext16_32_total : {V:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} [|- sig_zext16_32 V] =
+mlam V => case [|- V] of
+| [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 (bcons B16 bnil)))))))))))))))] =>
+  [|- sig_z16 (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_cons (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero vz_nil))))))))))))))))))))))))))))))))]
+;
+
+% Concatenation is total. The result is per-input, so it is
+% packaged in a Sigma; the inputs are mlam-bound so casing on the
+% first refines the result's first index.
+LF sig_vec_concat : bvec N -> bvec M -> type =
+  | sig_vc : vec_concat A B C -> sig_vec_concat A B
+;
+
+rec vec_concat_total : {A:[|- bvec N]} {B:[|- bvec M]} [|- sig_vec_concat A B] =
+/ total A (vec_concat_total _ _ A B)/
+mlam A => mlam B => case [|- A] of
+| [|- bnil] => [|- sig_vc vc_nil]
+| [|- bcons X V1] =>
+  let [|- sig_vc R] = vec_concat_total [|- V1] [|- B] in
+  [|- sig_vc (vc_cons R)]
+;
+
+% Effective address, TRAPPING semantics (E-12 / PO-010, decided
+% 2026-12-02: the Phase 11.D VM is authoritative). addr = full
+% 32-bit base register + 4-bit immediate, computed wide; trap iff
+% addr > 65535. Since the immediate is non-negative, addr > 65535
+% iff the base register's high 16 bits are nonzero or the low-16
+% addition carries out. PC overflow is separate: the 16-bit PC
+% wraps (inc16) and JMP/JZ truncate to 16 bits.
+LF ea_result : type =
+  | ea_valid : instr16 -> ea_result
+  | ea_fault : ea_result
+;
+
+LF ea_checked : bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))))))))))))))))))) -> nibble -> ea_result -> type =
+  | ea_ok : vec_split LO HI VA -> is_zero HI -> vec_zext IM4 IM16 ->
+            vec_add b0 LO IM16 SUM b0 ->
+            ea_checked VA (nib IM4) (ea_valid (i16 SUM))
+  | ea_trap_hi : vec_split LO HI VA -> not_zero HI ->
+                 ea_checked VA IM ea_fault
+  | ea_trap_carry : vec_split LO HI VA -> is_zero HI -> vec_zext IM4 IM16 ->
+                    vec_add b0 LO IM16 SUM b1 ->
+                    ea_checked VA (nib IM4) ea_fault
+;
+
+LF zero_dec : bvec N -> type =
+  | zd_zero : is_zero V -> zero_dec V
+  | zd_nzero : not_zero V -> zero_dec V
+;
+
+rec zero_dec_total : {V:[|- bvec N]} [|- zero_dec V] =
+/ total V (zero_dec_total _ V)/
+mlam V => case [|- V] of
+| [|- bnil] => [|- zd_zero iz_nil]
+| [|- bcons b0 V1] =>
+  let [|- D] = zero_dec_total [|- V1] in
+  (case [|- D] of
+  | [|- zd_zero Z] => [|- zd_zero (iz_cons Z)]
+  | [|- zd_nzero NZ] => [|- zd_nzero (nz_tail NZ)])
+| [|- bcons b1 V1] => [|- zd_nzero nz_head]
+;
+% The effective-address result is per-input, so it is packaged in a Sigma.
+LF sig_ea_checked : bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))))))))))))))))))) -> nibble -> type =
+  | sig_ea : ea_checked VA IM R -> sig_ea_checked VA IM
+;
+
+rec ea_checked_total : {VA:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))]} {IM:[|- nibble]} [|- sig_ea_checked VA IM] =
+mlam VA => mlam IM => case [|- VA] of
+| [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 (bcons B16 (bcons B17 (bcons B18 (bcons B19 (bcons B20 (bcons B21 (bcons B22 (bcons B23 (bcons B24 (bcons B25 (bcons B26 (bcons B27 (bcons B28 (bcons B29 (bcons B30 (bcons B31 (bcons B32 bnil)))))))))))))))))))))))))))))))] =>
+  case [|- IM] of
+  | [|- nib (bcons I1 (bcons I2 (bcons I3 (bcons I4 bnil))))] =>
+    let [|- ZD] = zero_dec_total [|- bcons B17 (bcons B18 (bcons B19 (bcons B20 (bcons B21 (bcons B22 (bcons B23 (bcons B24 (bcons B25 (bcons B26 (bcons B27 (bcons B28 (bcons B29 (bcons B30 (bcons B31 (bcons B32 bnil)))))))))))))))] in
+    case [|- ZD] of
+    | [|- zd_zero Z] =>
+      let [|- D] = add_out_total [|- b0]
+        [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 (bcons B16 bnil)))))))))))))))]
+        [|- bcons I1 (bcons I2 (bcons I3 (bcons I4 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 bnil)))))))))))))))] in
+      (case [|- D] of
+      | [|- ao_0 R] =>
+        [|- sig_ea (ea_ok (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil)))))))))))))))) Z (vz_cons (vz_cons (vz_cons (vz_cons (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero vz_nil)))))))))))))))) R)]
+      | [|- ao_1 R] =>
+        [|- sig_ea (ea_trap_carry (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil)))))))))))))))) Z (vz_cons (vz_cons (vz_cons (vz_cons (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero (vz_zero vz_nil)))))))))))))))) R)]
+      )
+    | [|- zd_nzero NZ] =>
+      [|- sig_ea (ea_trap_hi (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil)))))))))))))))) NZ)]
+;
+
+% Split a 16-bit word into its four nibbles: B (low), A, DST, OP.
+LF word_of : instr16 -> word -> type =
+  | wof : vec_split A B W -> vec_split C D B -> vec_split E F D ->
+          word_of (i16 W) (mkword (nib F) (nib E) (nib C) (nib A))
+;
+
+% The decoded word is per-input, so it is packaged in a Sigma.
+% The Sigma also carries the decoded word as a term, since an LF
+% index cannot be used as one.
+LF sig_word_of : instr16 -> type =
+  | sig_wo : word_of Wd W -> word -> sig_word_of Wd
+;
+
+rec word_of_total : {Wd:[|- instr16]} [|- sig_word_of Wd] =
+mlam Wd => case [|- Wd] of
+| [|- i16 V] =>
+  case [|- V] of
+  | [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 (bcons B16 bnil)))))))))))))))] =>
+    [|- sig_wo (wof (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil))))
+             (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil))))
+             (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil)))))
+        (mkword (nib (bcons B13 (bcons B14 (bcons B15 (bcons B16 bnil)))))
+                (nib (bcons B9 (bcons B10 (bcons B11 (bcons B12 bnil)))))
+                (nib (bcons B5 (bcons B6 (bcons B7 (bcons B8 bnil)))))
+                (nib (bcons B1 (bcons B2 (bcons B3 (bcons B4 bnil))))))]
+;
+
+% Every word decodes to some instruction.
+% The decoded instruction is per-word, so it is packaged in a Sigma.
+LF sig_decode : word -> type =
+  | sig_dec : decode W I -> sig_decode W
+;
+
+rec decode_total : {W:[|- word]} [|- sig_decode W] =
+mlam W => case [|- W] of
+| [|- mkword OP D A B] =>
+  case [|- OP] of
+  | [|- nib (bcons b0 (bcons b0 (bcons b0 (bcons b0 bnil))))] => [|- sig_dec dec_nand]
+  | [|- nib (bcons b1 (bcons b0 (bcons b0 (bcons b0 bnil))))] => [|- sig_dec dec_halt]
+  | [|- nib (bcons b0 (bcons b1 (bcons b0 (bcons b0 bnil))))] => [|- sig_dec dec_load]
+  | [|- nib (bcons b1 (bcons b1 (bcons b0 (bcons b0 bnil))))] => [|- sig_dec dec_store]
+  | [|- nib (bcons b0 (bcons b0 (bcons b1 (bcons b0 bnil))))] => [|- sig_dec dec_ldi]
+  | [|- nib (bcons b1 (bcons b0 (bcons b1 (bcons b0 bnil))))] => [|- sig_dec dec_jmp]
+  | [|- nib (bcons b0 (bcons b1 (bcons b1 (bcons b0 bnil))))] => [|- sig_dec dec_jz]
+  | [|- nib (bcons b1 (bcons b1 (bcons b1 (bcons b0 bnil))))] => [|- sig_dec (dec_invalid oi_7)]
+  | [|- nib (bcons b0 (bcons b0 (bcons b0 (bcons b1 bnil))))] => [|- sig_dec (dec_invalid oi_8)]
+  | [|- nib (bcons b1 (bcons b0 (bcons b0 (bcons b1 bnil))))] => [|- sig_dec (dec_invalid oi_9)]
+  | [|- nib (bcons b0 (bcons b1 (bcons b0 (bcons b1 bnil))))] => [|- sig_dec (dec_invalid oi_10)]
+  | [|- nib (bcons b1 (bcons b1 (bcons b0 (bcons b1 bnil))))] => [|- sig_dec (dec_invalid oi_11)]
+  | [|- nib (bcons b0 (bcons b0 (bcons b1 (bcons b1 bnil))))] => [|- sig_dec (dec_invalid oi_12)]
+  | [|- nib (bcons b1 (bcons b0 (bcons b1 (bcons b1 bnil))))] => [|- sig_dec (dec_invalid oi_13)]
+  | [|- nib (bcons b0 (bcons b1 (bcons b1 (bcons b1 bnil))))] => [|- sig_dec (dec_invalid oi_14)]
+  | [|- nib (bcons b1 (bcons b1 (bcons b1 (bcons b1 bnil))))] => [|- sig_dec (dec_invalid oi_15)]
+;
+
+% Decode from the four nibbles directly (E-17). The result word
+% (mkword OP D A B) is an INPUT, fixed by the mlam nibbles, so no
+% branch has to assign a free output implicit. This is the link
+% word_of_total cannot provide: sig_word_of is loose (its carried
+% word term and the word_of output index are distinct variables
+% after destructuring), so a decode built from that term never
+% unifies with the word_of derivation's index. decode_mk builds
+% the decode derivation for the SAME mkword term the caller built
+% from the value's bits, and the word_of output index -- a flexible
+% meta-variable from destructuring -- unifies with it.
+rec decode_mk : {OP:[|- nibble]} {D:[|- nibble]} {A:[|- nibble]} {B:[|- nibble]} [|- sig_decode (mkword OP D A B)] =
+mlam OP => mlam D => mlam A => mlam B => case [|- OP] of
+| [|- nib (bcons b0 (bcons b0 (bcons b0 (bcons b0 bnil))))] => [|- sig_dec dec_nand]
+| [|- nib (bcons b1 (bcons b0 (bcons b0 (bcons b0 bnil))))] => [|- sig_dec dec_halt]
+| [|- nib (bcons b0 (bcons b1 (bcons b0 (bcons b0 bnil))))] => [|- sig_dec dec_load]
+| [|- nib (bcons b1 (bcons b1 (bcons b0 (bcons b0 bnil))))] => [|- sig_dec dec_store]
+| [|- nib (bcons b0 (bcons b0 (bcons b1 (bcons b0 bnil))))] => [|- sig_dec dec_ldi]
+| [|- nib (bcons b1 (bcons b0 (bcons b1 (bcons b0 bnil))))] => [|- sig_dec dec_jmp]
+| [|- nib (bcons b0 (bcons b1 (bcons b1 (bcons b0 bnil))))] => [|- sig_dec dec_jz]
+| [|- nib (bcons b1 (bcons b1 (bcons b1 (bcons b0 bnil))))] => [|- sig_dec (dec_invalid oi_7)]
+| [|- nib (bcons b0 (bcons b0 (bcons b0 (bcons b1 bnil))))] => [|- sig_dec (dec_invalid oi_8)]
+| [|- nib (bcons b1 (bcons b0 (bcons b0 (bcons b1 bnil))))] => [|- sig_dec (dec_invalid oi_9)]
+| [|- nib (bcons b0 (bcons b1 (bcons b0 (bcons b1 bnil))))] => [|- sig_dec (dec_invalid oi_10)]
+| [|- nib (bcons b1 (bcons b1 (bcons b0 (bcons b1 bnil))))] => [|- sig_dec (dec_invalid oi_11)]
+| [|- nib (bcons b0 (bcons b0 (bcons b1 (bcons b1 bnil))))] => [|- sig_dec (dec_invalid oi_12)]
+| [|- nib (bcons b1 (bcons b0 (bcons b1 (bcons b1 bnil))))] => [|- sig_dec (dec_invalid oi_13)]
+| [|- nib (bcons b0 (bcons b1 (bcons b1 (bcons b1 bnil))))] => [|- sig_dec (dec_invalid oi_14)]
+| [|- nib (bcons b1 (bcons b1 (bcons b1 (bcons b1 bnil))))] => [|- sig_dec (dec_invalid oi_15)]
+;
+
+% Dependent instruction witness (BELUGA-07C-08). Packages the
+% decoded instruction as a TERM together with its decode
+% derivation, indexed by the word. Casing on the word's OP nibble
+% determines both the decode constructor and the instruction term,
+% so they agree by construction. Validated as test105
+% (standalone, exit 0).
+LF sig_instr : word -> type =
+  | sig_in : {I : instr} decode W I -> sig_instr W
+;
+
+rec instr_of_word : {W:[|- word]} [|- sig_instr W] =
+mlam W => case [|- W] of
+| [|- mkword OP D A B] =>
+  case [|- OP] of
+  | [|- nib (bcons b0 (bcons b0 (bcons b0 (bcons b0 bnil))))] => [|- sig_in (i_nand D A B) dec_nand]
+  | [|- nib (bcons b1 (bcons b0 (bcons b0 (bcons b0 bnil))))] => [|- sig_in i_halt dec_halt]
+  | [|- nib (bcons b0 (bcons b1 (bcons b0 (bcons b0 bnil))))] => [|- sig_in (i_load D A B) dec_load]
+  | [|- nib (bcons b1 (bcons b1 (bcons b0 (bcons b0 bnil))))] => [|- sig_in (i_store D A B) dec_store]
+  | [|- nib (bcons b0 (bcons b0 (bcons b1 (bcons b0 bnil))))] => [|- sig_in (i_ldi D A B) dec_ldi]
+  | [|- nib (bcons b1 (bcons b0 (bcons b1 (bcons b0 bnil))))] => [|- sig_in (i_jmp A) dec_jmp]
+  | [|- nib (bcons b0 (bcons b1 (bcons b1 (bcons b0 bnil))))] => [|- sig_in (i_jz D A) dec_jz]
+  | [|- nib (bcons b1 (bcons b1 (bcons b1 (bcons b0 bnil))))] => [|- sig_in (i_invalid OP D A B) (dec_invalid oi_7)]
+  | [|- nib (bcons b0 (bcons b0 (bcons b0 (bcons b1 bnil))))] => [|- sig_in (i_invalid OP D A B) (dec_invalid oi_8)]
+  | [|- nib (bcons b1 (bcons b0 (bcons b0 (bcons b1 bnil))))] => [|- sig_in (i_invalid OP D A B) (dec_invalid oi_9)]
+  | [|- nib (bcons b0 (bcons b1 (bcons b0 (bcons b1 bnil))))] => [|- sig_in (i_invalid OP D A B) (dec_invalid oi_10)]
+  | [|- nib (bcons b1 (bcons b1 (bcons b0 (bcons b1 bnil))))] => [|- sig_in (i_invalid OP D A B) (dec_invalid oi_11)]
+  | [|- nib (bcons b0 (bcons b0 (bcons b1 (bcons b1 bnil))))] => [|- sig_in (i_invalid OP D A B) (dec_invalid oi_12)]
+  | [|- nib (bcons b1 (bcons b0 (bcons b1 (bcons b1 bnil))))] => [|- sig_in (i_invalid OP D A B) (dec_invalid oi_13)]
+  | [|- nib (bcons b0 (bcons b1 (bcons b1 (bcons b1 bnil))))] => [|- sig_in (i_invalid OP D A B) (dec_invalid oi_14)]
+  | [|- nib (bcons b1 (bcons b1 (bcons b1 (bcons b1 bnil))))] => [|- sig_in (i_invalid OP D A B) (dec_invalid oi_15)]
+;
+
+% Fused word_of + decode (E-17). Cases on the value's bits once;
+% the word_of derivation (from word_of_total) and the decode
+% derivation (from decode_mk, built from the same bits) share the
+% mkword term, so the word_of output index unifies with it.
+% BELUGA-07C-08: the Sigma now ALSO carries the word W and the
+% instruction I as terms (dependent word + instruction witnesses),
+% so a caller can case on the instruction instead of on the
+% decode derivation's indices.
+LF sig_word_decode : instr16 -> type =
+  | sig_wd : {I : instr} word_of V W -> decode W I -> word -> sig_word_decode V
+;
+
+rec word_decode_total : {V:[|- instr16]} [|- sig_word_decode V] =
+mlam V => case [|- V] of
+| [|- i16 W] =>
+  case [|- W] of
+  | [|- bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 (bcons B16 bnil)))))))))))))))] =>
+    let [|- sig_in I DC] = instr_of_word [|- (mkword (nib (bcons B13 (bcons B14 (bcons B15 (bcons B16 bnil))))) (nib (bcons B9 (bcons B10 (bcons B11 (bcons B12 bnil))))) (nib (bcons B5 (bcons B6 (bcons B7 (bcons B8 bnil))))) (nib (bcons B1 (bcons B2 (bcons B3 (bcons B4 bnil))))))] in
+    [|- sig_wd I (wof (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil))))
+                 (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil))))
+                 (vsp_cons (vsp_cons (vsp_cons (vsp_cons vsp_nil))))) DC (mkword (nib (bcons B13 (bcons B14 (bcons B15 (bcons B16 bnil))))) (nib (bcons B9 (bcons B10 (bcons B11 (bcons B12 bnil))))) (nib (bcons B5 (bcons B6 (bcons B7 (bcons B8 bnil))))) (nib (bcons B1 (bcons B2 (bcons B3 (bcons B4 bnil))))))]
+;
+
+% --- Fused memory read + decode (E-17 resolution) ---
+% The old fetch_from_read destructured a loose Sigma (sig_mem_read)
+% and passed its carried value term to word_of_total separately.
+% The carried term and the derivation's value index are distinct
+% variables, so they never unify at do_fetch. read_word instead
+% cases on the trie itself: in every branch the value is a term in
+% scope (a constructor argument, or the concrete zero word), so the
+% lookup derivation and the word_of derivation are built together
+% and share one value variable. The Sigma packages them; on
+% destructuring, that shared variable is the same fresh variable in
+% both components' types, so do_fetch unifies.
+LF sig_read_word : mtree N -> bvec N -> type =
+  | sig_rw : {I : instr} mem_lookup T A V -> word_of V W -> decode W I -> word -> sig_read_word T A
+;
+
+rec read_word : {T:[|- mtree N]} {A:[|- bvec N]} [|- sig_read_word T A] =
+/ total T (read_word _ T A)/
+mlam T => mlam A => case [|- T] of
+| [|- mt_empty] =>
+  let [|- sig_wd I WO DC W] = word_decode_total [|- (i16 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 bnil)))))))))))))))))] in
+  [|- sig_rw I ml_empty WO DC W]
+| [|- mt_leaf V] =>
+  (case [|- A] of
+  | [|- bnil] =>
+    let [|- sig_wd I WO DC W] = word_decode_total [|- V] in
+    [|- sig_rw I ml_leaf WO DC W]
+  )
+| [|- mt_node L R] =>
+  (case [|- A] of
+  | [|- bcons b0 B] =>
+    let [|- sig_rw I LK WO DC W] = read_word [|- L] [|- B] in
+    [|- sig_rw I (ml_left LK) WO DC W]
+  | [|- bcons b1 B] =>
+    let [|- sig_rw I LK WO DC W] = read_word [|- R] [|- B] in
+    [|- sig_rw I (ml_right LK) WO DC W]
+  )
+;
+
+% --- Machine state, fetch, execution, step ---
+
+LF mstate : type =
+  | mkstate : regtree -> mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))) -> instr16 -> bit -> bit -> mstate
+;
+
+LF fetch : mstate -> instr -> mstate -> type =
+  | do_fetch : mem_lookup M PW W -> word_of W Wd -> decode Wd I -> inc16 PW PW' ->
+               fetch (mkstate T M (i16 PW) H TR) I (mkstate T M (i16 PW') H TR)
+;
+
+LF exec : instr -> mstate -> mstate -> type =
+  | ex_nand : rt_read T AV VA -> rt_read T BV VB -> vec_nand VA VB V ->
+              reg_write T D V T' ->
+              exec (i_nand D (nib AV) (nib BV)) (mkstate T M P H TR) (mkstate T' M P H TR)
+  | ex_halt : exec i_halt (mkstate T M P H TR) (mkstate T M P b1 TR)
+  | ex_load : rt_read T AV VA -> ea_checked VA IM (ea_valid (i16 ADDRV)) -> mem_lookup M ADDRV (i16 W16) ->
+              vec_zext W16 W32 -> reg_write T D W32 T' ->
+              exec (i_load D (nib AV) IM) (mkstate T M P H TR) (mkstate T' M P H TR)
+  | ex_load_trap : rt_read T AV VA -> ea_checked VA IM ea_fault ->
+                   exec (i_load D (nib AV) IM) (mkstate T M P H TR) (mkstate T M P b1 b1)
+  | ex_store : rt_read T AV VA -> rt_read T DV VD -> ea_checked VA IM (ea_valid (i16 ADDRV)) ->
+               vec_split LO HI VD -> mem_store M ADDRV (i16 LO) M' ->
+               exec (i_store (nib DV) (nib AV) IM) (mkstate T M P H TR) (mkstate T M' P H TR)
+  | ex_store_trap : rt_read T AV VA -> ea_checked VA IM ea_fault ->
+                    exec (i_store D (nib AV) IM) (mkstate T M P H TR) (mkstate T M P b1 b1)
+  | ex_ldi : vec_concat HIV LOV W8 -> vec_zext W8 W32 -> reg_write T D W32 T' ->
+             exec (i_ldi D (nib HIV) (nib LOV)) (mkstate T M P H TR) (mkstate T' M P H TR)
+  | ex_jmp : rt_read T AV VA -> vec_split PC HI VA ->
+             exec (i_jmp (nib AV)) (mkstate T M P H TR) (mkstate T M (i16 PC) H TR)
+  | ex_jz_t : rt_read T DV VD -> is_zero VD -> rt_read T AV VA -> vec_split PC HI VA ->
+              exec (i_jz (nib DV) (nib AV)) (mkstate T M P H TR) (mkstate T M (i16 PC) H TR)
+  | ex_jz_f : rt_read T DV VD -> not_zero VD ->
+              exec (i_jz (nib DV) A) (mkstate T M P H TR) (mkstate T M P H TR)
+  | ex_invalid : exec (i_invalid OP D A B) (mkstate T M P H TR) (mkstate T M P b1 b1)
+;
+
+LF mstep : mstate -> mstate -> type =
+  | ms_halted : mstep (mkstate T M P b1 TR) (mkstate T M P b1 TR)
+  | ms_step : fetch S I S1 -> exec I S1 S' -> mstep S S'
+;
+
+LF mtyped : mstate -> type =
+  | mt : r0zero T -> rt_depth T (s (s (s (s z)))) -> mtyped (mkstate T M P H TR)
+;
+
+% A fetch's instruction and post-state are per-input outputs, so they are
+% packaged in a Sigma. Likewise an execution's post-state. The post-state
+% is also carried as a term, since an LF index cannot be used as one.
+% The term is wrapped in mstate_wit so its type pins it to the fetch's
+% post-state index S1; a bare mstate argument is loose (its value is
+% never unified with S1, so do_fetch's T/H/TR implicits stay unresolved).
+LF mstate_wit : mstate -> type =
+  | msw : mstate -> mstate_wit S
+;
+
+LF sig_fetch : mstate -> type =
+  | sig_fe : {I : instr} fetch S I S1 -> mstate_wit S1 -> sig_fetch S
+;
+
+LF sig_exec : instr -> mstate -> type =
+  | sig_ex : exec I S1 S' -> sig_exec I S1
+;
+
+% Fetch always succeeds for a typed machine.
+% E-17 RESOLVED (2026-12-02): the memory base is now the inductive
+% trie (07a); fetch reads through read_word, which builds the lookup
+% and word_of derivations together so their value variable is shared.
+rec fetch_from_read : {T:[|- regtree]} {M:[|- mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {P:[|- instr16]} {H:[|- bit]} {TR:[|- bit]} [|- sig_fetch (mkstate T M P H TR)] =
+mlam T => mlam M => mlam P => mlam H => mlam TR =>
+  (case [|- P] of
+  | [|- i16 PW] =>
+    let [|- sig_rw I LK WO DC W] = read_word [|- M] [|- PW] in
+    (case [|- PW] of
+    | [|- (bcons B0 (bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 bnil))))))))))))))))] =>
+(case [|- B0] of
+| [|- b0] => [|- sig_fe I (do_fetch LK WO DC inc_zero) (msw (mkstate T M (i16 (bcons b1 (bcons B1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 bnil))))))))))))))))) H TR))]
+| [|- b1] =>
+  (case [|- B1] of
+  | [|- b0] => [|- sig_fe I (do_fetch LK WO DC (inc_one inc_zero)) (msw (mkstate T M (i16 (bcons b0 (bcons b1 (bcons B2 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 bnil))))))))))))))))) H TR))]
+  | [|- b1] =>
+    (case [|- B2] of
+    | [|- b0] => [|- sig_fe I (do_fetch LK WO DC (inc_one (inc_one inc_zero))) (msw (mkstate T M (i16 (bcons b0 (bcons b0 (bcons b1 (bcons B3 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 bnil))))))))))))))))) H TR))]
+    | [|- b1] =>
+      (case [|- B3] of
+      | [|- b0] => [|- sig_fe I (do_fetch LK WO DC (inc_one (inc_one (inc_one inc_zero)))) (msw (mkstate T M (i16 (bcons b0 (bcons b0 (bcons b0 (bcons b1 (bcons B4 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 bnil))))))))))))))))) H TR))]
+      | [|- b1] =>
+        (case [|- B4] of
+        | [|- b0] => [|- sig_fe I (do_fetch LK WO DC (inc_one (inc_one (inc_one (inc_one inc_zero))))) (msw (mkstate T M (i16 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b1 (bcons B5 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 bnil))))))))))))))))) H TR))]
+        | [|- b1] =>
+          (case [|- B5] of
+          | [|- b0] => [|- sig_fe I (do_fetch LK WO DC (inc_one (inc_one (inc_one (inc_one (inc_one inc_zero)))))) (msw (mkstate T M (i16 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b1 (bcons B6 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 bnil))))))))))))))))) H TR))]
+          | [|- b1] =>
+            (case [|- B6] of
+            | [|- b0] => [|- sig_fe I (do_fetch LK WO DC (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one inc_zero))))))) (msw (mkstate T M (i16 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b1 (bcons B7 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 bnil))))))))))))))))) H TR))]
+            | [|- b1] =>
+              (case [|- B7] of
+              | [|- b0] => [|- sig_fe I (do_fetch LK WO DC (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one inc_zero)))))))) (msw (mkstate T M (i16 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b1 (bcons B8 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 bnil))))))))))))))))) H TR))]
+              | [|- b1] =>
+                (case [|- B8] of
+                | [|- b0] => [|- sig_fe I (do_fetch LK WO DC (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one inc_zero))))))))) (msw (mkstate T M (i16 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b1 (bcons B9 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 bnil))))))))))))))))) H TR))]
+                | [|- b1] =>
+                  (case [|- B9] of
+                  | [|- b0] => [|- sig_fe I (do_fetch LK WO DC (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one inc_zero)))))))))) (msw (mkstate T M (i16 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b1 (bcons B10 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 bnil))))))))))))))))) H TR))]
+                  | [|- b1] =>
+                    (case [|- B10] of
+                    | [|- b0] => [|- sig_fe I (do_fetch LK WO DC (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one inc_zero))))))))))) (msw (mkstate T M (i16 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b1 (bcons B11 (bcons B12 (bcons B13 (bcons B14 (bcons B15 bnil))))))))))))))))) H TR))]
+                    | [|- b1] =>
+                      (case [|- B11] of
+                      | [|- b0] => [|- sig_fe I (do_fetch LK WO DC (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one inc_zero)))))))))))) (msw (mkstate T M (i16 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b1 (bcons B12 (bcons B13 (bcons B14 (bcons B15 bnil))))))))))))))))) H TR))]
+                      | [|- b1] =>
+                        (case [|- B12] of
+                        | [|- b0] => [|- sig_fe I (do_fetch LK WO DC (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one inc_zero))))))))))))) (msw (mkstate T M (i16 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b1 (bcons B13 (bcons B14 (bcons B15 bnil))))))))))))))))) H TR))]
+                        | [|- b1] =>
+                          (case [|- B13] of
+                          | [|- b0] => [|- sig_fe I (do_fetch LK WO DC (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one inc_zero)))))))))))))) (msw (mkstate T M (i16 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b1 (bcons B14 (bcons B15 bnil))))))))))))))))) H TR))]
+                          | [|- b1] =>
+                            (case [|- B14] of
+                            | [|- b0] => [|- sig_fe I (do_fetch LK WO DC (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one inc_zero))))))))))))))) (msw (mkstate T M (i16 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b1 (bcons B15 bnil))))))))))))))))) H TR))]
+                            | [|- b1] =>
+                              (case [|- B15] of
+                              | [|- b0] => [|- sig_fe I (do_fetch LK WO DC (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one inc_zero)))))))))))))))) (msw (mkstate T M (i16 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b1 bnil))))))))))))))))) H TR))]
+                              | [|- b1] => [|- sig_fe I (do_fetch LK WO DC (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one (inc_one inc_nil))))))))))))))))) (msw (mkstate T M (i16 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 bnil))))))))))))))))) H TR))]
+)
+)
+)
+)
+)
+)
+)
+)
+)
+)
+)
+)
+)
+)
+)
+)
+    )
+  )
+;
+
+rec fetch_total : {T:[|- regtree]} {M:[|- mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {P:[|- instr16]} {H:[|- bit]} {TR:[|- bit]} [|- mtyped (mkstate T M P H TR)] -> [|- sig_fetch (mkstate T M P H TR)] =
+mlam T => mlam M => mlam P => mlam H => mlam TR => fn t =>
+  fetch_from_read [|- T] [|- M] [|- P] [|- H] [|- TR]
+;
+
+rec fetch_mtyped : [|- mtyped S] -> [|- fetch S I S1] -> [|- mtyped S1] =
+fn t => fn f => case f of
+| [|- do_fetch MR WO DC INC] =>
+  let [|- mt RZ DEP] = t in
+  [|- mt RZ DEP]
+;
