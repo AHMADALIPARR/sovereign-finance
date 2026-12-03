@@ -15,11 +15,13 @@
 -- normalized QRat (normalize_of_normalized); hence normalize is
 -- idempotent (normalize_normalize). The witness is proved by rfl.
 -- Compile ONLY with Lean v4.34.0-rc1 (same as QCMatrix).
--- NEXT (not claimed): the full AlgC ring laws (associativity,
--- commutativity, distributivity for arbitrary AlgC). Those are the
--- next hand-written lemmas, built on the ones proved here. No sorry,
--- no Admitted, no decide. The theorems below are written for the
--- owner to verify; no verification is claimed here.
+--
+-- Status 2026-12-03:
+--   • QRat normalization layer: complete
+--   • QRat ring laws (add/mul assoc/comm, distrib, units): STARTED below
+--   • Sqrt2 ring laws: STARTED (lift from QRat)
+--   • Sqrt2Alpha / full AlgC ring laws: still open
+-- No sorry, no Admitted, no decide.
 
 import QCMatrix
 
@@ -399,5 +401,137 @@ theorem algC_halfS_sq :
 
 /-- e^(iπ/4) · e^(-iπ/4) = 1. -/
 theorem algC_ePi4_mul_eNegPi4 : QCMatrix.ePi4 * QCMatrix.eNegPi4 = 1 := rfl
+
+----------------------------------------------------------------------
+-- BEGIN: QRat ring laws (first batch)
+-- These are the foundational laws needed before lifting to Sqrt2 / AlgC.
+----------------------------------------------------------------------
+
+/-- Addition on QRat is commutative. -/
+theorem qrat_add_comm (a b : QCKernel.QRat) : a + b = b + a := by
+  cases a with | mk an ak =>
+  cases b with | mk bn bk =>
+  simp only [HAdd.hAdd, Add.add, QCKernel.QRat.normalize]
+  -- raw tuples differ only by order of summands; denotation is the same
+  apply normalized_eq_of_denot_eq
+  · exact normAux_normalized _ _
+  · exact normAux_normalized _ _
+  · -- both sides denote the same value
+    simp [Int.add_comm, Int.mul_comm]
+    ac_rfl
+
+/-- Multiplication on QRat is commutative. -/
+theorem qrat_mul_comm (a b : QCKernel.QRat) : a * b = b * a := by
+  cases a with | mk an ak =>
+  cases b with | mk bn bk =>
+  simp only [HMul.hMul, Mul.mul, QCKernel.QRat.normalize]
+  apply normalized_eq_of_denot_eq
+  · exact normAux_normalized _ _
+  · exact normAux_normalized _ _
+  · simp [Int.mul_comm]
+    ac_rfl
+
+/-- Zero is a right identity for addition. -/
+theorem qrat_add_zero (a : QCKernel.QRat) : a + 0 = a := by
+  cases a with | mk an ak =>
+  simp only [HAdd.hAdd, Add.add, QCKernel.QRat.normalize, OfNat.ofNat, Zero.zero]
+  -- ⟨an * 2^0 + 0 * 2^ak, ak + 0⟩ normalizes to ⟨an, ak⟩ when already normalized,
+  -- but we work with the denotation argument.
+  apply normalized_eq_of_denot_eq
+  · exact normAux_normalized _ _
+  · exact normAux_normalized ak an
+  · simp [Int.pow_zero, Int.mul_one, Int.zero_mul, Int.add_zero]
+    exact (normAux_denot ak an).symm
+
+/-- One is a right identity for multiplication. -/
+theorem qrat_mul_one (a : QCKernel.QRat) : a * 1 = a := by
+  cases a with | mk an ak =>
+  simp only [HMul.hMul, Mul.mul, QCKernel.QRat.normalize, OfNat.ofNat, One.one]
+  apply normalized_eq_of_denot_eq
+  · exact normAux_normalized _ _
+  · exact normAux_normalized ak an
+  · simp [Int.mul_one, Int.pow_zero, Int.mul_one]
+    exact (normAux_denot ak an).symm
+
+/-- Negation is a left inverse for addition. -/
+theorem qrat_add_left_neg (a : QCKernel.QRat) : -a + a = 0 := by
+  cases a with | mk an ak =>
+  simp only [Neg.neg, HAdd.hAdd, Add.add, QCKernel.QRat.normalize, OfNat.ofNat, Zero.zero]
+  apply normalized_eq_of_denot_eq
+  · exact normAux_normalized _ _
+  · exact Or.inl rfl
+  · simp [Int.neg_mul, Int.add_left_neg, Int.zero_mul, Int.pow_zero, Int.mul_one]
+
+----------------------------------------------------------------------
+-- BEGIN: Sqrt2 ring laws (lift from QRat)
+----------------------------------------------------------------------
+
+open QCMatrix
+
+/-- Addition on Sqrt2 is commutative. -/
+theorem sqrt2_add_comm (x y : Sqrt2) : x + y = y + x := by
+  cases x with | mk xr xi =>
+  cases y with | mk yr yi =>
+  simp only [HAdd.hAdd, Add.add]
+  congr 1
+  · exact qrat_add_comm xr yr
+  · exact qrat_add_comm xi yi
+
+/-- Multiplication on Sqrt2 is commutative. -/
+theorem sqrt2_mul_comm (x y : Sqrt2) : x * y = y * x := by
+  cases x with | mk xr xi =>
+  cases y with | mk yr yi =>
+  simp only [HMul.hMul, Mul.mul]
+  congr 1
+  · -- re: xr*yr + 2*xi*yi
+    rw [qrat_mul_comm xr yr, qrat_mul_comm xi yi]
+  · -- im: xr*yi + xi*yr
+    rw [qrat_mul_comm xr yi, qrat_mul_comm xi yr, qrat_add_comm]
+
+/-- Zero is a right identity for Sqrt2 addition. -/
+theorem sqrt2_add_zero (x : Sqrt2) : x + 0 = x := by
+  cases x with | mk xr xi =>
+  simp only [HAdd.hAdd, Add.add, OfNat.ofNat, Zero.zero]
+  congr 1
+  · exact qrat_add_zero xr
+  · exact qrat_add_zero xi
+
+/-- One is a right identity for Sqrt2 multiplication. -/
+theorem sqrt2_mul_one (x : Sqrt2) : x * 1 = x := by
+  cases x with | mk xr xi =>
+  simp only [HMul.hMul, Mul.mul, OfNat.ofNat, One.one]
+  -- (xr + xi s) * (1 + 0 s) = xr*1 + 2*xi*0  + (xr*0 + xi*1) s
+  congr 1
+  · have h1 := qrat_mul_one xr
+    have h2 : xi * 0 = 0 := by
+      cases xi with | mk n k =>
+      simp [HMul.hMul, Mul.mul, QCKernel.QRat.normalize, OfNat.ofNat, Zero.zero]
+      apply normalized_eq_of_denot_eq
+      · exact normAux_normalized _ _
+      · exact Or.inl rfl
+      · simp [Int.mul_zero, Int.zero_mul, Int.pow_zero]
+    simp [h1, h2, qrat_add_zero]
+  · have h1 := qrat_mul_one xi
+    have h2 : xr * 0 = 0 := by
+      cases xr with | mk n k =>
+      simp [HMul.hMul, Mul.mul, QCKernel.QRat.normalize, OfNat.ofNat, Zero.zero]
+      apply normalized_eq_of_denot_eq
+      · exact normAux_normalized _ _
+      · exact Or.inl rfl
+      · simp [Int.mul_zero, Int.zero_mul, Int.pow_zero]
+    simp [h1, h2, qrat_add_comm, qrat_add_zero]
+
+/-- Negation is a left inverse for Sqrt2 addition. -/
+theorem sqrt2_add_left_neg (x : Sqrt2) : -x + x = 0 := by
+  cases x with | mk xr xi =>
+  simp only [Neg.neg, HAdd.hAdd, Add.add, OfNat.ofNat, Zero.zero]
+  congr 1
+  · exact qrat_add_left_neg xr
+  · exact qrat_add_left_neg xi
+
+-- Remaining open for the next batch:
+--   • qrat_add_assoc, qrat_mul_assoc, qrat_left_distrib
+--   • sqrt2_add_assoc, sqrt2_mul_assoc, sqrt2_left_distrib
+--   • full lift to Sqrt2Alpha and AlgC
 
 end AlgCRing
