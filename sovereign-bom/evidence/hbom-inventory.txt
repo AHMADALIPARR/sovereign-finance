@@ -1,0 +1,623 @@
+HBOM INVENTORY — MISSION SOVEREIGN-BOM (SnapKitty Collective)
+=============================================================
+Workstream: HBOM (Hardware Bill of Materials). Evidence only.
+Date of inventory: 2026-12-03 (PST). Method: read-only grep/find over the
+five trees below; no source file modified, no push, no remote write,
+no Python (grep/find/sha256sum/shell only). Every claim cites file:line
+plus a sha256 of the cited file (hashes in section 5).
+
+SCOPE TREES
+  T1  /home/hatch/workspace/Reimann-Operator/
+  T2  /home/hatch/workspace/liquidops-nand/
+  T3  /home/hatch/workspace/monorepo/            (Kuda)
+  T4  /home/hatch/workspace/sovereign-beam-mojo/
+  T5  /home/hatch/workspace/.scratch/sf-live-57998b81/  (sovereign-finance
+      snapshot, main d3714c1; API not used, nothing pushed)
+
+EXCLUSIONS (recorded, as tasked)
+  - .git internals in all trees.
+  - Build/cache outputs: build/, dist-newstyle/, _build/, node_modules/,
+    __pycache__/, Reimann-Operator/lean-checked/.lake/ (vendored Lean
+    packages + lockfiles), *.vo/*.vok/*.vos/*.glob/*.o/*.hi/*.a/*.so.
+    Consequence: rollup riscv64/arm64 entries inside
+    lean-checked/.lake/packages/proofwidgets/widget/package-lock.json
+    and x86_64/aarch64 strings inside .lake Cache/IO.lean are dependency
+    metadata, NOT project hardware targets, and are excluded from the
+    table. NAND .vo build artifacts in liquidops-nand/coq/ exist on disk
+    but are build outputs, not receipts, and are not cited as evidence.
+  - qcdebt-inspect/generated/ not written to; qc_match.pl not edited;
+    generated/QCGates.lean not created or overwritten (not touched).
+
+SEARCH TERMS USED (grep -rInE, same exclusions throughout)
+  x86_64|x86-64|aarch64|AArch64|ARM64|RISC-V|riscv|arm64|amd64;
+  CUDA|PTX|SASS|GPU|FPGA|NVIDIA|AMD|Hopper|SM89|SM90|Tensor Core|WMMA|TMA;
+  microcode|firmware|ucode; QEMU|qemu|VirtualBox|VBox|KVM;
+  HolyC|TempleOS; BEAM|OTP|Elixir|Mojo; HSM|TPM|TrustZone|SGX|SEV|
+  Secure Enclave (whole-word); root of trust|secure boot|measured boot;
+  SoA|structure-of-arrays|flat-array|mailbox|shared memory|global memory;
+  air-gapped|local-first|zero cloud|no internet|host-only; SPIR-V|SPIRV.
+
+COUNTS PER HARDWARE CATEGORY (rows in section 1)
+  CPU x86_64 .................... 11
+  CPU AArch64/ARM64 .............  4
+  GPU / accelerator ............. 10
+  FPGA ..........................  1  (explicit non-claim only; no target)
+  Firmware ......................  2  (1 absence row + 1 address fact)
+  Microcode .....................  1
+  Memory architecture ...........  7
+  HSM / TPM / root of trust .....  2  (1 zero-hit row + 1 as-stated note)
+  Virtualization ................  2
+  Runtime targets (BEAM/Mojo) ...  2
+  External accelerator deps .....  2
+  TOTAL ROWS .................... 44
+  RISC-V project target .........  0 (see absent list)
+
+================================================================
+SECTION 1 — PER-ITEM TABLE
+Columns: ID | category | file:line | what is specified |
+provenance as stated | portability as stated | verification coverage
+================================================================
+
+--- CPU x86_64 ---
+X01 | CPU x86_64 | monorepo/README.md:974-981 | Measured build host: CPU
+  "AMD EPYC 9D25 126-Core Processor", 4 allocated vCPUs (1 socket, 4 cores,
+  1 thread/core), 7.7 GiB memory, OS Linux htch-runtime 7.0.0-44-generic
+  x86_64, gcc 13.3.0, cmake 3.28.3, patsopt 0.4.2, Nim 1.6.14 (Linux amd64),
+  Mojo 1.2.0 (2016d0cd), LLVM 19.1.1. Re-run 2026-11-25 from scratch copy.
+  | Provenance: as stated, a measured host snapshot, not a required
+  target machine; no vendor beyond the CPU model string. | Portability:
+  the same README (line 839) states the AArch64 target config names a
+  different host than this x86_64 measurement environment (intent vs
+  measurement). | Verification: MEASURED-AS-RECORDED in monorepo/README.md
+  section 9 (this file); "no GPU on this host" at assets/cpu-snapshot.svg:17.
+X02 | CPU x86_64 | liquidops-nand/elf/exit42_elf.h:2,8 and
+  liquidops-nand/elf/elf64.h:114 | Minimal 132-byte x86-64 ELF, embedded
+  verbatim; readelf confirms EXEC / x86-64 / entry 0x400078 / 1 PT_LOAD
+  (R E, filesz=memsz=0x84). elf64.h:114 rejects non-x86-64 machine.
+  | Provenance: none stated (no vendor/toolchain named in the header).
+  | Portability: x86-64 only by the e_machine check. | Verification:
+  VERIFIED as stated in liquidops-nand/native/proof-obligations.txt V-04
+  context (native C11 core, test_nand 27/27); ELF round-trip claimed in
+  the same file. Receipt: liquidops-nand/native/proof-obligations.txt.
+X03 | CPU x86_64 | monorepo/vm-abi/holyc/vm_core.HC:3 | "HolyC native
+  x86-64 VM core"; VM_ABI_VERSION 0x00010001, VM_MODULE_MAGIC 0x564D4D4F.
+  | Provenance: author's own HolyC code (no vendor). | Portability:
+  x86-64 only as written. | Verification: NOT_ESTABLISHED as a machine
+  correspondence. HolyC sources are not compiled by the Linux build
+  (monorepo/README.md:324). No kernel-checked x86-64 correspondence
+  receipt found in scope.
+X04 | CPU x86_64 | monorepo/vm-abi/holyc/bridge.asm:3,7 | "x86-64 assembly
+  bridge using a shared physical mailbox", BITS 64, MAILBOX_BASE 0x00090000.
+  | Provenance: none stated. | Portability: x86-64 only (BITS 64, SysV).
+  | Verification: NOT_ESTABLISHED (no receipt in scope; bridge is exercised
+  only via the QEMU bridge demo, see V01).
+X05 | CPU x86_64 | monorepo/vm-abi/qemu/verify_bridge.sh:89,100-102 |
+  QEMU target-list x86_64-softmmu; builds qemu-system-x86_64 with ninja -j2.
+  | Provenance: pristine QEMU 8.2.2 tarball, sha256-verified (see V01).
+  | Portability: x86_64 softmmu target only. | Verification: script is a
+  rebuild procedure with a zero-warning gate, not itself a run receipt;
+  run recorded in monorepo/README.md:1044-1069 (see V01).
+X06 | CPU x86_64 | monorepo/sdk/asm/callx64_nasm.asm:3 and
+  monorepo/sdk/c11/as_tramp.h:3,24 | NASM x86-64 argument/FP marshaling
+  trampoline, SysV AMD64 (Linux); as_tramp.h: on non-x86-64 targets only
+  0-argument void functions are supported.
+  | Provenance: none stated. | Portability: x86-64 full trampoline;
+  degraded (0-arg void only) elsewhere. | Verification: NOT_ESTABLISHED
+  (no receipt in scope).
+X07 | CPU x86_64/AArch64 | monorepo/Makefile:28-37 | ARCH dispatch:
+  x86_64 -> as_callfunc_x64_gcc.o; aarch64 -> as_callfunc_arm64_gcc.o;
+  anything else errors ("Unsupported ARCH ... falling back to
+  AS_MAX_PORTABILITY not configured").
+  | Provenance: none stated. | Portability: exactly two architectures
+  admitted, no fallback. | Verification: NOT_ESTABLISHED (no receipt).
+X08 | CPU x86_64 | Reimann-Operator/sedona-k/README.md:240 | ngn/k:
+  "Any Linux x86-64 build of ngn/k should work; point K_BIN at it."
+  | Provenance: ngn/k from codeberg.org/ngn/k.git, built from source, NOT
+  vendored (binary name in .gitignore); lines 230-236. | Portability:
+  Linux x86-64 only as stated. | Verification: NOT_ESTABLISHED (no run
+  receipt for ngn/k in scope).
+X09 | CPU x86_64 | .scratch/sf-live-57998b81/hermetic-array/flake.nix:45
+  and .scratch/sf-live-57998b81/hermetic-array/.github/workflows/ci.yml:119
+  | hermetic-array target system x86_64-linux; CompCert configured
+  x86_64-linux; release tarballs named
+  hermetic-array-<tag>-linux-x86_64-{gcc,compcert}.tar.gz (README.md:1125-1126).
+  | Provenance: CompCert / gcc-14 toolchains as named in the workflow.
+  | Portability: x86_64-linux only as configured. | Verification:
+  NOT_ESTABLISHED in scope (no build receipt for hermetic-array cited here).
+X10 | CPU x86_64 | .scratch/sf-live-57998b81/hermetic-crystallization/receipts/KERNEL-GATE-FSTAR-2026-12-01.md:9-12
+  | F* 2026.11.29, platform Linux_x86_64, OCaml 5.3.0; release tarball
+  fstar-v2026.11.29-Linux-x86_64.tar.gz, sha256
+  890953c55b1bea2e2c9a5c9ba6bf7896db21a2a59fe41a16feab8c820133018a,
+  source github.com/FStarLang/FStar/releases/download/v2026.11.29/...
+  | Provenance: FStarLang release tarball, hash as stated. | Portability:
+  Linux x86_64 only as stated. | Verification: receipt file itself is the
+  record (this file); install path ~/workspace/.tools/fstar/fstar/bin/fstar.exe.
+X11 | CPU x86_64 | .scratch/sf-live-57998b81/vanishing-calculator/README.md:2925,2931
+  | Kernel/OS "Linux htch-runtime 7.0.0-44-generic ... x86_64 GNU/Linux";
+  Lean "version 4.12.0, x86_64-unknown-linux-gnu".
+  | Provenance: as stated, a recorded environment table. | Portability:
+  x86_64 as recorded. | Verification: NOT_ESTABLISHED beyond the README
+  table (no independent receipt cited here).
+
+--- CPU AArch64 / ARM64 ---
+A01 | CPU AArch64 | monorepo/snapkitty-heterogeneous/config/targets.toml:6-8
+  and monorepo/snapkitty-heterogeneous/CMakeLists.txt:16-17 | Host:
+  architecture aarch64, Linux, GNU ABI. CMake gate: FATAL_ERROR "SnapKitty
+  ARM64 host build requires AArch64" unless CMAKE_SYSTEM_PROCESSOR matches
+  aarch64|arm64|ARM64. | Provenance: none stated. | Portability: AArch64
+  host build is mandatory for this package; x86_64 host is rejected by
+  the gate (contrast X01: the recorded measurement host is x86_64).
+  | Verification: FAILED-AS-RECORDED — monorepo/README.md:989 records
+  heterogeneous runtime `make` exit 2, "CMakeLists.txt:3: parse error".
+  NOT_ESTABLISHED.
+A02 | CPU ARM64 | monorepo/vm-abi/holyc/qemu_arm64_holyc.HC:3-4,58,109 |
+  "HolyC + QEMU ARM64 Sandbox for PTX Attack Stack ... Runs SM89 PTX
+  kernels inside ARM64 QEMU user-mode"; ARM64Init 1GB sandbox @ 0x40000000,
+  SP base+size-0x1000; emulates Hopper paths (WMMA -> ARM SME2 FMOPA ZA tile,
+  TMA -> ARM64 LDR with prefetch) with a cycle model.
+  | Provenance: none stated. | Portability: ARM64 guest model; PTX input
+  is translated/emulated, not executed natively. | Verification:
+  NOT_ESTABLISHED. File states it is HolyC source and "the Linux build
+  does not compile .HC files" (monorepo/README.md:867).
+A03 | CPU AArch64 | monorepo/sdk/asm/arm64_gcc.S:3,9-10 | "AArch64 (GAS)
+  native dispatch stub, Linux AAPCS64"; global arm64_call.
+  | Provenance: none stated. | Portability: AArch64 only. | Verification:
+  NOT_ESTABLISHED (no receipt in scope).
+A04 | CPU AArch64 | monorepo/Makefile:35-37 | aarch64 backend object
+  as_callfunc_arm64_gcc.o (see X07). | Provenance: none stated.
+  | Portability: AArch64 only for this branch. | Verification:
+  NOT_ESTABLISHED.
+
+--- GPU / accelerator ---
+G01 | GPU NVIDIA SM80 | monorepo/snapkitty/asm/vec_add_sm80.ptx:4-5 |
+  PTX .version 7.8, .target sm_80, .address_size 64; .entry vec_add with
+  three .u64 pointers + .u32 count. | Provenance: none stated (no vendor
+  beyond the NVIDIA SM80 target name). | Portability: SM80 PTX text;
+  "PTX is a virtual instruction representation; native instruction
+  generation and device launch are separate" (monorepo/README.md:801).
+  | Verification: NOT_ESTABLISHED for device execution; emitter-side
+  only. No GPU launch receipt in scope.
+G02 | GPU NVIDIA SM89 | monorepo/occam-gpu/sass/flash_attention.ptx:7-8 |
+  "SM89 Paged Attention with Tensor Core WMMA", "Hopper Architecture";
+  .version 8.5, .target sm_89; TMA async copy, WMMA m16n16k16 tiles,
+  FP16 input / FP32 accumulate. | Provenance: none stated. | Portability:
+  sm_89 only. | Verification: NOT_ESTABLISHED for device execution
+  (PTX text emission only; see G01 note).
+G03 | GPU NVIDIA SM89 | monorepo/occam-gpu/sass/dequant_q4k.ptx:8 and
+  monorepo/occam-gpu/sass/dequant_q4k.sass:3 | GGUF Q4_K dequantization to
+  FP16, PTX 8.5 sm_89; native SASS for dequant_gguf_q4k (sm_89).
+  | Provenance: none stated. | Portability: sm_89 only. | Verification:
+  NOT_ESTABLISHED for device execution.
+G04 | GPU NVIDIA | monorepo/snapkitty-heterogeneous/config/targets.toml:13-16
+  | [nvidia] enabled, runtime nvidia-driver-api, kernel_ir PTX,
+  machine_code SASS, architectures sm_86/sm_89/sm_90,
+  minimum_compute_capability 8.6. | Provenance: none stated.
+  | Portability: sm_86+ only; older compute capability excluded by the
+  minimum. | Verification: NOT_ESTABLISHED (config only; runtime build
+  failed as recorded, see A01).
+G05 | GPU AMD GFX1100 | monorepo/snapkitty/asm/vec_add_gfx1100.s (header;
+  s_load_dwordx2 / global_store_b32 forms) | AMD GFX1100 assembly
+  representation, RDNA3 (backend.h: gfx_level "e.g. 11 for RDNA3").
+  | Provenance: none stated. | Portability: GFX1100 only.
+  | Verification: FAILED-AS-RECORDED — monorepo/README.md:993:
+  llvm-mc -arch=amdgcn -mcpu=gfx1100 exit 1, "Five invalid operands;
+  first at line 26, column 34" (global_store_b32 v[4:5], v6, s[4:5]).
+  NOT_ESTABLISHED.
+G06 | GPU AMD | monorepo/snapkitty-heterogeneous/config/targets.toml:21-22
+  | [amd] enabled, runtime ROCm-HIP, kernel_ir AMDGPU, architectures
+  gfx1030/gfx90a/gfx942. | Provenance: none stated. | Portability:
+  listed GFX targets only. | Verification: NOT_ESTABLISHED (config only).
+G07 | GPU IR | monorepo/occam-gpu/include/backend.h:12-16 and
+  monorepo/occam-gpu/backend/spirv_emit.c:6,15 | GPU IR backends:
+  BACKEND_PTX, BACKEND_SASS, BACKEND_AMDGPU, BACKEND_SPIRV; SPIR-V emitter
+  writes header (magic + version + generator + bound + schema) + minimal
+  entry point. backend_opts sm_version e.g. 80 (Ampere), gfx_level e.g. 11.
+  | Provenance: none stated. | Portability: four backends from one IR;
+  SPIR-V consumer must validate capabilities/interface itself
+  (monorepo/README.md:811). | Verification: FAILED-AS-RECORDED —
+  monorepo/README.md:989,995: occam-gpu build.sh exit 2 (unused
+  amdgpu_rules/ptx_rules); GPU IR proofs patsopt exit 1, 26 errors.
+  Emitter tests only; "target toolchain and device checks are separate"
+  (README.md:791-792). NOT_ESTABLISHED.
+G08 | GPU (Futhark) | Reimann-Operator/README.md:93,377 and
+  Reimann-Operator/futhark/candidate_arrays.fut:17,28 | "GPU kernels |
+  Futhark | Flat-array SoA compaction, spectral filtering, pruning";
+  CandidateSoA [n] with nine i64/f64 columns; three .fut files
+  (candidate_arrays, recursive_prune, spectral_filter).
+  | Provenance: none stated. | Portability: Futhark kernels; no device
+  named. | Verification: NOT_ESTABLISHED for GPU execution (no GPU run
+  receipt in scope; Futhark is a source language here, not a measured run).
+G09 | GPU NVIDIA | monorepo/occam-gpu/sass/cuda_kernels.c:3-4,60-61,74-75 |
+  Host launch wrappers for SM89 PTX kernels; CUDA_CHECK(cudaLaunchKernel
+  ...) + cudaDeviceSynchronize() for flash_attention_paged and
+  dequant_gguf_q4k; build note "nvcc -arch=sm_89" (monorepo/README.md:865).
+  | Provenance: CUDA driver/runtime API as named; no version stated.
+  | Portability: sm_89 host launch; requires CUDA toolchain + device,
+  neither present on the measured host (X01: "no GPU on this host").
+  | Verification: NOT_ESTABLISHED (no launch receipt in scope).
+G10 | GPU discovery | monorepo/snapkitty-heterogeneous/runtime/discovery/nvidia_discovery.c:48,
+  amd_discovery.c:30-31, linux_discovery.c:25-32 | NVIDIA: dlopen
+  libcuda.so.1, cuInit/cuDeviceGetCount/cuDeviceGet/cuDeviceGetName/
+  cuDeviceComputeCapability. AMD: dlopen libamdhip64.so,
+  hipGetDeviceCount. Linux: probes /dev/dri, /dev/kfd, /dev/nvidiactl;
+  prints "[SnapKitty Linux AArch64]".
+  | Provenance: system driver libraries loaded at runtime, not vendored.
+  | Portability: Linux device nodes as listed; NVIDIA vs AMD selected
+  by which library loads. | Verification: NOT_ESTABLISHED (no discovery
+  run receipt in scope; runtime build failed, see A01).
+
+--- FPGA ---
+F01 | FPGA | liquidops-nand/native/proof-obligations.txt:216 (PO-008) and
+  .scratch/sf-live-57998b81/hermetic-crystallization/phase-11-charter.md:191
+  and .scratch/sf-live-57998b81/hermetic-crystallization/src/hw.hpp:6 |
+  NO FPGA target is specified anywhere in scope. What IS stated:
+  "RTL simulation, synthesis, FPGA and silicon remain separate admission
+  categories, none claimed" (PO-008; verilator/iverilog/yosys NOT on PATH,
+  checked 2026-12-02); "Keep hardware simulation, synthesized hardware,
+  FPGA validation and physical silicon as separate acceptance categories"
+  (charter); hw.hpp: "synthesized hardware, not FPGA validation, and not
+  silicon." | Provenance: n/a. | Portability: n/a. | Verification:
+  NOT_ESTABLISHED — explicitly excluded by the sources themselves.
+
+--- Firmware ---
+W01 | Firmware | (absence row) find for *firmware*/*microcode*/*.uc over all
+  five trees returned NO firmware file (only monorepo/ucode-disasm/
+  ucode_disasm.c and monorepo/assets/terminal-ucode.svg). Generic mentions
+  only: monorepo/README.md:70 ("...device interfaces, firmware and
+  hardware") and README.md:1446 ("External compilers, runtimes, drivers
+  and device firmware retain their respective Sovereign Terms of
+  Engagements and distribution terms"). No firmware blob, version, vendor,
+  or flashing procedure is specified anywhere in scope.
+  | Provenance: none stated. | Portability: n/a. | Verification:
+  NOT_ESTABLISHED (nothing to verify).
+W02 | Firmware/BIOS | monorepo/README.md:1046 | Address 0xF0000 "sits in
+  BIOS ROM and is unusable — guest writes there are dropped"; this is why
+  the HolyC mailbox moved to 0x90000 (see Y03). | Provenance: none stated.
+  | Portability: x86 PC BIOS address map as assumed. | Verification:
+  stated as a design fact in the README; no independent receipt in scope.
+
+--- Microcode ---
+M01 | Microcode | monorepo/ucode-disasm/ucode_disasm.c:4-5,47 and
+  monorepo/README.md:1318 | Portable C11 bit-field parser / structured
+  disassembly table generator for "undocumented 32-bit microcode / raw
+  binary words"; mask/match decode table, 15 ordered rules, four input
+  forms, tag check, table/CSV output, 25-word built-in sample dump.
+  | Provenance: "undocumented" as stated — NO vendor, NO device, NO
+  microcode source is named; the dump is a built-in sample, not a vendor
+  microcode image. | Portability: hosted C11, reads textual dumps
+  (not device-specific). | Verification: MEASURED-AS-RECORDED —
+  monorepo/README.md:988: compile+run exit 0, 0.18 s, "27 default lines,
+  26 CSV lines"; README.md:1122: "Decoder compiles and emits the 25-row
+  table, exit 0". This verifies the decoder on its sample, NOT any real
+  microcode image.
+
+--- Memory architecture ---
+Y01 | Memory | liquidops-nand/native/nand_memory.h:2,11,14 | NAND machine:
+  "Fixed-capacity memory: M[0..65535], 16-bit cells"; NAND_MEM_SIZE 65536;
+  uint16_t cell[65536]. | Provenance: none stated (virtual machine, not
+  physical RAM). | Portability: fixed capacity by definition.
+  | Verification: VERIFIED — liquidops-nand/native/proof-obligations.txt
+  V-04/V-08: native C11 test_nand 27/27; Coq NandMemory/NandTransition
+  compile, coqchk 5/5 PASS, Print Assumptions 13/13 closed, zero axioms.
+  Receipt: liquidops-nand/native/proof-obligations.txt.
+Y02 | Memory/registers | liquidops-nand/native/nand_registers.h:2 and
+  liquidops-nand/src/LiquidOps/ISA.hs:3-7 | NAND register file R[0..15],
+  32-bit each; ISA: 16-bit instruction word OP[15:12] DST[11:8] A[7:4]
+  B[3:0]; program = contiguous 16-bit little-endian words loaded at
+  address 0; M[0..65535] 16-bit cells; PC 16-bit (wraps).
+  | Provenance: none stated (virtual ISA). | Portability: fixed word
+  widths by definition. | Verification: VERIFIED — same receipt as Y01
+  (proof-obligations.txt V-01..V-08: Haskell ISA 30/30, C 27/27, Coq
+  13/13, cross-runtime goldens identical).
+Y03 | Memory/mailbox | monorepo/vm-abi/holyc/bridge.asm:7-13,
+  monorepo/vm-abi/qemu/holyc_qemu_bridge.c:46, monorepo/README.md:1046,1056
+  | HolyC/QEMU shared mailbox: 40 bytes at 0x90000 in writable RAM
+  (cmd u64 @0x00, arg_a @0x08, arg_b @0x10, result @0x18, status @0x20);
+  cmd 0=idle/1=ADD/2=XOR, status 0=pending/1=done; 10 ms poller.
+  Monitor read confirms cmd=0, arg_a=0xFF00FF00, arg_b=0x00FF00FF,
+  result=0xFFFFFFFF, status=1. | Provenance: none stated.
+  | Portability: x86 PC physical address as assumed. | Verification:
+  MEASURED-AS-RECORDED in monorepo/README.md:1044-1069 (demo timings
+  0.012489 s / 0.017136 s; irq_count ~1,005/s). No kernel-checked
+  correspondence receipt in scope.
+Y04 | Memory | monorepo/vm-abi/holyc/vm_core.HC:7-10 | HolyC VM:
+  VM_PAGE_SIZE 4096, VM_MAX_REGIONS 64, VM_MAX_CTX 32,
+  VM_TRACE_RING_SIZE 4096; caps VM_CAP_RING0/MEM/C11/JIT/TRACE/REPL.
+  | Provenance: none stated. | Portability: x86-64 VM core as written.
+  | Verification: NOT_ESTABLISHED (no receipt in scope).
+Y05 | Memory (SoA ABI) | Reimann-Operator/README.md:345 and
+  Reimann-Operator/lean/SovereignRHLock.lean:101 | Klong 64-bit SoA binary
+  layout: 32-byte header ("SRHLK64\0", version, N, column count 9 as
+  little-endian int64), then nine columns of N little-endian 8-byte values
+  (candidate_id, parent_id, generation int64; zero_real, zero_imag,
+  eigenvalue_real, entropy, residual float64; status int64); byte length
+  32 + 72*n. | Provenance: none stated. | Portability: 64-bit
+  little-endian as defined. | Verification: NOT_ESTABLISHED as a machine
+  correspondence (Lean lemma states the byte-length arithmetic only).
+Y06 | Memory | monorepo/vm-abi/holyc/qemu_arm64_holyc.HC:58,109 | ARM64
+  sandbox: 1GB RAM at 0x40000000, SP base+size-0x1000; PTX loaded to
+  guest ram_base+0x1000. | Provenance: none stated. | Portability:
+  ARM64 guest model only. | Verification: NOT_ESTABLISHED (HolyC source,
+  not compiled by Linux build).
+Y07 | Memory/privileged | monorepo/vm-abi/holyc/Ring0Probe.HC:3,6-9,33 |
+  Ring 0: raw VGA text buffer at 0xB8000 (80x25, attr 0x0A); PIT ports
+  0x43/0x42, PC speaker port 0x61 (divisor 1193180/freq); inline x86-64
+  asm reads CR0 & CR3; IDT hook (per file header).
+  | Provenance: none stated (x86 PC hardware as assumed). | Portability:
+  x86-64 Ring 0 only. | Verification: NOT_ESTABLISHED (HolyC source,
+  not compiled by Linux build; no Ring 0 run receipt in scope).
+
+--- HSM / TPM / root of trust ---
+R01 | HSM/TPM/ROT | (absence row) Whole-word grep for HSM, TPM, TrustZone,
+  SGX, SEV, "Secure Enclave" and grep for "root of trust", "root-of-trust",
+  "hardware root", "secure boot", "measured boot" over all five trees
+  (same exclusions): ZERO hits. No HSM, no TPM, no secure enclave, no
+  TrustZone, no SGX/SEV, no hardware root of trust, no secure/measured
+  boot is specified anywhere in scope. | Provenance: n/a.
+  | Portability: n/a. | Verification: NOT_ESTABLISHED (nothing specified).
+R02 | Hardware trust (as stated) | .scratch/sf-live-57998b81/assertica/SECURITY.md:160-167
+  | "1. Malicious Hardware — Threat: CPU, memory, or storage deliberately
+  corrupted. Status: OUT OF SCOPE | This is a property of the execution
+  environment, not the compiler. Mitigation: Use trusted hardware. Run on
+  air-gapped systems if paranoia warrants." This is a recommendation, NOT
+  a specified HSM/TPM/root-of-trust module and NOT a capability claim.
+  | Provenance: none stated. | Portability: n/a. | Verification:
+  NOT_ESTABLISHED.
+
+--- Virtualization ---
+V01 | Virtualization (QEMU) | monorepo/vm-abi/qemu/verify_bridge.sh:30,46-50
+  and monorepo/vm-abi/qemu/patches/ (6 patches) | QEMU 8.2.2, pristine
+  tarball sha256 847346c1b82c1a54b2c38f6edbd85549edeb17430b7d4d3da12620e2962bc4f3
+  (expected, verified by the script); six HolyC bridge patches
+  (pc_piix, apic, hmp-cmds-target, hmp-commands-info, hmp-target,
+  system-meson); bridge files holyc_qemu_bridge.c/.h, holyc_qemu_traps.c.
+  | Provenance: pristine upstream QEMU 8.2.2 tarball + local patches as
+  listed. | Portability: qemu-system-x86_64 build. | Verification:
+  MEASURED-AS-RECORDED in monorepo/README.md:1044-1069: binary
+  72,529,440 bytes; boot to T:/Home> prompt 40.783851 s (TempleOS timer);
+  RunBridgeDemo 0.012489 s / 0.017136 s; Main.HC 0.000250/0.000295 s;
+  irq_count ~1,005/s. The script itself enforces a zero-warning rebuild
+  gate; no separate run-receipt file found in scope.
+V02 | Virtualization (VirtualBox) | sovereign-beam-mojo/vm/bootstrap.sh:2
+  and sovereign-beam-mojo/README.md:25,54 and
+  sovereign-beam-mojo/docs/API_CLIENT_DECISION.md:11 | VirtualBox guest
+  provisioning (Ubuntu/Debian guest); "VM containment: VirtualBox,
+  host-only / internal network, read-only shared artifact mount, snapshot
+  disk; Hypervisor boundary; execution never touches the host"; mock mode:
+  "the VirtualBox guest only (host-only network, no internet)".
+  | Provenance: VirtualBox as named; no version stated. | Portability:
+  guest is the deployment target (OTP 29 / Elixir 1.20 / Mojo 1.2).
+  | Verification: NOT_ESTABLISHED for the guest itself in scope
+  (bootstrap.sh is a provisioning script; PORT_PROTOCOL.md:91 notes the
+  VirtualBox guest compile is still the deployment check).
+
+--- Runtime targets (BEAM / Mojo) ---
+T01 | Runtime (BEAM) | sovereign-beam-mojo/vm/bootstrap.sh:8-10,31-42 and
+  sovereign-beam-mojo/control/mix.exs:8,18 and sovereign-beam-mojo/README.md:26
+  | Control plane Elixir 1.20.5 / Erlang/OTP 29.1.2 (BEAM); mix.exs:
+  elixir "~> 1.20", release include_erts: false; README: "Elixir 1.20 /
+  Erlang/OTP 29 (BEAM) | Supervision trees, GenServers, job queues, crash
+  isolation. No heavy buffers on the BEAM heap."
+  | Provenance: Erlang Solutions repo, pinned versions (bootstrap.sh:30).
+  | Portability: BEAM (no CPU arch pinned in mix.exs; guest is x86_64
+  per X01 context, not stated in these files). | Verification:
+  MEASURED-AS-RECORDED in sovereign-beam-mojo/docs/PORT_PROTOCOL.md:91-96:
+  SHA-256/framing verified in Elixir against :crypto; Port loops PASS.
+  Guest compile still the deployment check (not done per that file).
+T02 | Runtime (Mojo) | sovereign-beam-mojo/vm/bootstrap.sh:10,47-49 and
+  sovereign-beam-mojo/kernels/field_ops.mojo:20,33 and
+  sovereign-beam-mojo/kernels/holo_verify.mojo:16,25 and
+  sovereign-beam-mojo/README.md:27 | Compute: Mojo 1.2.0; kernels
+  field_ops (Goldilocks field ops) and holo_verify (pure-Mojo SHA-256);
+  bootstrap installs via Modular installer (curl get.modular.com, version
+  1.2.0). README: "Mojo 1.2 | Goldilocks field ops, binary packing /
+  verification, SHA-256 receipts at native speed. Called only via a Port /
+  NIF boundary." | Provenance: Modular installer as named in the script.
+  | Portability: Mojo 1.2.0 as pinned; no CPU arch stated in these files.
+  | Verification: MEASURED-AS-RECORDED in sovereign-beam-mojo/docs/
+  PORT_PROTOCOL.md:91: "field_ops self-test PASS (9 checks), holo_verify
+  CLI VERIFIED on empty / abc / README / 1,000,000 x a, and Port loops
+  PASS for both workers" (compiled/run on host, Mojo 1.2.0).
+
+--- External accelerator dependencies ---
+D01 | Accel dep (CUDA driver) | monorepo/snapkitty-heterogeneous/runtime/discovery/nvidia_discovery.c:48
+  | Runtime dependency: dlopen("libcuda.so.1", RTLD_NOW|RTLD_LOCAL);
+  dlsym cuInit, cuDeviceGetCount, cuDeviceGet, cuDeviceGetName,
+  cuDeviceComputeCapability. "The heterogeneous discovery adapters
+  currently use the CUDA driver API and HIP when those libraries are
+  present" (monorepo/README.md:84). | Provenance: system-installed NVIDIA
+  driver library, loaded dynamically, not vendored; no version stated.
+  | Portability: Linux + NVIDIA driver present. | Verification:
+  NOT_ESTABLISHED (no discovery run receipt; driver absent on measured
+  host, X01 "no GPU on this host").
+D02 | Accel dep (HIP) | monorepo/snapkitty-heterogeneous/runtime/discovery/amd_discovery.c:30-31
+  | Runtime dependency: dlopen("libamdhip64.so", RTLD_NOW|RTLD_LOCAL);
+  dlsym hipGetDeviceCount. | Provenance: system-installed ROCm/HIP
+  runtime, loaded dynamically, not vendored; no version stated.
+  | Portability: Linux + AMD HIP present. | Verification: NOT_ESTABLISHED
+  (no discovery run receipt; runtime build failed, see A01).
+
+================================================================
+SECTION 2 — PROVENANCE / PORTABILITY / OFFLINE FINDINGS (as stated)
+================================================================
+Provenance (only where a file states it):
+ - QEMU 8.2.2 pristine tarball, sha256 847346c1b82c1a54b2c38f6edbd85549edeb17430b7d4d3da12620e2962bc4f3
+   (monorepo/vm-abi/qemu/verify_bridge.sh:30).
+ - F* 2026.11.29 Linux_x86_64 tarball, sha256
+   890953c55b1bea2e2c9a5c9ba6bf7896db21a2a59fe41a16feab8c820133018a
+   (.scratch/sf-live-57998b81/hermetic-crystallization/receipts/KERNEL-GATE-FSTAR-2026-12-01.md:10-12).
+ - ngn/k: built from source from codeberg.org/ngn/k.git, NOT vendored
+   (Reimann-Operator/sedona-k/README.md:230-236).
+ - Erlang/OTP + Elixir via Erlang Solutions repo, pinned versions
+   (sovereign-beam-mojo/vm/bootstrap.sh:30-40).
+ - Mojo 1.2.0 via Modular installer (sovereign-beam-mojo/vm/bootstrap.sh:47-49).
+ - CUDA driver (libcuda.so.1) and HIP (libamdhip64.so): system libraries,
+   dynamically loaded, not vendored, no version stated (D01, D02).
+ - Everything else in section 1: NO vendor / NO driver version / NO
+   firmware provenance is stated in the cited file. GPU target names
+   (SM80/SM89/GFX1100) name an architecture, not a vendor-supplied part
+   or driver version. The 32-bit microcode is explicitly "undocumented"
+   with no vendor/device named (M01). HolyC code is the author's own.
+Portability (only as stated):
+ - Exactly two CPU architectures are admitted anywhere: x86_64 and
+   AArch64/ARM64 (monorepo/Makefile:28-37 errors on anything else;
+   snapkitty-heterogeneous CMake gate requires AArch64, while the
+   recorded measurement host is x86_64 — monorepo/README.md:839 notes
+   this intent-vs-measurement split).
+ - GPU portability is by IR emission (PTX/SASS/AMDGPU/SPIR-V from one GPU
+   IR, G07), NOT by execution: "PTX is a virtual instruction
+   representation; native instruction generation and device launch are
+   separate" (monorepo/README.md:801); SPIR-V consumer validates its own
+   environment (README.md:811).
+ - NAND machine is fixed-width by definition (16-bit words, 16-bit cells,
+   32-bit registers, 16-bit wrapping PC) — portable as a virtual ISA,
+   not as hardware (Y01, Y02).
+ - No RISC-V target is specified in any project file (see absent list).
+Offline operating capability (only where a file states it):
+ - VirtualBox guest, host-only / internal network, no internet:
+   sovereign-beam-mojo/docs/API_CLIENT_DECISION.md:11 (mock mode,
+   "the VirtualBox guest only (host-only network, no internet)");
+   sovereign-beam-mojo/README.md:25 ("host-only / internal network,
+   read-only shared artifact mount, snapshot disk").
+ - "Run on air-gapped systems if paranoia warrants" is a MITIGATION
+   RECOMMENDATION for malicious hardware, status OUT OF SCOPE, not a
+   stated operating capability
+   (.scratch/sf-live-57998b81/assertica/SECURITY.md:167).
+ - No other file in scope states local-first / air-gapped / offline
+   operation as a hardware capability. The word "hermetic" in
+   hermetic-array / hermetic-crystallization names a build/proof
+   discipline, not a hardware offline claim, and is not counted here.
+
+================================================================
+SECTION 3 — VERIFICATION COVERAGE (machine correspondences)
+================================================================
+VERIFIED (receipt in scope):
+ - NAND kernel (virtual machine): liquidops-nand/native/proof-obligations.txt
+   V-01..V-08 — Haskell ISA conformance 30/30; native C11 test_nand 27/27
+   (gcc 13.3.0, -std=c11 -O2 -Wall -Wextra -Werror -pedantic; no
+   malloc/calloc/realloc/free in core); cross-runtime goldens identical
+   (Haskell vs C); NAND# 30/30 + C differential 16/16; Coq 13 files,
+   1,542 lines, 103 lemmas, 13/13 compile exit 0, coqchk 5/5 PASS,
+   Print Assumptions 13/13 "Closed under the global context", zero axioms.
+   Covers: NAND decode/encode round-trip (all 65,536 raw words),
+   step determinism, refinement, termination, memory/register models.
+   Receipt: liquidops-nand/native/proof-obligations.txt (sha256 in s.5).
+   NOTE: this is a VIRTUAL ISA (16-bit words, 64K cells), not physical
+   silicon; FPGA/silicon explicitly excluded (F01).
+ - NandBlackLinalg.v (Coq, liquidops-nand/coq/NandBlackLinalg.v): file
+   header states fp_mul is double-and-add and fp_pow is square-and-multiply
+   exactly as the C loops, fp_inv proved conditionally on Fermat, exhaustively
+   for primes 7/13/101; "The general Fermat little theorem ... is NOT proved
+   here; it is an ACTIVE open obligation." CRITICAL SCOPE FACT: the C file
+   black_linalg.c is ABSENT from all five trees — only this .v file
+   references it (grep for black_linalg found no .c). No receipt .txt/.md
+   for NandBlackLinalg was found in scope; the .vo in liquidops-nand/coq/
+   is a build output (excluded). Coverage beyond the file header is
+   NOT_ESTABLISHED from in-scope receipts.
+MEASURED-AS-RECORDED (README/doc record of a run, not a kernel proof):
+ - Microcode decoder on its 25-word sample: monorepo/README.md:988,1122.
+ - QEMU HolyC bridge demo: monorepo/README.md:1044-1069 (binary
+   72,529,440 bytes; boot 40.783851 s; demo 0.012489/0.017136 s).
+ - Measured host environment: monorepo/README.md:974-981 (X01).
+ - Mojo kernels on host: sovereign-beam-mojo/docs/PORT_PROTOCOL.md:91
+   (field_ops 9 checks PASS; holo_verify CLI VERIFIED; Port loops PASS).
+ - BEAM SHA-256/framing vs :crypto: same file (T01).
+FAILED-AS-RECORDED (in-scope records of failure; NOT established):
+ - Occam GPU build.sh exit 2; GPU IR proofs 26 errors; AMD GFX1100
+   llvm-mc exit 1 (five invalid operands); heterogeneous runtime make
+   exit 2 (CMake parse error); Mojo 5 functions exit 1 (missing main)
+   — monorepo/README.md:989-999.
+ - VM ABI proofs 20 errors; vector-add proofs 3 errors — same table.
+NOT_ESTABLISHED (everything else):
+ - All HolyC Ring 0 / CR0-CR3 / IDT / VGA claims (X03, X04, Y04, Y07):
+   .HC files not compiled by the Linux build; no receipt in scope.
+ - All GPU device execution / launch claims (G01-G10): PTX/SASS text
+   emission only; no device launch receipt; measured host has no GPU.
+ - FPGA / silicon / RTL: explicitly excluded by the sources (F01).
+ - HSM / TPM / root of trust / secure boot: nothing specified (R01).
+ - Firmware: no firmware specified (W01).
+ - Futhark GPU kernels: no GPU run receipt (G08).
+ - ngn/k, hermetic-array, vanishing-calculator: no run receipt cited (X08-X11).
+
+RESOURCE CONSUMPTION (only where measured in a receipt/record):
+ - Measured host: 4 vCPU, 7.7 GiB (monorepo/README.md:974-981).
+ - QEMU 8.2.2 bridge binary: 72,529,440 bytes (monorepo/README.md:1069).
+ - TempleOS boot to prompt: 40.783851 s; RunBridgeDemo 0.012489/0.017136 s;
+   irq_count ~1,005/s (monorepo/README.md:1064-1069).
+ - ARM64 sandbox: 1 GB RAM model (monorepo/vm-abi/holyc/qemu_arm64_holyc.HC:58).
+ - HolyC mailbox: 40 bytes (monorepo/README.md:1046).
+ - NAND VM: 65,536 x 16-bit cells + 16 x 32-bit registers (Y01, Y02).
+ - ucode decoder run: 0.18 s, 27 lines / 26 CSV lines (monorepo/README.md:988).
+ - No GPU kernel timing/throughput, no power, no die/area, no other
+   resource figure is measured anywhere in scope. (monorepo/README.md:1034
+   explicitly states no numerical GPU throughput is introduced.)
+
+================================================================
+SECTION 4 — ABSENT LIST (explicit; not inferred)
+================================================================
+ - HSM: none specified anywhere (zero whole-word hits).
+ - TPM: none specified anywhere (zero whole-word hits).
+ - Hardware root of trust: none specified (zero hits for "root of trust",
+   "root-of-trust", "hardware root").
+ - Secure boot / measured boot: none specified (zero hits).
+ - Secure Enclave / TrustZone / SGX / SEV: none specified (zero hits).
+ - FPGA target / FPGA validation: none specified; explicitly separated
+   and "none claimed" (F01).
+ - Firmware image / blob / version / vendor: none specified (W01).
+ - Physical silicon / RTL implementation: none specified; explicitly
+   separated (F01).
+ - RISC-V target: none in any project file. (Only vendored rollup
+   package-lock entries under the excluded .lake tree mention riscv64.)
+ - GPU hardware present on the measured host: explicitly none —
+   "no GPU on this host" (monorepo/assets/cpu-snapshot.svg:17;
+   monorepo/README.md:977 table context).
+ - GPU device launch / kernel execution on real hardware: no receipt
+   anywhere in scope.
+ - black_linalg.c: ABSENT from all five trees (only NandBlackLinalg.v
+   references it).
+ - A named CPU vendor/model beyond "AMD EPYC 9D25" (measured host, X01):
+   none. No Intel/ARM vendor part number is specified as a target.
+ - Power, thermal, die/area, or cost figures: none anywhere in scope.
+
+================================================================
+SECTION 5 — FILE HASHES (sha256sum, as inventoried 2026-12-03)
+================================================================
+1f3729edaa06856c4f4a47be391f955c28414612ed7f38b6c791868d1c5fbf96  monorepo/ucode-disasm/ucode_disasm.c
+560a20754c6e7cb32a423294656e2051a0a53713670dd774820eac903cbf044a  monorepo/vm-abi/holyc/vm_core.HC
+ac562ca2b420b9211dda57fa696fe53575cabd0060a06c2f0ad8f07c81ffc906  monorepo/vm-abi/holyc/BridgeClient.HC
+fff1135e4a123eb3d115c47682838bd34124258074c526666b35e1815aa830b0  monorepo/vm-abi/holyc/qemu_arm64_holyc.HC
+d92b7582f1f3f683151ff2f77b521b2bc25028673e79fad179d31ac01afc7898  monorepo/vm-abi/holyc/Ring0Probe.HC
+797c9dc9b1b0d0a4031010d467ff62ae346d626d78cde5dcc9a01e691df9dc52  monorepo/vm-abi/qemu/holyc_qemu_bridge.c
+3b475dbfb53108ccd7b2908cd4ddd2b6b3e2dd666ef7b9c88eba2fec446b747b  monorepo/vm-abi/qemu/verify_bridge.sh
+5b61a010fd9ec63f0c28e98bcc790954b005d041dabf763cd47427643b709635  monorepo/snapkitty-heterogeneous/config/targets.toml
+580a281cbe2e48e4c08bebd97a649505e3da8947871c25bf268a1432432aa54d  monorepo/snapkitty-heterogeneous/runtime/discovery/nvidia_discovery.c
+337e1738ef3a4ee79e95ec269c85a5661a666dfe7e4ee8d10a63ab6c2ce37549  monorepo/snapkitty-heterogeneous/runtime/discovery/amd_discovery.c
+198829f3d91539f02b61d6ccff35270179a26df0d3e3942ede6e505e3c314c63  monorepo/occam-gpu/sass/flash_attention.ptx
+7ebee27e670e320bfcb8934d3df14d00afab76aa378cd12fb7df748f3ab5e3ef  monorepo/occam-gpu/sass/dequant_q4k.ptx
+1d2fa2c0eb539306caf37fe85c0774fa7e9d3d44f54189eff96145d939037bed  monorepo/occam-gpu/sass/dequant_q4k.sass
+9d17ca0cd8efb9b3134eb3801c93207fab91f516c8fcbdbdd8ca897de0289f46  monorepo/occam-gpu/sass/cuda_kernels.c
+b06b836e73e3adaf9547f43877ffde984884798838b91049c74e864de95779d1  monorepo/snapkitty/asm/vec_add_sm80.ptx
+6e781390d8776aa6231458c19374a6bf775e4b20ece7723b0a9ab922093f6210  monorepo/occam-gpu/backend/spirv_emit.c
+859aeba20540577f489cbbc8dd93a2d69c6837c962e476be6ea1a3237f3c020c  liquidops-nand/native/nand_memory.h
+9b61ed648136d86f811d07423277511ee26ca9e8d7d5bb58750cd911b85d1d56  liquidops-nand/native/nand_registers.h
+d979ec724ff86ee2f8a118be72294ca36a4b56f6280bf6d7850317c00a69c45f  liquidops-nand/src/LiquidOps/ISA.hs
+5a548bdeae15918dcb016e85df1a4cfe3cd584d700b74907f954339b7d776c4e  liquidops-nand/coq/NandBlackLinalg.v
+932efd28f4e228fc71ce198c90019f5b2c1c0d22d7248ffacc323b22952a3311  liquidops-nand/native/proof-obligations.txt
+c27a3e9b7087283f77917850bb3f9fd766ed3c0d07cc5c94b36c5d2e809ce537  liquidops-nand/elf/exit42_elf.h
+d00744650fc777b6f02687fcef7e1e26ac878a410f4924a5027305cc3256d6fd  sovereign-beam-mojo/vm/bootstrap.sh
+66c6953691e97d57e011ece82b3b5a9470b5e577a6b20afe2b9898659b85a29b  sovereign-beam-mojo/README.md
+4c32329b4573abcb3f8bb13e27c27767a2c62ecb7b2a45c56af5053dbd0679c1  sovereign-beam-mojo/control/mix.exs
+7cdca3aba1c22cf60228d4f0a188f432514aa070855840f319cc59ff1721ca4c  Reimann-Operator/futhark/candidate_arrays.fut
+d52e895998245252a21fa9517081011cb8bbb8e9d36d0d65bd1f466d1a56cc3c  Reimann-Operator/sedona-k/README.md
+c002549b45a94b80831de071308b804ff158d0b3d9a7a11d9bb41d4a79dccf6c  monorepo/README.md
+521b6b4a28d87da2d88b9ab5dc7a3e1f9ac4aff98b903514af35bccd39dad640  .scratch/sf-live-57998b81/hermetic-crystallization/phase-11-charter.md
+
+Additional hashes cited in-section (from the files themselves, not re-measured):
+ - QEMU 8.2.2 tarball expected sha256: 847346c1b82c1a54b2c38f6edbd85549edeb17430b7d4d3da12620e2962bc4f3
+   (monorepo/vm-abi/qemu/verify_bridge.sh:30).
+ - F* 2026.11.29 Linux_x86_64 tarball sha256: 890953c55b1bea2e2c9a5c9ba6bf7896db21a2a59fe41a16feab8c820133018a
+   (KERNEL-GATE-FSTAR-2026-12-01.md:10-12).
+
+END OF HBOM INVENTORY. Method note: line numbers are as read 2026-12-03
+from the trees listed at the top; file paths are relative to
+/home/hatch/workspace/. No file in scope was modified by this workstream.
