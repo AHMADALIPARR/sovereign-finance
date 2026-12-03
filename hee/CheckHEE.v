@@ -1,0 +1,19 @@
+(* SPDX-License-Identifier: AGPL-3.0-only *)
+Require Import HEEObligations.
+Print Assumptions Q_prime.
+Print Assumptions ifact_correct_10.
+Print Assumptions anomaly_scalar_0.
+Print Assumptions er_bridge_kappa_tau_indep.
+Print Assumptions mod_add_Q.
+Print Assumptions bmul_one_r.
+Print Assumptions anomaly_op_go_alpha_0.
+Print Assumptions anomaly_op_alpha_0.
+Print Assumptions obligation_1.
+Print Assumptions obligation_1_values.
+Print Assumptions obligation_2a.
+Print Assumptions obligation_2b.
+Print Assumptions obligation_3.
+Print Assumptions obligation_4.
+Print Assumptions obligation_5.
+Print Assumptions obligation_6.
+Print Assumptions obligation_6_values.
