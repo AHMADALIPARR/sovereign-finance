@@ -157,4 +157,4 @@
 {"theorem":"sedona_primes","file":"prolog/snapkitty_proofs.pl","language":"Prolog","checker":"swipl checks.pl","result":"PASS","status":"closed"}
 {"theorem":"thermal_window_ordered","file":"prolog/snapkitty_proofs.pl","language":"Prolog","checker":"swipl checks.pl","result":"KNOWN-BROKEN: calls undefined thermal_window/2","status":"open"}
 {"theorem":"five_pass","file":"prolog/snapkitty_proofs.pl","language":"Prolog","checker":"swipl checks.pl","result":"KNOWN-BROKEN: calls undefined artifact/1","status":"open"}
-{"theorem":"prime_seal_32","file":"prolog/snapkitty_proofs.pl","language":"Prolog","checker":"swipl checks.pl","result":"KNOWN-BROKEN: fact states the false pasted seal value","status":"open"}
+{"theorem":"prime_seal_32","file":"prolog/snapkitty_proofs.pl","language":"Prolog","checker":"swipl checks.pl","result":"fact equals true product (Haskell sieve + Prolog run_checks + Lean native_decide)","status":"closed"}
