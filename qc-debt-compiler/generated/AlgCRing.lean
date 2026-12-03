@@ -15,8 +15,7 @@
 -- normalized QRat (normalize_of_normalized); hence normalize is
 -- idempotent (normalize_normalize). The witness is proved by rfl.
 -- Compile ONLY with Lean v4.34.0-rc1 (same as QCMatrix).
--- NEXT (not claimed): the normalize homomorphism (normalize_add,
--- normalize_mul) and the full AlgC ring laws (associativity,
+-- NEXT (not claimed): the full AlgC ring laws (associativity,
 -- commutativity, distributivity for arbitrary AlgC). Those are the
 -- next hand-written lemmas, built on the ones proved here. No sorry,
 -- no Admitted, no decide. The theorems below are written for the
@@ -214,6 +213,138 @@ theorem normalized_eq_of_denot_eq (a b : QCKernel.QRat)
         have han : an = 2 * (bn * t) := by
           rw [← hcancel, ht, mul_left_comm]
         omega
+
+-- Homomorphism lemmas: normalize commutes with the operations.
+-- Two QRats denote the same value iff their cross-multiplied forms
+-- agree; that relation is transitive (proved by multiplying out and
+-- cancelling the common power of 2).
+
+/-- normalize preserves the denotation. -/
+theorem normalize_denot (q : QCKernel.QRat) :
+    (QCKernel.QRat.normalize q).num * (2 : Int) ^ q.k
+      = q.num * (2 : Int) ^ (QCKernel.QRat.normalize q).k :=
+  normAux_denot q.k q.num
+
+/-- Transitivity of equal denotation (cross-multiplied form). -/
+theorem denot_trans {x y z : QCKernel.QRat}
+    (hxy : x.num * (2 : Int) ^ y.k = y.num * (2 : Int) ^ x.k)
+    (hyz : y.num * (2 : Int) ^ z.k = z.num * (2 : Int) ^ y.k) :
+    x.num * (2 : Int) ^ z.k = z.num * (2 : Int) ^ x.k := by
+  have key : (x.num * (2 : Int) ^ z.k) * (2 : Int) ^ y.k
+      = (z.num * (2 : Int) ^ x.k) * (2 : Int) ^ y.k := by
+    calc (x.num * (2 : Int) ^ z.k) * (2 : Int) ^ y.k
+        = (x.num * (2 : Int) ^ y.k) * (2 : Int) ^ z.k := by rw [mul_right_comm]
+      _ = (y.num * (2 : Int) ^ x.k) * (2 : Int) ^ z.k := by rw [hxy]
+      _ = (y.num * (2 : Int) ^ z.k) * (2 : Int) ^ x.k := by rw [mul_right_comm]
+      _ = (z.num * (2 : Int) ^ y.k) * (2 : Int) ^ x.k := by rw [hyz]
+      _ = (z.num * (2 : Int) ^ x.k) * (2 : Int) ^ y.k := by rw [mul_right_comm]
+  exact int_mul_right_cancel (two_pow_ne_zero y.k) key
+
+/-- The raw sum tuples of a+b and (normalize a)+(normalize b) have
+    equal denotation: the value of a sum is the sum of the values. -/
+theorem add_denot_raw (a b : QCKernel.QRat) :
+    (a.num * (2 : Int) ^ b.k + b.num * (2 : Int) ^ a.k)
+        * (2 : Int) ^ ((QCKernel.QRat.normalize a).k + (QCKernel.QRat.normalize b).k)
+      = ((QCKernel.QRat.normalize a).num * (2 : Int) ^ (QCKernel.QRat.normalize b).k
+          + (QCKernel.QRat.normalize b).num * (2 : Int) ^ (QCKernel.QRat.normalize a).k)
+        * (2 : Int) ^ (a.k + b.k) := by
+  have ha' : (QCKernel.QRat.normalize a).num * (2 : Int) ^ a.k
+      = a.num * (2 : Int) ^ (QCKernel.QRat.normalize a).k :=
+    (normalize_denot a).symm
+  have hb' : (QCKernel.QRat.normalize b).num * (2 : Int) ^ b.k
+      = b.num * (2 : Int) ^ (QCKernel.QRat.normalize b).k :=
+    (normalize_denot b).symm
+  rw [pow_add, pow_add, add_mul, add_mul]
+  congr 1
+  · have e1 : a.num * (2 : Int) ^ b.k
+          * ((2 : Int) ^ (QCKernel.QRat.normalize a).k * (2 : Int) ^ (QCKernel.QRat.normalize b).k)
+        = (a.num * (2 : Int) ^ (QCKernel.QRat.normalize a).k)
+          * ((2 : Int) ^ b.k * (2 : Int) ^ (QCKernel.QRat.normalize b).k) := by ac_rfl
+    have e2 : (QCKernel.QRat.normalize a).num * (2 : Int) ^ (QCKernel.QRat.normalize b).k
+          * ((2 : Int) ^ a.k * (2 : Int) ^ b.k)
+        = ((QCKernel.QRat.normalize a).num * (2 : Int) ^ a.k)
+          * ((2 : Int) ^ (QCKernel.QRat.normalize b).k * (2 : Int) ^ b.k) := by ac_rfl
+    rw [e1, e2, ha']
+    ac_rfl
+  · have e1 : b.num * (2 : Int) ^ a.k
+          * ((2 : Int) ^ (QCKernel.QRat.normalize a).k * (2 : Int) ^ (QCKernel.QRat.normalize b).k)
+        = (b.num * (2 : Int) ^ (QCKernel.QRat.normalize b).k)
+          * ((2 : Int) ^ a.k * (2 : Int) ^ (QCKernel.QRat.normalize a).k) := by ac_rfl
+    have e2 : (QCKernel.QRat.normalize b).num * (2 : Int) ^ (QCKernel.QRat.normalize a).k
+          * ((2 : Int) ^ a.k * (2 : Int) ^ b.k)
+        = ((QCKernel.QRat.normalize b).num * (2 : Int) ^ b.k)
+          * ((2 : Int) ^ (QCKernel.QRat.normalize a).k * (2 : Int) ^ a.k) := by ac_rfl
+    rw [e1, e2, hb']
+    ac_rfl
+
+/-- The raw product tuples of a*b and (normalize a)*(normalize b)
+    have equal denotation: the value of a product is the product of
+    the values. -/
+theorem mul_denot_raw (a b : QCKernel.QRat) :
+    (a.num * b.num)
+        * (2 : Int) ^ ((QCKernel.QRat.normalize a).k + (QCKernel.QRat.normalize b).k)
+      = ((QCKernel.QRat.normalize a).num * (QCKernel.QRat.normalize b).num)
+        * (2 : Int) ^ (a.k + b.k) := by
+  have ha' : (QCKernel.QRat.normalize a).num * (2 : Int) ^ a.k
+      = a.num * (2 : Int) ^ (QCKernel.QRat.normalize a).k :=
+    (normalize_denot a).symm
+  have hb' : (QCKernel.QRat.normalize b).num * (2 : Int) ^ b.k
+      = b.num * (2 : Int) ^ (QCKernel.QRat.normalize b).k :=
+    (normalize_denot b).symm
+  rw [pow_add, pow_add]
+  have e1 : (a.num * b.num)
+        * ((2 : Int) ^ (QCKernel.QRat.normalize a).k * (2 : Int) ^ (QCKernel.QRat.normalize b).k)
+      = (a.num * (2 : Int) ^ (QCKernel.QRat.normalize a).k)
+        * (b.num * (2 : Int) ^ (QCKernel.QRat.normalize b).k) := by ac_rfl
+  have e2 : ((QCKernel.QRat.normalize a).num * (QCKernel.QRat.normalize b).num)
+        * ((2 : Int) ^ a.k * (2 : Int) ^ b.k)
+      = ((QCKernel.QRat.normalize a).num * (2 : Int) ^ a.k)
+        * ((QCKernel.QRat.normalize b).num * (2 : Int) ^ b.k) := by ac_rfl
+  rw [e1, e2, ha', hb']
+
+/-- normalize commutes with addition. -/
+theorem normalize_add (a b : QCKernel.QRat) :
+    QCKernel.QRat.normalize (a + b)
+      = QCKernel.QRat.normalize (QCKernel.QRat.normalize a + QCKernel.QRat.normalize b) := by
+  apply normalized_eq_of_denot_eq
+  · exact normAux_normalized (a + b).k (a + b).num
+  · exact normAux_normalized
+      (QCKernel.QRat.normalize a + QCKernel.QRat.normalize b).k
+      (QCKernel.QRat.normalize a + QCKernel.QRat.normalize b).num
+  · have e1 := normalize_denot (a + b)
+    have e2 : (a + b).num * (2 : Int) ^ (QCKernel.QRat.normalize a + QCKernel.QRat.normalize b).k
+        = (QCKernel.QRat.normalize a + QCKernel.QRat.normalize b).num * (2 : Int) ^ (a + b).k := by
+      have f1 := normalize_denot
+        ⟨a.num * (2 : Int) ^ b.k + b.num * (2 : Int) ^ a.k, a.k + b.k⟩
+      have f2 := add_denot_raw a b
+      have f3 := normalize_denot
+        ⟨(QCKernel.QRat.normalize a).num * (2 : Int) ^ (QCKernel.QRat.normalize b).k
+          + (QCKernel.QRat.normalize b).num * (2 : Int) ^ (QCKernel.QRat.normalize a).k,
+          (QCKernel.QRat.normalize a).k + (QCKernel.QRat.normalize b).k⟩
+      exact denot_trans (denot_trans f1 f2) f3.symm
+    have e3 := (normalize_denot (QCKernel.QRat.normalize a + QCKernel.QRat.normalize b)).symm
+    exact denot_trans (denot_trans e1 e2) e3
+
+/-- normalize commutes with multiplication. -/
+theorem normalize_mul (a b : QCKernel.QRat) :
+    QCKernel.QRat.normalize (a * b)
+      = QCKernel.QRat.normalize (QCKernel.QRat.normalize a * QCKernel.QRat.normalize b) := by
+  apply normalized_eq_of_denot_eq
+  · exact normAux_normalized (a * b).k (a * b).num
+  · exact normAux_normalized
+      (QCKernel.QRat.normalize a * QCKernel.QRat.normalize b).k
+      (QCKernel.QRat.normalize a * QCKernel.QRat.normalize b).num
+  · have e1 := normalize_denot (a * b)
+    have e2 : (a * b).num * (2 : Int) ^ (QCKernel.QRat.normalize a * QCKernel.QRat.normalize b).k
+        = (QCKernel.QRat.normalize a * QCKernel.QRat.normalize b).num * (2 : Int) ^ (a * b).k := by
+      have f1 := normalize_denot ⟨a.num * b.num, a.k + b.k⟩
+      have f2 := mul_denot_raw a b
+      have f3 := normalize_denot
+        ⟨(QCKernel.QRat.normalize a).num * (QCKernel.QRat.normalize b).num,
+          (QCKernel.QRat.normalize a).k + (QCKernel.QRat.normalize b).k⟩
+      exact denot_trans (denot_trans f1 f2) f3.symm
+    have e3 := (normalize_denot (QCKernel.QRat.normalize a * QCKernel.QRat.normalize b)).symm
+    exact denot_trans (denot_trans e1 e2) e3
 
 -- The defect, stated exactly and proved (owner's witness).
 
