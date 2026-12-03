@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Enterprise Risk Report — SOVEREIGN-BOM</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:1100px;margin:2em auto;padding:0 1em;color:#111}
+h1{font-size:1.6em}h2{font-size:1.25em;margin-top:1.6em}table{border-collapse:collapse;width:100%;margin:1em 0}
+th,td{border:1px solid #999;padding:.4em .6em;text-align:left;vertical-align:top;font-size:.92em}
+th{background:#eee}.note{background:#f7f7f7;border-left:4px solid #888;padding:.6em 1em;margin:1em 0}
+.warn{background:#fff4e5;border-left:4px solid #c80;padding:.6em 1em;margin:1em 0}
+code{font-size:.9em}footer{margin-top:2em;color:#555;font-size:.85em}
+</style>
+</head>
+<body>
+<h1>Enterprise Risk Report — SOVEREIGN-BOM</h1>
+<p><strong>SnapKitty Collective — SOVEREIGN-BOM</strong> · generated 2026-12-03T18:02:36Z (UTC) · evidence-only: every claim links to a file + hash. No risk scores are assigned anywhere in this delivery; findings are evidence statements.</p>
+<div class="note"><strong>Method:</strong> every finding below is an evidence statement with a file reference. No risk score, severity rating, or probability is assigned — none is supported by the evidence. Vulnerabilities: not assessed offline (no offline CVE check performed; none evidenced in the stack's own records).</div>
+<table><tr><th>ID</th><th>Finding</th><th>Evidence</th><th>Status</th></tr>
+<tr><td>R-01</td><td>QC kernel v1 angle claims INVALIDATED: Rat auto-bound as an implicit type variable; batch angles elaborated as Nat 0.</td><td>generated/QCKernel.lean v1 (hash 02a569ae… on main, superseded); kernel v2 1d0d2829…</td><td>Superseded by kernel v2; v2 re-run outstanding</td></tr>
+<tr><td>R-02</td><td>QC-DEBT compiler v2 re-run FAILED (exit 2): audit/proof-debt.jsonl not found in the re-run state.</td><td>qcdebt-inspect/qc-rerun.log: &quot;No such file or directory&quot;, RERUN_EXIT=2</td><td>OPEN — verdicts 1,109/766/3,125 are first-run values only</td></tr>
+<tr><td>R-03</td><td>sovereign-finance snapshot HEAD is 29867bb (Merge PR #19), NOT d3714c1 (Merge PR #25) as briefed; d3714c1 exists in history but is not checked out.</td><td>sbom-census.txt §2; git state in sf-live-57998b81</td><td>OPEN — snapshot does not contain PR #25 content</td></tr>
+<tr><td>R-04</td><td>Ed25519 Rust crates are quantum-vulnerable, declared but NOT admitted and unbuildable in this mission.</td><td>CBOM A-06 (evidence/cbom-inventory.txt)</td><td>OPEN — no migration wired</td></tr>
+<tr><td>R-05</td><td>WORM receipt-log Ed25519 + SHA3-256 seal is claimed but unimplemented (String fields only; no Keccak, no Ed25519 code).</td><td>CBOM A-07 (evidence/cbom-inventory.txt)</td><td>OPEN — claim without implementation</td></tr>
+<tr><td>R-06</td><td>ML-DSA/SLH-DSA harness cannot have run here: host OpenSSL 3.0.20 lacks ML-DSA/SLH-DSA; no run receipt exists.</td><td>CBOM A-04 (evidence/cbom-inventory.txt)</td><td>OPEN — replacement not wired, not run</td></tr>
+<tr><td>R-07</td><td>27 proof files carry sorry (Lean, 24 tokens) or Admitted (Coq, 20 tokens).</td><td>evidence/pbom-inventory.txt §1 (per-file table)</td><td>OPEN</td></tr>
+<tr><td>R-08</td><td>691 of 1,621 inventoried source files carry NO license header in the first 6 KB; sovereign-beam-mojo is 33/33 NONE and has no LICENSE file; liquidops-nand has no LICENSE file.</td><td>evidence/sbom-census.txt §4</td><td>OPEN — owner scope question on the 2026-12-03 &quot;No headers&quot; instruction is unresolved</td></tr>
+<tr><td>R-09</td><td>Exactly 1 .py file in inventoried source (Reimann untracked red_qi_numpy.py); 27 more inside .lake/packages.</td><td>evidence/sbom-census.txt §9</td><td>OPEN — standing zero-Python rule vs. file presence</td></tr>
+<tr><td>R-10</td><td>AArch64 host requirement vs x86_64 measurement host is a genuine in-tree intent-vs-measurement contradiction.</td><td>evidence/hbom-inventory.txt §2</td><td>OPEN</td></tr>
+<tr><td>R-11</td><td>black_linalg.c is absent from all five trees; only NandBlackLinalg.v references it.</td><td>evidence/hbom-inventory.txt §2; evidence/pbom-inventory.txt</td><td>OPEN</td></tr>
+<tr><td>R-12</td><td>exactsmt.elf on-disk sha256 (cfae5e05…) differs from ADR031-TWELF-RECEIPT.txt (c0fc9e6a…) — file changed after that receipt.</td><td>evidence/pbom-inventory.txt §3</td><td>OPEN</td></tr>
+<tr><td>R-13</td><td>QCMatrix v2 PROVED rests on the task record; no standalone receipt file exists. NandBlackLinalg.v CONDITIONAL rests on the AGENTS.md record.</td><td>evidence/pbom-inventory.txt §3</td><td>OPEN</td></tr>
+<tr><td>R-14</td><td>No receipt establishes execution on real NVIDIA/AMD hardware; GPU rows are PTX/SASS text and config only; recorded GPU builds/tests mostly failed.</td><td>evidence/hbom-inventory.txt §2–§3</td><td>OPEN</td></tr>
+<tr><td>R-15</td><td>No HSM/TPM/root of trust, secure boot, firmware image, FPGA target, or RISC-V target is specified anywhere.</td><td>evidence/hbom-inventory.txt §4</td><td>OPEN — absence, not a defect claim</td></tr>
+<tr><td>R-16</td><td>.lake/packages (140,326 files, ~7 GB) per-file hashes NOT ESTABLISHED; only counts/bytes + manifest revs recorded.</td><td>evidence/sbom-census.txt §5, §9</td><td>OPEN — standing exclusion boundary E2</td></tr>
+<tr><td>R-17</td><td>License exceptions: assertica/LICENSE is BSL-1.0 (sole non-AGPL component license); ro_ziggurat_tables.h embeds NumPy v2.3.5 BSD-3-Clause tables; nimble.nimble header says AGPL-3.0-only but its license field says &quot;MIT&quot;; quantabeta cabal says license: NONE; dex-linalg cabal has no license field.</td><td>evidence/sbom-census.txt §4</td><td>OPEN</td></tr>
+<tr><td>R-18</td><td>Fresh-clone verification of current HEADs NOT ESTABLISHED: receipt statements reference older commits; no build was re-run in this mission. Dynamic linkage NOT ESTABLISHED (no ldd output anywhere).</td><td>evidence/sbom-census.txt §9</td><td>OPEN</td></tr>
+</table>
+
+<footer>Source evidence: evidence/cbom-inventory.txt, evidence/pbom-inventory.txt, evidence/hbom-inventory.txt, evidence/sbom-census.txt, evidence/sbom-file-manifest.txt. Deliverables: CBOM.cyclonedx.json, PBOM.xml, HBOM.xml, SBOM.cyclonedx.xml, SBOM.spdx.json, TRUST-GRAPH.xml, SOVEREIGN-BOM-RECEIPT.txt.</footer>
+</body>
+</html>
