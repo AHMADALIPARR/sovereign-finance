@@ -1,5 +1,5 @@
 === Phase 11.B differential harness ===
-2026-12-02T23:33:16Z
+2026-12-03T05:13:09Z
 ocamlc: 4.14.1
 g++: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
 === build ML driver ===
@@ -29,7 +29,7 @@ PASS c02_bad_jump
 PASS c03_ret_underflow
 PASS c04_step_limit
 === Scheme leg ===
-NOT_RUN: racket absent (~/workspace/.tools/racket/bin/racket is a broken symlink); scheme/ files are #lang racket and cannot run under guile 3.0.9 as written. No toolchain installed, no silent port.
+PASS scheme selftest (selftest: 8 passed, 0 failed)
 === Coq leg ===
 KERNEL: 11/11 theories compile; coqchk 5/5 PASS, zero axioms; Print Assumptions 7/7 closed. See receipts/coqchk-2026-12-02.log.
-=== RESULT: PASS=20 FAIL=0 ===
+=== RESULT: PASS=21 FAIL=0 ===

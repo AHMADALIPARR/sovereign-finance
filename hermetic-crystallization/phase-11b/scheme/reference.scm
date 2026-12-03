@@ -306,7 +306,7 @@
   (define cases
     (list
      (list "arith" '(program (print (+ 2 (* 3 4)))) '(14))
-     (list "precedence" '(program (print (/ (- 10 4) 2))) '(3))
+     (list "precedence" '(program (print (div (- 10 4) 2))) '(3))
      (list "arrays" '(program (let a (array 1 2 3 4))
                               (print (sum a)) (print (len a)) (print (index a 2)))
            '(10 4 3))

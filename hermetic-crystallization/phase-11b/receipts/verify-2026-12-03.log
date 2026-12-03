@@ -1,0 +1,24 @@
+=== Phase 11.B verify ===
+2026-12-03T05:07:46Z
+=== tooling ===
+present: ocamlc (4.14.1)
+present: coqc (The Coq Proof Assistant, version 8.18.0)
+present: coqchk (The Coq Proof Checker, version 8.18.0)
+present: g++ (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0)
+present: racket (Welcome to Racket v8.10 [cs].)
+=== Coq leg: coqchk the admitted closures ===
+PASS coqchk CompilerCorrectness
+PASS coqchk TranslationValidation
+PASS coqchk CloqBridge
+PASS coqchk Admission
+PASS coqchk FinanceRefinement
+=== manifest check ===
+PASS SHA256SUMS
+=== ML + C++ differential leg ===
+PASS differential (PASS=21 FAIL=0)
+=== C++ P-machine baseline (repo selftest) ===
+PASS hermetic selftest (module checks passed: 173 fixture checks passed: 5 )
+=== Scheme leg ===
+PASS scheme selftest (selftest: 8 passed, 0 failed)
+=== RESULT ===
+VERIFY: PASS — all legs green

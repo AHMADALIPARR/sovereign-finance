@@ -200,7 +200,7 @@
                                (fail! m 'BadAddress cur "ALOAD cell outside memory")]
                               [else
                                (try-push (vector-ref (machine-mem m)
-                                                     (+ base 1 idx)))]))]))))))]
+                                                     (+ base 1 idx)))]))])))))]
         [(ASTORE)
          (let ([v (try-pop)])
            (and v
@@ -220,7 +220,7 @@
                                       (fail! m 'BadAddress cur "ASTORE cell outside memory")]
                                      [else
                                       (vector-set! (machine-mem m) (+ base 1 idx) v)
-                                      #t]))]))))))))]
+                                      #t]))])))))))]
         [(ALEN)
          (let ([base (try-pop)])
            (and base

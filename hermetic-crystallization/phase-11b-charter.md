@@ -185,10 +185,16 @@ theories compile (`coqc -Q . Phase11B`), `coqchk` passes 5/5 modules
 with zero axioms, `Print Assumptions` is closed on all 7 admitted
 theorems, and extraction generated real OCaml. The OCaml leg ran for
 real — all 10 modules compile (`ocamlc -c`); the driver/run leg is
-recorded in the receipts. The Scheme leg is **NOT_RUN**: the scheme/
-files are `#lang racket` and use Racket-specific features, so guile
-cannot run them as written, and no unauthorized toolchain was
-installed and no silent port was made. `verify.sh` checks for each
+recorded in the receipts. The Scheme leg ran for real too — corrected
+2026-12-02: `racket` **8.10 IS present** (`/usr/bin/racket`); the
+broken symlink was never the system binary, and the recon-time
+"racket absent" note was stale. `racket scheme/reference.scm` exits 0
+with **8/8 cases PASS**, after fixing three genuine source defects
+(one excess `)` each in the ALOAD and ASTORE clauses of
+`pmachine.scm`, and binary `-` rejected by the `valid-expr?`
+validator in `grammar.scm`) plus one test defect (the precedence case
+used `/` where the subset spells `div`). PH11B-SCM-001 is ADMIT;
+see `receipts/scheme-run-2026-12-02.log`. `verify.sh` checks for each
 toolchain, runs every leg that can run, and records the others as
 NOT_RUN with the exact reason instead of marking them operational.
 The C++ P-machine leg (g++ 13.3.0) runs for real, and its results are

@@ -7,7 +7,7 @@
 # Exit codes:
 #   0 = every leg ran and passed (no NOT_RUN legs)
 #   2 = every runnable leg passed, but a known NOT_RUN leg remains
-#       (on this host: Scheme, racket absent — see PH11B-SCM-001)
+#       (a toolchain a leg needs is absent on the host)
 #   1 = a runnable leg failed, or a required deliverable is missing
 #
 # Usage: ./verify.sh  (run from phase-11b/)
@@ -79,7 +79,16 @@ else
 fi
 
 echo "=== Scheme leg ==="
-echo "NOT_RUN: racket absent (~/workspace/.tools/racket/bin/racket is a broken symlink); scheme/ files are #lang racket and cannot run under guile 3.0.9 as written. No toolchain installed, no silent port. PH11B-SCM-001 UNRESOLVED."
+if have racket; then
+  if (cd "$ROOT/scheme" && racket reference.scm >/tmp/verify-scheme.log 2>&1); then
+    echo "PASS scheme selftest ($(tail -1 /tmp/verify-scheme.log))"
+  else
+    echo "FAIL scheme selftest"; tail -5 /tmp/verify-scheme.log; OVERALL=1
+  fi
+else
+  echo "NOT_RUN: racket absent; scheme/ files are #lang racket and cannot run under guile as written. No toolchain installed, no silent port. PH11B-SCM-001 UNRESOLVED."
+  NOTRUN=1
+fi
 
 echo "=== RESULT ==="
 if [ "$OVERALL" -eq 1 ]; then

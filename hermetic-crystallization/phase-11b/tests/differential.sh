@@ -96,7 +96,16 @@ for pm in "$FX"/c*.pm; do
 done
 
 echo "=== Scheme leg ==="
-echo "NOT_RUN: racket absent (~/workspace/.tools/racket/bin/racket is a broken symlink); scheme/ files are #lang racket and cannot run under guile 3.0.9 as written. No toolchain installed, no silent port."
+if command -v racket >/dev/null 2>&1; then
+  if (cd "$ROOT/scheme" && racket reference.scm > "$WORK/scheme.out" 2>&1); then
+    echo "PASS scheme selftest ($(tail -1 "$WORK/scheme.out"))"
+    PASS=$((PASS+1))
+  else
+    echo "FAIL scheme selftest"; tail -5 "$WORK/scheme.out"; FAIL=$((FAIL+1))
+  fi
+else
+  echo "NOT_RUN: racket absent; scheme/ files are #lang racket and cannot run under guile as written. No toolchain installed, no silent port."
+fi
 echo "=== Coq leg ==="
 echo "KERNEL: 11/11 theories compile; coqchk 5/5 PASS, zero axioms; Print Assumptions 7/7 closed. See receipts/coqchk-2026-12-02.log."
 echo "=== RESULT: PASS=$PASS FAIL=$FAIL ==="

@@ -30,7 +30,7 @@ debt are preserved untouched.
 | Differential harness (ML compile → C++ P-machine) | **20/20 fixtures PASS** |
 | C++ P-machine baseline (`./hermetic selftest`) | **173/0 module checks, 5/5 fixtures, PASS** |
 | Coq extraction | **real output: `generated/extracted/phase11b.ml` + `.mli`** |
-| Scheme reference engine | **NOT_RUN — racket absent (see below)** |
+| Scheme reference engine | **8/8 PASS, exit 0** (racket 8.10) |
 
 No number above is synthetic. Every figure comes from a real run;
 the logs are in `receipts/`.
@@ -41,13 +41,14 @@ the logs are in `receipts/`.
 - `ocamlc` / `ocamlopt` **4.14.1** (`/usr/bin/ocamlc`)
 - `g++` **13.3.0**
 - `guile` **3.0.9** (`/usr/bin/guile`)
-- `racket` **MISSING** — `~/workspace/.tools/racket/bin/racket` is a
-  broken symlink to `/usr/bin/racket`, target absent. The `scheme/`
-  files are `#lang racket` and use Racket-specific features (structs,
-  cross-file `require`), so guile cannot run them as written. Nothing
-  was installed and no silent port was made. The Scheme leg stays
-  NOT_RUN (PH11B-SCM-001) until racket is available where the work
-  runs. To run it then: `racket scheme/reference.scm`.
+- `racket` **8.10** (`/usr/bin/racket`). An earlier note claimed
+  racket was absent; that was stale — the broken symlink
+  `~/workspace/.tools/racket/bin/racket` was never the system binary.
+  `racket scheme/reference.scm` exits 0, 8/8 cases PASS, after fixing
+  three genuine source defects (one excess `)` each in the ALOAD and
+  ASTORE clauses of `pmachine.scm`, binary `-` rejected by the
+  `valid-expr?` validator) and one test defect (precedence case used
+  `/` where the subset spells `div`). PH11B-SCM-001 is ADMIT.
 
 An earlier recon note claimed coqc/ocamlc were missing; that was
 wrong and is corrected in the charter §8. Direct execution proved
@@ -88,11 +89,12 @@ make diff     # tests/differential.sh — 20 fixtures, real runs
 ```
 
 `verify.sh` exit codes: **0** = every leg ran and passed;
-**2** = runnable legs pass, a known NOT_RUN leg remains (on this
-host: Scheme); **1** = a runnable leg failed or a deliverable is
-missing. It checks the manifest, coqchks the delivered `.vo`,
-re-runs the differential harness and the repo selftest, and reports
-Scheme as NOT_RUN with the exact reason.
+**2** = runnable legs pass, a known NOT_RUN leg remains (a toolchain
+a leg needs is absent on the host); **1** = a runnable leg failed or
+a deliverable is missing. It checks the manifest, coqchks the
+delivered `.vo`, re-runs the differential harness (including the
+Scheme leg when racket is present) and the repo selftest, and reports
+any leg that cannot run as NOT_RUN with the exact reason.
 
 ## The P-machine target (as read)
 
@@ -155,7 +157,7 @@ this milestone (harness went 16/18 → 20/20):
    non-function". Arity is now resolved by target address.
    (`ml/ir.ml`)
 
-## Scheme engine (Racket, NOT_RUN here)
+## Scheme engine (Racket — runs: 8/8 PASS)
 
 `grammar.scm` (S-expression grammar; external S-expressions are
 data, never evaluated), `environment.scm` (lexical frames of boxed
@@ -273,14 +275,15 @@ ledger; it is never smoothed over.
 
 ## Proof-debt ledger (`ledger/proof-debt.jsonl`)
 
-17 obligations. **ADMIT (7):** PH11B-COQ-001 (compile_correct),
+17 obligations. **ADMIT (8):** PH11B-COQ-001 (compile_correct),
 PH11B-COQ-002 (validate_run), PH11B-CLOQ-001 (bridge_sound, crc_known),
 PH11B-FIN-002 (finance lemmas), PH11B-ML-001 (compiler run leg, 20/20),
 PH11B-ML-003 (len/sum + CALL arity fixes), PH11B-CPP-001 (C++
-selftest baseline). **UNRESOLVED (10):** PH11B-COQ-003 (definition-order
+selftest baseline), PH11B-SCM-001 (Scheme selftest 8/8, racket 8.10).
+**UNRESOLVED (9):** PH11B-COQ-003 (definition-order
 restriction), PH11B-COQ-004 (call semantics), PH11B-COQ-005 (full
 determinism), PH11B-ML-002 (source line numbers — lowering emits line
-0), PH11B-SCM-001 (Scheme execution — racket absent), PH11B-CLOQ-006
+0), PH11B-CLOQ-006
 (multi-equation residual), PH11B-CLOQ-007 (BE round-trip),
 PH11B-CLOQ-008 (container round-trip), PH11B-FIN-001 (FP64→ledger
 conversion contract), PH11B-EXT-001 (run/step extraction). Each entry
@@ -297,7 +300,6 @@ acceptance criteria, verdict, and evidence pointer.
   determinism is proved only for the arithmetic subset
   (PH11B-COQ-005).
 - `run`/`step` are not extracted (PH11B-EXT-001).
-- Scheme has never executed here (PH11B-SCM-001).
 - The existing `hermetic-crystallization/coq/` theories (38 theorems,
   nat-based stack) remain UNCHECKED; Phase 11.B does not import them.
 
@@ -309,7 +311,10 @@ acceptance criteria, verdict, and evidence pointer.
 - `print-assumptions-2026-12-02.log` — 7/7 theorems closed
 - `differential-2026-12-02.log` — harness run, PASS=20 FAIL=0
 - `hermetic-selftest-2026-12-02.log` — C++ baseline, 173/0, 5/5
-- `scheme-not-run-2026-12-02.log` — exact reason the Scheme leg did not run
+- `scheme-run-2026-12-02.log` — Scheme selftest, 8/8 PASS, exit 0
+  (racket 8.10); supersedes the NOT_RUN receipt below
+- `scheme-not-run-2026-12-02.log` — the stale NOT_RUN note, kept as
+  the historical record of the collapsed blocker claim
 - `verify-<date>.log` — written by `./verify.sh` on each run
 
 ## Delivery
