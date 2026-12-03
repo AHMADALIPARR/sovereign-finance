@@ -1,0 +1,11 @@
+Phase 11.B — C++ P-machine baseline (hermetic selftest)
+Date: 2026-12-02
+Command: ./build.sh (g++ -std=c++17 -O2 -Wall -Wextra -Werror) then ./hermetic selftest
+g++: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+
+HERMETIC SELFTEST RECEIPT
+module checks passed: 173
+module checks failed: 0
+fixture checks passed: 5
+fixture checks failed: 0
+verdict: PASS

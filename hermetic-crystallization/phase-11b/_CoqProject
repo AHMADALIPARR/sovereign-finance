@@ -1,0 +1,17 @@
+# Phase 11.B Coq project
+# Pinned toolchain: Coq 8.18.0 (coqc/coqchk, /usr/bin/coqc).
+# Namespace: Phase11B. Build from phase-11b/coq with:
+#   coqc -Q . Phase11B <File>.v
+# in dependency order (see Makefile).
+-Q coq Phase11B
+coq/MachineState.v
+coq/Int64Semantics.v
+coq/TypedIR.v
+coq/SchemeSemantics.v
+coq/OperationalSemantics.v
+coq/CompilerCorrectness.v
+coq/TranslationValidation.v
+coq/FinanceRefinement.v
+coq/CloqBridge.v
+coq/Admission.v
+coq/Extraction.v

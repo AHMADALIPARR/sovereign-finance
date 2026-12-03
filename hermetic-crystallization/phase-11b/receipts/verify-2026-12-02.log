@@ -1,0 +1,25 @@
+=== Phase 11.B verify ===
+2026-12-02T23:27:14Z
+=== tooling ===
+present: ocamlc (4.14.1)
+present: coqc (The Coq Proof Assistant, version 8.18.0)
+present: coqchk (The Coq Proof Checker, version 8.18.0)
+present: g++ (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0)
+NOT_RUN: racket absent — Scheme leg cannot run on this host
+=== Coq leg: coqchk the admitted closures ===
+PASS coqchk CompilerCorrectness
+PASS coqchk TranslationValidation
+PASS coqchk CloqBridge
+PASS coqchk Admission
+PASS coqchk FinanceRefinement
+NOTE: re-run Print Assumptions from receipts/print-assumptions-2026-12-02.log (audit file kept in /tmp, not a deliverable)
+=== manifest check ===
+PASS SHA256SUMS
+=== ML + C++ differential leg ===
+PASS differential (PASS=20 FAIL=0)
+=== C++ P-machine baseline (repo selftest) ===
+PASS hermetic selftest (module checks passed: 173 fixture checks passed: 5 )
+=== Scheme leg ===
+NOT_RUN: racket absent (~/workspace/.tools/racket/bin/racket is a broken symlink); scheme/ files are #lang racket and cannot run under guile 3.0.9 as written. No toolchain installed, no silent port. PH11B-SCM-001 UNRESOLVED.
+=== RESULT ===
+VERIFY: INCOMPLETE — runnable legs pass, Scheme leg NOT_RUN (PH11B-SCM-001)
