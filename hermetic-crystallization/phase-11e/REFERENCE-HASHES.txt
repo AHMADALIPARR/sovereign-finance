@@ -49,4 +49,10 @@ df91d783960bebb1745e392530f82badc95e5a6fbe4a3657694a67eb4ab60b1f  beluga/09-nand
 66c9cbe481a19962fec2dfa72ce9ef62a21a1e850602c83bf919377f90aefe23  native/black_linalg.c
 d5bfe634a898f32352208d8d1e9f90c49a98c58c270b2c1b2e509bb7eaae0dc5  native/black_linalg.receipt.txt
 d7a3b4867125459839d9b52895cd4b61a0b623b1d83580ddbb185a953c4bcf41  native/black_linalg.check-output.txt
-5273d1a1aa1f01d9514a78cedbad211c3eae3558a97191a6da418b15d2b39c5f  check.sh
+1c2ab11db386d85c5b226f7098ad454aa46e90c7406aabab3eb16c9a31ea3843  native/black_linalg_test.c
+20c92eb0b3370ccef2958776e006a76a51db20ac12154c3bb816ef6de320bc9f  native/black_linalg_test.receipt.txt
+a9cc22fc4d28d2618561f38ef39c9374feb5ec53a9fb561f1f2e0467713aaeae  native/black_linalg_test.check-output.txt
+12d799115f3c05f22519c53d61097be2d2b08d4b6cf92f549091ece4c95a8a3d  check.sh
+
+== FSL contracts (spec/) -- BLACK-LINALG, added 2026-12-03 ==
+e57d48ad0d7d0f4b546261a4f5843157c333a49f288f11f723c891349b1027c1  spec/black-linalg.fsl
