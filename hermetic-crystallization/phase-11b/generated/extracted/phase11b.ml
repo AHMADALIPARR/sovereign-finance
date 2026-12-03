@@ -1635,6 +1635,7 @@ let outcome_of st =
 
 type aexpr =
 | AInt of z
+| AVar of nat
 | ANeg of aexpr
 | ABin of binop * aexpr * aexpr
 
@@ -1657,6 +1658,7 @@ let binop_instr = function
 
 let rec compile = function
 | AInt n0 -> Cons ((LIT n0), Nil)
+| AVar s -> Cons ((LOD (Z.of_nat s)), Nil)
 | ANeg a' -> app (compile a') (Cons (NEG, Nil))
 | ABin (op, a', b') ->
   app (compile a') (app (compile b') (Cons ((binop_instr op), Nil)))

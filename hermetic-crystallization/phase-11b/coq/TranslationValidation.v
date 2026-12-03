@@ -42,8 +42,9 @@ Qed.
 
 (* A validated candidate runs exactly as the compiler's output. *)
 
-Theorem validate_run : forall a v code rest st,
-  eval_aexpr a v ->
+Theorem validate_run : forall mem a v code rest st,
+  eval_aexpr mem a v ->
+  mem = st_mem st ->
   validate a code = true ->
   st_fail st = None ->
   st_pc st = 0%nat ->
@@ -58,7 +59,7 @@ Theorem validate_run : forall a v code rest st,
     /\ st_calls st' = st_calls st
     /\ st_steps st' = (st_steps st + length code)%nat.
 Proof.
-  intros a v code rest st Heval Hval Hfail Hpc Hlen.
+  intros mem a v code rest st Heval Hmem Hval Hfail Hpc Hlen.
   apply validate_sound in Hval. subst code.
-  exact (compile_correct_0 a v rest st Heval Hfail Hpc Hlen).
+  exact (compile_correct_0 mem a v rest st Heval Hmem Hfail Hpc Hlen).
 Qed.
