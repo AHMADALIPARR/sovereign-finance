@@ -1,0 +1,82 @@
+SPDX-License-Identifier: AGPL-3.0-only
+Copyright (C) 2026 AHMADALIPARR
+PRIME-SEAL-32 KERNEL-CHECKED CERTIFICATE — RECEIPT
+ADR-032 (parent ADR-029), authorized 2026-12-03 ~07:15 PST.
+Date: 2026-12-03 ~07:1x PST. Environment: local sandbox (SANDBOX_ONLY).
+No repository writes. No pushes. GitHub DENIED.
+
+TARGET
+  SnapKittyProofs.prime_seal_32_value (original statement, preserved verbatim):
+    prime_seal_32 = 525896479052627740771371797072411912900610967452630
+  where prime_seal_32 := all_32_primes.foldl (· * ·) 1 over the first 32 primes.
+
+ORIGINAL (preserved, untouched)
+  Source: hkdsl/SnapKittyProofs.lean from sovereign-finance main 5bbc756,
+    sha256 eddb5671c5f2d5d2444a0401c1a65c9282b76801e0f56d9f12af9d7180a72299
+    (byte-identical local copy: ~/workspace/.scratch/mathlib-reval/).
+  Original proof: `by native_decide` (SnapKittyProofs.lean:224).
+  Original axiom inventory (local route, MR-051):
+    SnapKittyProofs.prime_seal_32_value depends on
+    [SnapKittyProofs.prime_seal_32_value._native.native_decide.ax_1_1]
+    — a native_decide auxiliary axiom, NOT a standard axiom. Compile exit 0
+    stands; the inventory is NOT clean. ADR-030 REJECTs it.
+
+CERTIFICATE
+  File: ~/workspace/.scratch/mathlib-reval/PrimeSeal32Cert.lean (29 lines)
+  sha256:    0496654e5d7e377dead02354479ca8ab834358a30a67f6156e4cccf25517eef4
+  SHA3-512:  8933a988683f4208496f498ca88709b669f7bf6c6e951993cb8a54fdabf0b34935ceca0de5a086a5e6416ff9af3a082e29b7dc01e6d4522d0bbef6c511f63103
+  Contents: namespace SnapKittyProofs; all_32_primes + prime_seal_32 defs and
+    the theorem statement extracted from the original source (diff-verified
+    byte-identical except `by native_decide` -> `by decide` and the omitted
+    doc comment); `#print axioms SnapKittyProofs.prime_seal_32_value`.
+  No Mathlib import: core Lean only; compiles with bare `lean`.
+
+VERIFICATION (all fresh, this run)
+  Toolchain: Lean 4.34.0-rc1 (commit 3447a668783dbce1a8fdb97101dd067687b2b418),
+    pinned per ADR-030. Command: lean PrimeSeal32Cert.lean
+  lean exit: 0 (7.8s, unheaded bytes). Log: prime-seal-cert.log.
+  Re-verified 2026-12-03 ~08:13 PST after adding the AGPL header (comment-only change): olean rebuild exit 0, lean exit 0, #print axioms still zero axioms, l0_gate.pl ADMIT exit 0. Hashes above are the headed bytes.
+  #print axioms: 'SnapKittyProofs.prime_seal_32_value' does not depend on
+    any axioms — zero axioms, stronger than the allowed set
+    (propext, Classical.choice, Quot.sound).
+  l0_gate.pl: ADMIT PrimeSeal32Cert.lean, exit 0 (PATH pinned to v4.34.0-rc1).
+    Gate checks: no sorry/sorryAx/Admitted/Lean.ofReduceBool/native_decide
+    in code; no global axiom declarations; lean exit 0; no vacuity signature.
+    The two `native_decide` mentions in the file are `--` header comments
+    (the dependency identification, lines 3-4); the gate strips comments and
+    admitted the file. No `native_decide` in code; proof term is `by decide`.
+  Forbidden-token grep on code: clean (per gate ADMIT).
+
+WHY `decide` IS THE CERTIFICATE (not a shortcut)
+  `native_decide` trusts NATIVE code evaluation and records that trust as an
+  auxiliary axiom (Lean.ofReduceBool). `decide` evaluates the Decidable
+  instance in the KERNEL: the kernel itself computes the 32-factor product
+  (Nat literals + Nat.mul are kernel-accelerated) and checks the equality.
+  The resulting proof term carries no axiom. The kernel did the arithmetic;
+  nothing was asserted. That is a kernel-checkable arithmetic certificate.
+
+FERMAT / POCKLINGTON REUSE
+  Not applicable to this proposition: it is a pure product identity over
+  closed Nat literals. No primality certificate is needed for the equality
+  itself. Primality of the 32 factors is the separate theorem all_32_prime,
+  already proved kernel-clean by `decide` in the original file.
+
+OUT OF SCOPE (not touched, not claimed)
+  snapkitty_proofs_trust_seal (same file) also uses native_decide and
+    restates this equation as a conjunction — it is a different theorem and
+    NOT the ADR-032 target; left exactly as-is.
+  ADR-030 independent verification (Codespace dispatch, stage 3 running)
+    is preserved and unaffected; its verdict still applies to the ORIGINAL
+    file. This certificate is a new artifact, not a modification of it.
+
+ADDENDUM — AGPL HEADER + RE-VERIFICATION (2026-12-03 ~08:15 PST)
+  Header added to match SnapKittyProofs.lean (repo rule: all files carry
+  headers): `-- SPDX-License-Identifier: AGPL-3.0-only` +
+  `-- Copyright (C) 2026 AHMADALIPARR` at file top. No other bytes changed.
+  New hashes (header-carrying file):
+    sha256:    0496654e5d7e377dead02354479ca8ab834358a30a67f6156e4cccf25517eef4
+    SHA3-512:  8933a988683f4208496f498ca88709b669f7bf6c6e951993cb8a54fdabf0b34935ceca0de5a086a5e6416ff9af3a082e29b7dc01e6d4522d0bbef6c511f63103
+  Fresh verification (this run, Lean 4.34.0-rc1): lean exit 0,
+    #print axioms: 'SnapKittyProofs.prime_seal_32_value' does not depend on
+    any axioms (zero axioms); l0_gate.pl ADMIT exit 0.
+  The pre-header hashes above remain the record of the original verification.
