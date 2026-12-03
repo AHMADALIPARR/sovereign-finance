@@ -10,12 +10,11 @@
      - scalar slots 0..99, array blocks from cell 100;
      - sum(a) expanded into the same loop CodeGen emits;
      - CALL targets patched by name after all functions are placed.
-   The only deliberate difference: source locations are not yet
-   preserved. The AST carries no line numbers, so every instruction
-   is emitted with line 0. Registered as PH11B-ML-002 (limitation,
-   not a semantic change): the P-machine does not need line numbers
-   to run, and the disassembly is unaffected apart from the missing
-   "; line N" annotations.
+   Source locations ARE preserved (PH11B-ML-002, discharged):
+   every instruction is emitted with the source line of the AST
+   node that produced it, so the disassembly shows "; line N"
+   annotations. Only the synthetic entry JMP and the final HALT,
+   which correspond to no source node, keep line 0.
 *)
 
 let ( >>= ) r f = match r with Ok x -> f x | Error _ as e -> e
@@ -41,8 +40,8 @@ let fresh_state () =
     current_fn = "";
     saw_return = false }
 
-let emit st op arg =
-  let instr = { Ast.op; arg; line = 0 } in
+let emit st op arg line =
+  let instr = { Ast.op; arg; line } in
   st.code <- st.code @ [ instr ];
   List.length st.code - 1
 
@@ -68,47 +67,47 @@ let op_of_binop : Ast.binop -> Ast.op = function
 
 let rec gen_expr st (e : Ir.texpr) : (unit, string) result =
   match e.Ir.node with
-  | Ir.TInt n -> let _ = emit st Ast.Lit n in Ok ()
+  | Ir.TInt n -> let _ = emit st Ast.Lit n e.Ir.line in Ok ()
   | Ir.TVar name ->
       Ir.slot_of st.alloc name false >>= fun slot ->
-      let _ = emit st Ast.Lod (Int64.of_int slot) in
+      let _ = emit st Ast.Lod (Int64.of_int slot) e.Ir.line in
       Ok ()
   | Ir.TNeg e1 ->
       gen_expr st e1 >>= fun () ->
-      let _ = emit st Ast.Neg 0L in
+      let _ = emit st Ast.Neg 0L e.Ir.line in
       Ok ()
   | Ir.TBin (op, a, b) ->
       gen_expr st a >>= fun () ->
       gen_expr st b >>= fun () ->
-      let _ = emit st (op_of_binop op) 0L in
+      let _ = emit st (op_of_binop op) 0L e.Ir.line in
       Ok ()
   | Ir.TArr es ->
       Ir.alloc_array st.alloc (List.length es) >>= fun base ->
-      let _ = emit st Ast.Lit (Int64.of_int base) in
-      let _ = emit st Ast.Lit (Int64.of_int (List.length es)) in
-      let _ = emit st Ast.Sto (Int64.of_int base) in
+      let _ = emit st Ast.Lit (Int64.of_int base) e.Ir.line in
+      let _ = emit st Ast.Lit (Int64.of_int (List.length es)) e.Ir.line in
+      let _ = emit st Ast.Sto (Int64.of_int base) e.Ir.line in
       let rec store i = function
         | [] -> Ok ()
         | x :: rest ->
-            let _ = emit st Ast.Lit (Int64.of_int base) in
-            let _ = emit st Ast.Lit (Int64.of_int i) in
+            let _ = emit st Ast.Lit (Int64.of_int base) e.Ir.line in
+            let _ = emit st Ast.Lit (Int64.of_int i) e.Ir.line in
             gen_expr st x >>= fun () ->
-            let _ = emit st Ast.Astore 0L in
+            let _ = emit st Ast.Astore 0L e.Ir.line in
             store (i + 1) rest
       in
       store 0 es >>= fun () ->
-      let _ = emit st Ast.Lit (Int64.of_int base) in
+      let _ = emit st Ast.Lit (Int64.of_int base) e.Ir.line in
       Ok ()
   | Ir.TIndex (a, i) ->
       gen_expr st a >>= fun () ->
       gen_expr st i >>= fun () ->
-      let _ = emit st Ast.Aload 0L in
+      let _ = emit st Ast.Aload 0L e.Ir.line in
       Ok ()
   | Ir.TLen e1 ->
       gen_expr st e1 >>= fun () ->
-      let _ = emit st Ast.Alen 0L in
+      let _ = emit st Ast.Alen 0L e.Ir.line in
       Ok ()
-  | Ir.TSum e1 -> gen_sum st e1
+  | Ir.TSum e1 -> gen_sum st e1 e.Ir.line
   | Ir.TCall (name, args) ->
       (match List.assoc_opt name st.fn_arity with
        | None -> Error ("unknown function '" ^ name ^ "'")
@@ -128,41 +127,41 @@ let rec gen_expr st (e : Ir.texpr) : (unit, string) result =
         | a :: rest -> gen_expr st a >>= fun () -> gen_args rest
       in
       gen_args args >>= fun () ->
-      let idx = emit st Ast.Call 0L in
+      let idx = emit st Ast.Call 0L e.Ir.line in
       st.patches <- (idx, name) :: st.patches;
       Ok ()
 
 (* sum(a): acc=0; i=0; loop: if i>=len(a) goto end; acc+=a[i]; i++;
    goto loop; end: acc. Mirrors CodeGen::gen_sum exactly. *)
-and gen_sum st (arr : Ir.texpr) : (unit, string) result =
+and gen_sum st (arr : Ir.texpr) (line : int) : (unit, string) result =
   Ir.temp_slot st.alloc >>= fun t_base ->
   Ir.temp_slot st.alloc >>= fun t_acc ->
   Ir.temp_slot st.alloc >>= fun t_i ->
   gen_expr st arr >>= fun () ->
-  let _ = emit st Ast.Sto (Int64.of_int t_base) in
-  let _ = emit st Ast.Lit 0L in
-  let _ = emit st Ast.Sto (Int64.of_int t_acc) in
-  let _ = emit st Ast.Lit 0L in
-  let _ = emit st Ast.Sto (Int64.of_int t_i) in
+  let _ = emit st Ast.Sto (Int64.of_int t_base) line in
+  let _ = emit st Ast.Lit 0L line in
+  let _ = emit st Ast.Sto (Int64.of_int t_acc) line in
+  let _ = emit st Ast.Lit 0L line in
+  let _ = emit st Ast.Sto (Int64.of_int t_i) line in
   let loop = List.length st.code in
-  let _ = emit st Ast.Lod (Int64.of_int t_i) in
-  let _ = emit st Ast.Lod (Int64.of_int t_base) in
-  let _ = emit st Ast.Alen 0L in
-  let _ = emit st Ast.Lt 0L in
-  let jz = emit st Ast.Jz 0L in
-  let _ = emit st Ast.Lod (Int64.of_int t_base) in
-  let _ = emit st Ast.Lod (Int64.of_int t_i) in
-  let _ = emit st Ast.Aload 0L in
-  let _ = emit st Ast.Lod (Int64.of_int t_acc) in
-  let _ = emit st Ast.Add 0L in
-  let _ = emit st Ast.Sto (Int64.of_int t_acc) in
-  let _ = emit st Ast.Lod (Int64.of_int t_i) in
-  let _ = emit st Ast.Lit 1L in
-  let _ = emit st Ast.Add 0L in
-  let _ = emit st Ast.Sto (Int64.of_int t_i) in
-  let _ = emit st Ast.Jmp (Int64.of_int loop) in
+  let _ = emit st Ast.Lod (Int64.of_int t_i) line in
+  let _ = emit st Ast.Lod (Int64.of_int t_base) line in
+  let _ = emit st Ast.Alen 0L line in
+  let _ = emit st Ast.Lt 0L line in
+  let jz = emit st Ast.Jz 0L line in
+  let _ = emit st Ast.Lod (Int64.of_int t_base) line in
+  let _ = emit st Ast.Lod (Int64.of_int t_i) line in
+  let _ = emit st Ast.Aload 0L line in
+  let _ = emit st Ast.Lod (Int64.of_int t_acc) line in
+  let _ = emit st Ast.Add 0L line in
+  let _ = emit st Ast.Sto (Int64.of_int t_acc) line in
+  let _ = emit st Ast.Lod (Int64.of_int t_i) line in
+  let _ = emit st Ast.Lit 1L line in
+  let _ = emit st Ast.Add 0L line in
+  let _ = emit st Ast.Sto (Int64.of_int t_i) line in
+  let _ = emit st Ast.Jmp (Int64.of_int loop) line in
   patch st jz (List.length st.code);
-  let _ = emit st Ast.Lod (Int64.of_int t_acc) in
+  let _ = emit st Ast.Lod (Int64.of_int t_acc) line in
   Ok ()
 
 let gen_stmt st (s : Ir.tstmt) : (unit, string) result =
@@ -171,22 +170,22 @@ let gen_stmt st (s : Ir.tstmt) : (unit, string) result =
       if not st.in_function then Error "return outside function"
       else
         gen_expr st e >>= fun () ->
-        let _ = emit st Ast.Ret 0L in
+        let _ = emit st Ast.Ret 0L e.Ir.line in
         st.saw_return <- true;
         Ok ()
   | Ir.TLet (name, e) ->
       Ir.slot_of st.alloc name true >>= fun slot ->
       gen_expr st e >>= fun () ->
-      let _ = emit st Ast.Sto (Int64.of_int slot) in
+      let _ = emit st Ast.Sto (Int64.of_int slot) e.Ir.line in
       Ok ()
   | Ir.TAssign (name, e) ->
       Ir.slot_of st.alloc name false >>= fun slot ->
       gen_expr st e >>= fun () ->
-      let _ = emit st Ast.Sto (Int64.of_int slot) in
+      let _ = emit st Ast.Sto (Int64.of_int slot) e.Ir.line in
       Ok ()
   | Ir.TPrint e ->
       gen_expr st e >>= fun () ->
-      let _ = emit st Ast.Print 0L in
+      let _ = emit st Ast.Print 0L e.Ir.line in
       Ok ()
 
 let gen_function st (f : Ir.tfn_def) : (unit, string) result =
@@ -200,7 +199,7 @@ let gen_function st (f : Ir.tfn_def) : (unit, string) result =
   param_slots [] f.Ir.params >>= fun slots ->
   (* Prologue: pop arguments into parameter slots, last parameter first. *)
   List.iter
-    (fun s -> let _ = emit st Ast.Sto (Int64.of_int s) in ())
+    (fun s -> let _ = emit st Ast.Sto (Int64.of_int s) f.Ir.line in ())
     (List.rev slots);
   st.in_function <- true;
   st.current_fn <- f.Ir.name;
@@ -233,7 +232,7 @@ let lower (prog : Ir.tprogram) : (Ir.ir, string) result =
         end
   in
   collect_arity prog.Ir.functions >>= fun () ->
-  let jmp_main = emit st Ast.Jmp 0L in
+  let jmp_main = emit st Ast.Jmp 0L 0 in
   let rec gen_fns = function
     | [] -> Ok ()
     | f :: rest -> gen_function st f >>= fun () -> gen_fns rest
@@ -247,7 +246,7 @@ let lower (prog : Ir.tprogram) : (Ir.ir, string) result =
     | s :: rest -> gen_stmt st s >>= fun () -> gen_top rest
   in
   gen_top prog.Ir.stmts >>= fun () ->
-  let _ = emit st Ast.Halt 0L in
+  let _ = emit st Ast.Halt 0L 0 in
   let rec resolve_patches = function
     | [] -> Ok ()
     | (idx, name) :: rest -> (

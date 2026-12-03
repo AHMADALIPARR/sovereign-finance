@@ -3,7 +3,9 @@
 (*
    Every obligation carries its exact proposition, source path,
    dependencies, evidence class, acceptance criteria, and current
-   verdict (charter section 12). Evidence classes:
+   verdict (charter section 12). Every obligation names the
+   source line of the site it covers (PH11B-ML-002, discharged).
+   Evidence classes:
      - ByConstruction: discharged by a compiler gate that ran
        (type checker, stack analysis, arity checks).
      - NeedsCoq: the proposition is a Coq obligation; it is open
@@ -14,7 +16,7 @@
        the machine (termination within the step limit).
    Obligation IDs use the PH11B-OBL namespace. Site numbers are
    assigned in source order; a site is identified by its source
-   text (the AST has no line numbers; see PH11B-ML-002).
+   text and its source line.
 *)
 
 type evidence_class = ByConstruction | NeedsCoq | NeedsRuntime
@@ -102,16 +104,17 @@ let generate (prog : Ir.tprogram) (analysis : Effects.analysis)
         let prop =
           match op with
           | Ast.Add | Ast.Sub | Ast.Mul ->
-              Printf.sprintf "The operation %s stays within int64 bounds"
-                (texpr_to_string e)
+              Printf.sprintf
+                "The operation %s stays within int64 bounds (line %d)"
+                (texpr_to_string e) e.Ir.line
           | Ast.Div | Ast.Mod ->
               Printf.sprintf
                 "In %s the divisor is nonzero and the operation is not \
-                 INT64_MIN / -1"
-                (texpr_to_string e)
+                 INT64_MIN / -1 (line %d)"
+                (texpr_to_string e) e.Ir.line
           | _ ->
-              Printf.sprintf "The comparison %s is total on int64"
-                (texpr_to_string e)
+              Printf.sprintf "The comparison %s is total on int64 (line %d)"
+                (texpr_to_string e) e.Ir.line
         in
         add
           { id = next_id "ARITH";
@@ -120,48 +123,54 @@ let generate (prog : Ir.tprogram) (analysis : Effects.analysis)
             dependencies =
               [ "coq/Int64Semantics.v"; "coq/CompilerCorrectness.v" ];
             evidence = NeedsCoq;
-            status = "Unresolved: coqc 8.18.0 unavailable on this host" }
+            status = "Unresolved: requires the corresponding Coq proof" }
     | Ir.TNeg e1 ->
         expr_obls e1;
         add
           { id = next_id "ARITH";
             proposition =
-              Printf.sprintf "In %s negation is not applied to INT64_MIN"
-                (texpr_to_string e);
+              Printf.sprintf
+                "In %s negation is not applied to INT64_MIN (line %d)"
+                (texpr_to_string e) e.Ir.line;
             source;
             dependencies = [ "coq/Int64Semantics.v" ];
             evidence = NeedsCoq;
-            status = "Unresolved: coqc 8.18.0 unavailable on this host" }
+            status = "Unresolved: requires the corresponding Coq proof" }
     | Ir.TIndex (a, i) ->
         expr_obls a;
         expr_obls i;
         add
           { id = next_id "BOUNDS";
             proposition =
-              Printf.sprintf "In %s the array index is within [0, len)"
-                (texpr_to_string e);
+              Printf.sprintf
+                "In %s the array index is within [0, len) (line %d)"
+                (texpr_to_string e) e.Ir.line;
             source;
             dependencies = [ "coq/OperationalSemantics.v" ];
             evidence = NeedsCoq;
-            status = "Unresolved: coqc 8.18.0 unavailable on this host" }
+            status = "Unresolved: requires the corresponding Coq proof" }
     | Ir.TSum e1 ->
         expr_obls e1;
         add
           { id = next_id "ARITH";
             proposition =
               Printf.sprintf
-                "In %s the sum accumulation stays within int64 bounds"
-                (texpr_to_string e);
+                "In %s the sum accumulation stays within int64 bounds \
+                 (line %d)"
+                (texpr_to_string e) e.Ir.line;
             source;
             dependencies = [ "coq/Int64Semantics.v" ];
             evidence = NeedsCoq;
-            status = "Unresolved: coqc 8.18.0 unavailable on this host" }
+            status = "Unresolved: requires the corresponding Coq proof" }
     | Ir.TArr es -> List.iter expr_obls es
     | Ir.TCall (_, args) ->
         List.iter expr_obls args;
         add
           { id = next_id "CALL";
-            proposition = "The call arity matches and the callee is non-recursive";
+            proposition =
+              Printf.sprintf
+                "The call at line %d has matching arity and a non-recursive callee"
+                e.Ir.line;
             source;
             dependencies = [ "ml/types.ml"; "ml/lowering.ml" ];
             evidence = ByConstruction;

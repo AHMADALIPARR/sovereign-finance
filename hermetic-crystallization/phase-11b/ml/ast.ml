@@ -12,11 +12,18 @@
    No other instruction is ever emitted by the lowering pass.
 *)
 
-(* ---------- Source syntax ---------- *)
+(* ---------- Source syntax ----------
+   Every expression and statement node carries its source line (the
+   line of its first token). The lowering pass (lowering.ml) copies
+   each node's line onto the instructions it emits, so the
+   disassembly shows the originating source line (PH11B-ML-002).
+   A node built by a transformation keeps the line of the node it
+   replaces, unless it IS a subexpression returned unchanged, in
+   which case it keeps its own line. *)
 
 type binop = Add | Sub | Mul | Div | Mod | Eq | Ne | Lt | Le | Gt | Ge
 
-type expr =
+type expr_node =
   | Int of int64
   | Var of string
   | Neg of expr
@@ -27,11 +34,15 @@ type expr =
   | Sum of expr
   | Call of string * expr list
 
-type stmt =
+and expr = { node : expr_node; line : int }
+
+type stmt_node =
   | Let of string * expr
   | Assign of string * expr
   | Print of expr
   | Return of expr
+
+type stmt = { snode : stmt_node; line : int }
 
 type fn_def = { name : string; params : string list; body : stmt list; line : int }
 
@@ -101,7 +112,8 @@ let binop_name : binop -> string = function
   | Add -> "+" | Sub -> "-" | Mul -> "*" | Div -> "/" | Mod -> "%"
   | Eq -> "==" | Ne -> "!=" | Lt -> "<" | Le -> "<=" | Gt -> ">" | Ge -> ">="
 
-let rec expr_to_string = function
+let rec expr_to_string e =
+  match e.node with
   | Int n -> Int64.to_string n
   | Var x -> x
   | Neg e -> "(- " ^ expr_to_string e ^ ")"
@@ -257,7 +269,7 @@ and parse_cmp p =
           | TEqEq -> Eq | TNotEq -> Ne | TLt -> Lt | TLe -> Le | TGt -> Gt | _ -> Ge
         in
         let _ = next p in
-        parse_add p >>= fun r -> loop (Bin (op, l, r))
+        parse_add p >>= fun r -> loop { node = Bin (op, l, r); line = l.line }
     | _ -> Ok l
   in
   loop l
@@ -269,7 +281,7 @@ and parse_add p =
     | TPlus | TMinus ->
         let op : binop = if (peek p).kind = TPlus then Add else Sub in
         let _ = next p in
-        parse_mul p >>= fun r -> loop (Bin (op, l, r))
+        parse_mul p >>= fun r -> loop { node = Bin (op, l, r); line = l.line }
     | _ -> Ok l
   in
   loop l
@@ -283,15 +295,15 @@ and parse_mul p =
           | TStar -> Mul | TSlash -> Div | _ -> Mod
         in
         let _ = next p in
-        parse_unary p >>= fun r -> loop (Bin (op, l, r))
+        parse_unary p >>= fun r -> loop { node = Bin (op, l, r); line = l.line }
     | _ -> Ok l
   in
   loop l
 
 and parse_unary p =
   if (peek p).kind = TMinus then begin
-    let _ = next p in
-    parse_unary p >>| fun e -> (Neg e : expr)
+    let minus = next p in
+    parse_unary p >>| fun e -> ({ node = Neg e; line = minus.line } : expr)
   end else
     parse_postfix p
 
@@ -302,7 +314,7 @@ and parse_postfix p =
       let _ = next p in
       parse_expr p >>= fun idx ->
       expect p TRBracket "']'" >>= fun _ ->
-      loop (Index (e, idx))
+      loop { node = Index (e, idx); line = e.line }
     end else
       Ok e
   in
@@ -311,7 +323,7 @@ and parse_postfix p =
 and parse_primary p =
   let t = peek p in
   match t.kind with
-  | TInt n -> let _ = next p in Ok (Int n)
+  | TInt n -> let _ = next p in Ok { node = Int n; line = t.line }
   | TIdent name ->
       let _ = next p in
       if (peek p).kind = TLParen then begin
@@ -328,19 +340,19 @@ and parse_primary p =
         >>= fun args ->
         expect p TRParen "')'" >>= fun _ ->
         (match name, args with
-         | "len", [ e ] -> Ok (Len e : expr)
+         | "len", [ e ] -> Ok ({ node = Len e; line = t.line } : expr)
          | "len", _ ->
              Error
                (Printf.sprintf "line %d: len() takes exactly 1 argument"
                   t.line)
-         | "sum", [ e ] -> Ok (Sum e : expr)
+         | "sum", [ e ] -> Ok ({ node = Sum e; line = t.line } : expr)
          | "sum", _ ->
              Error
                (Printf.sprintf "line %d: sum() takes exactly 1 argument"
                   t.line)
-         | _ -> Ok (Call (name, args) : expr))
+         | _ -> Ok ({ node = Call (name, args); line = t.line } : expr))
       end else
-        Ok (Var name)
+        Ok { node = Var name; line = t.line }
   | TLBracket ->
       let _ = next p in
       (if (peek p).kind = TRBracket then Ok []
@@ -353,7 +365,7 @@ and parse_primary p =
          in
          rest [first])
       >>= fun args ->
-      expect p TRBracket "']'" >>| fun _ -> Arr args
+      expect p TRBracket "']'" >>| fun _ -> { node = Arr args; line = t.line }
   | TLParen ->
       let _ = next p in
       parse_expr p >>= fun e ->
@@ -368,22 +380,22 @@ let parse_stmt p =
   | TReturn ->
       let _ = next p in
       parse_expr p >>= fun e ->
-      expect p TSemi "';'" >>| fun _ -> Return e
+      expect p TSemi "';'" >>| fun _ -> { snode = Return e; line = t.line }
   | TLet ->
       let _ = next p in
       expect_ident p "identifier after let" >>= fun name ->
       expect p TAssign "'='" >>= fun _ ->
       parse_expr p >>= fun e ->
-      expect p TSemi "';'" >>| fun _ -> Let (name, e)
+      expect p TSemi "';'" >>| fun _ -> { snode = Let (name, e); line = t.line }
   | TPrint ->
       let _ = next p in
       parse_expr p >>= fun e ->
-      expect p TSemi "';'" >>| fun _ -> (Print e : stmt)
+      expect p TSemi "';'" >>| fun _ -> ({ snode = Print e; line = t.line } : stmt)
   | TIdent name ->
       let _ = next p in
       expect p TAssign "'='" >>= fun _ ->
       parse_expr p >>= fun e ->
-      expect p TSemi "';'" >>| fun _ -> Assign (name, e)
+      expect p TSemi "';'" >>| fun _ -> { snode = Assign (name, e); line = t.line }
   | _ ->
       Error (Printf.sprintf "line %d: expected statement" t.line)
 

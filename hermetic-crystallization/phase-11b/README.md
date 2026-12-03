@@ -275,31 +275,44 @@ ledger; it is never smoothed over.
 
 ## Proof-debt ledger (`ledger/proof-debt.jsonl`)
 
-17 obligations. **ADMIT (8):** PH11B-COQ-001 (compile_correct),
+18 obligations. **ADMIT (17):** PH11B-COQ-001 (compile_correct),
 PH11B-COQ-002 (validate_run), PH11B-CLOQ-001 (bridge_sound, crc_known),
-PH11B-FIN-002 (finance lemmas), PH11B-ML-001 (compiler run leg, 20/20),
+PH11B-FIN-002 (finance lemmas), PH11B-ML-001 (compiler run leg, 37/37),
 PH11B-ML-003 (len/sum + CALL arity fixes), PH11B-CPP-001 (C++
-selftest baseline), PH11B-SCM-001 (Scheme selftest 8/8, racket 8.10).
-**UNRESOLVED (9):** PH11B-COQ-003 (definition-order
-restriction), PH11B-COQ-004 (call semantics), PH11B-COQ-005 (full
-determinism), PH11B-ML-002 (source line numbers — lowering emits line
-0), PH11B-CLOQ-006
-(multi-equation residual), PH11B-CLOQ-007 (BE round-trip),
-PH11B-CLOQ-008 (container round-trip), PH11B-FIN-001 (FP64→ledger
-conversion contract), PH11B-EXT-001 (run/step extraction). Each entry
+selftest baseline), PH11B-SCM-001 (Scheme selftest 8/8, racket 8.10),
+PH11B-COQ-003 (topological-order checker + soundness/completeness +
+witness; program-level def-order-to-topo equivalence is NOT proved —
+see the ledger entry), PH11B-COQ-004 (Ev_Call + conditional
+call_correct; the callee hypothesis is separate obligation
+PH11B-COQ-006), PH11B-COQ-005 (full-relation determinism),
+PH11B-ML-002 (source line numbers through AST/IR/lowering),
+PH11B-CLOQ-006 (multi-equation residual), PH11B-CLOQ-007 (BE
+round-trip), PH11B-CLOQ-008 (container round-trip), PH11B-FIN-001
+(FP64→ledger conversion contract), PH11B-EXT-001 (run/step
+extraction, 15/15 extracted checks). **ACTIVE (1):** PH11B-COQ-006
+(callee behaviour for a compiled statement body — the statement
+semantics; design note `ledger/coq006-design.md`). Each entry
 carries its proposition, source path, dependencies, evidence class,
-acceptance criteria, verdict, and evidence pointer.
+acceptance criteria, verdict, and evidence pointer. No obligation
+is deleted, substituted, deferred, or closed by unrelated evidence
+(ADR-000); the ledger holds no UNRESOLVED verdicts.
 
 ## Known limitations (recorded, not hidden)
 
-- ML lowering emits **line 0** on every instruction: the AST carries
-  no line numbers (PH11B-ML-002).
-- Coq typechecking is definition-order; ML is topological-order
-  (PH11B-COQ-003). The Coq checker accepts a sound subset.
-- `eval_expr` has no call constructor (PH11B-COQ-004); full
-  determinism is proved only for the arithmetic subset
-  (PH11B-COQ-005).
-- `run`/`step` are not extracted (PH11B-EXT-001).
+- PH11B-COQ-006 is ACTIVE: the callee behaviour for a compiled
+  statement body (the statement semantics) is not yet proved; the
+  `call_correct` theorem states it as an explicit hypothesis
+  (see `ledger/coq006-design.md` for the three-step plan).
+- The extracted Coq machine counts steps on a unary nat (`tick`
+  does `st_steps + 1`, O(k) per step), so the 100,000-step fixture
+  costs O(steps²) — several minutes in OCaml bytecode. This is a
+  property of the extracted representation, not a semantic defect;
+  the Coq model is not changed for performance.
+- Program-level def-order-to-topo acceptance equivalence is NOT
+  proved (PH11B-COQ-003 boundary): the topological checker exists
+  and is sound and complete for its own order, but no kernel
+  theorem states that a program accepted in definition order is
+  accepted in topological order.
 - The existing `hermetic-crystallization/coq/` theories (38 theorems,
   nat-based stack) remain UNCHECKED; Phase 11.B does not import them.
 
@@ -307,9 +320,10 @@ acceptance criteria, verdict, and evidence pointer.
 
 - `coq-fresh-build-2026-12-02.log` — clean rebuild of all 11 theories
   + coqchk, with `.vo` hashes for `generated/vo/`
-- `coqchk-2026-12-02.log` — 5/5 modules checked, Axioms: `<none>`
-- `print-assumptions-2026-12-02.log` — 7/7 theorems closed
-- `differential-2026-12-02.log` — harness run, PASS=20 FAIL=0
+- `coqchk-2026-12-03.log` — 6/6 modules checked, Axioms: `<none>`
+- `print-assumptions-2026-12-03.log` — 33/33 theorems closed
+- `differential-2026-12-02.log` — harness run, PASS=37 FAIL=0 (21
+  ML/C++/Scheme checks + 15 extracted-machine checks + l01_lines)
 - `hermetic-selftest-2026-12-02.log` — C++ baseline, 173/0, 5/5
 - `scheme-run-2026-12-02.log` — Scheme selftest, 8/8 PASS, exit 0
   (racket 8.10); supersedes the NOT_RUN receipt below
@@ -321,7 +335,7 @@ acceptance criteria, verdict, and evidence pointer.
 
 No push without Ahmad's explicit approval of the exact contents.
 After any authorized push, the remote commit is read back and
-verified. `SHA256SUMS` (92 entries) covers the delivered tree: the
+verified. `SHA256SUMS` (95 entries) covers the delivered tree: the
 charter, all sources, the delivered `generated/vo/*.vo` objects and
 the extraction output. Build artifacts (`ml/*.cmo`, `coq/*.vo`,
 `tests/*.cmo`, `tests/work/`) are excluded, and `receipts/` is

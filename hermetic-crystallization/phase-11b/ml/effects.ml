@@ -44,7 +44,8 @@ let effect_to_string e =
   | [] -> "Pure"
   | _ -> String.concat "+" (List.rev parts)
 
-let rec effect_of_expr : Ast.expr -> effect = function
+let rec effect_of_expr : Ast.expr -> effect =
+  fun e -> match e.Ast.node with
   | Ast.Int _ -> pure
   | Ast.Var _ -> reads_only
   | Ast.Neg e -> join may_fail_only (effect_of_expr e)
@@ -68,7 +69,8 @@ let rec effect_of_expr : Ast.expr -> effect = function
       join { pure with may_fail = true; prints = true }
         (join_list (List.map effect_of_expr args))
 
-let effect_of_stmt : Ast.stmt -> effect = function
+let effect_of_stmt : Ast.stmt -> effect =
+  fun s -> match s.Ast.snode with
   | Ast.Let (_, e) | Ast.Assign (_, e) ->
       join { pure with writes = true } (effect_of_expr e)
   | Ast.Print e -> join { pure with prints = true } (effect_of_expr e)

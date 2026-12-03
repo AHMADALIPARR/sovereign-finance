@@ -13,16 +13,24 @@ CXXFLAGS := -std=c++17 -O2 -Wall -Wextra -Werror
 
 COQ_FILES := MachineState Int64Semantics TypedIR SchemeSemantics \
   OperationalSemantics CompilerCorrectness TranslationValidation \
-  FinanceRefinement CloqBridge Admission Extraction
+  CloqBridge FinanceRefinement Admission Extraction
 COQ_CHECK_MODULES := CompilerCorrectness TranslationValidation \
-  CloqBridge Admission FinanceRefinement
+  CloqBridge Admission FinanceRefinement SchemeSemantics
 ML_FILES := ast int64_checked types effects normalize ir lowering \
   obligations certificate cloq_bridge
 ML_CMO := $(ML_FILES:%=ml/%.cmo)
 
-.PHONY: all coq ml cpp scheme diff verify clean
+.PHONY: all coq ml cpp scheme diff verify clean extract
 
 all: coq ml cpp scheme
+
+# Extraction: compile Extraction.v (regenerates
+# generated/extracted/phase11b.ml and .mli) and build the
+# extracted-machine test driver (PH11B-EXT-001).
+extract:
+	@cd coq && $(COQC) -Q . Phase11B Extraction.v
+	@cd generated/extracted && $(OCAMLC) -c phase11b.mli && $(OCAMLC) -c phase11b.ml
+	$(OCAMLC) -I generated/extracted generated/extracted/phase11b.cmo tests/extracted_driver.ml -o tests/extracted_driver
 
 # Coq: fresh compile of all 11 theories in dependency order, copy the
 # fresh .vo objects to generated/vo/, then coqchk the 5 admitted
@@ -76,7 +84,8 @@ verify:
 
 clean:
 	rm -f ml/*.cmi ml/*.cmo ml/*.cmx ml/*.o
-	rm -f tests/ml_driver tests/differential
+	rm -f tests/ml_driver tests/differential tests/extracted_driver
+	rm -f generated/extracted/*.cmi generated/extracted/*.cmo
 	rm -f coq/*.vo coq/*.vos coq/*.vok coq/*.glob coq/.*.aux
 	rm -f generated/vo/*.vo
 	rm -rf tests/work

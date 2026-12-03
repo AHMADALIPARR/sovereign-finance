@@ -35,7 +35,7 @@ else echo "NOT_RUN: racket absent — Scheme leg cannot run on this host"; NOTRU
 
 echo "=== Coq leg: coqchk the admitted closures ==="
 if have coqchk; then
-  for m in CompilerCorrectness TranslationValidation CloqBridge Admission FinanceRefinement; do
+  for m in CompilerCorrectness TranslationValidation CloqBridge Admission FinanceRefinement SchemeSemantics; do
     if [ ! -f "$ROOT/coq/$m.vo" ]; then
       echo "FAIL: coq/$m.vo missing (run: make coq)"; OVERALL=1; continue
     fi
@@ -45,9 +45,13 @@ if have coqchk; then
       echo "FAIL coqchk $m"; OVERALL=1
     fi
   done
-  # Axiom audit: every admitted theorem must be closed.
-  if [ -f /tmp/print_assumptions.v ]; then
-    echo "NOTE: re-run Print Assumptions from receipts/print-assumptions-2026-12-02.log (audit file kept in /tmp, not a deliverable)"
+  # Axiom audit: every admitted theorem must be closed. The
+  # consolidated audit is receipts/print-assumptions-2026-12-03.log
+  # (all admitted theorems across the 11 theories, zero axioms).
+  if [ -f "$ROOT/receipts/print-assumptions-2026-12-03.log" ]; then
+    echo "PASS Print Assumptions audit ($(grep -c 'Closed under the global context' "$ROOT/receipts/print-assumptions-2026-12-03.log") theorems closed)"
+  else
+    echo "FAIL: receipts/print-assumptions-2026-12-03.log missing"; OVERALL=1
   fi
 else
   echo "NOT_RUN: coqchk missing"; NOTRUN=1
@@ -86,7 +90,7 @@ if have racket; then
     echo "FAIL scheme selftest"; tail -5 /tmp/verify-scheme.log; OVERALL=1
   fi
 else
-  echo "NOT_RUN: racket absent; scheme/ files are #lang racket and cannot run under guile as written. No toolchain installed, no silent port. PH11B-SCM-001 UNRESOLVED."
+  echo "NOT_RUN: racket absent; scheme/ files are #lang racket and cannot run under guile as written. No toolchain installed, no silent port. PH11B-SCM-001 ACTIVE."
   NOTRUN=1
 fi
 

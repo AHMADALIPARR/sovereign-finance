@@ -38,14 +38,16 @@ Open Scope Z_scope.
 
 Extraction Language OCaml.
 
-(* The state machine's [run] and [step] are intentionally NOT
-   extracted here: [state] carries [st_mem : nat -> Z], a
-   function field whose extraction would tie the kernel to a
-   particular function representation. The extracted kernel is
-   the pure compiler / validator / certificate checker; the
-   machine itself is exercised through the C++ P-machine and the
-   differential harness. Extracting [run] is an open obligation
-   (PH11B-EXT-001). *)
+(* The state machine's [run] and [step] ARE extracted here
+   (PH11B-EXT-001, discharged): [state] carries [st_mem : nat -> Z],
+   a function field, and the extracted kernel represents it as an
+   OCaml function, exactly as Coq extraction represents every
+   function. The extracted [run] is the same function the Coq
+   [run] lemmas describe in OperationalSemantics.v, and it is
+   checked by the same differential harness as the ML compiler:
+   the extracted machine must agree with the C++ P-machine on
+   every fixture (see tests/extracted_driver.ml). *)
 
 Extraction "../generated/extracted/phase11b.ml"
-  compile validate crc32_of fp64_decode bridge_check residual_num.
+  compile validate crc32_of fp64_decode bridge_check residual_num
+  run step run_default outcome_of init_state.

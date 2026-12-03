@@ -181,8 +181,8 @@ is a broken symlink to `/usr/bin/racket`, target absent). Nothing was
 installed for this phase.
 
 Consequence, recorded honestly: the Coq leg ran for real — all 11
-theories compile (`coqc -Q . Phase11B`), `coqchk` passes 5/5 modules
-with zero axioms, `Print Assumptions` is closed on all 7 admitted
+theories compile (`coqc -Q . Phase11B`), `coqchk` passes 6/6 modules
+with zero axioms, `Print Assumptions` is closed on all 33 admitted
 theorems, and extraction generated real OCaml. The OCaml leg ran for
 real — all 10 modules compile (`ocamlc -c`); the driver/run leg is
 recorded in the receipts. The Scheme leg ran for real too — corrected
@@ -249,8 +249,12 @@ Obligations use the PH11B namespace. Every obligation carries its
 exact proposition, source path, dependencies, evidence class,
 acceptance criteria, and current verdict. ADMIT: all applicable
 obligations independently established. REJECT: a demonstrated
-violation or counterexample. UNRESOLVED: insufficient proof,
-unavailable tooling, unsupported semantics, or missing evidence.
+violation or counterexample. ACTIVE: the obligation is open and
+being worked (insufficient proof, unavailable tooling, unsupported
+semantics, or missing evidence — none of these is a terminal state).
+Per ADR-000, no obligation is deleted, substituted, deferred, or
+closed by evidence for a different proposition; a residual left by
+a conditional proof is a separate ACTIVE obligation of its own.
 Compilation failure is not automatically mathematical falsity. Proof
 debt is never discharged through mock features, generated success
 strings, or unsupported tool availability claims.

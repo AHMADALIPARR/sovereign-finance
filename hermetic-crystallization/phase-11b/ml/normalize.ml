@@ -20,53 +20,61 @@
 
 let ( >>= ) r f = match r with Ok x -> f x | Error _ as e -> e
 
-let is_int = function Ast.Int _ -> true | _ -> false
+let is_int e = match e.Ast.node with Ast.Int _ -> true | _ -> false
 
-let as_int = function Ast.Int n -> Some n | _ -> None
+let as_int e = match e.Ast.node with Ast.Int n -> Some n | _ -> None
 
 (* Fold one binary node when both operands are literals. Returns
    [Some folded] on success, [None] when the operation fails closed
    (the node is then left as it is). *)
-let fold_bin (op : Ast.binop) (a : int64) (b : int64) : Ast.expr option =
+let fold_bin (op : Ast.binop) (a : int64) (b : int64) (line : int)
+    : Ast.expr option =
   match Int64_checked.apply_bin op a b with
-  | Ok v -> Some (Ast.Int v)
+  | Ok v -> Some { Ast.node = Ast.Int v; line }
   | Error _ -> None
 
 let rec normalize_expr (e : Ast.expr) : Ast.expr =
-  match e with
+  match e.Ast.node with
   | Ast.Int _ | Ast.Var _ -> e
   | Ast.Neg e1 -> (
       let e1' = normalize_expr e1 in
       match as_int e1' with
       | Some n -> (
           match Int64_checked.neg n with
-          | Ok v -> Ast.Int v
-          | Error _ -> Ast.Neg e1')
-      | None -> Ast.Neg e1')
+          | Ok v -> { Ast.node = Ast.Int v; line = e.Ast.line }
+          | Error _ -> { Ast.node = Ast.Neg e1'; line = e.Ast.line })
+      | None -> { Ast.node = Ast.Neg e1'; line = e.Ast.line })
   | Ast.Bin (op, a, b) -> (
       let a' = normalize_expr a in
       let b' = normalize_expr b in
       match as_int a', as_int b' with
       | Some x, Some y -> (
-          match fold_bin op x y with Some f -> f | None -> Ast.Bin (op, a', b'))
+          match fold_bin op x y e.Ast.line with
+          | Some f -> f
+          | None -> { Ast.node = Ast.Bin (op, a', b'); line = e.Ast.line })
       | _ -> (
           match op, a', b' with
           (* Safe identities: the folded form still evaluates x once. *)
-          | Ast.Add, Ast.Int 0L, x -> x
-          | Ast.Add, x, Ast.Int 0L -> x
-          | Ast.Sub, x, Ast.Int 0L -> x
-          | Ast.Mul, Ast.Int 1L, x -> x
-          | Ast.Mul, x, Ast.Int 1L -> x
-          | Ast.Div, x, Ast.Int 1L -> x
-          | _ -> Ast.Bin (op, a', b')))
-  | Ast.Arr es -> Ast.Arr (List.map normalize_expr es)
-  | Ast.Index (a, i) -> Ast.Index (normalize_expr a, normalize_expr i)
-  | Ast.Len e1 -> Ast.Len (normalize_expr e1)
-  | Ast.Sum e1 -> Ast.Sum (normalize_expr e1)
-  | Ast.Call (f, args) -> Ast.Call (f, List.map normalize_expr args)
+          | Ast.Add, { Ast.node = Ast.Int 0L }, x -> x
+          | Ast.Add, x, { Ast.node = Ast.Int 0L } -> x
+          | Ast.Sub, x, { Ast.node = Ast.Int 0L } -> x
+          | Ast.Mul, { Ast.node = Ast.Int 1L }, x -> x
+          | Ast.Mul, x, { Ast.node = Ast.Int 1L } -> x
+          | Ast.Div, x, { Ast.node = Ast.Int 1L } -> x
+          | _ -> { Ast.node = Ast.Bin (op, a', b'); line = e.Ast.line }))
+  | Ast.Arr es ->
+      { Ast.node = Ast.Arr (List.map normalize_expr es); line = e.Ast.line }
+  | Ast.Index (a, i) ->
+      { Ast.node = Ast.Index (normalize_expr a, normalize_expr i);
+        line = e.Ast.line }
+  | Ast.Len e1 -> { Ast.node = Ast.Len (normalize_expr e1); line = e.Ast.line }
+  | Ast.Sum e1 -> { Ast.node = Ast.Sum (normalize_expr e1); line = e.Ast.line }
+  | Ast.Call (f, args) ->
+      { Ast.node = Ast.Call (f, List.map normalize_expr args);
+        line = e.Ast.line }
 
 (* Free variables of an expression (for dead-let elimination). *)
-let rec free_vars acc = function
+let rec free_vars acc e = match e.Ast.node with
   | Ast.Int _ -> acc
   | Ast.Var x -> if List.mem x acc then acc else x :: acc
   | Ast.Neg e -> free_vars acc e
@@ -76,16 +84,20 @@ let rec free_vars acc = function
   | Ast.Len e | Ast.Sum e -> free_vars acc e
   | Ast.Call (_, args) -> List.fold_left free_vars acc args
 
-let free_vars_stmt acc = function
+let free_vars_stmt acc s = match s.Ast.snode with
   | Ast.Let (_, e) | Ast.Assign (_, e) | Ast.Print e | Ast.Return e ->
       free_vars acc e
 
 let normalize_stmt (s : Ast.stmt) : Ast.stmt =
-  match s with
-  | Ast.Let (x, e) -> Ast.Let (x, normalize_expr e)
-  | Ast.Assign (x, e) -> Ast.Assign (x, normalize_expr e)
-  | Ast.Print e -> Ast.Print (normalize_expr e)
-  | Ast.Return e -> Ast.Return (normalize_expr e)
+  match s.Ast.snode with
+  | Ast.Let (x, e) ->
+      { Ast.snode = Ast.Let (x, normalize_expr e); line = s.Ast.line }
+  | Ast.Assign (x, e) ->
+      { Ast.snode = Ast.Assign (x, normalize_expr e); line = s.Ast.line }
+  | Ast.Print e ->
+      { Ast.snode = Ast.Print (normalize_expr e); line = s.Ast.line }
+  | Ast.Return e ->
+      { Ast.snode = Ast.Return (normalize_expr e); line = s.Ast.line }
 
 (* Drop `let x = <literal>` bindings whose variable is never used
    anywhere else in the program (functions and top-level statements).
@@ -104,7 +116,8 @@ let normalize_program (prog : Ast.program) : Ast.program =
       (fun a f -> List.fold_left free_vars_stmt a f.Ast.body)
       acc norm_fns
   in
-  let keep_stmt = function
+  let keep_stmt s =
+    match s.Ast.snode with
     | Ast.Let (x, e) when is_int e && not (List.mem x used) -> false
     | _ -> true
   in

@@ -1,5 +1,5 @@
 === Phase 11.B verify ===
-2026-12-03T05:07:46Z
+2026-12-03T07:34:44Z
 === tooling ===
 present: ocamlc (4.14.1)
 present: coqc (The Coq Proof Assistant, version 8.18.0)
@@ -12,10 +12,12 @@ PASS coqchk TranslationValidation
 PASS coqchk CloqBridge
 PASS coqchk Admission
 PASS coqchk FinanceRefinement
+PASS coqchk SchemeSemantics
+PASS Print Assumptions audit (33 theorems closed)
 === manifest check ===
 PASS SHA256SUMS
 === ML + C++ differential leg ===
-PASS differential (PASS=21 FAIL=0)
+PASS differential (PASS=37 FAIL=0)
 === C++ P-machine baseline (repo selftest) ===
 PASS hermetic selftest (module checks passed: 173 fixture checks passed: 5 )
 === Scheme leg ===

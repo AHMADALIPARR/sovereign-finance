@@ -3,6 +3,8 @@ type bool =
 | True
 | False
 
+val negb : bool -> bool
+
 type nat =
 | O
 | S of nat
@@ -13,6 +15,10 @@ type 'a option =
 
 type ('a, 'b) prod =
 | Pair of 'a * 'b
+
+val fst : ('a1, 'a2) prod -> 'a1
+
+val snd : ('a1, 'a2) prod -> 'a2
 
 type 'a list =
 | Nil
@@ -33,6 +39,60 @@ type sumbool =
 | Left
 | Right
 
+type uint =
+| Nil0
+| D0 of uint
+| D1 of uint
+| D2 of uint
+| D3 of uint
+| D4 of uint
+| D5 of uint
+| D6 of uint
+| D7 of uint
+| D8 of uint
+| D9 of uint
+
+type uint0 =
+| Nil1
+| D10 of uint0
+| D11 of uint0
+| D12 of uint0
+| D13 of uint0
+| D14 of uint0
+| D15 of uint0
+| D16 of uint0
+| D17 of uint0
+| D18 of uint0
+| D19 of uint0
+| Da of uint0
+| Db of uint0
+| Dc of uint0
+| Dd of uint0
+| De of uint0
+| Df of uint0
+
+type uint1 =
+| UIntDecimal of uint
+| UIntHexadecimal of uint0
+
+val add : nat -> nat -> nat
+
+val tail_add : nat -> nat -> nat
+
+val tail_addmul : nat -> nat -> nat -> nat
+
+val tail_mul : nat -> nat -> nat
+
+val of_uint_acc : uint -> nat -> nat
+
+val of_uint : uint -> nat
+
+val of_hex_uint_acc : uint0 -> nat -> nat
+
+val of_hex_uint : uint0 -> nat
+
+val of_num_uint : uint1 -> nat
+
 type positive =
 | XI of positive
 | XO of positive
@@ -47,7 +107,24 @@ type z =
 | Zpos of positive
 | Zneg of positive
 
+module Nat :
+ sig
+  val leb : nat -> nat -> bool
+
+  val ltb : nat -> nat -> bool
+
+  val eq_dec : nat -> nat -> sumbool
+ end
+
 module Pos :
+ sig
+  type mask =
+  | IsNul
+  | IsPos of positive
+  | IsNeg
+ end
+
+module Coq_Pos :
  sig
   val succ : positive -> positive
 
@@ -58,6 +135,21 @@ module Pos :
   val pred_double : positive -> positive
 
   val pred_N : positive -> n
+
+  type mask = Pos.mask =
+  | IsNul
+  | IsPos of positive
+  | IsNeg
+
+  val succ_double_mask : mask -> mask
+
+  val double_mask : mask -> mask
+
+  val double_pred_mask : positive -> mask
+
+  val sub_mask : positive -> positive -> mask
+
+  val sub_mask_carry : positive -> positive -> mask
 
   val mul : positive -> positive -> positive
 
@@ -85,6 +177,10 @@ module Pos :
 
   val coq_lxor : positive -> positive -> n
 
+  val iter_op : ('a1 -> 'a1 -> 'a1) -> positive -> 'a1 -> 'a1
+
+  val to_nat : positive -> nat
+
   val of_succ_nat : nat -> positive
 
   val eq_dec : positive -> positive -> sumbool
@@ -92,7 +188,19 @@ module Pos :
 
 module N :
  sig
+  val succ_double : n -> n
+
+  val double : n -> n
+
   val succ_pos : n -> positive
+
+  val sub : n -> n -> n
+
+  val compare : n -> n -> comparison
+
+  val leb : n -> n -> bool
+
+  val pos_div_eucl : positive -> n -> (n, n) prod
 
   val coq_lor : n -> n -> n
 
@@ -125,13 +233,25 @@ module Z :
 
   val compare : z -> z -> comparison
 
+  val leb : z -> z -> bool
+
+  val ltb : z -> z -> bool
+
   val eqb : z -> z -> bool
 
   val min : z -> z -> z
 
+  val to_nat : z -> nat
+
   val of_nat : nat -> z
 
   val of_N : n -> z
+
+  val quotrem : z -> z -> (z, z) prod
+
+  val quot : z -> z -> z
+
+  val rem : z -> z -> z
 
   val odd : z -> bool
 
@@ -148,6 +268,8 @@ module Z :
   val eq_dec : z -> z -> sumbool
  end
 
+val nth_error : 'a1 list -> nat -> 'a1 option
+
 val list_eq_dec : ('a1 -> 'a1 -> sumbool) -> 'a1 list -> 'a1 list -> sumbool
 
 val fold_left : ('a1 -> 'a2 -> 'a1) -> 'a2 list -> 'a1 -> 'a1
@@ -155,6 +277,24 @@ val fold_left : ('a1 -> 'a2 -> 'a1) -> 'a2 list -> 'a1 -> 'a1
 val firstn : nat -> 'a1 list -> 'a1 list
 
 val skipn : nat -> 'a1 list -> 'a1 list
+
+val int64_min : z
+
+val int64_max : z
+
+val in_int64_b : z -> bool
+
+type fail =
+| FNone
+| FStackUnderflow
+| FStackOverflow
+| FDivByZero
+| FBadAddress
+| FBadJump
+| FCallUnderflow
+| FStepLimit
+| FNotHalted
+| FArithOverflow
 
 type instr =
 | LIT of z
@@ -185,6 +325,34 @@ type instr =
 | ASTORE
 | ALEN
 
+val stack_max : nat
+
+val call_max : nat
+
+val default_max_steps : nat
+
+type state = { st_pc : nat; st_stack : z list; st_calls : nat list;
+               st_mem : (nat -> z); st_out : z list; st_steps : nat;
+               st_fail : fail option }
+
+val init_state : state
+
+val advance : nat -> state -> state
+
+val with_fail : fail -> state -> state
+
+val checked_add : z -> z -> z option
+
+val checked_sub : z -> z -> z option
+
+val checked_mul : z -> z -> z option
+
+val checked_neg : z -> z option
+
+val checked_div : z -> z -> z option
+
+val checked_mod : z -> z -> z option
+
 type binop =
 | BAdd
 | BSub
@@ -197,6 +365,53 @@ type binop =
 | BLe
 | BGt
 | BGe
+
+type prog = instr list
+
+val set_pc : nat -> state -> state
+
+val set_stack : z list -> state -> state
+
+val set_calls : nat list -> state -> state
+
+val set_mem : (nat -> z) -> state -> state
+
+val set_out : z list -> state -> state
+
+val tick : state -> state
+
+val pop1 : z list -> (z, z list) prod option
+
+val push1 : z -> z list -> z list option
+
+val mem_update : (nat -> z) -> nat -> z -> nat -> z
+
+val valid_target : prog -> z -> bool
+
+val jump_to : prog -> z -> state -> state
+
+val binop_exec : (z -> z -> z option) -> fail -> state -> state
+
+val divop : (z -> z -> z option) -> state -> state
+
+val cmpop : (z -> z -> bool) -> state -> state
+
+val unop : (z -> z option) -> fail -> state -> state
+
+val exec : prog -> instr -> state -> state
+
+val step : prog -> state -> state
+
+val run : nat -> prog -> state -> state
+
+val run_default : prog -> state -> state
+
+type outcome =
+| OHalted
+| OFailed of fail
+| OStepLimit
+
+val outcome_of : state -> outcome
 
 type aexpr =
 | AInt of z
