@@ -1,0 +1,4 @@
+TEST-RECEIPT
+Covers the following files (path + SHA3-512 from the baseline run):
+src/crypto.c
+26301ca2d42047fb91267796d9ddc6d304d0189a5b9f947374a291a6041da01b9675c10f6e3c358eee13e2fcb6213f4b0f95ef1de4ed937147064d3b09843aaf
