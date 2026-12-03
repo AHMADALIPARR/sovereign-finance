@@ -1,0 +1,78 @@
+{
+   "cryptoAssetCount" : 2,
+   "cryptoHitCount" : 3,
+   "cryptoHits" : [
+      {
+         "line" : 8,
+         "relpath" : "src/crypto.c",
+         "term" : "AES"
+      },
+      {
+         "line" : 12,
+         "relpath" : "src/crypto.c",
+         "term" : "HMAC"
+      },
+      {
+         "line" : 13,
+         "relpath" : "src/crypto.c",
+         "term" : "AES"
+      }
+   ],
+   "filesByExtension" : {
+      "" : {
+         "bytes" : 312,
+         "count" : 1
+      },
+      "c" : {
+         "bytes" : 913,
+         "count" : 2
+      },
+      "h" : {
+         "bytes" : 265,
+         "count" : 1
+      },
+      "lean" : {
+         "bytes" : 262,
+         "count" : 1
+      },
+      "md" : {
+         "bytes" : 410,
+         "count" : 2
+      },
+      "pl" : {
+         "bytes" : 224,
+         "count" : 1
+      }
+   },
+   "filesScanned" : 8,
+   "licenseNoncompliantCount" : 2,
+   "licenseTally" : {
+      "AGPL-3.0-only" : 6,
+      "NONE-DETECTED" : 2
+   },
+   "outputs" : [
+      "manifest.tsv",
+      "SBOM.cyclonedx.xml",
+      "CBOM.cyclonedx.json",
+      "inventory-summary.json"
+   ],
+   "policy" : "sovereign-bom-policy",
+   "policyFile" : "sovereign-bom-policy.json",
+   "proofCensus" : {
+      "lean" : {
+         "files" : 1,
+         "theorems" : 3
+      },
+      "pl" : {
+         "files" : 1,
+         "theorems" : 0
+      }
+   },
+   "sourceDirs" : [
+      "ca-test/src"
+   ],
+   "timestamp" : "2026-12-03T17:43:17Z",
+   "tool" : "sovereign-bom.pl",
+   "toolVersion" : "1.0.0",
+   "totalBytes" : 2386
+}
