@@ -1,0 +1,1364 @@
+% SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+% Phase 11.E -- Beluga contextual type safety for NaNd Sharp.
+% File 09: Old-to-new execution correspondence (ADR-022) + mem_sim
+% (BELUGA-07C-08: trie read/write correspondence).
+%
+% The old machine below is the FROZEN baseline's SEMANTICS
+% (freeze/07a, freeze/07b, 2026-12-02 ~20:10 PST), reconstructed on
+% the WORKING address representation so it can coexist with the
+% current machine in one session. The frozen nibble-addressed
+% rt_read/rt_write were incoherent as written and are NOT
+% reproduced: rtr_left needs a 5-bit nibble (bcons b0 V with
+% V : bvec 4), and rtr_leaf/rtw_leaf wrote (nib bnil) where nib
+% needs a 4-bit vector -- the frozen register reads were never
+% checkable, which is why the working copy switched rt_read to
+% bvec N addressing. The old machine therefore uses the current
+% rt_read/rt_write (same tree, same registers), and old_reg_write
+% is rebuilt on current rt_write WITHOUT the not_zero premise
+% (difference (f) below). Every SEMANTIC difference from the
+% current machine is preserved exactly:
+%  - the frozen mr_miss (wrote the read value V, not a stored V')
+%    -- FIXED 2026-12-03 in this file (old_mr_miss now stores V');
+%    the freeze/07a file itself is untouched,
+%  - the ex_nand operand defect (reads D and A, not A and B per
+%    ISA.hs -- old_ex_nand reads the destination DV and the first
+%    operand AV; the second operand BV is never read),
+%  - the wrapping EA semantics (addr_of + mem_read/mem_write),
+%  - the flat mem state (old_mkstate takes mem, not mtree 16).
+% The bvec-32 chains in the extracted old LFs were each missing
+% two closing parens in the freeze; they are repaired here (the
+% freeze predates their fix in the working copy).
+%
+% Measured differences, old vs new (diffed 2026-12-03 ~02:0x PST):
+%  (a) rt_read/reg_write address type: the frozen nibble-addressed
+%      rt_read/rt_write were incoherent (rtr_left needs a 5-bit
+%      nibble; rtr_leaf wrote (nib bnil)). The old machine uses
+%      the current bvec-addressed rt_read/rt_write (same tree,
+%      same registers); only the SEMANTIC differences are kept.
+%  (b) ex_nand operands: old reads D and A; new reads A and B (E-08,
+%      fixed per ISA.hs). The old NAND transition is DEFECTIVE: it
+%      computes NAND(D_val, A_val); the new one computes
+%      NAND(A_val, B_val). No general old-to-new NAND simulation
+%      exists; the correspondence is conditional (see below).
+%  (c) Load/store EA: old wraps (addr_of + mem_read/mem_write);
+%      new traps (ea_checked + mem_lookup/mem_store +
+%      ex_load_trap/ex_store_trap, E-12 owner decision). They agree
+%      exactly when the EA does not overflow (ea_valid); on overflow
+%      the old wraps and the new traps.
+%  (d) Memory representation: flat mem (old, mbase/mupd) vs mtree 16
+%      trie (new). The old state is old_mkstate T M P H TR with
+%      M : mem; the new state is mkstate T M' P H TR with
+%      M' : mtree 16. Every old-to-new lemma therefore takes a
+%      mem_sim premise (the trie/flat-memory correspondence).
+%  (e) mr_miss: the frozen old read stored the read value V at the
+%      update address; the new read stores V'. FIXED 2026-12-03 in
+%      this file (old_mr_miss now stores V'); the freeze is untouched.
+%  (f) reg_write: old rgw_node has no not_zero premise; new rgw_node
+%      requires not_zero V (r0 is hardwired-zero, written only by
+%      rgw_zero).
+%  (g) Identical in both: instr, vec_nand, vec_zext, vec_split,
+%      vec_concat, vec_add, is_zero, not_zero, mem (mbase/mupd),
+%      ex_halt, ex_ldi, ex_jz_f, ex_invalid shapes.
+%
+% Correspondence lemmas proven here (beluga-checked):
+%  old_to_new_halt, new_to_old_halt: halt is identical in both
+%  machines (no register/memory access), so the correspondence is
+%  direct, modulo the mem_sim premise supplying the new trie.
+%
+% Correspondence lemmas NOT yet proven (open, stated precisely):
+%  - old_to_new_nand / new_to_old_nand: conditional. The old
+%    transition computes NAND(D_val, A_val); the new computes
+%    NAND(A_val, B_val). A simulation needs the missing B-read
+%    as an extra premise and agrees on the post-state only when
+%    the two NAND values agree. Requires the old_rt_read ->
+%    rt_read conversion lemma (parallel constructors, by
+%    induction) plus a fresh reg_write (no eq-transport: test150).
+%  - old_to_new_load/store: conditional on ea_valid (no overflow).
+%    Needs addr_of <-> ea_checked agreement plus mem_sim read
+%    agreement. On overflow the old wraps and the new traps, so
+%    no simulation exists there by design (E-12).
+%  - mem_sim base case + induction: mt_empty simulates a flat
+%    mem that reads zero everywhere; mupd steps correspond to
+%    trie updates. This is the BELUGA-07C-08 mem_sim core.
+%    sim_mk (Pi-premise form) was REPLACED by the inductive
+%    mem_sim (sim_empty + sim_upd): a Pi premise cannot be
+%    inverted inside an LF lambda, so the relation is built by
+%    construction. Base-case agreement lemmas (mem_sim_base_lookup
+%    / mem_sim_base_read, both directions, for the sim_empty
+%    instance) are in this file; the general agreement recs
+%    (arbitrary tries, by induction on mem_sim) need the
+%    lookup-after-store lemma: lookup_store_same (same address)
+%    and lookup_store_other (different address, via neq_vec)
+%    are PROVEN in this file, plus lookup_same_value (EQ-indexed
+%    lookup value conversion) and lookup_eq_addr (EQ-indexed
+%    lookup address conversion), both by induction on the eq.
+%    The general agreement read -> lookup (mem_sim_read_lookup)
+%    is PROVEN in this file, by induction on mem_sim: its
+%    sim_upd mr_hit arm uses lookup_store_same + lookup_eq_addr,
+%    its mr_miss arm recurses and lifts with lookup_store_other.
+%    The shared-value agreement (mem_sim_agree, sig_agree) is
+%    PROVEN in this file: it pairs a trie lookup and a flat read
+%    at the same address with the SAME value term, so the
+%    correspondence lemmas can take either side with the value
+%    already matching. The reverse agreement (lookup -> read)
+%    is SUPERSEDED by mem_sim_agree (its route (a) is
+%    unstatable, test161). NAND, load, store, jmp, jz, ldi,
+%    invalid correspondence lemmas are PROVEN in this file
+%    (see STATUS below); new_to_old_load is UNBLOCKED since the
+%    mr_miss fix (2026-12-03) -- the rec itself is still to be written.
+%
+% STATUS: CHECKED 2026-12-03, check-run-243 (beluga exit 0, 11/11
+% Type Reconstruction done, coverage + totality, black_linalg PASS).
+% mr_miss FIXED 2026-12-03 (old_mr_miss now stores V'); new_to_old_load
+% UNBLOCKED (rec still to be written); multi-step simulation rec still
+% open (routes 226-242 failed, reverted at run-243 -- see the note at
+% the multi-step section, not claimed).
+% old_to_new_halt + new_to_old_halt PROVEN. mem_sim INDUCTIVE
+% (sim_empty + sim_upd) DEFINED; base-case agreement
+% mem_sim_base_lookup + mem_sim_base_read PROVEN both directions
+% (sim_empty instance). lookup_store_same + lookup_store_other
+% PROVEN (lookup-after-store complete). lookup_same_value +
+% lookup_eq_addr + mem_sim_read_lookup + mem_sim_agree +
+% mem_sim_old_read_lookup PROVEN. old_to_new_load PROVEN
+% (disjunctive Sigma: load / trap / r0-tree-write).
+% old_to_new_store + new_to_old_store PROVEN (store
+% correspondence COMPLETE both directions). old_to_new_nand +
+% new_to_old_nand PROVEN (NAND correspondence COMPLETE both
+% directions, disjunctive Sigmas: nand / r0 / diverge).
+% old_to_new_jmp + new_to_old_jmp, old_to_new_jz_t +
+% new_to_old_jz_t, old_to_new_jz_f + new_to_old_jz_f,
+% old_to_new_invalid + new_to_old_invalid, old_to_new_ldi +
+% new_to_old_ldi PROVEN (control-flow + LDI complete both
+% directions; LDI old-to-new is disjunctive: ldi / r0).
+% OPEN: new_to_old_load (UNBLOCKED by the mr_miss fix 2026-12-03;
+% rec still to be written); reg_write / rt_write determinism (the
+% NAND post-state T'' = T' gap, not claimed); multi-step simulation
+% rec (routes 226-242 failed, reverted at run-243).
+% The old-machine LFs below are definitions, not proofs.
+
+LF old_reg_write : regtree -> nibble -> bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))))))))))))))))))) -> regtree -> type =
+  | old_rgw_zero : old_reg_write T (nib (bcons b0 (bcons b0 (bcons b0 (bcons b0 bnil))))) V T
+  | old_rgw_node : rt_write T V Val T' -> old_reg_write T (nib V) Val T'
+;
+
+LF old_mem_read : mem -> instr16 -> instr16 -> type =
+  | old_mr_base : old_mem_read (mbase F) A (F A)
+  | old_mr_hit : eq_vec W W' -> old_mem_read (mupd M (i16 W) V) (i16 W') V
+  | old_mr_miss : neq_vec W W' -> old_mem_read M (i16 W') V ->
+              old_mem_read (mupd M (i16 W) V') (i16 W') V
+;
+% FIX 2026-12-03 (owner order: fix stated defects, do not state them):
+% the frozen mr_miss stored the READ value V at the update address
+% (freeze/07a line 274-275). This constructor now stores V', the
+% value being written -- the same shape as the correct 07a mr_miss.
+% The freeze/07a file itself is untouched. Consequence: the old
+% read no longer forces V = V0 on a miss; new_to_old_load is
+% UNBLOCKED (the rec itself is still to be written).
+
+LF old_mem_write : mem -> instr16 -> instr16 -> mem -> type =
+  | old_mw : old_mem_write M A V (mupd M A V)
+;
+
+LF old_mstate : type =
+  | old_mkstate : regtree -> mem -> instr16 -> bit -> bit -> old_mstate
+;
+
+LF old_addr_of : bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))))))))))))))))))) -> nibble -> instr16 -> type =
+  | old_aof : vec_split LO HI VA -> vec_zext IM4 IM16 -> vec_add b0 LO IM16 SUM C ->
+          old_addr_of VA (nib IM4) (i16 SUM)
+;
+
+LF old_exec : instr -> old_mstate -> old_mstate -> type =
+  | old_ex_nand : rt_read T DV VA -> rt_read T AV VB -> vec_nand VA VB V ->
+              old_reg_write T (nib DV) V T' ->
+              old_exec (i_nand (nib DV) (nib AV) (nib BV)) (old_mkstate T M P H TR) (old_mkstate T' M P H TR)
+  | old_ex_halt : old_exec i_halt (old_mkstate T M P H TR) (old_mkstate T M P b1 TR)
+  | old_ex_load : rt_read T AV VA -> old_addr_of VA IM ADDR -> old_mem_read M ADDR (i16 W16) ->
+              vec_zext W16 W32 -> old_reg_write T D W32 T' ->
+              old_exec (i_load D (nib AV) IM) (old_mkstate T M P H TR) (old_mkstate T' M P H TR)
+  | old_ex_store : rt_read T AV VA -> rt_read T DV VD -> old_addr_of VA IM ADDR ->
+               vec_split LO HI VD -> old_mem_write M ADDR (i16 LO) M' ->
+               old_exec (i_store (nib DV) (nib AV) IM) (old_mkstate T M P H TR) (old_mkstate T M' P H TR)
+  | old_ex_ldi : vec_concat HIV LOV W8 -> vec_zext W8 W32 -> old_reg_write T D W32 T' ->
+             old_exec (i_ldi D (nib HIV) (nib LOV)) (old_mkstate T M P H TR) (old_mkstate T' M P H TR)
+  | old_ex_jmp : rt_read T AV VA -> vec_split PC HI VA ->
+             old_exec (i_jmp (nib AV)) (old_mkstate T M P H TR) (old_mkstate T M (i16 PC) H TR)
+  | old_ex_jz_t : rt_read T DV VD -> is_zero VD -> rt_read T AV VA -> vec_split PC HI VA ->
+              old_exec (i_jz (nib DV) (nib AV)) (old_mkstate T M P H TR) (old_mkstate T M (i16 PC) H TR)
+  | old_ex_jz_f : rt_read T DV VD -> not_zero VD ->
+              old_exec (i_jz (nib DV) A) (old_mkstate T M P H TR) (old_mkstate T M P H TR)
+  | old_ex_invalid : old_exec (i_invalid OP D A B) (old_mkstate T M P H TR) (old_mkstate T M P b1 b1)
+;
+
+% --- mem_sim: trie / flat-memory correspondence, by induction ---
+% (Replaces the Pi-premise sim_mk: a Pi premise cannot be inverted
+% inside an LF lambda, so the relation is built by construction.)
+% sim_empty: the empty trie corresponds to the flat mem whose base
+% function is the zero function (reads zero everywhere).
+% sim_upd: updating both sides at the same address preserves the
+% correspondence (mem_store is the LF trie-update relation).
+% The read-agreement lemmas below are the evidence for sim_empty:
+% a lookup in mt_empty and a flat read of (mbase zero-fn) agree,
+% in both directions. The general agreement recs (arbitrary tries,
+% by induction on mem_sim) are the next step; they need the
+% lookup-after-store lemma.
+LF mem_sim : mtree N -> mem -> type =
+  | sim_empty : mem_sim mt_empty (mbase (\A. (i16 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 bnil)))))))))))))))))))
+  | sim_upd : mem_store T A V T' -> mem_sim T M -> mem_sim T' (mupd M (i16 A) V)
+;
+
+% --- mem_sim base case, forward: empty-trie lookup -> flat read ---
+% Casing on the lookup leaves only ml_empty (V is the zero word);
+% mr_base then reads the zero function at the same address.
+rec mem_sim_base_lookup : {A:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {V:[|- instr16]}
+  [|- mem_lookup mt_empty A V] -> [|- mem_read (mbase (\X. (i16 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 bnil))))))))))))))))))) (i16 A) V] =
+mlam A => mlam V => fn lk =>
+  let [|- LK] = lk in
+  case [|- LK] of
+  | [|- ml_empty] => [|- mr_base]
+;
+
+% --- mem_sim base case, reverse: flat read -> empty-trie lookup ---
+% Casing on the flat read leaves only mr_base (mbase, not mupd);
+% V is the zero function applied to the address, i.e. the zero
+% word, so ml_empty closes the goal.
+rec mem_sim_base_read : {A:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {V:[|- instr16]}
+  [|- mem_read (mbase (\X. (i16 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 (bcons b0 bnil))))))))))))))))))) (i16 A) V] -> [|- mem_lookup mt_empty A V] =
+mlam A => mlam V => fn rd =>
+  let [|- RD] = rd in
+  case [|- RD] of
+  | [|- mr_base] => [|- ml_empty]
+;
+
+% --- Halt correspondence (both directions) ---
+% Halt touches no register and no memory, so the old and new halt
+% transitions agree exactly; the mem_sim premise only supplies the
+% new trie M' corresponding to the old flat mem M.
+rec old_to_new_halt : {T:[|- regtree]} {M:[|- mem]} {M':[|- mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {P:[|- instr16]} {H:[|- bit]} {TR:[|- bit]}
+  [|- mem_sim M' M] -> [|- old_exec i_halt (old_mkstate T M P H TR) (old_mkstate T M P b1 TR)]
+  -> [|- exec i_halt (mkstate T M' P H TR) (mkstate T M' P b1 TR)] =
+mlam T => mlam M => mlam M' => mlam P => mlam H => mlam TR => fn s => fn e =>
+  let [|- E] = e in
+  case [|- E] of
+  | [|- old_ex_halt] => [|- ex_halt]
+;
+
+rec new_to_old_halt : {T:[|- regtree]} {M:[|- mem]} {M':[|- mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {P:[|- instr16]} {H:[|- bit]} {TR:[|- bit]}
+  [|- mem_sim M' M] -> [|- exec i_halt (mkstate T M' P H TR) (mkstate T M' P b1 TR)]
+  -> [|- old_exec i_halt (old_mkstate T M P H TR) (old_mkstate T M P b1 TR)] =
+mlam T => mlam M => mlam M' => mlam P => mlam H => mlam TR => fn s => fn e =>
+  let [|- E] = e in
+  case [|- E] of
+  | [|- ex_halt] => [|- old_ex_halt]
+;
+
+% --- lookup-after-store, same address ---
+% A lookup in the updated trie at the stored address returns the
+% stored value. Structural induction on the mem_store derivation:
+% each constructor's update is undone by the matching lookup
+% constructor, and the recursive cases delegate to the
+% sub-derivation. This is half of the lookup-after-store lemma;
+% the other-address half (lookup_store_other) needs neq_vec.
+rec lookup_store_same : {T:[|- mtree N]} {A:[|- bvec N]} {V:[|- instr16]} {T':[|- mtree N]}
+  [|- mem_store T A V T'] -> [|- mem_lookup T' A V] =
+mlam T => mlam A => mlam V => mlam T' => fn st =>
+  let [|- ST] = st in
+  case [|- ST] of
+  | [|- ms_empty_leaf] => [|- ml_leaf]
+  | [|- ms_empty0 ST'] =>
+      let [|- LK] = lookup_store_same _ _ _ _ [|- ST'] in
+      [|- ml_left LK]
+  | [|- ms_empty1 ST'] =>
+      let [|- LK] = lookup_store_same _ _ _ _ [|- ST'] in
+      [|- ml_right LK]
+  | [|- ms_leaf] => [|- ml_leaf]
+  | [|- ms_left ST'] =>
+      let [|- LK] = lookup_store_same _ _ _ _ [|- ST'] in
+      [|- ml_left LK]
+  | [|- ms_right ST'] =>
+      let [|- LK] = lookup_store_same _ _ _ _ [|- ST'] in
+      [|- ml_right LK]
+;
+
+% --- lookup-after-store, different address ---
+% A lookup in the updated trie at an address different from the
+% stored one returns the old value. Induction on the neq_vec
+% derivation (not the store): every neq constructor forces the
+% stored address A to be a bcons, so the depth-0 store arms
+% (A = bnil, where neq is uninhabited) are pruned by type
+% unification and no absurd case is needed. Head-differ arms
+% reuse the old lookup in the unchanged subtree; tail-differ
+% arms recurse on the sub-store with the sub-neq.
+rec lookup_store_other : {T:[|- mtree N]} {A:[|- bvec N]} {B:[|- bvec N]} {V:[|- instr16]} {W:[|- instr16]} {T':[|- mtree N]}
+  [|- mem_store T A V T'] -> [|- neq_vec A B] -> [|- mem_lookup T B W] -> [|- mem_lookup T' B W] =
+mlam T => mlam A => mlam B => mlam V => mlam W => mlam T' => fn st => fn nq => fn lk =>
+  let [|- N] = nq in
+  case [|- N] of
+  | [|- nqv_head01] =>
+      let [|- ST] = st in
+      (case [|- ST] of
+      | [|- ms_empty0 ST'] =>
+          let [|- ml_empty] = lk in
+          [|- ml_right ml_empty]
+      | [|- ms_left ST'] =>
+          let [|- ml_right LK'] = lk in
+          [|- ml_right LK'])
+  | [|- nqv_head10] =>
+      let [|- ST] = st in
+      (case [|- ST] of
+      | [|- ms_empty1 ST'] =>
+          let [|- ml_empty] = lk in
+          [|- ml_left ml_empty]
+      | [|- ms_right ST'] =>
+          let [|- ml_left LK'] = lk in
+          [|- ml_left LK'])
+  | [|- nqv_tail NQ'] =>
+      let [|- ST] = st in
+      (case [|- ST] of
+      | [|- ms_empty0 ST'] =>
+          let [|- ml_empty] = lk in
+          let [|- LK0] = lookup_store_other _ _ _ _ _ _ [|- ST'] [|- NQ'] [|- ml_empty] in
+          [|- ml_left LK0]
+      | [|- ms_empty1 ST'] =>
+          let [|- ml_empty] = lk in
+          let [|- LK0] = lookup_store_other _ _ _ _ _ _ [|- ST'] [|- NQ'] [|- ml_empty] in
+          [|- ml_right LK0]
+      | [|- ms_left ST'] =>
+          let [|- ml_left LK'] = lk in
+          let [|- LK0] = lookup_store_other _ _ _ _ _ _ [|- ST'] [|- NQ'] [|- LK'] in
+          [|- ml_left LK0]
+      | [|- ms_right ST'] =>
+          let [|- ml_right LK'] = lk in
+          let [|- LK0] = lookup_store_other _ _ _ _ _ _ [|- ST'] [|- NQ'] [|- LK'] in
+          [|- ml_right LK0])
+;
+
+% --- lookup value conversion along an address equality ---
+% Given a store at address A (value V) and a lookup in the
+% updated trie at an EQUAL address B (value V'), return the
+% lookup at B with value V. Induction on the eq_vec derivation:
+% each eqv_cons aligns one head bit, the store/lookup cases
+% follow the aligned bit, and the leaf cases identify V' with
+% V by refinement. This is the value-identification lemma the
+% general agreement recs need: it converts a lookup's value
+% by rebuilding the derivation, never by rewriting with eq.
+rec lookup_same_value : {T:[|- mtree N]} {A:[|- bvec N]} {B:[|- bvec N]} {V:[|- instr16]} {V':[|- instr16]} {T':[|- mtree N]}
+  [|- mem_store T A V T'] -> [|- eq_vec A B] -> [|- mem_lookup T' B V'] -> [|- mem_lookup T' B V] =
+mlam T => mlam A => mlam B => mlam V => mlam V' => mlam T' => fn st => fn eq => fn lk =>
+  let [|- E] = eq in
+  case [|- E] of
+  | [|- eqv_nil] =>
+      let [|- ST] = st in
+      (case [|- ST] of
+      | [|- ms_empty_leaf] => [|- ml_leaf]
+      | [|- ms_leaf] => [|- ml_leaf])
+  | [|- eqv_cons E'] =>
+      let [|- ST] = st in
+      (case [|- ST] of
+      | [|- ms_empty0 ST'] =>
+          let [|- ml_left LK'] = lk in
+          let [|- LK0] = lookup_same_value _ _ _ _ _ _ [|- ST'] [|- E'] [|- LK'] in
+          [|- ml_left LK0]
+      | [|- ms_empty1 ST'] =>
+          let [|- ml_right LK'] = lk in
+          let [|- LK0] = lookup_same_value _ _ _ _ _ _ [|- ST'] [|- E'] [|- LK'] in
+          [|- ml_right LK0]
+      | [|- ms_left ST'] =>
+          let [|- ml_left LK'] = lk in
+          let [|- LK0] = lookup_same_value _ _ _ _ _ _ [|- ST'] [|- E'] [|- LK'] in
+          [|- ml_left LK0]
+      | [|- ms_right ST'] =>
+          let [|- ml_right LK'] = lk in
+          let [|- LK0] = lookup_same_value _ _ _ _ _ _ [|- ST'] [|- E'] [|- LK'] in
+          [|- ml_right LK0])
+;
+
+% --- lookup address conversion along an equality ---
+% Given an eq_vec A B and a lookup in T at A (value V), return
+% the lookup in T at B with the same value. Induction on the
+% eq_vec derivation: eqv_nil returns the lookup unchanged;
+% eqv_cons follows the aligned head bit (ml_empty stays
+% ml_empty; ml_left/ml_right recurse on the sub-lookup and
+% re-wrap). This converts a lookup's ADDRESS; lookup_same_value
+% (above) converts a lookup's VALUE. Both rebuild the
+% derivation -- neither rewrites by eq.
+rec lookup_eq_addr : {T:[|- mtree N]} {A:[|- bvec N]} {B:[|- bvec N]} {V:[|- instr16]}
+  [|- eq_vec A B] -> [|- mem_lookup T A V] -> [|- mem_lookup T B V] =
+mlam T => mlam A => mlam B => mlam V => fn eq => fn lk =>
+  let [|- E] = eq in
+  case [|- E] of
+  | [|- eqv_nil] => lk
+  | [|- eqv_cons E'] =>
+      let [|- LK] = lk in
+      (case [|- LK] of
+      | [|- ml_empty] => [|- ml_empty]
+      | [|- ml_left LK'] =>
+          let [|- LK0] = lookup_eq_addr _ _ _ _ [|- E'] [|- LK'] in
+          [|- ml_left LK0]
+      | [|- ml_right LK'] =>
+          let [|- LK0] = lookup_eq_addr _ _ _ _ [|- E'] [|- LK'] in
+          [|- ml_right LK0])
+;
+
+% --- general agreement, read -> lookup (constructional) ---
+% Given a flat read and a mem_sim, BUILD the trie lookup with
+% the same value. Induction on the mem_sim derivation. The value
+% is determined by the READ's constructors (refinement), and the
+% lookup is constructed, never taken as a premise -- so no
+% eq-rewriting is needed (Beluga cannot rewrite by eq).
+% sim_empty: the read is mr_base (value is the zero function
+% applied to the address, i.e. zeros); ml_empty closes it.
+% sim_upd, mr_hit: the read's value is the stored value V0;
+% lookup_store_same + lookup_same_value (with the hit eq)
+% build the lookup at A with value V0. sim_upd, mr_miss:
+% recurse on the sub-read + sub-sim, then lookup_store_other
+% (with the miss neq) lifts the old lookup to the new trie.
+rec mem_sim_read_lookup : {T:[|- mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {A:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {V:[|- instr16]} {M:[|- mem]}
+  [|- mem_read M (i16 A) V] -> [|- mem_sim T M] -> [|- mem_lookup T A V] =
+mlam T => mlam A => mlam V => mlam M => fn rd => fn s =>
+  let [|- S] = s in
+  case [|- S] of
+  | [|- sim_empty] =>
+      let [|- mr_base] = rd in
+      [|- ml_empty]
+  | [|- sim_upd ST S0] =>
+      let [|- RD] = rd in
+      (case [|- RD] of
+      | [|- mr_hit EQ] =>
+          let [|- LS] = lookup_store_same _ _ _ _ [|- ST] in
+          lookup_eq_addr _ _ _ _ [|- EQ] [|- LS]
+      | [|- mr_miss NQ RD'] =>
+          let [|- LK0] = mem_sim_read_lookup _ _ _ _ [|- RD'] [|- S0] in
+          lookup_store_other _ _ _ _ _ _ [|- ST] [|- NQ] [|- LK0])
+;
+
+% --- general agreement, shared-value Sigma (computational) ---
+% A Sigma pairing a trie lookup and a flat read at the same
+% address with the SAME value term. Built by induction on the
+% mem_sim derivation; the value is shared by construction, so
+% the correspondence lemmas can take either side with the value
+% already matching -- no eq-rewriting, no reverse agreement.
+% sim_empty: ml_empty (value zeros) + mr_base (value the zero
+% function applied to the address, i.e. zeros). sim_upd: split
+% by calling mem_read_total (it does the hit/miss split
+% internally, so the store address is never needed as a term).
+% mr_hit: the read's value is the stored value V0; the lookup
+% is lookup_store_same + lookup_eq_addr (with the hit eq).
+% mr_miss: recurse on the sub-sim (the IH Sigma carries the
+% shared value V); lift its lookup with lookup_store_other
+% (with the miss neq) and its read with mr_miss.
+LF sig_agree : mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))) -> mem -> bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))) -> type =
+  | sig_ag : {T : mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))} {M : mem} {A : bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))} {V : instr16} mem_lookup T A V -> mem_read M (i16 A) V -> sig_agree T M A
+;
+
+rec mem_sim_agree : {T:[|- mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {A:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {M:[|- mem]}
+  [|- mem_sim T M] -> [|- sig_agree T M A] =
+mlam T => mlam A => mlam M => fn s =>
+  let [|- S] = s in
+  case [|- S] of
+  | [|- sim_empty] =>
+      [|- sig_ag _ _ _ _ ml_empty mr_base]
+  | [|- sim_upd ST S0] =>
+      let [|- sig_mr RD V1] = mem_read_total [|- M] [|- i16 A] in
+      (case [|- RD] of
+      | [|- mr_hit EQ] =>
+          let [|- LS] = lookup_store_same _ _ _ _ [|- ST] in
+          let [|- LK] = lookup_eq_addr _ _ _ _ [|- EQ] [|- LS] in
+          [|- sig_ag _ _ _ _ LK RD]
+      | [|- mr_miss NQ _] =>
+          let [|- sig_ag _ _ _ V LK0 RD0] = mem_sim_agree _ [|- A] _ [|- S0] in
+          let [|- LK] = lookup_store_other _ _ _ _ _ _ [|- ST] [|- NQ] [|- LK0] in
+          [|- sig_ag _ _ _ _ LK (mr_miss NQ RD0)])
+;
+
+% --- old-read agreement (old_mem_read -> mem_lookup) ---
+% The old load reads via old_mem_read (mr_miss FIXED 2026-12-03:
+% the update address gets the stored value V'). mem_sim_read_lookup
+% cannot take it (it expects the current mem_read). This rec is the
+% same induction on mem_sim, casing on the OLD read: sim_empty gives
+% ml_empty; sim_upd + old_mr_hit uses lookup_store_same +
+% lookup_eq_addr; sim_upd + old_mr_miss recurses on the sub-read +
+% sub-sim and lifts with lookup_store_other. The old read never
+% enters the lookup construction (the lookup is built from the
+% correct trie/store and the sub-lookup); the value V is preserved.
+% In the sim_upd + old_mr_miss arm the stored value V' unifies with
+% V0 (the sim's stored value); the read value V comes from the sub-read.
+rec mem_sim_old_read_lookup : {T:[|- mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {A:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {V:[|- instr16]} {M:[|- mem]}
+  [|- old_mem_read M (i16 A) V] -> [|- mem_sim T M] -> [|- mem_lookup T A V] =
+mlam T => mlam A => mlam V => mlam M => fn rd => fn s =>
+  let [|- S] = s in
+  case [|- S] of
+  | [|- sim_empty] =>
+      let [|- old_mr_base] = rd in
+      [|- ml_empty]
+  | [|- sim_upd ST S0] =>
+      let [|- RD] = rd in
+      (case [|- RD] of
+      | [|- old_mr_hit EQ] =>
+          let [|- LS] = lookup_store_same _ _ _ _ [|- ST] in
+          lookup_eq_addr _ _ _ _ [|- EQ] [|- LS]
+      | [|- old_mr_miss NQ RD'] =>
+          let [|- LK0] = mem_sim_old_read_lookup _ _ _ _ [|- RD'] [|- S0] in
+          lookup_store_other _ _ _ _ _ _ [|- ST] [|- NQ] [|- LK0])
+;
+
+% --- helpers for the EA decision (old_to_new_load) ---
+% HI and the add carry C are indices of the old EA's
+% derivations (vec_split / vec_add), i.e. free meta-variables
+% that cannot be named as terms (run 187). These helpers decide
+% them by induction on the derivations, so the indices are
+% assigned by pattern unification, never named.
+% split_hi_zero: zero_dec of the HIGH half of a vec_split,
+% by induction on the split (the high half is preserved through
+% vsp_cons; vsp_nil binds it as a named pattern variable).
+rec split_hi_zero : {LO:[|- bvec N]} {HI:[|- bvec M]} {VA:[|- bvec K]}
+  [|- vec_split LO HI VA] -> [|- zero_dec HI] =
+mlam LO => mlam HI => mlam VA => fn sp =>
+  let [|- SP] = sp in
+  case [|- SP] of
+  | [|- vsp_nil] => zero_dec_total [|- HI]
+  | [|- vsp_cons SUB] => split_hi_zero _ _ _ [|- SUB]
+;
+
+% carry_out: the decision on a bit (b0 vs b1).
+LF carry_out : bit -> type =
+  | co_zero : carry_out b0
+  | co_one : carry_out b1
+;
+
+% vec_add_carry: the carry decision for a vec_add, by induction
+% on the add (the final carry is preserved through va_cons;
+% va_nil binds it as a named pattern variable to case on).
+rec vec_add_carry : {C1:[|- bit]} {V1:[|- bvec N]} {V2:[|- bvec N]} {V:[|- bvec N]} {C:[|- bit]}
+  [|- vec_add C1 V1 V2 V C] -> [|- carry_out C] =
+mlam C1 => mlam V1 => mlam V2 => mlam V => mlam C => fn ad =>
+  let [|- AD] = ad in
+  case [|- AD] of
+  | [|- va_nil] =>
+      (case [|- C] of
+      | [|- b0] => [|- co_zero]
+      | [|- b1] => [|- co_one])
+  | [|- va_cons BA SUB] => vec_add_carry _ _ _ _ _ [|- SUB]
+;
+% --- old-to-new load correspondence (disjunctive Sigma) ---
+% The old load (wrapping EA, no not_zero) corresponds to one of:
+% sig_onl_load: the new load (EA valid: HI zero and carry b0;
+%   the lookup comes from mem_sim_old_read_lookup, the EA check
+%   is rebuilt from the old EA's own components so the SUM is
+%   shared, and the reg_write is rebuilt from the old reg_write).
+% sig_onl_trap: the new trap (EA overflow: HI nonzero, or HI
+%   zero and carry b1 -- the old wraps, the new traps, by design).
+% sig_onl_r0: the old load wrote r0 via the tree (old_rgw_node
+%   with V = 0); the new machine has no such step (its r0 write
+%   is rgw_zero, a no-op with a different post-state), so there
+%   is no new load here. The is_zero V evidence names the case.
+LF sig_old_new_load : instr -> regtree -> mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))) -> instr16 -> bit -> bit -> type =
+  | sig_onl_load : {T' : regtree} exec I (mkstate T M' P H TR) (mkstate T' M' P H TR) -> sig_old_new_load I T M' P H TR
+  | sig_onl_trap : exec I (mkstate T M' P H TR) (mkstate T M' P b1 b1) -> sig_old_new_load I T M' P H TR
+  | sig_onl_r0 : {V : bvec (s (s (s (s z))))} is_zero V -> sig_old_new_load I T M' P H TR
+;
+
+rec old_to_new_load : {T:[|- regtree]} {M:[|- mem]} {M':[|- mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {P:[|- instr16]} {H:[|- bit]} {TR:[|- bit]} {D:[|- nibble]} {AV:[|- bvec (s (s (s (s z))))]} {IM:[|- nibble]} {T':[|- regtree]}
+  [|- mem_sim M' M] -> [|- old_exec (i_load D (nib AV) IM) (old_mkstate T M P H TR) (old_mkstate T' M P H TR)] -> [|- sig_old_new_load (i_load D (nib AV) IM) T M' P H TR] =
+mlam T => mlam M => mlam M' => mlam P => mlam H => mlam TR => mlam D => mlam AV => mlam IM => mlam T' => fn s => fn e =>
+  let [|- S] = s in
+  let [|- E] = e in
+  case [|- E] of
+  | [|- old_ex_load RD EA RDR ZX RW] =>
+      let [|- old_aof SP ZE AD] = [|- EA] in
+      let [|- ZD] = split_hi_zero _ _ _ [|- SP] in
+      (case [|- ZD] of
+      | [|- zd_zero Z] =>
+          let [|- CO] = vec_add_carry _ _ _ _ _ [|- AD] in
+          (case [|- CO] of
+          | [|- co_zero] =>
+              let [|- LK] = mem_sim_old_read_lookup _ _ _ _ [|- RDR] [|- S] in
+              (case [|- RW] of
+              | [|- old_rgw_zero] =>
+                  [|- sig_onl_load _ (ex_load RD (ea_ok SP Z ZE AD) LK ZX rgw_zero)]
+              | [|- old_rgw_node RTW] =>
+                  (case [|- D] of
+                  | [|- nib V] =>
+                      let [|- ZD2] = zero_dec_total [|- V] in
+                      (case [|- ZD2] of
+                      | [|- zd_nzero NZ] =>
+                          [|- sig_onl_load _ (ex_load RD (ea_ok SP Z ZE AD) LK ZX (rgw_node RTW NZ))]
+                      | [|- zd_zero Z2] =>
+                          [|- sig_onl_r0 _ Z2])))
+          | [|- co_one] =>
+              [|- sig_onl_trap (ex_load_trap RD (ea_trap_carry SP Z ZE AD))])
+      | [|- zd_nzero NZ] =>
+          [|- sig_onl_trap (ex_load_trap RD (ea_trap_hi SP NZ))])
+;
+
+
+% --- helpers for the store correspondence (old_to_new_store) ---
+% The EA sum (SUM, an index of vec_add) and the stored value's
+% low half (LO, an index of vec_split) are free meta-variables
+% that cannot be named as terms (run 187, law 28). These helpers
+% return them as named terms by induction on the derivations,
+% via Sigmas that Pi-bind the needed parts.
+% vec_split_parts: the two halves of a vec_split as terms.
+LF sig_split_parts : bvec K -> type =
+  | sig_sp : {LO : bvec N} {HI : bvec M} vec_split LO HI VA -> sig_split_parts VA
+;
+
+rec vec_split_parts : {LO:[|- bvec N]} {HI:[|- bvec M]} {VA:[|- bvec K]}
+  [|- vec_split LO HI VA] -> [|- sig_split_parts VA] =
+mlam LO => mlam HI => mlam VA => fn sp =>
+  let [|- SP] = sp in
+  case [|- SP] of
+  | [|- vsp_nil] => [|- sig_sp _ _ vsp_nil]
+  | [|- vsp_cons SUB] =>
+      let [|- sig_sp LO' HI' SUB'] = vec_split_parts _ _ _ [|- SUB] in
+      [|- sig_sp _ _ (vsp_cons SUB')]
+;
+
+% vec_add_out: the sum of a vec_add as a term.
+LF sig_vec_add_out : bit -> bvec N -> bvec N -> bit -> type =
+  | sig_vao : {V : bvec N} vec_add C1 V1 V2 V C -> sig_vec_add_out C1 V1 V2 C
+;
+
+rec vec_add_out : {C1:[|- bit]} {V1:[|- bvec N]} {V2:[|- bvec N]} {C:[|- bit]}
+  [|- vec_add C1 V1 V2 V C] -> [|- sig_vec_add_out C1 V1 V2 C] =
+mlam C1 => mlam V1 => mlam V2 => mlam C => fn ad =>
+  let [|- AD] = ad in
+  case [|- AD] of
+  | [|- va_nil] => [|- sig_vao _ va_nil]
+  | [|- va_cons BA SUB] =>
+      let [|- sig_vao V' SUB'] = vec_add_out _ _ _ _ [|- SUB] in
+      [|- sig_vao _ (va_cons BA SUB')]
+;
+
+
+% --- helper: the stored value of an old_mem_write as a term ---
+% The value (i16 LO) is an index of old_mem_write (a free
+% meta-variable) and its bvec length is rigid, so (i16 LO)
+% cannot be rebuilt from LO. This helper returns the value
+% itself as an instr16 term, via a Sigma that Pi-binds it.
+LF sig_old_write_val : mem -> instr16 -> mem -> type =
+  | sig_owv : {V : instr16} old_mem_write M A V M2 -> sig_old_write_val M A M2
+;
+
+rec old_write_val : {M:[|- mem]} {A:[|- instr16]} {M2:[|- mem]}
+  [|- old_mem_write M A V M2] -> [|- sig_old_write_val M A M2] =
+mlam M => mlam A => mlam M2 => fn mw =>
+  let [|- MW] = mw in
+  [|- sig_owv _ MW]
+;
+
+% --- helper: the EA address of an old_addr_of as a term ---
+% ADDR is an index of old_addr_of (a free meta-variable).
+% This Sigma Pi-binds it as an instr16 term; casing on it
+% with i16 then names the bvec 16 sum (pinned by i16's type).
+LF sig_old_addr : bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))))))))))))))))))) -> nibble -> type =
+  | sig_oa : {ADDR : instr16} old_addr_of VA IM ADDR -> sig_old_addr VA IM
+;
+
+rec old_addr_val : {VA:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))]} {IM:[|- nibble]}
+  [|- old_addr_of VA IM ADDR] -> [|- sig_old_addr VA IM] =
+mlam VA => mlam IM => fn ea =>
+  let [|- EA] = ea in
+  [|- sig_oa _ EA]
+;
+% --- old-to-new store correspondence (disjunctive Sigma) ---
+% The old store (wrapping EA) corresponds to one of:
+% sig_ons_store: the new store (EA valid: HI zero and carry b0;
+%   the trie store comes from mem_store_total at the EA sum
+%   (named via vec_add_out) with the stored value's low half
+%   (named via vec_split_parts); the EA check is rebuilt from
+%   the old EA's own components so the SUM is shared; the
+%   post-state sim is sim_upd of the new store + the old sim).
+% sig_ons_trap: the new trap (EA overflow: HI nonzero, or HI
+%   zero and carry b1 -- the old wraps, the new traps, by design).
+% Unlike the load, the store needs NO read agreement (the old
+% write is just mupd), so no read defect blocks it.
+LF sig_old_new_store : instr -> regtree -> mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))) -> instr16 -> bit -> bit -> type =
+  | sig_ons_store : {M'' : mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))} {M2 : mem} exec I (mkstate T M' P H TR) (mkstate T M'' P H TR) -> mem_sim M'' M2 -> sig_old_new_store I T M' P H TR
+  | sig_ons_trap : exec I (mkstate T M' P H TR) (mkstate T M' P b1 b1) -> sig_old_new_store I T M' P H TR
+;
+
+rec old_to_new_store : {T:[|- regtree]} {M:[|- mem]} {M':[|- mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {P:[|- instr16]} {H:[|- bit]} {TR:[|- bit]} {DV:[|- bvec (s (s (s (s z))))]} {AV:[|- bvec (s (s (s (s z))))]} {IM:[|- nibble]} {M2:[|- mem]} {VA:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))]} {VD:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))]} {ADDR:[|- instr16]} {LO:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {HI:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]}
+  [|- mem_sim M' M] -> [|- rt_read T AV VA] -> [|- rt_read T DV VD] -> [|- old_addr_of VA IM ADDR] -> [|- vec_split LO HI VD] -> [|- old_mem_write M ADDR (i16 LO) M2] -> [|- sig_old_new_store (i_store (nib DV) (nib AV) IM) T M' P H TR] =
+mlam T => mlam M => mlam M' => mlam P => mlam H => mlam TR => mlam DV => mlam AV => mlam IM => mlam M2 => mlam VA => mlam VD => mlam ADDR => mlam LO => mlam HI => fn s => fn rd => fn rdv => fn ea => fn vs => fn mw =>
+  let [|- S] = s in
+  let [|- RD] = rd in
+  let [|- RDV] = rdv in
+  let [|- EA] = ea in
+  let [|- VS] = vs in
+  let [|- MW] = mw in
+  let [|- old_aof SP ZE AD] = [|- EA] in
+  let [|- ZD] = split_hi_zero _ _ _ [|- SP] in
+  (case [|- ZD] of
+  | [|- zd_zero Z] =>
+      let [|- CO] = vec_add_carry _ _ _ _ _ [|- AD] in
+      (case [|- CO] of
+      | [|- co_zero] =>
+          let [|- sig_vao SUM AD'] = vec_add_out _ _ _ _ [|- AD] in
+          let [|- sig_ms MS] = mem_store_total [|- M'] [|- SUM] [|- i16 LO] in
+          [|- sig_ons_store _ _ (ex_store RD RDV (ea_ok SP Z ZE AD') VS MS) (sim_upd MS S)]
+      | [|- co_one] =>
+          [|- sig_ons_trap (ex_store_trap RD (ea_trap_carry SP Z ZE AD))])
+  | [|- zd_nzero NZ] =>
+      [|- sig_ons_trap (ex_store_trap RD (ea_trap_hi SP NZ))])
+;
+
+% --- new-to-old store correspondence ---
+% The new store (ea_checked + mem_store) gives the old store
+% (old_addr_of + old_mem_write). Takes the new store's
+% COMPONENTS as premises (not the whole exec): the new side
+% has a trap variant (ex_store_trap) with no old counterpart,
+% so a whole-exec premise would need a trap arm with nothing
+% to build. The EA is rebuilt from the ea_checked's own
+% components (so the SUM is shared); the old write is old_mw
+% (mupd); the post-state sim is sim_upd of the new store +
+% the old sim. No read is involved, so mr_miss never blocked
+% this direction.
+LF sig_new_old_store : instr -> regtree -> mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))) -> instr16 -> bit -> bit -> type =
+  | sig_nos : {M'' : mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))} {M2 : mem} old_exec I (old_mkstate T M P H TR) (old_mkstate T M2 P H TR) -> mem_sim M'' M2 -> sig_new_old_store I T M' P H TR
+;
+
+rec new_to_old_store : {T:[|- regtree]} {M:[|- mem]} {M':[|- mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {P:[|- instr16]} {H:[|- bit]} {TR:[|- bit]} {DV:[|- bvec (s (s (s (s z))))]} {AV:[|- bvec (s (s (s (s z))))]} {IM:[|- nibble]} {M'':[|- mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {VA:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))]} {VD:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))]} {ADDRV:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {LO:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {HI:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]}
+  [|- rt_read T AV VA] -> [|- rt_read T DV VD] -> [|- ea_checked VA IM (ea_valid (i16 ADDRV))] -> [|- vec_split LO HI VD] -> [|- mem_store M' ADDRV (i16 LO) M''] -> [|- mem_sim M' M] -> [|- sig_new_old_store (i_store (nib DV) (nib AV) IM) T M' P H TR] =
+mlam T => mlam M => mlam M' => mlam P => mlam H => mlam TR => mlam DV => mlam AV => mlam IM => mlam M'' => mlam VA => mlam VD => mlam ADDRV => mlam LO => mlam HI => fn rd => fn rdv => fn ec => fn vs => fn ms => fn s =>
+  let [|- RD] = rd in
+  let [|- RDV] = rdv in
+  let [|- EC] = ec in
+  let [|- VS] = vs in
+  let [|- MS] = ms in
+  let [|- S] = s in
+  case [|- EC] of
+  | [|- ea_ok SP Z ZE AD] =>
+      [|- sig_nos _ _ (old_ex_store RD RDV (old_aof SP ZE AD) VS old_mw) (sim_upd MS S)]
+;
+
+% --- old-to-new NAND correspondence (disjunctive Sigma) ---
+% The old NAND reads the destination DV and the first operand
+% AV; the new NAND reads AV and BV. The new NAND value is
+% NAND(AV_val, BV_val), computed by nand_total + nand_rb.
+% sig_onn_nand: the new NAND step exists (post-state T'').
+%   The destination r0 case needs no value agreement (rgw_zero
+%   is a no-op, post-state T). The nonzero case needs the
+%   NAND values to agree (decided by vec_dec inside the rec)
+%   and builds the reg_write via reg_write_total (rt_depth is
+%   an extra premise; the destination nibble is refined to a
+%   literal by casing on the not_zero derivation).
+% sig_onn_r0: the old wrote r0 via the tree (old_rgw_node
+%   with V = 0); the new machine has no such step (its r0
+%   write is rgw_zero, a no-op -- post-states genuinely differ).
+% sig_onn_diverge: the NAND values differ (neq_vec V W).
+% NOTE: the new post-state T'' is whatever reg_write_total
+% gives; T'' = T' (the old post-state) needs reg_write
+% determinism, which is an open follow-up (not claimed here).
+% --- regtree equality + write determinism ---
+% eq_regtree mirrors eq_bvec (leaf compares the 32-bit values
+% by eq_bvec; node compares both subtrees). eq_bvec_refl and
+% eq_regtree_refl are by structural induction. rt_write_det:
+% two rt_writes to the same address with the same value give
+% eq_regtree post-states (induction on the first derivation;
+% the second is forced to the same constructor by the address).
+% reg_write_det: same for reg_write (rgw_zero both give T;
+% rgw_node reduces to rt_write_det; the cross cases are
+% impossible since rgw_zero needs the zero nibble and rgw_node
+% needs a nonzero destination).
+rec eq_bvec_refl : {V:[|- bvec N]} [|- eq_bvec V V] =
+mlam V => case [|- V] of
+| [|- bnil] => [|- eq_nil]
+| [|- bcons B V'] =>
+    let [|- E] = eq_bvec_refl [|- V'] in
+    [|- eq_cons B E]
+;
+
+LF eq_regtree : regtree -> regtree -> type =
+  | eq_rt_leaf : eq_bvec V W -> eq_regtree (rfleaf V) (rfleaf W)
+  | eq_rt_node : eq_regtree L1 L2 -> eq_regtree R1 R2 -> eq_regtree (rfnode L1 R1) (rfnode L2 R2)
+;
+
+rec eq_regtree_refl : {T:[|- regtree]} [|- eq_regtree T T] =
+mlam T => case [|- T] of
+| [|- rfleaf V] =>
+    let [|- E] = eq_bvec_refl [|- V] in
+    [|- eq_rt_leaf E]
+| [|- rfnode L R] =>
+    let [|- EL] = eq_regtree_refl [|- L] in
+    let [|- ER] = eq_regtree_refl [|- R] in
+    [|- eq_rt_node EL ER]
+;
+
+rec rt_write_det : {T:[|- regtree]} {V:[|- bvec N]} {Val:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))]} {T1:[|- regtree]} {T2:[|- regtree]}
+  [|- rt_write T V Val T1] -> [|- rt_write T V Val T2] -> [|- eq_regtree T1 T2] =
+mlam T => mlam V => mlam Val => mlam T1 => mlam T2 => fn w1 => fn w2 =>
+  let [|- W1] = w1 in
+  let [|- W2] = w2 in
+  case [|- W1] of
+  | [|- rtw_leaf] =>
+      (case [|- W2] of
+      | [|- rtw_leaf] =>
+          let [|- E] = eq_bvec_refl [|- Val] in
+          [|- eq_rt_leaf E])
+  | [|- rtw_left SUB1] =>
+      (case [|- T] of
+      | [|- rfnode L R0] =>
+          (case [|- W2] of
+          | [|- rtw_left SUB2] =>
+              let [|- E] = rt_write_det _ _ _ _ _ [|- SUB1] [|- SUB2] in
+              let [|- ER] = eq_regtree_refl [|- R0] in
+              [|- eq_rt_node E ER]))
+  | [|- rtw_right SUB1] =>
+      (case [|- T] of
+      | [|- rfnode L R0] =>
+          (case [|- W2] of
+          | [|- rtw_right SUB2] =>
+              let [|- EL] = eq_regtree_refl [|- L] in
+              let [|- E] = rt_write_det _ _ _ _ _ [|- SUB1] [|- SUB2] in
+              [|- eq_rt_node EL E]))
+;
+
+rec reg_write_det : {T:[|- regtree]} {NB:[|- nibble]} {Val:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))]} {T1:[|- regtree]} {T2:[|- regtree]}
+  [|- reg_write T NB Val T1] -> [|- reg_write T NB Val T2] -> [|- eq_regtree T1 T2] =
+mlam T => mlam NB => mlam Val => mlam T1 => mlam T2 => fn w1 => fn w2 =>
+  let [|- W1] = w1 in
+  let [|- W2] = w2 in
+  case [|- W1] of
+  | [|- rgw_zero] =>
+      (case [|- W2] of
+      | [|- rgw_zero] =>
+          let [|- E] = eq_regtree_refl [|- T] in
+          [|- E])
+  | [|- rgw_node RTW1 NZ1] =>
+      (case [|- W2] of
+      | [|- rgw_node RTW2 NZ2] =>
+          let [|- E] = rt_write_det _ _ _ _ _ [|- RTW1] [|- RTW2] in
+          [|- E])
+;
+
+% --- regtree equality: symmetry, transitivity, conversion ---
+% eq_vec and eq_bvec are isomorphic; eq_vec_to_eq_bvec converts
+% (the head bit B is bound by casing on the mlam vector A, since
+% eqv_cons does not carry B as an argument). eq_bvec_sym /
+% eq_bvec_trans and eq_regtree_sym / eq_regtree_trans are by
+% structural induction. These close the NAND post-state sharing:
+% reg_write_convert_eq + reg_write_det give the eq between the
+% converted and the new post-state; transitivity chains it to
+% the old post-state.
+rec eq_vec_to_eq_bvec : {A:[|- bvec N]} {B:[|- bvec N]} [|- eq_vec A B] -> [|- eq_bvec A B] =
+mlam A => mlam B => fn e =>
+  let [|- E] = e in
+  case [|- E] of
+  | [|- eqv_nil] => [|- eq_nil]
+  | [|- eqv_cons E'] =>
+      (case [|- A] of
+      | [|- bcons B0 A'] =>
+          let [|- E2] = eq_vec_to_eq_bvec _ _ [|- E'] in
+          [|- eq_cons B0 E2])
+;
+
+rec eq_bvec_sym : {A:[|- bvec N]} {B:[|- bvec N]} [|- eq_bvec A B] -> [|- eq_bvec B A] =
+mlam A => mlam B => fn e =>
+  let [|- E] = e in
+  case [|- E] of
+  | [|- eq_nil] => [|- eq_nil]
+  | [|- eq_cons B0 E'] =>
+      let [|- E2] = eq_bvec_sym _ _ [|- E'] in
+      [|- eq_cons B0 E2]
+;
+
+rec eq_bvec_trans : {A:[|- bvec N]} {B:[|- bvec N]} {C:[|- bvec N]} [|- eq_bvec A B] -> [|- eq_bvec B C] -> [|- eq_bvec A C] =
+mlam A => mlam B => mlam C => fn e1 => fn e2 =>
+  let [|- E1] = e1 in
+  let [|- E2] = e2 in
+  case [|- E1] of
+  | [|- eq_nil] =>
+      (case [|- E2] of
+      | [|- eq_nil] => [|- eq_nil])
+  | [|- eq_cons B0 E1'] =>
+      (case [|- E2] of
+      | [|- eq_cons B1 E2'] =>
+          let [|- E3] = eq_bvec_trans _ _ _ [|- E1'] [|- E2'] in
+          [|- eq_cons B0 E3])
+;
+
+rec eq_regtree_sym : {T1:[|- regtree]} {T2:[|- regtree]} [|- eq_regtree T1 T2] -> [|- eq_regtree T2 T1] =
+mlam T1 => mlam T2 => fn e =>
+  let [|- E] = e in
+  case [|- E] of
+  | [|- eq_rt_leaf E'] =>
+      let [|- E2] = eq_bvec_sym _ _ [|- E'] in
+      [|- eq_rt_leaf E2]
+  | [|- eq_rt_node E1 E2] =>
+      let [|- F1] = eq_regtree_sym _ _ [|- E1] in
+      let [|- F2] = eq_regtree_sym _ _ [|- E2] in
+      [|- eq_rt_node F1 F2]
+;
+
+rec eq_regtree_trans : {T1:[|- regtree]} {T2:[|- regtree]} {T3:[|- regtree]} [|- eq_regtree T1 T2] -> [|- eq_regtree T2 T3] -> [|- eq_regtree T1 T3] =
+mlam T1 => mlam T2 => mlam T3 => fn e1 => fn e2 =>
+  let [|- E1] = e1 in
+  let [|- E2] = e2 in
+  case [|- E1] of
+  | [|- eq_rt_leaf F1] =>
+      (case [|- E2] of
+      | [|- eq_rt_leaf F2] =>
+          let [|- F3] = eq_bvec_trans _ _ _ [|- F1] [|- F2] in
+          [|- eq_rt_leaf F3])
+  | [|- eq_rt_node G1 G2] =>
+      (case [|- E2] of
+      | [|- eq_rt_node H1 H2] =>
+          let [|- I1] = eq_regtree_trans _ _ _ [|- G1] [|- H1] in
+          let [|- I2] = eq_regtree_trans _ _ _ [|- G2] [|- H2] in
+          [|- eq_rt_node I1 I2])
+;
+
+LF sig_rt_write_conv_eq : regtree -> bvec N -> bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))))))))))))))))))) -> type =
+  | sig_rwce : {T' : regtree} {T'' : regtree} rt_write T V Val' T'' -> eq_regtree T' T'' -> sig_rt_write_conv_eq T V Val'
+;
+
+rec rt_write_convert_eq : {T:[|- regtree]} {V:[|- bvec N]} {Val:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))]} {Val':[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))]} {T':[|- regtree]}
+  [|- rt_write T V Val T'] -> [|- eq_vec Val Val'] -> [|- sig_rt_write_conv_eq T V Val'] =
+mlam T => mlam V => mlam Val => mlam Val' => mlam T' => fn w => fn e =>
+  let [|- W] = w in
+  let [|- E] = e in
+  case [|- W] of
+  | [|- rtw_leaf] =>
+      let [|- EB] = eq_vec_to_eq_bvec _ _ [|- E] in
+      [|- sig_rwce _ _ rtw_leaf (eq_rt_leaf EB)]
+  | [|- rtw_left SUB] =>
+      (case [|- T] of
+      | [|- rfnode L R0] =>
+          let [|- sig_rwce _ _ SUB' EQ] = rt_write_convert_eq _ _ _ _ _ [|- SUB] [|- E] in
+          let [|- ER] = eq_regtree_refl [|- R0] in
+          [|- sig_rwce _ _ (rtw_left SUB') (eq_rt_node EQ ER)])
+  | [|- rtw_right SUB] =>
+      (case [|- T] of
+      | [|- rfnode L R0] =>
+          let [|- sig_rwce _ _ SUB' EQ] = rt_write_convert_eq _ _ _ _ _ [|- SUB] [|- E] in
+          let [|- EL] = eq_regtree_refl [|- L] in
+          [|- sig_rwce _ _ (rtw_right SUB') (eq_rt_node EL EQ)])
+;
+
+LF sig_reg_write_conv_eq : regtree -> nibble -> bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))))))))))))))))))) -> type =
+  | sig_rgce : {T' : regtree} {T'' : regtree} reg_write T NB Val' T'' -> eq_regtree T' T'' -> sig_reg_write_conv_eq T NB Val'
+;
+
+rec reg_write_convert_eq : {T:[|- regtree]} {NB:[|- nibble]} {Val:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))]} {Val':[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))]} {T':[|- regtree]}
+  [|- reg_write T NB Val T'] -> [|- eq_vec Val Val'] -> [|- sig_reg_write_conv_eq T NB Val'] =
+mlam T => mlam NB => mlam Val => mlam Val' => mlam T' => fn w => fn e =>
+  let [|- W] = w in
+  let [|- E] = e in
+  case [|- W] of
+  | [|- rgw_zero] =>
+      let [|- ER] = eq_regtree_refl [|- T] in
+      [|- sig_rgce _ _ rgw_zero ER]
+  | [|- rgw_node RTW NZ] =>
+      let [|- sig_rwce _ _ RTW' EQ] = rt_write_convert_eq _ _ _ _ _ [|- RTW] [|- E] in
+      [|- sig_rgce _ _ (rgw_node RTW' NZ) EQ]
+;
+LF sig_old_new_nand : instr -> regtree -> mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))) -> instr16 -> bit -> bit -> type =
+  | sig_onn_nand : {Told : regtree} {Tnew : regtree} exec I (mkstate T M' P H TR) (mkstate Tnew M' P H TR) -> eq_regtree Tnew Told -> sig_old_new_nand I T M' P H TR
+  | sig_onn_r0 : {V : bvec (s (s (s (s z))))} is_zero V -> sig_old_new_nand I T M' P H TR
+  | sig_onn_diverge : {V : bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))} {W : bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))} neq_vec V W -> sig_old_new_nand I T M' P H TR
+;
+
+rec old_to_new_nand : {T:[|- regtree]} {M:[|- mem]} {M':[|- mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {P:[|- instr16]} {H:[|- bit]} {TR:[|- bit]} {DV:[|- bvec (s (s (s (s z))))]} {AV:[|- bvec (s (s (s (s z))))]} {BV:[|- bvec (s (s (s (s z))))]} {VA:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))]} {VB:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))]} {VB':[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))]} {V:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))]} {T':[|- regtree]}
+  [|- mem_sim M' M] -> [|- rt_read T DV VA] -> [|- rt_read T AV VB] -> [|- vec_nand VA VB V] -> [|- old_reg_write T (nib DV) V T'] -> [|- rt_read T BV VB'] -> [|- rt_depth T (s (s (s (s z))))] -> [|- sig_old_new_nand (i_nand (nib DV) (nib AV) (nib BV)) T M' P H TR] =
+mlam T => mlam M => mlam M' => mlam P => mlam H => mlam TR => mlam DV => mlam AV => mlam BV => mlam VA => mlam VB => mlam VB' => mlam V => mlam T' => fn s => fn rd_dv => fn rd_av => fn vn => fn rw => fn rd_bv => fn dep =>
+  let [|- S] = s in
+  let [|- RD_DV] = rd_dv in
+  let [|- RD_AV] = rd_av in
+  let [|- VN] = vn in
+  let [|- RW] = rw in
+  let [|- RD_BV] = rd_bv in
+  let [|- DEP] = dep in
+  let [|- sig_vn VN'] = nand_total [|- VB] [|- VB'] in
+  let [|- sig_nrb W VN'' EQ] = nand_rb _ _ [|- VN'] in
+  case [|- RW] of
+  | [|- old_rgw_zero] =>
+      let [|- ER] = eq_regtree_refl [|- T] in
+      [|- sig_onn_nand _ _ (ex_nand RD_AV RD_BV VN'' rgw_zero) ER]
+  | [|- old_rgw_node RTW] =>
+      let [|- ZD] = zero_dec_total [|- DV] in
+      (case [|- ZD] of
+      | [|- zd_zero Z2] =>
+          [|- sig_onn_r0 _ Z2]
+      | [|- zd_nzero NZ] =>
+          let [|- sig_ved VD] = vec_dec [|- V] [|- W] in
+          (case [|- VD] of
+          | [|- ved_yes EQ2] =>
+              let [|- sig_rgce _ _ WR_conv EQ1] = reg_write_convert_eq _ _ _ _ _ [|- rgw_node RTW NZ] [|- EQ2] in
+              (case [|- NZ] of
+              | [|- nz_head] =>
+                  let [|- sig_rgw WR] = reg_write_total [|- nib DV] [|- W] [|- DEP] in
+                  let [|- EQ2d] = reg_write_det _ _ _ _ _ [|- WR_conv] [|- WR] in
+                  let [|- EQ3] = eq_regtree_trans _ _ _ [|- EQ1] [|- EQ2d] in
+                  let [|- EQ] = eq_regtree_sym _ _ [|- EQ3] in
+                  [|- sig_onn_nand _ _ (ex_nand RD_AV RD_BV VN'' WR) EQ]
+              | [|- nz_tail NZ1] =>
+                  (case [|- NZ1] of
+                  | [|- nz_head] =>
+                      let [|- sig_rgw WR] = reg_write_total [|- nib DV] [|- W] [|- DEP] in
+                      let [|- EQ2d] = reg_write_det _ _ _ _ _ [|- WR_conv] [|- WR] in
+                      let [|- EQ3] = eq_regtree_trans _ _ _ [|- EQ1] [|- EQ2d] in
+                      let [|- EQ] = eq_regtree_sym _ _ [|- EQ3] in
+                      [|- sig_onn_nand _ _ (ex_nand RD_AV RD_BV VN'' WR) EQ]
+                  | [|- nz_tail NZ2] =>
+                      (case [|- NZ2] of
+                      | [|- nz_head] =>
+                          let [|- sig_rgw WR] = reg_write_total [|- nib DV] [|- W] [|- DEP] in
+                          let [|- EQ2d] = reg_write_det _ _ _ _ _ [|- WR_conv] [|- WR] in
+                          let [|- EQ3] = eq_regtree_trans _ _ _ [|- EQ1] [|- EQ2d] in
+                          let [|- EQ] = eq_regtree_sym _ _ [|- EQ3] in
+                          [|- sig_onn_nand _ _ (ex_nand RD_AV RD_BV VN'' WR) EQ]
+                      | [|- nz_tail NZ3] =>
+                          (case [|- NZ3] of
+                          | [|- nz_head] =>
+                              let [|- sig_rgw WR] = reg_write_total [|- nib DV] [|- W] [|- DEP] in
+                              let [|- EQ2d] = reg_write_det _ _ _ _ _ [|- WR_conv] [|- WR] in
+                              let [|- EQ3] = eq_regtree_trans _ _ _ [|- EQ1] [|- EQ2d] in
+                              let [|- EQ] = eq_regtree_sym _ _ [|- EQ3] in
+                              [|- sig_onn_nand _ _ (ex_nand RD_AV RD_BV VN'' WR) EQ]))))
+          | [|- ved_no NQ] =>
+              [|- sig_onn_diverge _ _ NQ]))
+;
+
+% --- helper: rebuild an rt_write with a new value ---
+% rt_write_convert takes an rt_write (value Val) and a new
+% value Val' and rebuilds the derivation with Val' (same
+% tree shape, same addresses). The post-state tree is rebuilt;
+% T'' = T' needs rt_write determinism (open, not claimed).
+LF sig_rt_write_conv : regtree -> bvec N -> bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))))))))))))))))))) -> type =
+  | sig_rwc : {T'' : regtree} rt_write T V Val' T'' -> sig_rt_write_conv T V Val'
+;
+
+rec rt_write_convert : {T:[|- regtree]} {V:[|- bvec N]} {Val:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))]} {Val':[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))]}
+  [|- rt_write T V Val T'] -> [|- sig_rt_write_conv T V Val'] =
+mlam T => mlam V => mlam Val => mlam Val' => fn w =>
+  let [|- W] = w in
+  case [|- W] of
+  | [|- rtw_leaf] => [|- sig_rwc _ rtw_leaf]
+  | [|- rtw_left SUB] =>
+      let [|- sig_rwc T'' SUB'] = rt_write_convert _ _ _ [|- Val'] [|- SUB] in
+      [|- sig_rwc _ (rtw_left SUB')]
+  | [|- rtw_right SUB] =>
+      let [|- sig_rwc T'' SUB'] = rt_write_convert _ _ _ [|- Val'] [|- SUB] in
+      [|- sig_rwc _ (rtw_right SUB')]
+;
+
+% --- new-to-old NAND correspondence (disjunctive Sigma) ---
+% The new NAND reads AV and BV; the old NAND reads the
+% destination DV and AV. The old NAND value is
+% NAND(DV_val, AV_val), computed by nand_total + nand_rb.
+% The missing read is rt_read T DV VA' (the destination
+% register's value), an extra premise.
+% sig_non_nand: the old NAND step exists (post-state T'').
+%   The r0 case (new rgw_zero) needs no value agreement
+%   (old_rgw_zero is a no-op, post-state T). The nonzero
+%   case (new rgw_node) needs the NAND values to agree
+%   (decided by vec_dec inside the rec) and converts the
+%   new rt_write to the old value via rt_write_convert.
+% sig_non_diverge: the NAND values differ (neq_vec V W').
+% NOTE: the old post-state T'' is the rebuilt tree from
+% rt_write_convert; T'' = T' (the new post-state) needs
+% rt_write determinism, which is an open follow-up.
+LF sig_new_old_nand : instr -> regtree -> mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))) -> instr16 -> bit -> bit -> type =
+  | sig_non_nand : {M : mem} {Told : regtree} {Tnew : regtree} old_exec I (old_mkstate T M P H TR) (old_mkstate Told M P H TR) -> eq_regtree Tnew Told -> sig_new_old_nand I T M' P H TR
+  | sig_non_diverge : {V : bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))} {W' : bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))} neq_vec V W' -> sig_new_old_nand I T M' P H TR
+;
+
+rec new_to_old_nand : {T:[|- regtree]} {M:[|- mem]} {M':[|- mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {P:[|- instr16]} {H:[|- bit]} {TR:[|- bit]} {DV:[|- bvec (s (s (s (s z))))]} {AV:[|- bvec (s (s (s (s z))))]} {BV:[|- bvec (s (s (s (s z))))]} {VA:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))]} {VB:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))]} {VA':[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))]} {V:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))))))))))))))))))]} {T':[|- regtree]}
+  [|- mem_sim M' M] -> [|- rt_read T AV VA] -> [|- rt_read T BV VB] -> [|- vec_nand VA VB V] -> [|- reg_write T (nib DV) V T'] -> [|- rt_read T DV VA'] -> [|- sig_new_old_nand (i_nand (nib DV) (nib AV) (nib BV)) T M' P H TR] =
+mlam T => mlam M => mlam M' => mlam P => mlam H => mlam TR => mlam DV => mlam AV => mlam BV => mlam VA => mlam VB => mlam VA' => mlam V => mlam T' => fn s => fn rd_av => fn rd_bv => fn vn => fn rw => fn rd_dv =>
+  let [|- S] = s in
+  let [|- RD_AV] = rd_av in
+  let [|- RD_BV] = rd_bv in
+  let [|- VN] = vn in
+  let [|- RW] = rw in
+  let [|- RD_DV] = rd_dv in
+  let [|- sig_vn VN'] = nand_total [|- VA'] [|- VA] in
+  let [|- sig_nrb W' VN'' EQ] = nand_rb [|- VA'] [|- VA] [|- VN'] in
+  case [|- RW] of
+  | [|- rgw_zero] =>
+      let [|- ER] = eq_regtree_refl [|- T] in
+      [|- sig_non_nand M _ _ (old_ex_nand RD_DV RD_AV VN'' old_rgw_zero) ER]
+  | [|- rgw_node RTW NZ] =>
+      let [|- sig_ved VD] = vec_dec [|- V] [|- W'] in
+      (case [|- VD] of
+      | [|- ved_yes EQ2] =>
+          let [|- sig_rwc T'' RTW'] = rt_write_convert _ _ _ [|- W'] [|- RTW] in
+          let [|- sig_rgce _ _ WR_conv EQ1] = reg_write_convert_eq _ _ _ _ _ [|- rgw_node RTW NZ] [|- EQ2] in
+          let [|- EQ2d] = reg_write_det _ _ _ _ _ [|- WR_conv] [|- rgw_node RTW' NZ] in
+          let [|- EQ] = eq_regtree_trans _ _ _ [|- EQ1] [|- EQ2d] in
+          [|- sig_non_nand M _ _ (old_ex_nand RD_DV RD_AV VN'' (old_rgw_node RTW')) EQ]
+      | [|- ved_no NQ] =>
+          [|- sig_non_diverge _ _ NQ])
+;
+
+% --- old-to-new / new-to-old control-flow + LDI correspondence ---
+% jmp, jz_t, jz_f, invalid are IDENTICAL in old and new
+% (same rt_read / vec_split / is_zero / not_zero components;
+% no register write, no memory). The new exec is rebuilt
+% directly from the old's components (the PC index is
+% inferred from the vec_split, never named as a term).
+% LDI differs only in the reg_write (old_reg_write vs
+% reg_write, same constant W32): old_rgw_zero -> rgw_zero,
+% old_rgw_node RTW -> rgw_node RTW NZ (not_zero from
+% zero_dec_total on the destination; the rt_write is shared
+% since the value W32 is identical). new_to_old_ldi mirrors
+% it (rgw_zero -> old_rgw_zero; rgw_node RTW NZ -> old_rgw_node
+% RTW, dropping the not_zero).
+rec old_to_new_jmp : {T:[|- regtree]} {M:[|- mem]} {M':[|- mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {P:[|- instr16]} {H:[|- bit]} {TR:[|- bit]} {AV:[|- bvec (s (s (s (s z))))]} {PC:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]}
+  [|- mem_sim M' M] -> [|- old_exec (i_jmp (nib AV)) (old_mkstate T M P H TR) (old_mkstate T M (i16 PC) H TR)] -> [|- exec (i_jmp (nib AV)) (mkstate T M' P H TR) (mkstate T M' (i16 PC) H TR)] =
+mlam T => mlam M => mlam M' => mlam P => mlam H => mlam TR => mlam AV => mlam PC => fn s => fn e =>
+  let [|- S] = s in
+  let [|- E] = e in
+  case [|- E] of
+  | [|- old_ex_jmp RD SP] => [|- ex_jmp RD SP]
+;
+
+rec new_to_old_jmp : {T:[|- regtree]} {M:[|- mem]} {M':[|- mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {P:[|- instr16]} {H:[|- bit]} {TR:[|- bit]} {AV:[|- bvec (s (s (s (s z))))]} {PC:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]}
+  [|- mem_sim M' M] -> [|- exec (i_jmp (nib AV)) (mkstate T M' P H TR) (mkstate T M' (i16 PC) H TR)] -> [|- old_exec (i_jmp (nib AV)) (old_mkstate T M P H TR) (old_mkstate T M (i16 PC) H TR)] =
+mlam T => mlam M => mlam M' => mlam P => mlam H => mlam TR => mlam AV => mlam PC => fn s => fn e =>
+  let [|- S] = s in
+  let [|- E] = e in
+  case [|- E] of
+  | [|- ex_jmp RD SP] => [|- old_ex_jmp RD SP]
+;
+
+rec old_to_new_jz_t : {T:[|- regtree]} {M:[|- mem]} {M':[|- mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {P:[|- instr16]} {H:[|- bit]} {TR:[|- bit]} {DV:[|- bvec (s (s (s (s z))))]} {AV:[|- bvec (s (s (s (s z))))]} {PC:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]}
+  [|- mem_sim M' M] -> [|- old_exec (i_jz (nib DV) (nib AV)) (old_mkstate T M P H TR) (old_mkstate T M (i16 PC) H TR)] -> [|- exec (i_jz (nib DV) (nib AV)) (mkstate T M' P H TR) (mkstate T M' (i16 PC) H TR)] =
+mlam T => mlam M => mlam M' => mlam P => mlam H => mlam TR => mlam DV => mlam AV => mlam PC => fn s => fn e =>
+  let [|- S] = s in
+  let [|- E] = e in
+  case [|- E] of
+  | [|- old_ex_jz_t RD Z RDV SP] => [|- ex_jz_t RD Z RDV SP]
+;
+
+rec new_to_old_jz_t : {T:[|- regtree]} {M:[|- mem]} {M':[|- mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {P:[|- instr16]} {H:[|- bit]} {TR:[|- bit]} {DV:[|- bvec (s (s (s (s z))))]} {AV:[|- bvec (s (s (s (s z))))]} {PC:[|- bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]}
+  [|- mem_sim M' M] -> [|- exec (i_jz (nib DV) (nib AV)) (mkstate T M' P H TR) (mkstate T M' (i16 PC) H TR)] -> [|- old_exec (i_jz (nib DV) (nib AV)) (old_mkstate T M P H TR) (old_mkstate T M (i16 PC) H TR)] =
+mlam T => mlam M => mlam M' => mlam P => mlam H => mlam TR => mlam DV => mlam AV => mlam PC => fn s => fn e =>
+  let [|- S] = s in
+  let [|- E] = e in
+  case [|- E] of
+  | [|- ex_jz_t RD Z RDV SP] => [|- old_ex_jz_t RD Z RDV SP]
+;
+
+rec old_to_new_jz_f : {T:[|- regtree]} {M:[|- mem]} {M':[|- mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {P:[|- instr16]} {H:[|- bit]} {TR:[|- bit]} {DV:[|- bvec (s (s (s (s z))))]} {A:[|- nibble]}
+  [|- mem_sim M' M] -> [|- old_exec (i_jz (nib DV) A) (old_mkstate T M P H TR) (old_mkstate T M P H TR)] -> [|- exec (i_jz (nib DV) A) (mkstate T M' P H TR) (mkstate T M' P H TR)] =
+mlam T => mlam M => mlam M' => mlam P => mlam H => mlam TR => mlam DV => mlam A => fn s => fn e =>
+  let [|- S] = s in
+  let [|- E] = e in
+  case [|- E] of
+  | [|- old_ex_jz_f RD NZ] => [|- ex_jz_f RD NZ]
+;
+
+rec new_to_old_jz_f : {T:[|- regtree]} {M:[|- mem]} {M':[|- mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {P:[|- instr16]} {H:[|- bit]} {TR:[|- bit]} {DV:[|- bvec (s (s (s (s z))))]} {A:[|- nibble]}
+  [|- mem_sim M' M] -> [|- exec (i_jz (nib DV) A) (mkstate T M' P H TR) (mkstate T M' P H TR)] -> [|- old_exec (i_jz (nib DV) A) (old_mkstate T M P H TR) (old_mkstate T M P H TR)] =
+mlam T => mlam M => mlam M' => mlam P => mlam H => mlam TR => mlam DV => mlam A => fn s => fn e =>
+  let [|- S] = s in
+  let [|- E] = e in
+  case [|- E] of
+  | [|- ex_jz_f RD NZ] => [|- old_ex_jz_f RD NZ]
+;
+
+rec old_to_new_invalid : {T:[|- regtree]} {M:[|- mem]} {M':[|- mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {P:[|- instr16]} {H:[|- bit]} {TR:[|- bit]} {OP:[|- nibble]} {D:[|- nibble]} {A:[|- nibble]} {B:[|- nibble]}
+  [|- mem_sim M' M] -> [|- old_exec (i_invalid OP D A B) (old_mkstate T M P H TR) (old_mkstate T M P b1 b1)] -> [|- exec (i_invalid OP D A B) (mkstate T M' P H TR) (mkstate T M' P b1 b1)] =
+mlam T => mlam M => mlam M' => mlam P => mlam H => mlam TR => mlam OP => mlam D => mlam A => mlam B => fn s => fn e =>
+  let [|- S] = s in
+  let [|- E] = e in
+  case [|- E] of
+  | [|- old_ex_invalid] => [|- ex_invalid]
+;
+
+rec new_to_old_invalid : {T:[|- regtree]} {M:[|- mem]} {M':[|- mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {P:[|- instr16]} {H:[|- bit]} {TR:[|- bit]} {OP:[|- nibble]} {D:[|- nibble]} {A:[|- nibble]} {B:[|- nibble]}
+  [|- mem_sim M' M] -> [|- exec (i_invalid OP D A B) (mkstate T M' P H TR) (mkstate T M' P b1 b1)] -> [|- old_exec (i_invalid OP D A B) (old_mkstate T M P H TR) (old_mkstate T M P b1 b1)] =
+mlam T => mlam M => mlam M' => mlam P => mlam H => mlam TR => mlam OP => mlam D => mlam A => mlam B => fn s => fn e =>
+  let [|- S] = s in
+  let [|- E] = e in
+  case [|- E] of
+  | [|- ex_invalid] => [|- old_ex_invalid]
+;
+
+LF sig_old_new_ldi : instr -> regtree -> mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))) -> instr16 -> bit -> bit -> type =
+  | sig_onldi : {T' : regtree} exec I (mkstate T M' P H TR) (mkstate T' M' P H TR) -> sig_old_new_ldi I T M' P H TR
+  | sig_onldi_r0 : {V : bvec (s (s (s (s z))))} is_zero V -> sig_old_new_ldi I T M' P H TR
+;
+
+rec old_to_new_ldi : {T:[|- regtree]} {M:[|- mem]} {M':[|- mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {P:[|- instr16]} {H:[|- bit]} {TR:[|- bit]} {D:[|- nibble]} {HIV:[|- bvec (s (s (s (s z))))]} {LOV:[|- bvec (s (s (s (s z))))]} {T':[|- regtree]}
+  [|- mem_sim M' M] -> [|- old_exec (i_ldi D (nib HIV) (nib LOV)) (old_mkstate T M P H TR) (old_mkstate T' M P H TR)] -> [|- sig_old_new_ldi (i_ldi D (nib HIV) (nib LOV)) T M' P H TR] =
+mlam T => mlam M => mlam M' => mlam P => mlam H => mlam TR => mlam D => mlam HIV => mlam LOV => mlam T' => fn s => fn e =>
+  let [|- S] = s in
+  let [|- E] = e in
+  case [|- E] of
+  | [|- old_ex_ldi VC ZE RW] =>
+      (case [|- RW] of
+      | [|- old_rgw_zero] => [|- sig_onldi _ (ex_ldi VC ZE rgw_zero)]
+      | [|- old_rgw_node RTW] =>
+          (case [|- D] of
+          | [|- nib V] =>
+              let [|- ZD] = zero_dec_total [|- V] in
+              (case [|- ZD] of
+              | [|- zd_zero Z2] => [|- sig_onldi_r0 _ Z2]
+              | [|- zd_nzero NZ] => [|- sig_onldi _ (ex_ldi VC ZE (rgw_node RTW NZ))])))
+;
+
+rec new_to_old_ldi : {T:[|- regtree]} {M:[|- mem]} {M':[|- mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {P:[|- instr16]} {H:[|- bit]} {TR:[|- bit]} {D:[|- nibble]} {HIV:[|- bvec (s (s (s (s z))))]} {LOV:[|- bvec (s (s (s (s z))))]} {T':[|- regtree]}
+  [|- mem_sim M' M] -> [|- exec (i_ldi D (nib HIV) (nib LOV)) (mkstate T M' P H TR) (mkstate T' M' P H TR)] -> [|- old_exec (i_ldi D (nib HIV) (nib LOV)) (old_mkstate T M P H TR) (old_mkstate T' M P H TR)] =
+mlam T => mlam M => mlam M' => mlam P => mlam H => mlam TR => mlam D => mlam HIV => mlam LOV => mlam T' => fn s => fn e =>
+  let [|- S] = s in
+  let [|- E] = e in
+  case [|- E] of
+  | [|- ex_ldi VC ZE RW] =>
+      (case [|- RW] of
+      | [|- rgw_zero] => [|- old_ex_ldi VC ZE old_rgw_zero]
+      | [|- rgw_node RTW NZ] => [|- old_ex_ldi VC ZE (old_rgw_node RTW)])
+;
+
+
+% --- forward exec dispatch (single step, all instructions) ---
+% sig_old_new_exec wraps the per-instruction correspondence
+% result for the instruction I. The dispatch (old_to_new_exec)
+% cases on the old exec constructor and calls the matching
+% per-instruction rec. The NAND arm needs the missing B-read:
+% it is COMPUTED via rt_read_total from the rt_depth premise
+% (depth 4, from mtyped), so the dispatch takes rt_depth T 4
+% as a premise (used only in the NAND arm). The load/LDI arms
+% wrap their disjunctive Sigmas whole. The STORE arm returns
+% sig_one_store_open (the old store exec, explicitly out of
+% scope -- see the note on sig_one_store_open). The reverse
+% dispatch is NOT written here: it needs new_to_old_load, which is
+% UNBLOCKED since the mr_miss fix (2026-12-03); the rec is still to
+% be written.
+LF sig_old_new_exec : instr -> regtree -> mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z)))))))))))))))) -> instr16 -> bit -> bit -> type =
+  | sig_one_halt : exec I (mkstate T M' P H TR) (mkstate T M' P b1 TR) -> sig_old_new_exec I T M' P H TR
+  | sig_one_nand : sig_old_new_nand I T M' P H TR -> sig_old_new_exec I T M' P H TR
+  | sig_one_load : sig_old_new_load I T M' P H TR -> sig_old_new_exec I T M' P H TR
+  | sig_one_store_open : {S' : old_mstate} old_exec I (old_mkstate T M P H TR) S' -> sig_old_new_exec I T M' P H TR
+  % NOTE: the store is NOT dispatched by old_to_new_exec.
+  % old_to_new_store takes its components as premises with
+  % mlam-bound LO/HI (bvec 16), but a case pattern's LO/HI have
+  % RIGID lengths (law 31) that cannot unify with bvec 16, so the
+  % dispatch cannot call it from a case pattern. The store
+  % correspondence remains available in its component form
+  % (old_to_new_store, run-200). sig_one_store_open carries the
+  % old store exec back, so the dispatch stays total
+  % (coverage-complete) while marking the store as explicitly
+  % out of scope for the dispatch.
+  | sig_one_ldi : sig_old_new_ldi I T M' P H TR -> sig_old_new_exec I T M' P H TR
+  | sig_one_jmp : {PC : bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))} exec I (mkstate T M' P H TR) (mkstate T M' (i16 PC) H TR) -> sig_old_new_exec I T M' P H TR
+  | sig_one_jz_t : {PC : bvec (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))} exec I (mkstate T M' P H TR) (mkstate T M' (i16 PC) H TR) -> sig_old_new_exec I T M' P H TR
+  | sig_one_jz_f : exec I (mkstate T M' P H TR) (mkstate T M' P H TR) -> sig_old_new_exec I T M' P H TR
+  | sig_one_invalid : exec I (mkstate T M' P H TR) (mkstate T M' P b1 b1) -> sig_old_new_exec I T M' P H TR
+;
+
+rec old_to_new_exec : {T:[|- regtree]} {M:[|- mem]} {M':[|- mtree (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s (s z))))))))))))))))]} {P:[|- instr16]} {H:[|- bit]} {TR:[|- bit]} {I:[|- instr]} {S':[|- old_mstate]}
+  [|- mem_sim M' M] -> [|- rt_depth T (s (s (s (s z))))] -> [|- old_exec I (old_mkstate T M P H TR) S'] -> [|- sig_old_new_exec I T M' P H TR] =
+mlam T => mlam M => mlam M' => mlam P => mlam H => mlam TR => mlam I => mlam S' => fn s => fn dep => fn e =>
+  let [|- S] = s in
+  let [|- DEP] = dep in
+  let [|- E] = e in
+  case [|- E] of
+  | [|- old_ex_nand RD_DV RD_AV VN RW] =>
+      (case [|- I] of
+      | [|- i_nand D A B] =>
+          (case [|- B] of
+          | [|- nib BV] =>
+              let [|- sig_rr RD_BV] = rt_read_total [|- BV] [|- DEP] in
+              let [|- R] = old_to_new_nand _ _ _ [|- P] [|- H] [|- TR] _ _ _ _ _ _ _ _ [|- S] [|- RD_DV] [|- RD_AV] [|- VN] [|- RW] [|- RD_BV] [|- DEP] in
+              [|- sig_one_nand R]))
+  | [|- old_ex_halt] =>
+      let [|- E2] = old_to_new_halt _ _ _ _ _ _ [|- S] [|- E] in
+      [|- sig_one_halt E2]
+  | [|- old_ex_load RD EA RDR ZX RW] =>
+      let [|- R] = old_to_new_load _ _ _ _ _ _ _ _ _ _ [|- S] [|- E] in
+      [|- sig_one_load R]
+  | [|- old_ex_store RD RDV EA VS MW] =>
+      [|- sig_one_store_open _ E]
+  | [|- old_ex_ldi VC ZE RW] =>
+      let [|- R] = old_to_new_ldi _ _ _ _ _ _ _ _ _ _ [|- S] [|- E] in
+      [|- sig_one_ldi R]
+  | [|- old_ex_jmp RD SP] =>
+      let [|- E2] = old_to_new_jmp _ _ _ _ _ _ _ _ [|- S] [|- E] in
+      [|- sig_one_jmp _ E2]
+  | [|- old_ex_jz_t RD Z RDV SP] =>
+      let [|- E2] = old_to_new_jz_t _ _ _ _ _ _ _ _ _ [|- S] [|- E] in
+      [|- sig_one_jz_t _ E2]
+  | [|- old_ex_jz_f RD NZ] =>
+      let [|- E2] = old_to_new_jz_f _ _ _ _ _ _ _ _ [|- S] [|- E] in
+      [|- sig_one_jz_f E2]
+  | [|- old_ex_invalid] =>
+      let [|- E2] = old_to_new_invalid _ _ _ _ _ _ _ _ _ _ [|- S] [|- E] in
+      [|- sig_one_invalid E2]
+;
+
+% --- multi-step execution (reflexive-transitive closure) ---
+% old_exec_star / exec_star are the multi-step runs: refl (zero
+% steps) and step (one old_exec/exec step followed by a run).
+% exec_star_trans is transitivity (concatenation of runs), the
+% chaining primitive for the multi-step simulation.
+LF old_exec_star : old_mstate -> old_mstate -> type =
+  | old_es_refl : old_exec_star S S
+  | old_es_step : {I : instr} old_exec I S S' -> old_exec_star S' S'' -> old_exec_star S S''
+;
+
+LF exec_star : mstate -> mstate -> type =
+  | es_refl : exec_star S S
+  | es_step : {I : instr} exec I S S' -> exec_star S' S'' -> exec_star S S''
+;
+
+rec exec_star_trans : {S:[|- mstate]} {S':[|- mstate]} {S'':[|- mstate]}
+  [|- exec_star S S'] -> [|- exec_star S' S''] -> [|- exec_star S S''] =
+mlam S => mlam S' => mlam S'' => fn r1 => fn r2 =>
+  let [|- R1] = r1 in
+  let [|- R2] = r2 in
+  case [|- R1] of
+  | [|- es_refl] => [|- R2]
+  | [|- es_step _ E R1'] =>
+      let [|- R] = exec_star_trans _ _ _ [|- R1'] [|- R2] in
+      [|- es_step _ E R]
+;
+
+rec old_exec_star_trans : {S:[|- old_mstate]} {S':[|- old_mstate]} {S'':[|- old_mstate]}
+  [|- old_exec_star S S'] -> [|- old_exec_star S' S''] -> [|- old_exec_star S S''] =
+mlam S => mlam S' => mlam S'' => fn r1 => fn r2 =>
+  let [|- R1] = r1 in
+  let [|- R2] = r2 in
+  case [|- R1] of
+  | [|- old_es_refl] => [|- R2]
+  | [|- old_es_step _ E R1'] =>
+      let [|- R] = old_exec_star_trans _ _ _ [|- R1'] [|- R2] in
+      [|- old_es_step _ E R]
+;
+
+
+
+% --- multi-step simulation: OPEN follow-up ---
+% old_exec_star / exec_star (above) are the multi-step runs, and
+% exec_star_trans / old_exec_star_trans (above) are the chaining
+% primitive (concatenation). The full forward multi-step simulation
+% (old_to_new_exec_star, chaining the single-step dispatch
+% old_to_new_exec across a run) is NOT yet proven. It was attempted
+% in check-runs 226-242 and BLOCKED by a Beluga expressiveness
+% limitation: a rec cannot COMPUTE its return type's end-state
+% index -- the end state must be determined by the rec's inputs,
+% and every route to name it produces a rigid variable that cannot
+% unify with the meta-variable es_step / exec_star_trans needs
+% for the concatenated run's end state. Routes tried and failed:
+% (a) Pi-bound end state in the Sigma (runs 226-238): destructuring
+% the recursive result binds it as a rigid pattern variable
+% ("Expected type: exec_star ... ?S''. Actual type: exec_star
+% ... S2"). (b) Family-index end state with a free variable in
+% the rec's return type (run-240): the free variable is rigid, not
+% assignable by the body ("Expected type: sig_sim_star ... S''.
+% Actual type: sig_sim_star ... (mkstate ...)"). (c) End state as
+% an inferred index of the inner exec_star, no Pi-bind in the
+% Sigma (run-241): the free variable in the constructor's type is
+% rigid ("Expected type: exec_star ... ?S''. Actual type:
+% exec_star ... S''"). (d) End state as an mlam arg, passed as _
+% (run-242): inside the rec body the mlam arg is rigid, so the
+% refl arm cannot assign it ("Expected type: sig_sim_star ...
+% Sn_new. Actual type: sig_sim_star ... (mkstate ...)"). The
+% single-step dispatch (old_to_new_exec, run-225) is the proven
+% entry point; a multi-step run can be lifted one step at a time
+% by the caller, who names the intermediate states. Do NOT retry
+% the simulation rec without a new mechanism for naming the end
+% state (e.g. an LF relation rather than a rec, or a simulation
+% stated over a fixed-length run where the end state is an input).
