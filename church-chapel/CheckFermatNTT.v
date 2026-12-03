@@ -1,0 +1,30 @@
+(* SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001 *)
+Require Import NandBlackLinalg NandFermat FermatNumbers NandPocklington FiniteField FermatNTT.
+Print Assumptions fsum_bound.
+Print Assumptions fsum_ext.
+Print Assumptions fsum_0.
+Print Assumptions fsum_all_0.
+Print Assumptions fp_add_swap.
+Print Assumptions fsum_add.
+Print Assumptions fsum_mul_l.
+Print Assumptions fsum_swap.
+Print Assumptions fsum_single.
+Print Assumptions fp_pow_one.
+Print Assumptions fp_pow_add.
+Print Assumptions fp_pow_mul.
+Print Assumptions fp_pow_period.
+Print Assumptions fp_mul_inv_unique.
+Print Assumptions fp_mul_inv_cancel.
+Print Assumptions fp_inv_eq_pow.
+Print Assumptions exp_mod_identity.
+Print Assumptions fp_pow_kernel.
+Print Assumptions mod_n_sub_zero.
+Print Assumptions dft_length.
+Print Assumptions idft_length.
+Print Assumptions dft_nth.
+Print Assumptions idft_nth.
+Print Assumptions dft_idft.
+Print Assumptions orth4.
+Print Assumptions orth8.
+Print Assumptions ntt4_correct.
+Print Assumptions ntt8_correct.
