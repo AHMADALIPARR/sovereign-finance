@@ -1,0 +1,2 @@
+loadFile exactsmt.elf
+quit

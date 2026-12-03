@@ -1,0 +1,1496 @@
+Twelf 1.7.1+ (r, built 12/03/26 at 08:05:13 on htch-runtime)
+%% OK %%
+[Opening file exactsmt.elf]
+bit : type.
+true : bit.
+false : bit.
+name : type.
+x : name.
+y : name.
+ff : name.
+nat : type.
+z : nat.
+s : nat -> nat.
+bits : type.
+bnil : bits.
+bcons : bit -> bits -> bits.
+bvexpr : type.
+bvvar : name -> nat -> bvexpr.
+bvconst : bits -> bvexpr.
+bvadd : bvexpr -> bvexpr -> bvexpr.
+bvsub : bvexpr -> bvexpr -> bvexpr.
+bvmul : bvexpr -> bvexpr -> bvexpr.
+bvand : bvexpr -> bvexpr -> bvexpr.
+bvor : bvexpr -> bvexpr -> bvexpr.
+bvxor : bvexpr -> bvexpr -> bvexpr.
+bvnot : bvexpr -> bvexpr.
+bvshl : bvexpr -> nat -> bvexpr.
+bvshr : bvexpr -> nat -> bvexpr.
+formula : type.
+atom : name -> nat -> formula.
+not : formula -> formula.
+and : formula -> formula -> formula.
+flist : type.
+fnil : flist.
+fcons : formula -> flist -> flist.
+constraint : type.
+bveq : bvexpr -> bvexpr -> constraint.
+bvult : bvexpr -> bvexpr -> constraint.
+bvslt : bvexpr -> bvexpr -> constraint.
+bvenv : type.
+benil : bvenv.
+becons : name -> bits -> bvenv -> bvenv.
+fenv : type.
+fenil : fenv.
+fecons : name -> nat -> bit -> fenv -> fenv.
+result : type.
+sat : bvenv -> result.
+unsat : result.
+invalid : result.
+vallist : type.
+vnil : vallist.
+vcons : name -> nat -> vallist -> vallist.
+envlist : type.
+elnil : envlist.
+elcons : bvenv -> envlist -> envlist.
+blist : type.
+blnil : blist.
+blcons : bits -> blist -> blist.
+bnot-rel : bit -> bit -> type.
+%mode +{B:bit} -{B':bit} (bnot-rel B B').
+bnot-tt : bnot-rel true false.
+bnot-ff : bnot-rel false true.
+band-rel : bit -> bit -> bit -> type.
+%mode +{B:bit} +{C:bit} -{D:bit} (band-rel B C D).
+band-tt : band-rel true true true.
+band-tf : band-rel true false false.
+band-ft : band-rel false true false.
+band-ff : band-rel false false false.
+bor-rel : bit -> bit -> bit -> type.
+%mode +{B:bit} +{C:bit} -{D:bit} (bor-rel B C D).
+bor-tt : bor-rel true true true.
+bor-tf : bor-rel true false true.
+bor-ft : bor-rel false true true.
+bor-ff : bor-rel false false false.
+bxor-rel : bit -> bit -> bit -> type.
+%mode +{B:bit} +{C:bit} -{D:bit} (bxor-rel B C D).
+bxor-tt : bxor-rel true true false.
+bxor-tf : bxor-rel true false true.
+bxor-ft : bxor-rel false true true.
+bxor-ff : bxor-rel false false false.
+neq : name -> name -> type.
+%mode +{X:name} +{Y:name} (neq X Y).
+neq-xy : neq x y.
+neq-xf : neq x ff.
+neq-yx : neq y x.
+neq-yf : neq y ff.
+neq-fx : neq ff x.
+neq-fy : neq ff y.
+eqname-dec : name -> name -> bit -> type.
+%mode +{X:name} +{Y:name} -{B:bit} (eqname-dec X Y B).
+eqname-xx : eqname-dec x x true.
+eqname-xy : eqname-dec x y false.
+eqname-xf : eqname-dec x ff false.
+eqname-yx : eqname-dec y x false.
+eqname-yy : eqname-dec y y true.
+eqname-yf : eqname-dec y ff false.
+eqname-fx : eqname-dec ff x false.
+eqname-fy : eqname-dec ff y false.
+eqname-ff : eqname-dec ff ff true.
+eqnat : nat -> nat -> type.
+%mode +{N:nat} +{M:nat} (eqnat N M).
+eq-refl : {N:nat} eqnat N N.
+neqnat : nat -> nat -> type.
+%mode +{N:nat} +{M:nat} (neqnat N M).
+neq-z-s : {N:nat} neqnat z (s N).
+neq-s-z : {N:nat} neqnat (s N) z.
+neq-s-s : {N:nat} {M:nat} neqnat N M -> neqnat (s N) (s M).
+eqnat-dec : nat -> nat -> bit -> type.
+%mode +{N:nat} +{M:nat} -{B:bit} (eqnat-dec N M B).
+eqnat-dec-zz : eqnat-dec z z true.
+eqnat-dec-zs : {M:nat} eqnat-dec z (s M) false.
+eqnat-dec-sz : {N:nat} eqnat-dec (s N) z false.
+eqnat-dec-ss :
+   {N:nat} {M:nat} {B:bit} eqnat-dec N M B -> eqnat-dec (s N) (s M) B.
+eq-pair-dec : name -> nat -> name -> nat -> bit -> type.
+%mode +{X:name} +{I:nat} +{Y:name} +{J:nat} -{B:bit} (eq-pair-dec X I Y J B).
+eq-pair-dec-def :
+   {B1:bit} {B2:bit} {B:bit} {I:nat} {J:nat} {X:name} {Y:name}
+      band-rel B1 B2 B -> eqnat-dec I J B2 -> eqname-dec X Y B1
+         -> eq-pair-dec X I Y J B.
+len : bits -> nat -> type.
+%mode +{Bs:bits} -{N:nat} (len Bs N).
+len-nil : len bnil z.
+len-cons : {Bs:bits} {N:nat} {B:bit} len Bs N -> len (bcons B Bs) (s N).
+snoc-bits : bits -> bit -> bits -> type.
+%mode +{Bs:bits} +{B:bit} -{R:bits} (snoc-bits Bs B R).
+snoc-nil : {B:bit} snoc-bits bnil B (bcons B bnil).
+snoc-cons :
+   {Bs:bits} {B:bit} {R:bits} {B':bit}
+      snoc-bits Bs B R -> snoc-bits (bcons B' Bs) B (bcons B' R).
+rev-bits : bits -> bits -> type.
+%mode +{A:bits} -{R:bits} (rev-bits A R).
+rev-bits-nil : rev-bits bnil bnil.
+rev-bits-cons :
+   {R:bits} {B:bit} {Out:bits} {Bs:bits}
+      snoc-bits R B Out -> rev-bits Bs R -> rev-bits (bcons B Bs) Out.
+append-bits : bits -> bits -> bits -> type.
+%mode +{A:bits} +{B:bits} -{R:bits} (append-bits A B R).
+append-nil : {Bs:bits} append-bits bnil Bs Bs.
+append-cons :
+   {Bs1:bits} {Bs2:bits} {R:bits} {B:bit}
+      append-bits Bs1 Bs2 R -> append-bits (bcons B Bs1) Bs2 (bcons B R).
+zeros : nat -> bits -> type.
+%mode +{N:nat} -{Bs:bits} (zeros N Bs).
+zeros-z : zeros z bnil.
+zeros-s : {N:nat} {Bs:bits} zeros N Bs -> zeros (s N) (bcons false Bs).
+drop-n : nat -> bits -> bits -> type.
+%mode +{N:nat} +{Bs:bits} -{R:bits} (drop-n N Bs R).
+drop-z : {Bs:bits} drop-n z Bs Bs.
+drop-s-nil : {N:nat} drop-n (s N) bnil bnil.
+drop-s-cons :
+   {N:nat} {Bs:bits} {R:bits} {B:bit}
+      drop-n N Bs R -> drop-n (s N) (bcons B Bs) R.
+firstn : nat -> bits -> bits -> type.
+%mode +{N:nat} +{Bs:bits} -{R:bits} (firstn N Bs R).
+firstn-z : {Bs:bits} firstn z Bs bnil.
+firstn-nil : {N:nat} firstn (s N) bnil bnil.
+firstn-s :
+   {N:nat} {Bs:bits} {R:bits} {B:bit}
+      firstn N Bs R -> firstn (s N) (bcons B Bs) (bcons B R).
+le-dec : nat -> nat -> bit -> type.
+%mode +{N:nat} +{M:nat} -{B:bit} (le-dec N M B).
+le-dec-zz : le-dec z z true.
+le-dec-zs : {M:nat} le-dec z (s M) true.
+le-dec-sz : {N:nat} le-dec (s N) z false.
+le-dec-ss : {N:nat} {M:nat} {B:bit} le-dec N M B -> le-dec (s N) (s M) B.
+minus : nat -> nat -> nat -> type.
+%mode +{N:nat} +{M:nat} -{R:nat} (minus N M R).
+minus-z : {M:nat} minus z M z.
+minus-n-z : {N:nat} minus (s N) z (s N).
+minus-s-s : {N:nat} {M:nat} {R:nat} minus N M R -> minus (s N) (s M) R.
+width : bvexpr -> nat -> type.
+%mode +{E:bvexpr} -{N:nat} (width E N).
+w-var : {X:name} {W:nat} width (bvvar X W) W.
+w-const : {Bs:bits} {N:nat} len Bs N -> width (bvconst Bs) N.
+w-add : {E1:bvexpr} {W:nat} {E2:bvexpr} width E1 W -> width (bvadd E1 E2) W.
+w-sub : {E1:bvexpr} {W:nat} {E2:bvexpr} width E1 W -> width (bvsub E1 E2) W.
+w-mul : {E1:bvexpr} {W:nat} {E2:bvexpr} width E1 W -> width (bvmul E1 E2) W.
+w-and : {E1:bvexpr} {W:nat} {E2:bvexpr} width E1 W -> width (bvand E1 E2) W.
+w-or : {E1:bvexpr} {W:nat} {E2:bvexpr} width E1 W -> width (bvor E1 E2) W.
+w-xor : {E1:bvexpr} {W:nat} {E2:bvexpr} width E1 W -> width (bvxor E1 E2) W.
+w-not : {E:bvexpr} {W:nat} width E W -> width (bvnot E) W.
+w-shl : {E:bvexpr} {W:nat} {N:nat} width E W -> width (bvshl E N) W.
+w-shr : {E:bvexpr} {W:nat} {N:nat} width E W -> width (bvshr E N) W.
+wf : bvexpr -> type.
+%mode +{E:bvexpr} (wf E).
+wf-var : {X:name} {W:nat} wf (bvvar X W).
+wf-const : {Bs:bits} wf (bvconst Bs).
+wf-add :
+   {E2:bvexpr} {W:nat} {E1:bvexpr}
+      width E2 W -> width E1 W -> wf E2 -> wf E1 -> wf (bvadd E1 E2).
+wf-sub :
+   {E2:bvexpr} {W:nat} {E1:bvexpr}
+      width E2 W -> width E1 W -> wf E2 -> wf E1 -> wf (bvsub E1 E2).
+wf-mul :
+   {E2:bvexpr} {W:nat} {E1:bvexpr}
+      width E2 W -> width E1 W -> wf E2 -> wf E1 -> wf (bvmul E1 E2).
+wf-and :
+   {E2:bvexpr} {W:nat} {E1:bvexpr}
+      width E2 W -> width E1 W -> wf E2 -> wf E1 -> wf (bvand E1 E2).
+wf-or :
+   {E2:bvexpr} {W:nat} {E1:bvexpr}
+      width E2 W -> width E1 W -> wf E2 -> wf E1 -> wf (bvor E1 E2).
+wf-xor :
+   {E2:bvexpr} {W:nat} {E1:bvexpr}
+      width E2 W -> width E1 W -> wf E2 -> wf E1 -> wf (bvxor E1 E2).
+wf-not : {E:bvexpr} wf E -> wf (bvnot E).
+wf-shl : {E:bvexpr} {N:nat} wf E -> wf (bvshl E N).
+wf-shr : {E:bvexpr} {N:nat} wf E -> wf (bvshr E N).
+vappend : vallist -> vallist -> vallist -> type.
+%mode +{V1:vallist} +{V2:vallist} -{R:vallist} (vappend V1 V2 R).
+vappend-nil : {Vs:vallist} vappend vnil Vs Vs.
+vappend-cons :
+   {Vs1:vallist} {Vs2:vallist} {R:vallist} {X:name} {W:nat}
+      vappend Vs1 Vs2 R -> vappend (vcons X W Vs1) Vs2 (vcons X W R).
+vars : bvexpr -> vallist -> type.
+%mode +{E:bvexpr} -{Vs:vallist} (vars E Vs).
+v-var : {X:name} {W:nat} vars (bvvar X W) (vcons X W vnil).
+v-const : {Bs:bits} vars (bvconst Bs) vnil.
+v-add :
+   {V1:vallist} {V2:vallist} {Vs:vallist} {E2:bvexpr} {E1:bvexpr}
+      vappend V1 V2 Vs -> vars E2 V2 -> vars E1 V1 -> vars (bvadd E1 E2) Vs.
+v-sub :
+   {V1:vallist} {V2:vallist} {Vs:vallist} {E2:bvexpr} {E1:bvexpr}
+      vappend V1 V2 Vs -> vars E2 V2 -> vars E1 V1 -> vars (bvsub E1 E2) Vs.
+v-mul :
+   {V1:vallist} {V2:vallist} {Vs:vallist} {E2:bvexpr} {E1:bvexpr}
+      vappend V1 V2 Vs -> vars E2 V2 -> vars E1 V1 -> vars (bvmul E1 E2) Vs.
+v-and :
+   {V1:vallist} {V2:vallist} {Vs:vallist} {E2:bvexpr} {E1:bvexpr}
+      vappend V1 V2 Vs -> vars E2 V2 -> vars E1 V1 -> vars (bvand E1 E2) Vs.
+v-or :
+   {V1:vallist} {V2:vallist} {Vs:vallist} {E2:bvexpr} {E1:bvexpr}
+      vappend V1 V2 Vs -> vars E2 V2 -> vars E1 V1 -> vars (bvor E1 E2) Vs.
+v-xor :
+   {V1:vallist} {V2:vallist} {Vs:vallist} {E2:bvexpr} {E1:bvexpr}
+      vappend V1 V2 Vs -> vars E2 V2 -> vars E1 V1 -> vars (bvxor E1 E2) Vs.
+v-not : {E:bvexpr} {Vs:vallist} vars E Vs -> vars (bvnot E) Vs.
+v-shl : {E:bvexpr} {Vs:vallist} {N:nat} vars E Vs -> vars (bvshl E N) Vs.
+v-shr : {E:bvexpr} {Vs:vallist} {N:nat} vars E Vs -> vars (bvshr E N) Vs.
+cvars : constraint -> vallist -> type.
+%mode +{C:constraint} -{Vs:vallist} (cvars C Vs).
+cvars-eq :
+   {V1:vallist} {V2:vallist} {Vs:vallist} {E2:bvexpr} {E1:bvexpr}
+      vappend V1 V2 Vs -> vars E2 V2 -> vars E1 V1 -> cvars (bveq E1 E2) Vs.
+cvars-ult :
+   {V1:vallist} {V2:vallist} {Vs:vallist} {E2:bvexpr} {E1:bvexpr}
+      vappend V1 V2 Vs -> vars E2 V2 -> vars E1 V1 -> cvars (bvult E1 E2) Vs.
+cvars-slt :
+   {V1:vallist} {V2:vallist} {Vs:vallist} {E2:bvexpr} {E1:bvexpr}
+      vappend V1 V2 Vs -> vars E2 V2 -> vars E1 V1 -> cvars (bvslt E1 E2) Vs.
+cwf : constraint -> type.
+%mode +{C:constraint} (cwf C).
+cwf-eq :
+   {E2:bvexpr} {W:nat} {E1:bvexpr}
+      width E2 W -> width E1 W -> wf E2 -> wf E1 -> cwf (bveq E1 E2).
+cwf-ult :
+   {E2:bvexpr} {W:nat} {E1:bvexpr}
+      width E2 W -> width E1 W -> wf E2 -> wf E1 -> cwf (bvult E1 E2).
+cwf-slt :
+   {E2:bvexpr} {W:nat} {E1:bvexpr}
+      width E2 W -> width E1 W -> wf E2 -> wf E1 -> cwf (bvslt E1 E2).
+same-width-dec : bvexpr -> bvexpr -> bit -> type.
+%mode +{E1:bvexpr} +{E2:bvexpr} -{B:bit} (same-width-dec E1 E2 B).
+same-width-def :
+   {N1:nat} {N2:nat} {B:bit} {E2:bvexpr} {E1:bvexpr}
+      eqnat-dec N1 N2 B -> width E2 N2 -> width E1 N1 -> same-width-dec E1 E2 B.
+wf-dec : bvexpr -> bit -> type.
+%mode +{E:bvexpr} -{B:bit} (wf-dec E B).
+wf-dec-var : {X:name} {W:nat} wf-dec (bvvar X W) true.
+wf-dec-const : {Bs:bits} wf-dec (bvconst Bs) true.
+wf-dec-add :
+   {B12:bit} {BE:bit} {B:bit} {B1:bit} {B2:bit} {E1:bvexpr} {E2:bvexpr}
+      band-rel B12 BE B -> band-rel B1 B2 B12 -> same-width-dec E1 E2 BE
+         -> wf-dec E2 B2 -> wf-dec E1 B1 -> wf-dec (bvadd E1 E2) B.
+wf-dec-sub :
+   {B12:bit} {BE:bit} {B:bit} {B1:bit} {B2:bit} {E1:bvexpr} {E2:bvexpr}
+      band-rel B12 BE B -> band-rel B1 B2 B12 -> same-width-dec E1 E2 BE
+         -> wf-dec E2 B2 -> wf-dec E1 B1 -> wf-dec (bvsub E1 E2) B.
+wf-dec-mul :
+   {B12:bit} {BE:bit} {B:bit} {B1:bit} {B2:bit} {E1:bvexpr} {E2:bvexpr}
+      band-rel B12 BE B -> band-rel B1 B2 B12 -> same-width-dec E1 E2 BE
+         -> wf-dec E2 B2 -> wf-dec E1 B1 -> wf-dec (bvmul E1 E2) B.
+wf-dec-and :
+   {B12:bit} {BE:bit} {B:bit} {B1:bit} {B2:bit} {E1:bvexpr} {E2:bvexpr}
+      band-rel B12 BE B -> band-rel B1 B2 B12 -> same-width-dec E1 E2 BE
+         -> wf-dec E2 B2 -> wf-dec E1 B1 -> wf-dec (bvand E1 E2) B.
+wf-dec-or :
+   {B12:bit} {BE:bit} {B:bit} {B1:bit} {B2:bit} {E1:bvexpr} {E2:bvexpr}
+      band-rel B12 BE B -> band-rel B1 B2 B12 -> same-width-dec E1 E2 BE
+         -> wf-dec E2 B2 -> wf-dec E1 B1 -> wf-dec (bvor E1 E2) B.
+wf-dec-xor :
+   {B12:bit} {BE:bit} {B:bit} {B1:bit} {B2:bit} {E1:bvexpr} {E2:bvexpr}
+      band-rel B12 BE B -> band-rel B1 B2 B12 -> same-width-dec E1 E2 BE
+         -> wf-dec E2 B2 -> wf-dec E1 B1 -> wf-dec (bvxor E1 E2) B.
+wf-dec-not : {E:bvexpr} {B:bit} wf-dec E B -> wf-dec (bvnot E) B.
+wf-dec-shl : {E:bvexpr} {B:bit} {N:nat} wf-dec E B -> wf-dec (bvshl E N) B.
+wf-dec-shr : {E:bvexpr} {B:bit} {N:nat} wf-dec E B -> wf-dec (bvshr E N) B.
+cwf-dec : constraint -> bit -> type.
+%mode +{C:constraint} -{B:bit} (cwf-dec C B).
+cwf-dec-eq :
+   {B12:bit} {BE:bit} {B:bit} {B1:bit} {B2:bit} {E1:bvexpr} {E2:bvexpr}
+      band-rel B12 BE B -> band-rel B1 B2 B12 -> same-width-dec E1 E2 BE
+         -> wf-dec E2 B2 -> wf-dec E1 B1 -> cwf-dec (bveq E1 E2) B.
+cwf-dec-ult :
+   {B12:bit} {BE:bit} {B:bit} {B1:bit} {B2:bit} {E1:bvexpr} {E2:bvexpr}
+      band-rel B12 BE B -> band-rel B1 B2 B12 -> same-width-dec E1 E2 BE
+         -> wf-dec E2 B2 -> wf-dec E1 B1 -> cwf-dec (bvult E1 E2) B.
+cwf-dec-slt :
+   {B12:bit} {BE:bit} {B:bit} {B1:bit} {B2:bit} {E1:bvexpr} {E2:bvexpr}
+      band-rel B12 BE B -> band-rel B1 B2 B12 -> same-width-dec E1 E2 BE
+         -> wf-dec E2 B2 -> wf-dec E1 B1 -> cwf-dec (bvslt E1 E2) B.
+agree : name -> nat -> name -> nat -> type.
+%mode +{X:name} +{W:nat} +{Y:name} +{W':nat} (agree X W Y W').
+agree-diff :
+   {X:name} {Y:name} {W:nat} {W':nat} eqname-dec X Y false -> agree X W Y W'.
+agree-same : {X:name} {W:nat} agree X W X W.
+agree-dec : name -> nat -> name -> nat -> bit -> type.
+%mode +{X:name} +{W:nat} +{Y:name} +{W':nat} -{B:bit} (agree-dec X W Y W' B).
+agree-dec-def :
+   {NE:bit} {Q:bit} {B:bit} {W:nat} {W':nat} {E:bit} {X:name} {Y:name}
+      bor-rel NE Q B -> eqnat-dec W W' Q -> bnot-rel E NE -> eqname-dec X Y E
+         -> agree-dec X W Y W' B.
+agree-all : name -> nat -> vallist -> type.
+%mode +{X:name} +{W:nat} +{Vs:vallist} (agree-all X W Vs).
+agree-all-nil : {X:name} {W:nat} agree-all X W vnil.
+agree-all-cons :
+   {X:name} {W:nat} {Vs:vallist} {Y:name} {W':nat}
+      agree-all X W Vs -> agree X W Y W' -> agree-all X W (vcons Y W' Vs).
+agree-all-dec : name -> nat -> vallist -> bit -> type.
+%mode +{X:name} +{W:nat} +{Vs:vallist} -{B:bit} (agree-all-dec X W Vs B).
+agree-all-dec-nil : {X:name} {W:nat} agree-all-dec X W vnil true.
+agree-all-dec-cons :
+   {B1:bit} {B2:bit} {B:bit} {X:name} {W:nat} {Vs:vallist} {Y:name} {W':nat}
+      band-rel B1 B2 B -> agree-all-dec X W Vs B2 -> agree-dec X W Y W' B1
+         -> agree-all-dec X W (vcons Y W' Vs) B.
+wcons : vallist -> type.
+%mode +{Vs:vallist} (wcons Vs).
+wcons-nil : wcons vnil.
+wcons-cons :
+   {Vs:vallist} {X:name} {W:nat}
+      wcons Vs -> agree-all X W Vs -> wcons (vcons X W Vs).
+wcons-dec : vallist -> bit -> type.
+%mode +{Vs:vallist} -{B:bit} (wcons-dec Vs B).
+wcons-dec-nil : wcons-dec vnil true.
+wcons-dec-cons :
+   {BA:bit} {BW:bit} {B:bit} {Vs:vallist} {X:name} {W:nat}
+      band-rel BA BW B -> wcons-dec Vs BW -> agree-all-dec X W Vs BA
+         -> wcons-dec (vcons X W Vs) B.
+add-lsb : bits -> bits -> bit -> bits -> type.
+%mode +{A:bits} +{B:bits} +{C:bit} -{S:bits} (add-lsb A B C S).
+add-lsb-nil-a : {B:bits} {C:bit} add-lsb bnil B C bnil.
+add-lsb-nil-b : {A:bits} {C:bit} add-lsb A bnil C bnil.
+add-lsb-fff :
+   {Ar:bits} {Br:bits} {Sr:bits}
+      add-lsb Ar Br false Sr
+         -> add-lsb (bcons false Ar) (bcons false Br) false (bcons false Sr).
+add-lsb-fft :
+   {Ar:bits} {Br:bits} {Sr:bits}
+      add-lsb Ar Br false Sr
+         -> add-lsb (bcons false Ar) (bcons false Br) true (bcons true Sr).
+add-lsb-ftf :
+   {Ar:bits} {Br:bits} {Sr:bits}
+      add-lsb Ar Br false Sr
+         -> add-lsb (bcons false Ar) (bcons true Br) false (bcons true Sr).
+add-lsb-ftt :
+   {Ar:bits} {Br:bits} {Sr:bits}
+      add-lsb Ar Br true Sr
+         -> add-lsb (bcons false Ar) (bcons true Br) true (bcons false Sr).
+add-lsb-tff :
+   {Ar:bits} {Br:bits} {Sr:bits}
+      add-lsb Ar Br false Sr
+         -> add-lsb (bcons true Ar) (bcons false Br) false (bcons true Sr).
+add-lsb-tft :
+   {Ar:bits} {Br:bits} {Sr:bits}
+      add-lsb Ar Br true Sr
+         -> add-lsb (bcons true Ar) (bcons false Br) true (bcons false Sr).
+add-lsb-ttf :
+   {Ar:bits} {Br:bits} {Sr:bits}
+      add-lsb Ar Br true Sr
+         -> add-lsb (bcons true Ar) (bcons true Br) false (bcons false Sr).
+add-lsb-ttt :
+   {Ar:bits} {Br:bits} {Sr:bits}
+      add-lsb Ar Br true Sr
+         -> add-lsb (bcons true Ar) (bcons true Br) true (bcons true Sr).
+sub-lsb : bits -> bits -> bit -> bits -> type.
+%mode +{A:bits} +{B:bits} +{C:bit} -{S:bits} (sub-lsb A B C S).
+sub-lsb-nil-a : {B:bits} {C:bit} sub-lsb bnil B C bnil.
+sub-lsb-nil-b : {A:bits} {C:bit} sub-lsb A bnil C bnil.
+sub-lsb-fff :
+   {Ar:bits} {Br:bits} {Sr:bits}
+      sub-lsb Ar Br false Sr
+         -> sub-lsb (bcons false Ar) (bcons false Br) false (bcons true Sr).
+sub-lsb-fft :
+   {Ar:bits} {Br:bits} {Sr:bits}
+      sub-lsb Ar Br true Sr
+         -> sub-lsb (bcons false Ar) (bcons false Br) true (bcons false Sr).
+sub-lsb-ftf :
+   {Ar:bits} {Br:bits} {Sr:bits}
+      sub-lsb Ar Br false Sr
+         -> sub-lsb (bcons false Ar) (bcons true Br) false (bcons false Sr).
+sub-lsb-ftt :
+   {Ar:bits} {Br:bits} {Sr:bits}
+      sub-lsb Ar Br false Sr
+         -> sub-lsb (bcons false Ar) (bcons true Br) true (bcons true Sr).
+sub-lsb-tff :
+   {Ar:bits} {Br:bits} {Sr:bits}
+      sub-lsb Ar Br true Sr
+         -> sub-lsb (bcons true Ar) (bcons false Br) false (bcons false Sr).
+sub-lsb-tft :
+   {Ar:bits} {Br:bits} {Sr:bits}
+      sub-lsb Ar Br true Sr
+         -> sub-lsb (bcons true Ar) (bcons false Br) true (bcons true Sr).
+sub-lsb-ttf :
+   {Ar:bits} {Br:bits} {Sr:bits}
+      sub-lsb Ar Br false Sr
+         -> sub-lsb (bcons true Ar) (bcons true Br) false (bcons true Sr).
+sub-lsb-ttt :
+   {Ar:bits} {Br:bits} {Sr:bits}
+      sub-lsb Ar Br true Sr
+         -> sub-lsb (bcons true Ar) (bcons true Br) true (bcons false Sr).
+map-and : bits -> bit -> bits -> type.
+%mode +{A:bits} +{Y:bit} -{R:bits} (map-and A Y R).
+map-and-nil : {Y:bit} map-and bnil Y bnil.
+map-and-cons :
+   {Xs:bits} {Y:bit} {Zs:bits} {X:bit} {Z:bit}
+      map-and Xs Y Zs -> band-rel X Y Z -> map-and (bcons X Xs) Y (bcons Z Zs).
+mul-lsb : bits -> bits -> nat -> bits -> type.
+%mode +{A:bits} +{B:bits} +{N:nat} -{R:bits} (mul-lsb A B N R).
+mul-lsb-nil : {N:nat} {Out:bits} {A:bits} zeros N Out -> mul-lsb A bnil N Out.
+mul-lsb-zero : {A:bits} {B:bits} mul-lsb A B z bnil.
+mul-lsb-cons :
+   {Partial:bits} {Rest0:bits} {Out:bits} {A:bits} {Br:bits} {N1:nat} {Y:bit}
+      add-lsb Partial (bcons false Rest0) false Out -> mul-lsb A Br N1 Rest0
+         -> map-and A Y Partial -> mul-lsb A (bcons Y Br) (s N1) Out.
+add-bits : bits -> bits -> bits -> type.
+%mode +{A:bits} +{B:bits} -{R:bits} (add-bits A B R).
+add-bits-def :
+   {Cr:bits} {Out:bits} {Ar:bits} {Br:bits} {B:bits} {A:bits}
+      rev-bits Cr Out -> add-lsb Ar Br false Cr -> rev-bits B Br
+         -> rev-bits A Ar -> add-bits A B Out.
+sub-bits : bits -> bits -> bits -> type.
+%mode +{A:bits} +{B:bits} -{R:bits} (sub-bits A B R).
+sub-bits-def :
+   {Cr:bits} {Out:bits} {Ar:bits} {Br:bits} {B:bits} {A:bits}
+      rev-bits Cr Out -> sub-lsb Ar Br true Cr -> rev-bits B Br -> rev-bits A Ar
+         -> sub-bits A B Out.
+mul-bits : bits -> bits -> bits -> type.
+%mode +{A:bits} +{B:bits} -{R:bits} (mul-bits A B R).
+mul-bits-def :
+   {Cr:bits} {Out:bits} {Ar:bits} {Br:bits} {N:nat} {A:bits} {B:bits}
+      rev-bits Cr Out -> mul-lsb Ar Br N Cr -> len A N -> rev-bits B Br
+         -> rev-bits A Ar -> mul-bits A B Out.
+shl-bits : bits -> nat -> bits -> type.
+%mode +{Bs:bits} +{N:nat} -{R:bits} (shl-bits Bs N R).
+shl-bits-def :
+   {L:nat} {T:bits} {Out:bits} {D:bits} {Z:bits} {N:nat} {Bs:bits}
+      firstn L T Out -> append-bits D Z T -> zeros N Z -> drop-n N Bs D
+         -> len Bs L -> shl-bits Bs N Out.
+shr-bits : bits -> nat -> bits -> type.
+%mode +{Bs:bits} +{N:nat} -{R:bits} (shr-bits Bs N R).
+shr-bits-def :
+   {L:nat} {T:bits} {Out:bits} {Z:bits} {Bs:bits} {N:nat}
+      firstn L T Out -> append-bits Z Bs T -> zeros N Z -> len Bs L
+         -> shr-bits Bs N Out.
+fit-width-aux : bit -> nat -> bits -> bits -> type.
+%mode +{B:bit} +{W:nat} +{Bs:bits} -{R:bits} (fit-width-aux B W Bs R).
+fit-width-aux-pad :
+   {Z:bits} {Bs:bits} {Out:bits} {P:nat} {W:nat} {L:nat}
+      append-bits Z Bs Out -> zeros P Z -> minus W L P -> len Bs L
+         -> fit-width-aux true W Bs Out.
+fit-width-aux-drop :
+   {D:nat} {Bs:bits} {Out:bits} {L:nat} {W:nat}
+      drop-n D Bs Out -> minus L W D -> len Bs L -> fit-width-aux false W Bs Out.
+fit-width : nat -> bits -> bits -> type.
+%mode +{W:nat} +{Bs:bits} -{R:bits} (fit-width W Bs R).
+fit-width-def :
+   {B:bit} {W:nat} {Bs:bits} {Out:bits} {L:nat}
+      fit-width-aux B W Bs Out -> le-dec L W B -> len Bs L -> fit-width W Bs Out.
+bvlookup : bvenv -> name -> bits -> type.
+%mode +{Env:bvenv} +{X:name} -{Bs:bits} (bvlookup Env X Bs).
+bvlookup-nil : {X:name} bvlookup benil X bnil.
+bvlookup-eq : {X:name} {Bs:bits} {Env:bvenv} bvlookup (becons X Bs Env) X Bs.
+bvlookup-ne-xy :
+   {Env:bvenv} {Out:bits} {Bs:bits}
+      bvlookup Env x Out -> bvlookup (becons y Bs Env) x Out.
+bvlookup-ne-xf :
+   {Env:bvenv} {Out:bits} {Bs:bits}
+      bvlookup Env x Out -> bvlookup (becons ff Bs Env) x Out.
+bvlookup-ne-yx :
+   {Env:bvenv} {Out:bits} {Bs:bits}
+      bvlookup Env y Out -> bvlookup (becons x Bs Env) y Out.
+bvlookup-ne-yf :
+   {Env:bvenv} {Out:bits} {Bs:bits}
+      bvlookup Env y Out -> bvlookup (becons ff Bs Env) y Out.
+bvlookup-ne-fx :
+   {Env:bvenv} {Out:bits} {Bs:bits}
+      bvlookup Env ff Out -> bvlookup (becons x Bs Env) ff Out.
+bvlookup-ne-fy :
+   {Env:bvenv} {Out:bits} {Bs:bits}
+      bvlookup Env ff Out -> bvlookup (becons y Bs Env) ff Out.
+map2-and : bits -> bits -> bits -> type.
+%mode +{A:bits} +{B:bits} -{R:bits} (map2-and A B R).
+map2-and-nil-a : {B:bits} map2-and bnil B bnil.
+map2-and-nil-b : {A:bits} map2-and A bnil bnil.
+map2-and-cons :
+   {Xs:bits} {Ys:bits} {Zs:bits} {X:bit} {Y:bit} {Z:bit}
+      map2-and Xs Ys Zs -> band-rel X Y Z
+         -> map2-and (bcons X Xs) (bcons Y Ys) (bcons Z Zs).
+map2-or : bits -> bits -> bits -> type.
+%mode +{A:bits} +{B:bits} -{R:bits} (map2-or A B R).
+map2-or-nil-a : {B:bits} map2-or bnil B bnil.
+map2-or-nil-b : {A:bits} map2-or A bnil bnil.
+map2-or-cons :
+   {Xs:bits} {Ys:bits} {Zs:bits} {X:bit} {Y:bit} {Z:bit}
+      map2-or Xs Ys Zs -> bor-rel X Y Z
+         -> map2-or (bcons X Xs) (bcons Y Ys) (bcons Z Zs).
+map2-xor : bits -> bits -> bits -> type.
+%mode +{A:bits} +{B:bits} -{R:bits} (map2-xor A B R).
+map2-xor-nil-a : {B:bits} map2-xor bnil B bnil.
+map2-xor-nil-b : {A:bits} map2-xor A bnil bnil.
+map2-xor-cons :
+   {Xs:bits} {Ys:bits} {Zs:bits} {X:bit} {Y:bit} {Z:bit}
+      map2-xor Xs Ys Zs -> bxor-rel X Y Z
+         -> map2-xor (bcons X Xs) (bcons Y Ys) (bcons Z Zs).
+map-not : bits -> bits -> type.
+%mode +{A:bits} -{R:bits} (map-not A R).
+map-not-nil : map-not bnil bnil.
+map-not-cons :
+   {Xs:bits} {Ys:bits} {X:bit} {Y:bit}
+      map-not Xs Ys -> bnot-rel X Y -> map-not (bcons X Xs) (bcons Y Ys).
+bveval : bvenv -> bvexpr -> bits -> type.
+%mode +{Env:bvenv} +{E:bvexpr} -{Bs:bits} (bveval Env E Bs).
+bveval-var :
+   {W:nat} {Bs:bits} {Out:bits} {Env:bvenv} {X:name}
+      fit-width W Bs Out -> bvlookup Env X Bs -> bveval Env (bvvar X W) Out.
+bveval-const : {Env:bvenv} {Bs:bits} bveval Env (bvconst Bs) Bs.
+bveval-add :
+   {A:bits} {B:bits} {Out:bits} {Env:bvenv} {E2:bvexpr} {E1:bvexpr}
+      add-bits A B Out -> bveval Env E2 B -> bveval Env E1 A
+         -> bveval Env (bvadd E1 E2) Out.
+bveval-sub :
+   {A:bits} {B:bits} {Out:bits} {Env:bvenv} {E2:bvexpr} {E1:bvexpr}
+      sub-bits A B Out -> bveval Env E2 B -> bveval Env E1 A
+         -> bveval Env (bvsub E1 E2) Out.
+bveval-mul :
+   {A:bits} {B:bits} {Out:bits} {Env:bvenv} {E2:bvexpr} {E1:bvexpr}
+      mul-bits A B Out -> bveval Env E2 B -> bveval Env E1 A
+         -> bveval Env (bvmul E1 E2) Out.
+bveval-and :
+   {A:bits} {B:bits} {Out:bits} {Env:bvenv} {E2:bvexpr} {E1:bvexpr}
+      map2-and A B Out -> bveval Env E2 B -> bveval Env E1 A
+         -> bveval Env (bvand E1 E2) Out.
+bveval-or :
+   {A:bits} {B:bits} {Out:bits} {Env:bvenv} {E2:bvexpr} {E1:bvexpr}
+      map2-or A B Out -> bveval Env E2 B -> bveval Env E1 A
+         -> bveval Env (bvor E1 E2) Out.
+bveval-xor :
+   {A:bits} {B:bits} {Out:bits} {Env:bvenv} {E2:bvexpr} {E1:bvexpr}
+      map2-xor A B Out -> bveval Env E2 B -> bveval Env E1 A
+         -> bveval Env (bvxor E1 E2) Out.
+bveval-not :
+   {A:bits} {Out:bits} {Env:bvenv} {E:bvexpr}
+      map-not A Out -> bveval Env E A -> bveval Env (bvnot E) Out.
+bveval-shl :
+   {A:bits} {N:nat} {Out:bits} {Env:bvenv} {E:bvexpr}
+      shl-bits A N Out -> bveval Env E A -> bveval Env (bvshl E N) Out.
+bveval-shr :
+   {A:bits} {N:nat} {Out:bits} {Env:bvenv} {E:bvexpr}
+      shr-bits A N Out -> bveval Env E A -> bveval Env (bvshr E N) Out.
+ult-bits : bits -> bits -> bit -> type.
+%mode +{A:bits} +{B:bits} -{B1:bit} (ult-bits A B B1).
+ult-nil-a : {B:bits} ult-bits bnil B false.
+ult-nil-b : {X:bit} {A:bits} ult-bits (bcons X A) bnil false.
+ult-cons :
+   {T1:bit} {T3:bit} {B:bit} {NT2:bit} {R:bit} {Ar:bits} {Br:bits} {T2:bit}
+      {X:bit} {Y:bit} {NX:bit}
+      bor-rel T1 T3 B -> band-rel NT2 R T3 -> ult-bits Ar Br R
+         -> bnot-rel T2 NT2 -> bxor-rel X Y T2 -> band-rel NX Y T1
+         -> bnot-rel X NX -> ult-bits (bcons X Ar) (bcons Y Br) B.
+slt-bits : bits -> bits -> bit -> type.
+%mode +{A:bits} +{B:bits} -{B1:bit} (slt-bits A B B1).
+slt-nil-a : {B:bits} slt-bits bnil B false.
+slt-nil-b : {X:bit} {A:bits} slt-bits (bcons X A) bnil false.
+slt-cons :
+   {T1:bit} {T3:bit} {B:bit} {NT2:bit} {R:bit} {X:bit} {Ar:bits} {Y:bit}
+      {Br:bits} {T2:bit} {NY:bit}
+      bor-rel T1 T3 B -> band-rel NT2 R T3
+         -> ult-bits (bcons X Ar) (bcons Y Br) R -> bnot-rel T2 NT2
+         -> bxor-rel X Y T2 -> band-rel X NY T1 -> bnot-rel Y NY
+         -> slt-bits (bcons X Ar) (bcons Y Br) B.
+eqbits : bits -> bits -> type.
+%mode +{A:bits} +{B:bits} (eqbits A B).
+eqbits-nil : eqbits bnil bnil.
+eqbits-cons :
+   {Bs1:bits} {Bs2:bits} {B:bit}
+      eqbits Bs1 Bs2 -> eqbits (bcons B Bs1) (bcons B Bs2).
+eqbits-dec : bits -> bits -> bit -> type.
+%mode +{A:bits} +{B:bits} -{C:bit} (eqbits-dec A B C).
+eqbits-dec-nn : eqbits-dec bnil bnil true.
+eqbits-dec-nc : {B:bit} {Bs:bits} eqbits-dec bnil (bcons B Bs) false.
+eqbits-dec-cn : {B:bit} {Bs:bits} eqbits-dec (bcons B Bs) bnil false.
+eqbits-dec-cc-same :
+   {Bs1:bits} {Bs2:bits} {C:bit} {B:bit}
+      eqbits-dec Bs1 Bs2 C -> eqbits-dec (bcons B Bs1) (bcons B Bs2) C.
+eqbits-dec-cc-01 :
+   {Bs1:bits} {Bs2:bits} eqbits-dec (bcons true Bs1) (bcons false Bs2) false.
+eqbits-dec-cc-10 :
+   {Bs1:bits} {Bs2:bits} eqbits-dec (bcons false Bs1) (bcons true Bs2) false.
+sat-sem : bvenv -> constraint -> type.
+%mode +{Bv:bvenv} +{C:constraint} (sat-sem Bv C).
+sat-sem-eq :
+   {V1:bits} {V2:bits} {Bv:bvenv} {E2:bvexpr} {E1:bvexpr}
+      eqbits-dec V1 V2 true -> bveval Bv E2 V2 -> bveval Bv E1 V1
+         -> sat-sem Bv (bveq E1 E2).
+sat-sem-ult :
+   {V1:bits} {V2:bits} {Bv:bvenv} {E2:bvexpr} {E1:bvexpr}
+      ult-bits V1 V2 true -> bveval Bv E2 V2 -> bveval Bv E1 V1
+         -> sat-sem Bv (bvult E1 E2).
+sat-sem-slt :
+   {V1:bits} {V2:bits} {Bv:bvenv} {E2:bvexpr} {E1:bvexpr}
+      slt-bits V1 V2 true -> bveval Bv E2 V2 -> bveval Bv E1 V1
+         -> sat-sem Bv (bvslt E1 E2).
+fnot : formula -> formula = [p:formula] not p.
+fand : formula -> formula -> formula = [p:formula] [q:formula] and p q.
+for_ : formula -> formula -> formula
+   = [p:formula] [q:formula] not (and (not p) (not q)).
+fxor : formula -> formula -> formula
+   = [p:formula] [q:formula] and (not (and (not p) (not q))) (not (and p q)).
+fnand : formula -> formula -> formula = [p:formula] [q:formula] not (and p q).
+true-f : formula = not (and (atom ff z) (not (atom ff z))).
+false-f : formula = and (atom ff z) (not (atom ff z)).
+snoc-flist : flist -> formula -> flist -> type.
+%mode +{Fs:flist} +{F:formula} -{R:flist} (snoc-flist Fs F R).
+snoc-flist-nil : {F:formula} snoc-flist fnil F (fcons F fnil).
+snoc-flist-cons :
+   {Fs:flist} {F:formula} {R:flist} {F':formula}
+      snoc-flist Fs F R -> snoc-flist (fcons F' Fs) F (fcons F' R).
+rev-flist : flist -> flist -> type.
+%mode +{A:flist} -{R:flist} (rev-flist A R).
+rev-flist-nil : rev-flist fnil fnil.
+rev-flist-cons :
+   {R:flist} {F:formula} {Out:flist} {Fs:flist}
+      snoc-flist R F Out -> rev-flist Fs R -> rev-flist (fcons F Fs) Out.
+append-flist : flist -> flist -> flist -> type.
+%mode +{A:flist} +{B:flist} -{R:flist} (append-flist A B R).
+append-flist-nil : {Fs:flist} append-flist fnil Fs Fs.
+append-flist-cons :
+   {Fs1:flist} {Fs2:flist} {R:flist} {F:formula}
+      append-flist Fs1 Fs2 R -> append-flist (fcons F Fs1) Fs2 (fcons F R).
+drop-flist : nat -> flist -> flist -> type.
+%mode +{N:nat} +{Fs:flist} -{R:flist} (drop-flist N Fs R).
+drop-flist-z : {Fs:flist} drop-flist z Fs Fs.
+drop-flist-nil : {N:nat} drop-flist (s N) fnil fnil.
+drop-flist-s :
+   {N:nat} {Fs:flist} {R:flist} {F:formula}
+      drop-flist N Fs R -> drop-flist (s N) (fcons F Fs) R.
+firstn-flist : nat -> flist -> flist -> type.
+%mode +{N:nat} +{Fs:flist} -{R:flist} (firstn-flist N Fs R).
+firstn-flist-z : {Fs:flist} firstn-flist z Fs fnil.
+firstn-flist-nil : {N:nat} firstn-flist (s N) fnil fnil.
+firstn-flist-s :
+   {N:nat} {Fs:flist} {R:flist} {F:formula}
+      firstn-flist N Fs R -> firstn-flist (s N) (fcons F Fs) (fcons F R).
+repeat-f : nat -> flist -> type.
+%mode +{N:nat} -{Fs:flist} (repeat-f N Fs).
+repeat-f-z : repeat-f z fnil.
+repeat-f-s :
+   {N:nat} {R:flist}
+      repeat-f N R
+         -> repeat-f (s N) (fcons (and (atom ff z) (not (atom ff z))) R).
+map-fand : flist -> formula -> flist -> type.
+%mode +{Fs:flist} +{F:formula} -{R:flist} (map-fand Fs F R).
+map-fand-nil : {Y:formula} map-fand fnil Y fnil.
+map-fand-cons :
+   {As:flist} {Y:formula} {Rs:flist} {X:formula}
+      map-fand As Y Rs -> map-fand (fcons X As) Y (fcons (and X Y) Rs).
+map-fnot : flist -> flist -> type.
+%mode +{Fs:flist} -{R:flist} (map-fnot Fs R).
+map-fnot-nil : map-fnot fnil fnil.
+map-fnot-cons :
+   {Fs:flist} {Rs:flist} {F:formula}
+      map-fnot Fs Rs -> map-fnot (fcons F Fs) (fcons (not F) Rs).
+map2-fand : flist -> flist -> flist -> type.
+%mode +{A:flist} +{B:flist} -{R:flist} (map2-fand A B R).
+map2-fand-nil-a : {B:flist} map2-fand fnil B fnil.
+map2-fand-nil-b : {X:formula} {A:flist} map2-fand (fcons X A) fnil fnil.
+map2-fand-cons :
+   {As:flist} {Bs:flist} {Rs:flist} {X:formula} {Y:formula}
+      map2-fand As Bs Rs
+         -> map2-fand (fcons X As) (fcons Y Bs) (fcons (and X Y) Rs).
+map2-for_ : flist -> flist -> flist -> type.
+%mode +{A:flist} +{B:flist} -{R:flist} (map2-for_ A B R).
+map2-for_-nil-a : {B:flist} map2-for_ fnil B fnil.
+map2-for_-nil-b : {X:formula} {A:flist} map2-for_ (fcons X A) fnil fnil.
+map2-for_-cons :
+   {As:flist} {Bs:flist} {Rs:flist} {X:formula} {Y:formula}
+      map2-for_ As Bs Rs
+         -> map2-for_ (fcons X As) (fcons Y Bs)
+               (fcons (not (and (not X) (not Y))) Rs).
+map2-fxor : flist -> flist -> flist -> type.
+%mode +{A:flist} +{B:flist} -{R:flist} (map2-fxor A B R).
+map2-fxor-nil-a : {B:flist} map2-fxor fnil B fnil.
+map2-fxor-nil-b : {X:formula} {A:flist} map2-fxor (fcons X A) fnil fnil.
+map2-fxor-cons :
+   {As:flist} {Bs:flist} {Rs:flist} {X:formula} {Y:formula}
+      map2-fxor As Bs Rs
+         -> map2-fxor (fcons X As) (fcons Y Bs)
+               (fcons (and (not (and (not X) (not Y))) (not (and X Y))) Rs).
+add-f : flist -> flist -> formula -> flist -> type.
+%mode +{A:flist} +{B:flist} +{C:formula} -{S:flist} (add-f A B C S).
+add-f-nil-a : {B:flist} {C:formula} add-f fnil B C fnil.
+add-f-nil-b : {X:formula} {A:flist} {C:formula} add-f (fcons X A) fnil C fnil.
+add-f-cons :
+   {Ar:flist} {Br:flist} {X:formula} {Y:formula} {C:formula} {Sr:flist}
+      add-f Ar Br
+         (not
+             (and (not (and X Y))
+                 (not (and C (and (not (and (not X) (not Y))) (not (and X Y)))))))
+         Sr
+         -> add-f (fcons X Ar) (fcons Y Br) C
+               (fcons
+                   (and
+                       (not
+                           (and
+                               (not
+                                   (and (not (and (not X) (not Y)))
+                                       (not (and X Y)))) (not C)))
+                       (not
+                           (and
+                               (and (not (and (not X) (not Y))) (not (and X Y)))
+                               C)))
+                   Sr).
+sub-f : flist -> flist -> formula -> flist -> type.
+%mode +{A:flist} +{B:flist} +{C:formula} -{S:flist} (sub-f A B C S).
+sub-f-nil-a : {B:flist} {C:formula} sub-f fnil B C fnil.
+sub-f-nil-b : {X:formula} {A:flist} {C:formula} sub-f (fcons X A) fnil C fnil.
+sub-f-cons :
+   {Ar:flist} {Br:flist} {X:formula} {Y:formula} {C:formula} {Sr:flist}
+      sub-f Ar Br
+         (not
+             (and (not (and X (not Y)))
+                 (not
+                     (and C
+                         (and (not (and (not X) (not (not Y))))
+                             (not (and X (not Y)))))))) Sr
+         -> sub-f (fcons X Ar) (fcons Y Br) C
+               (fcons
+                   (and
+                       (not
+                           (and
+                               (not
+                                   (and (not (and (not X) (not (not Y))))
+                                       (not (and X (not Y)))))
+                               (not C)))
+                       (not
+                           (and
+                               (and (not (and (not X) (not (not Y))))
+                                   (not (and X (not Y)))) C)))
+                   Sr).
+mul-f : flist -> flist -> nat -> flist -> type.
+%mode +{A:flist} +{B:flist} +{N:nat} -{R:flist} (mul-f A B N R).
+mul-f-nil : {N:nat} {Out:flist} {A:flist} repeat-f N Out -> mul-f A fnil N Out.
+mul-f-zero : {A:flist} {Y:formula} {Br:flist} mul-f A (fcons Y Br) z fnil.
+mul-f-cons :
+   {Partial:flist} {Rest0:flist} {Out:flist} {A:flist} {Br:flist} {N1:nat}
+      {Y:formula}
+      add-f Partial (fcons (and (atom ff z) (not (atom ff z))) Rest0)
+         (and (atom ff z) (not (atom ff z))) Out
+         -> mul-f A Br N1 Rest0 -> map-fand A Y Partial
+         -> mul-f A (fcons Y Br) (s N1) Out.
+eq-f : flist -> flist -> formula -> type.
+%mode +{A:flist} +{B:flist} -{F:formula} (eq-f A B F).
+eq-f-nil-a : {B:flist} eq-f fnil B (not (and (atom ff z) (not (atom ff z)))).
+eq-f-nil-b :
+   {X:formula} {A:flist}
+      eq-f (fcons X A) fnil (not (and (atom ff z) (not (atom ff z)))).
+eq-f-cons :
+   {Ar:flist} {Br:flist} {R:formula} {X:formula} {Y:formula}
+      eq-f Ar Br R
+         -> eq-f (fcons X Ar) (fcons Y Br)
+               (and (not (and (not (and (not X) (not Y))) (not (and X Y)))) R).
+ult-f : flist -> flist -> formula -> type.
+%mode +{A:flist} +{B:flist} -{F:formula} (ult-f A B F).
+ult-f-nil-a : {B:flist} ult-f fnil B (and (atom ff z) (not (atom ff z))).
+ult-f-nil-b :
+   {X:formula} {A:flist}
+      ult-f (fcons X A) fnil (and (atom ff z) (not (atom ff z))).
+ult-f-cons :
+   {Ar:flist} {Br:flist} {R:formula} {X:formula} {Y:formula}
+      ult-f Ar Br R
+         -> ult-f (fcons X Ar) (fcons Y Br)
+               (not
+                   (and (not (and (not X) Y))
+                       (not
+                           (and
+                               (not
+                                   (and (not (and (not X) (not Y)))
+                                       (not (and X Y)))) R)))).
+slt-f : flist -> flist -> formula -> type.
+%mode +{A:flist} +{B:flist} -{F:formula} (slt-f A B F).
+slt-f-nil-a : {B:flist} slt-f fnil B (and (atom ff z) (not (atom ff z))).
+slt-f-nil-b :
+   {X:formula} {A:flist}
+      slt-f (fcons X A) fnil (and (atom ff z) (not (atom ff z))).
+slt-f-cons :
+   {X:formula} {Ar:flist} {Y:formula} {Br:flist} {R:formula}
+      ult-f (fcons X Ar) (fcons Y Br) R
+         -> slt-f (fcons X Ar) (fcons Y Br)
+               (not
+                   (and (not (and X (not Y)))
+                       (not
+                           (and
+                               (not
+                                   (and (not (and (not X) (not Y)))
+                                       (not (and X Y)))) R)))).
+bit-atoms : name -> nat -> flist -> type.
+%mode +{X:name} +{N:nat} -{Fs:flist} (bit-atoms X N Fs).
+bit-atoms-z : {X:name} bit-atoms X z fnil.
+bit-atoms-s :
+   {Fs:flist} {X:name} {N:nat} {Out:flist}
+      snoc-flist Fs (atom X N) Out -> bit-atoms X N Fs -> bit-atoms X (s N) Out.
+map-const-bit : bits -> flist -> type.
+%mode +{Bs:bits} -{Fs:flist} (map-const-bit Bs Fs).
+map-const-bit-nil : map-const-bit bnil fnil.
+map-const-bit-true :
+   {Bs:bits} {Fs:flist}
+      map-const-bit Bs Fs
+         -> map-const-bit (bcons true Bs)
+               (fcons (not (and (atom ff z) (not (atom ff z)))) Fs).
+map-const-bit-false :
+   {Bs:bits} {Fs:flist}
+      map-const-bit Bs Fs
+         -> map-const-bit (bcons false Bs)
+               (fcons (and (atom ff z) (not (atom ff z))) Fs).
+blast : bvexpr -> flist -> type.
+%mode +{E:bvexpr} -{Fs:flist} (blast E Fs).
+blast-var :
+   {X:name} {W:nat} {Fs:flist} bit-atoms X W Fs -> blast (bvvar X W) Fs.
+blast-const : {Bs:bits} {Fs:flist} map-const-bit Bs Fs -> blast (bvconst Bs) Fs.
+blast-add :
+   {S:flist} {Out:flist} {R1:flist} {R2:flist} {F2:flist} {F1:flist} {E2:bvexpr}
+      {E1:bvexpr}
+      rev-flist S Out -> add-f R1 R2 (and (atom ff z) (not (atom ff z))) S
+         -> rev-flist F2 R2 -> rev-flist F1 R1 -> blast E2 F2 -> blast E1 F1
+         -> blast (bvadd E1 E2) Out.
+blast-sub :
+   {S:flist} {Out:flist} {R1:flist} {R2:flist} {F2:flist} {F1:flist} {E2:bvexpr}
+      {E1:bvexpr}
+      rev-flist S Out -> sub-f R1 R2 (not (and (atom ff z) (not (atom ff z)))) S
+         -> rev-flist F2 R2 -> rev-flist F1 R1 -> blast E2 F2 -> blast E1 F1
+         -> blast (bvsub E1 E2) Out.
+blast-mul :
+   {S:flist} {Out:flist} {R1:flist} {R2:flist} {W:nat} {E1:bvexpr} {F2:flist}
+      {F1:flist} {E2:bvexpr}
+      rev-flist S Out -> mul-f R1 R2 W S -> width E1 W -> rev-flist F2 R2
+         -> rev-flist F1 R1 -> blast E2 F2 -> blast E1 F1
+         -> blast (bvmul E1 E2) Out.
+blast-and :
+   {F1:flist} {F2:flist} {Out:flist} {E2:bvexpr} {E1:bvexpr}
+      map2-fand F1 F2 Out -> blast E2 F2 -> blast E1 F1
+         -> blast (bvand E1 E2) Out.
+blast-or :
+   {F1:flist} {F2:flist} {Out:flist} {E2:bvexpr} {E1:bvexpr}
+      map2-for_ F1 F2 Out -> blast E2 F2 -> blast E1 F1
+         -> blast (bvor E1 E2) Out.
+blast-xor :
+   {F1:flist} {F2:flist} {Out:flist} {E2:bvexpr} {E1:bvexpr}
+      map2-fxor F1 F2 Out -> blast E2 F2 -> blast E1 F1
+         -> blast (bvxor E1 E2) Out.
+blast-not :
+   {F:flist} {Out:flist} {E:bvexpr}
+      map-fnot F Out -> blast E F -> blast (bvnot E) Out.
+blast-shl :
+   {W:nat} {T:flist} {Out:flist} {D:flist} {Z:flist} {N:nat} {F:flist}
+      {E:bvexpr}
+      firstn-flist W T Out -> append-flist D Z T -> repeat-f N Z
+         -> drop-flist N F D -> width E W -> blast E F -> blast (bvshl E N) Out.
+blast-shr :
+   {W:nat} {T:flist} {Out:flist} {Z:flist} {F:flist} {N:nat} {E:bvexpr}
+      firstn-flist W T Out -> append-flist Z F T -> repeat-f N Z -> width E W
+         -> blast E F -> blast (bvshr E N) Out.
+blast-c : constraint -> formula -> type.
+%mode +{C:constraint} -{F:formula} (blast-c C F).
+blast-c-eq :
+   {A:flist} {B:flist} {F:formula} {E2:bvexpr} {E1:bvexpr}
+      eq-f A B F -> blast E2 B -> blast E1 A -> blast-c (bveq E1 E2) F.
+blast-c-ult :
+   {A:flist} {B:flist} {F:formula} {E2:bvexpr} {E1:bvexpr}
+      ult-f A B F -> blast E2 B -> blast E1 A -> blast-c (bvult E1 E2) F.
+blast-c-slt :
+   {A:flist} {B:flist} {F:formula} {E2:bvexpr} {E1:bvexpr}
+      slt-f A B F -> blast E2 B -> blast E1 A -> blast-c (bvslt E1 E2) F.
+block-from : name -> bits -> nat -> fenv -> type.
+%mode +{X:name} +{Bs:bits} +{I:nat} -{Env:fenv} (block-from X Bs I Env).
+block-from-nil : {X:name} {I:nat} block-from X bnil I fenil.
+block-from-cons :
+   {X:name} {Bs:bits} {I:nat} {R:fenv} {B:bit}
+      block-from X Bs (s I) R -> block-from X (bcons B Bs) I (fecons X I B R).
+append-fenv : fenv -> fenv -> fenv -> type.
+%mode +{E1:fenv} +{E2:fenv} -{R:fenv} (append-fenv E1 E2 R).
+append-fenv-nil : {Env:fenv} append-fenv fenil Env Env.
+append-fenv-cons :
+   {Env1:fenv} {Env2:fenv} {R:fenv} {X:name} {I:nat} {B:bit}
+      append-fenv Env1 Env2 R
+         -> append-fenv (fecons X I B Env1) Env2 (fecons X I B R).
+to-env : bvenv -> fenv -> type.
+%mode +{Bv:bvenv} -{Env:fenv} (to-env Bv Env).
+to-env-nil : to-env benil fenil.
+to-env-cons :
+   {E1:fenv} {E2:fenv} {Env:fenv} {Rest:bvenv} {X:name} {Bs:bits}
+      append-fenv E1 E2 Env -> to-env Rest E2 -> block-from X Bs z E1
+         -> to-env (becons X Bs Rest) Env.
+neq-pair : name -> nat -> name -> nat -> type.
+%mode +{X:name} +{I:nat} +{Y:name} +{J:nat} (neq-pair X I Y J).
+neq-pair-l :
+   {X:name} {Y:name} {I:nat} {J:nat} eqname-dec X Y false -> neq-pair X I Y J.
+neq-pair-r : {I:nat} {J:nat} {X:name} eqnat-dec I J false -> neq-pair X I X J.
+flookup : fenv -> name -> nat -> bit -> type.
+flookup-select : bit -> bit -> bit -> bit -> type.
+%mode +{B:bit} +{B':bit} +{B2:bit} -{Out:bit} (flookup-select B B' B2 Out).
+flookup-select-true : {B':bit} {B2:bit} flookup-select true B' B2 B'.
+flookup-select-false : {B':bit} {B2:bit} flookup-select false B' B2 B2.
+%mode +{Env:fenv} +{X:name} +{I:nat} -{B:bit} (flookup Env X I B).
+flookup-nil : {X:name} {I:nat} flookup fenil X I false.
+flookup-cons :
+   {B:bit} {B':bit} {B2:bit} {Out:bit} {Env:fenv} {X:name} {I:nat} {Y:name}
+      {J:nat}
+      flookup-select B B' B2 Out -> flookup Env X I B2 -> eq-pair-dec X I Y J B
+         -> flookup (fecons Y J B' Env) X I Out.
+feval : fenv -> formula -> bit -> type.
+%mode +{Env:fenv} +{F:formula} -{B:bit} (feval Env F B).
+feval-atom :
+   {Env:fenv} {X:name} {I:nat} {B:bit}
+      flookup Env X I B -> feval Env (atom X I) B.
+feval-not :
+   {B1:bit} {B:bit} {Env:fenv} {F:formula}
+      bnot-rel B1 B -> feval Env F B1 -> feval Env (not F) B.
+feval-and :
+   {B1:bit} {B2:bit} {B:bit} {Env:fenv} {G:formula} {F:formula}
+      band-rel B1 B2 B -> feval Env G B2 -> feval Env F B1
+         -> feval Env (and F G) B.
+check : constraint -> bvenv -> bit -> type.
+%mode +{C:constraint} +{Bv:bvenv} -{B:bit} (check C Bv B).
+check-def :
+   {Env:fenv} {F:formula} {B:bit} {C:constraint} {Bv:bvenv}
+      feval Env F B -> blast-c C F -> to-env Bv Env -> check C Bv B.
+map-cons-true : blist -> blist -> type.
+%mode +{R:blist} -{T:blist} (map-cons-true R T).
+map-cons-true-nil : map-cons-true blnil blnil.
+map-cons-true-cons :
+   {R:blist} {T:blist} {Bs:bits}
+      map-cons-true R T
+         -> map-cons-true (blcons Bs R) (blcons (bcons true Bs) T).
+map-cons-false : blist -> blist -> type.
+%mode +{R:blist} -{F:blist} (map-cons-false R F).
+map-cons-false-nil : map-cons-false blnil blnil.
+map-cons-false-cons :
+   {R:blist} {F:blist} {Bs:bits}
+      map-cons-false R F
+         -> map-cons-false (blcons Bs R) (blcons (bcons false Bs) F).
+append-blist : blist -> blist -> blist -> type.
+%mode +{A:blist} +{B:blist} -{R:blist} (append-blist A B R).
+append-blist-nil : {Bs:blist} append-blist blnil Bs Bs.
+append-blist-cons :
+   {R:blist} {Bs:blist} {Out:blist} {B:bits}
+      append-blist R Bs Out -> append-blist (blcons B R) Bs (blcons B Out).
+all-bits : nat -> blist -> type.
+%mode +{N:nat} -{Bl:blist} (all-bits N Bl).
+all-bits-z : all-bits z (blcons bnil blnil).
+all-bits-s :
+   {T:blist} {F:blist} {Out:blist} {R:blist} {N:nat}
+      append-blist T F Out -> map-cons-false R F -> map-cons-true R T
+         -> all-bits N R -> all-bits (s N) Out.
+append-envlist : envlist -> envlist -> envlist -> type.
+%mode +{A:envlist} +{B:envlist} -{R:envlist} (append-envlist A B R).
+append-envlist-nil : {Envs:envlist} append-envlist elnil Envs Envs.
+append-envlist-cons :
+   {R:envlist} {Envs:envlist} {Out:envlist} {E:bvenv}
+      append-envlist R Envs Out
+         -> append-envlist (elcons E R) Envs (elcons E Out).
+cross-one : name -> bits -> envlist -> envlist -> type.
+%mode +{X:name} +{Bs:bits} +{Envs:envlist} -{R:envlist} (cross-one X Bs Envs R).
+cross-one-nil : {X:name} {Bs:bits} cross-one X Bs elnil elnil.
+cross-one-cons :
+   {X:name} {Bs:bits} {Envs:envlist} {R:envlist} {E:bvenv}
+      cross-one X Bs Envs R
+         -> cross-one X Bs (elcons E Envs) (elcons (becons X Bs E) R).
+cross-envs : name -> blist -> envlist -> envlist -> type.
+%mode +{X:name} +{Bss:blist} +{Envs:envlist} -{R:envlist} (cross-envs X Bss Envs R).
+cross-envs-nil : {X:name} {Envs:envlist} cross-envs X blnil Envs elnil.
+cross-envs-cons :
+   {E1:envlist} {E2:envlist} {Out:envlist} {X:name} {Bss:blist} {Envs:envlist}
+      {Bs:bits}
+      append-envlist E1 E2 Out -> cross-envs X Bss Envs E2
+         -> cross-one X Bs Envs E1 -> cross-envs X (blcons Bs Bss) Envs Out.
+all-envs : vallist -> envlist -> type.
+%mode +{Vs:vallist} -{Envs:envlist} (all-envs Vs Envs).
+all-envs-nil : all-envs vnil (elcons benil elnil).
+all-envs-cons :
+   {X:name} {Bss:blist} {Envs:envlist} {Out:envlist} {Rest:vallist} {W:nat}
+      cross-envs X Bss Envs Out -> all-envs Rest Envs -> all-bits W Bss
+         -> all-envs (vcons X W Rest) Out.
+mem-v : name -> nat -> vallist -> type.
+%mode +{X:name} +{W:nat} +{Vs:vallist} (mem-v X W Vs).
+mem-here : {X:name} {W:nat} {Vs:vallist} mem-v X W (vcons X W Vs).
+mem-there :
+   {X:name} {W:nat} {Vs:vallist} {Y:name} {W':nat}
+      mem-v X W Vs -> mem-v X W (vcons Y W' Vs).
+notmem-v : name -> nat -> vallist -> type.
+%mode +{X:name} +{W:nat} +{Vs:vallist} (notmem-v X W Vs).
+notmem-nil : {X:name} {W:nat} notmem-v X W vnil.
+notmem-cons :
+   {X:name} {W:nat} {Vs:vallist} {Y:name} {W':nat}
+      notmem-v X W Vs -> eq-pair-dec X W Y W' false
+         -> notmem-v X W (vcons Y W' Vs).
+mem-v-select : bit -> bit -> bit -> type.
+%mode +{B:bit} +{C2:bit} -{C:bit} (mem-v-select B C2 C).
+mem-v-select-true : {C2:bit} mem-v-select true C2 true.
+mem-v-select-false : {C2:bit} mem-v-select false C2 C2.
+mem-v-dec : name -> nat -> vallist -> bit -> type.
+%mode +{X:name} +{W:nat} +{Vs:vallist} -{B:bit} (mem-v-dec X W Vs B).
+mem-v-dec-nil : {X:name} {W:nat} mem-v-dec X W vnil false.
+mem-v-dec-cons :
+   {B:bit} {C2:bit} {C:bit} {X:name} {W:nat} {Vs:vallist} {Y:name} {W':nat}
+      mem-v-select B C2 C -> mem-v-dec X W Vs C2 -> eq-pair-dec X W Y W' B
+         -> mem-v-dec X W (vcons Y W' Vs) C.
+nodup-select : bit -> name -> nat -> vallist -> vallist -> type.
+%mode +{B:bit} +{X:name} +{W:nat} +{Vs2:vallist} -{Vs':vallist}
+   (nodup-select B X W Vs2 Vs').
+nodup-select-true :
+   {X:name} {W:nat} {Vs2:vallist} nodup-select true X W Vs2 Vs2.
+nodup-select-false :
+   {X:name} {W:nat} {Vs2:vallist} nodup-select false X W Vs2 (vcons X W Vs2).
+nodup-v : vallist -> vallist -> type.
+%mode +{Vs:vallist} -{Vs':vallist} (nodup-v Vs Vs').
+nodup-v-nil : nodup-v vnil vnil.
+nodup-v-cons :
+   {B:bit} {X:name} {W:nat} {Vs2:vallist} {Vs':vallist} {Vs:vallist}
+      nodup-select B X W Vs2 Vs' -> nodup-v Vs Vs2 -> mem-v-dec X W Vs B
+         -> nodup-v (vcons X W Vs) Vs'.
+findres : type.
+found : bvenv -> findres.
+notfound : findres.
+find-result : bit -> bvenv -> findres -> findres -> type.
+%mode +{B:bit} +{Bv:bvenv} +{R2:findres} -{R:findres} (find-result B Bv R2 R).
+find-result-true : {Bv:bvenv} {R2:findres} find-result true Bv R2 (found Bv).
+find-result-false : {Bv:bvenv} {R2:findres} find-result false Bv R2 R2.
+find-dec : constraint -> envlist -> findres -> type.
+%mode +{C:constraint} +{Envs:envlist} -{R:findres} (find-dec C Envs R).
+find-dec-nil : {C:constraint} find-dec C elnil notfound.
+find-dec-cons :
+   {B:bit} {Bv:bvenv} {R2:findres} {R:findres} {C:constraint} {Envs:envlist}
+      find-result B Bv R2 R -> find-dec C Envs R2 -> check C Bv B
+         -> find-dec C (elcons Bv Envs) R.
+solve-case3 : findres -> constraint -> result -> type.
+%mode +{R:findres} +{C:constraint} -{R2:result} (solve-case3 R C R2).
+solve-case3-found : {Bv:bvenv} {C:constraint} solve-case3 (found Bv) C (sat Bv).
+solve-case3-notfound : {C:constraint} solve-case3 notfound C unsat.
+solve-case2 : bit -> constraint -> vallist -> result -> type.
+%mode +{B2:bit} +{C:constraint} +{Vs:vallist} -{R:result} (solve-case2 B2 C Vs R).
+solve-case2-false : {C:constraint} {Vs:vallist} solve-case2 false C Vs invalid.
+solve-case2-true :
+   {R:findres} {C:constraint} {R2:result} {Envs:envlist} {Vars:vallist}
+      {Vs:vallist}
+      solve-case3 R C R2 -> find-dec C Envs R -> all-envs Vars Envs
+         -> nodup-v Vs Vars -> solve-case2 true C Vs R2.
+solve-case1 : bit -> constraint -> result -> type.
+%mode +{B1:bit} +{C:constraint} -{R:result} (solve-case1 B1 C R).
+solve-case1-false : {C:constraint} solve-case1 false C invalid.
+solve-case1-true :
+   {B2:bit} {C:constraint} {Vs:vallist} {R:result}
+      solve-case2 B2 C Vs R -> wcons-dec Vs B2 -> cvars C Vs
+         -> solve-case1 true C R.
+solve : constraint -> result -> type.
+%mode +{C:constraint} -{R:result} (solve C R).
+solve-def :
+   {B1:bit} {C:constraint} {R:result}
+      solve-case1 B1 C R -> cwf-dec C B1 -> solve C R.
+void : type.
+th-solve-invalid : {C:constraint} solve C invalid -> type.
+%mode +{C:constraint} +{D:solve C invalid} (th-solve-invalid C D).
+th-solve-invalid-wf :
+   {C:constraint} {H:cwf-dec C false}
+      th-solve-invalid C (solve-def solve-case1-false H).
+th-solve-invalid-wc :
+   {C:constraint} {Vs:vallist} {H1:cwf-dec C true} {H2:cvars C Vs}
+      {H3:wcons-dec Vs false}
+      th-solve-invalid C
+         (solve-def (solve-case1-true solve-case2-false H3 H2) H1).
+th-solve-sat-sound :
+   {C:constraint} {Bv:bvenv} solve C (sat Bv) -> sat-sem Bv C -> type.
+th-solve-unsat-sound :
+   {C:constraint} solve C unsat -> ({Bv:bvenv} sat-sem Bv C -> void) -> type.
+th-solve-complete :
+   {C:constraint} {Bv:bvenv} sat-sem Bv C -> solve C (sat Bv) -> type.
+eqname-dec-refl : {X:name} eqname-dec X X true -> type.
+%mode +{X:name} +{D:eqname-dec X X true} (eqname-dec-refl X D).
+eqname-dec-refl-x : eqname-dec-refl x eqname-xx.
+eqname-dec-refl-y : eqname-dec-refl y eqname-yy.
+eqname-dec-refl-ff : eqname-dec-refl ff eqname-ff.
+agree-of-dec :
+   {X:name} {W:nat} {Y:name} {W':nat}
+      agree-dec X W Y W' true -> agree X W Y W' -> type.
+%mode +{X:name} +{W:nat} +{Y:name} +{W':nat} +{D:agree-dec X W Y W' true}
+   +{A:agree X W Y W'} (agree-of-dec X W Y W' D A).
+agree-of-dec-diff :
+   {Q:bit} {X:name} {W:nat} {Y:name} {W':nat} {E1:eqname-dec X Y false}
+      {E3:eqnat-dec W W' Q} {E4:bor-rel true Q true}
+      agree-of-dec X W Y W' (agree-dec-def E4 E3 bnot-ff E1) (agree-diff E1).
+agree-of-dec-same :
+   {X:name} {W:nat} {E1:eqname-dec X X true} {E3:eqnat-dec W W true}
+      agree-of-dec X W X W (agree-dec-def bor-ft E3 bnot-tt E1) agree-same.
+dec-of-agree :
+   {X:name} {W:nat} {Y:name} {W':nat}
+      agree X W Y W' -> agree-dec X W Y W' true -> type.
+%mode +{X:name} +{W:nat} +{Y:name} +{W':nat} +{A:agree X W Y W'}
+   +{D:agree-dec X W Y W' true} (dec-of-agree X W Y W' A D).
+dec-of-agree-xy :
+   {W:nat} {W':nat} {Q:bit} {E3:eqnat-dec W W' Q} {E4:bor-rel true Q true}
+      dec-of-agree x W y W' (agree-diff eqname-xy)
+         (agree-dec-def E4 E3 bnot-ff eqname-xy).
+dec-of-agree-xf :
+   {W:nat} {W':nat} {Q:bit} {E3:eqnat-dec W W' Q} {E4:bor-rel true Q true}
+      dec-of-agree x W ff W' (agree-diff eqname-xf)
+         (agree-dec-def E4 E3 bnot-ff eqname-xf).
+dec-of-agree-yx :
+   {W:nat} {W':nat} {Q:bit} {E3:eqnat-dec W W' Q} {E4:bor-rel true Q true}
+      dec-of-agree y W x W' (agree-diff eqname-yx)
+         (agree-dec-def E4 E3 bnot-ff eqname-yx).
+dec-of-agree-yf :
+   {W:nat} {W':nat} {Q:bit} {E3:eqnat-dec W W' Q} {E4:bor-rel true Q true}
+      dec-of-agree y W ff W' (agree-diff eqname-yf)
+         (agree-dec-def E4 E3 bnot-ff eqname-yf).
+dec-of-agree-fx :
+   {W:nat} {W':nat} {Q:bit} {E3:eqnat-dec W W' Q} {E4:bor-rel true Q true}
+      dec-of-agree ff W x W' (agree-diff eqname-fx)
+         (agree-dec-def E4 E3 bnot-ff eqname-fx).
+dec-of-agree-fy :
+   {W:nat} {W':nat} {Q:bit} {E3:eqnat-dec W W' Q} {E4:bor-rel true Q true}
+      dec-of-agree ff W y W' (agree-diff eqname-fy)
+         (agree-dec-def E4 E3 bnot-ff eqname-fy).
+dec-of-agree-same :
+   {X:name} {W:nat} {E1:eqname-dec X X true}
+      eqname-dec-refl X E1
+         -> ({E3:eqnat-dec W W true}
+                dec-of-agree X W X W agree-same
+                   (agree-dec-def bor-ft E3 bnot-tt E1)).
+agree-all-of-dec :
+   {X:name} {W:nat} {Vs:vallist}
+      agree-all-dec X W Vs true -> agree-all X W Vs -> type.
+%mode +{X:name} +{W:nat} +{Vs:vallist} +{D:agree-all-dec X W Vs true}
+   +{A:agree-all X W Vs} (agree-all-of-dec X W Vs D A).
+agree-all-of-dec-nil :
+   {X:name} {W:nat} agree-all-of-dec X W vnil agree-all-dec-nil agree-all-nil.
+agree-all-of-dec-cons :
+   {X:name} {W:nat} {Y:name} {W':nat} {Vs:vallist} {D1:agree-dec X W Y W' true}
+      {D2:agree-all-dec X W Vs true} {A1:agree X W Y W'} {A2:agree-all X W Vs}
+      agree-of-dec X W Y W' D1 A1 -> agree-all-of-dec X W Vs D2 A2
+         -> agree-all-of-dec X W (vcons Y W' Vs)
+               (agree-all-dec-cons band-tt D2 D1) (agree-all-cons A2 A1).
+dec-of-agree-all :
+   {X:name} {W:nat} {Vs:vallist}
+      agree-all X W Vs -> agree-all-dec X W Vs true -> type.
+%mode +{X:name} +{W:nat} +{Vs:vallist} +{A:agree-all X W Vs}
+   +{D:agree-all-dec X W Vs true} (dec-of-agree-all X W Vs A D).
+dec-of-agree-all-nil :
+   {X:name} {W:nat} dec-of-agree-all X W vnil agree-all-nil agree-all-dec-nil.
+dec-of-agree-all-cons :
+   {X:name} {W:nat} {Y:name} {W':nat} {Vs:vallist} {A1:agree X W Y W'}
+      {A2:agree-all X W Vs} {D1:agree-dec X W Y W' true}
+      {D2:agree-all-dec X W Vs true}
+      dec-of-agree X W Y W' A1 D1 -> dec-of-agree-all X W Vs A2 D2
+         -> dec-of-agree-all X W (vcons Y W' Vs) (agree-all-cons A2 A1)
+               (agree-all-dec-cons band-tt D2 D1).
+wcons-of-dec : {Vs:vallist} wcons-dec Vs true -> wcons Vs -> type.
+%mode +{Vs:vallist} +{D:wcons-dec Vs true} +{A:wcons Vs} (wcons-of-dec Vs D A).
+wcons-of-dec-nil : wcons-of-dec vnil wcons-dec-nil wcons-nil.
+wcons-of-dec-cons :
+   {X:name} {W:nat} {Vs:vallist} {D1:agree-all-dec X W Vs true}
+      {D2:wcons-dec Vs true} {A1:agree-all X W Vs} {A2:wcons Vs}
+      agree-all-of-dec X W Vs D1 A1 -> wcons-of-dec Vs D2 A2
+         -> wcons-of-dec (vcons X W Vs) (wcons-dec-cons band-tt D2 D1)
+               (wcons-cons A2 A1).
+dec-of-wcons : {Vs:vallist} wcons Vs -> wcons-dec Vs true -> type.
+%mode +{Vs:vallist} +{A:wcons Vs} +{D:wcons-dec Vs true} (dec-of-wcons Vs A D).
+dec-of-wcons-nil : dec-of-wcons vnil wcons-nil wcons-dec-nil.
+dec-of-wcons-cons :
+   {X:name} {W:nat} {Vs:vallist} {A1:agree-all X W Vs} {A2:wcons Vs}
+      {D1:agree-all-dec X W Vs true} {D2:wcons-dec Vs true}
+      dec-of-agree-all X W Vs A1 D1 -> dec-of-wcons Vs A2 D2
+         -> dec-of-wcons (vcons X W Vs) (wcons-cons A2 A1)
+               (wcons-dec-cons band-tt D2 D1).
+%worlds () (bnot-rel _ _).
+%worlds () (band-rel _ _ _).
+%worlds () (bor-rel _ _ _).
+%worlds () (bxor-rel _ _ _).
+%worlds () (neq _ _).
+%worlds () (eqname-dec _ _ _).
+%worlds () (eqnat _ _).
+%worlds () (neqnat _ _).
+%worlds () (eqnat-dec _ _ _).
+%worlds () (len _ _).
+%worlds () (snoc-bits _ _ _).
+%worlds () (append-bits _ _ _).
+%worlds () (zeros _ _).
+%worlds () (drop-n _ _ _).
+%worlds () (firstn _ _ _).
+%worlds () (le-dec _ _ _).
+%worlds () (minus _ _ _).
+%worlds () (vappend _ _ _).
+%worlds () (add-lsb _ _ _ _).
+%worlds () (sub-lsb _ _ _ _).
+%worlds () (bvlookup _ _ _).
+%worlds () (eqbits _ _).
+%worlds () (eqbits-dec _ _ _).
+%worlds () (snoc-flist _ _ _).
+%worlds () (append-flist _ _ _).
+%worlds () (drop-flist _ _ _).
+%worlds () (firstn-flist _ _ _).
+%worlds () (repeat-f _ _).
+%worlds () (map-fand _ _ _).
+%worlds () (map-fnot _ _).
+%worlds () (map2-fand _ _ _).
+%worlds () (map2-for_ _ _ _).
+%worlds () (map2-fxor _ _ _).
+%worlds () (add-f _ _ _ _).
+%worlds () (sub-f _ _ _ _).
+%worlds () (eq-f _ _ _).
+%worlds () (ult-f _ _ _).
+%worlds () (map-const-bit _ _).
+%worlds () (block-from _ _ _ _).
+%worlds () (append-fenv _ _ _).
+%worlds () (flookup-select _ _ _ _).
+%worlds () (map-cons-true _ _).
+%worlds () (map-cons-false _ _).
+%worlds () (append-blist _ _ _).
+%worlds () (append-envlist _ _ _).
+%worlds () (cross-one _ _ _ _).
+%worlds () (mem-v _ _ _).
+%worlds () (mem-v-select _ _ _).
+%worlds () (nodup-select _ _ _ _ _).
+%worlds () (find-result _ _ _ _).
+%worlds () (solve-case3 _ _ _).
+%worlds () (map-not _ _).
+%worlds () (map-and _ _ _).
+%worlds () (map2-and _ _ _).
+%worlds () (map2-or _ _ _).
+%worlds () (map2-xor _ _ _).
+%worlds () (ult-bits _ _ _).
+%worlds () (agree _ _ _ _).
+%worlds () (eqname-dec-refl _ _).
+%worlds () (eq-pair-dec _ _ _ _ _).
+%worlds () (agree-dec _ _ _ _ _).
+%worlds () (neq-pair _ _ _ _).
+%worlds () (width _ _).
+%worlds () (rev-bits _ _).
+%worlds () (shl-bits _ _ _).
+%worlds () (shr-bits _ _ _).
+%worlds () (fit-width-aux _ _ _ _).
+%worlds () (vars _ _).
+%worlds () (rev-flist _ _).
+%worlds () (bit-atoms _ _ _).
+%worlds () (mul-f _ _ _ _).
+%worlds () (slt-f _ _ _).
+%worlds () (to-env _ _).
+%worlds () (all-bits _ _).
+%worlds () (cross-envs _ _ _ _).
+%worlds () (mul-lsb _ _ _ _).
+%worlds () (slt-bits _ _ _).
+%worlds () (agree-all _ _ _).
+%worlds () (flookup _ _ _ _).
+%worlds () (notmem-v _ _ _).
+%worlds () (mem-v-dec _ _ _ _).
+%worlds () (agree-all-dec _ _ _ _).
+%worlds () (agree-of-dec _ _ _ _ _ _).
+%worlds () (dec-of-agree _ _ _ _ _ _).
+%worlds () (wf _).
+%worlds () (same-width-dec _ _ _).
+%worlds () (add-bits _ _ _).
+%worlds () (sub-bits _ _ _).
+%worlds () (fit-width _ _ _).
+%worlds () (cvars _ _).
+%worlds () (blast _ _).
+%worlds () (all-envs _ _).
+%worlds () (mul-bits _ _ _).
+%worlds () (wcons _).
+%worlds () (feval _ _ _).
+%worlds () (nodup-v _ _).
+%worlds () (wcons-dec _ _).
+%worlds () (agree-all-of-dec _ _ _ _ _).
+%worlds () (dec-of-agree-all _ _ _ _ _).
+%worlds () (cwf _).
+%worlds () (wf-dec _ _).
+%worlds () (blast-c _ _).
+%worlds () (bveval _ _ _).
+%worlds () (wcons-of-dec _ _ _).
+%worlds () (dec-of-wcons _ _ _).
+%worlds () (cwf-dec _ _).
+%worlds () (check _ _ _).
+%worlds () (sat-sem _ _).
+%worlds () (find-dec _ _ _).
+%worlds () (solve-case2 _ _ _ _).
+%worlds () (solve-case1 _ _ _).
+%worlds () (solve _ _).
+%worlds () (th-solve-invalid _ _).
+%total Bs (len Bs N).
+%total Bs (snoc-bits Bs B R).
+%total A (append-bits A B R).
+%total N (zeros N Bs).
+%total N (drop-n N Bs R).
+%total N (firstn N Bs R).
+%total N (le-dec N M B).
+%total N (minus N M R).
+%total V1 (vappend V1 V2 R).
+%total N (eqnat-dec N M B).
+%total A (add-lsb A B C S).
+%total A (sub-lsb A B C S).
+%total Fs (snoc-flist Fs F R).
+%total A (append-flist A B R).
+%total N (drop-flist N Fs R).
+%total N (firstn-flist N Fs R).
+%total N (repeat-f N Fs).
+%total Fs (map-fand Fs F R).
+%total Fs (map-fnot Fs R).
+%total A (map2-fand A B R).
+%total A (map2-for_ A B R).
+%total A (map2-fxor A B R).
+%total A (add-f A B C S).
+%total A (sub-f A B C S).
+%total A (eq-f A B F).
+%total A (ult-f A B F).
+%total Bs (map-const-bit Bs Fs).
+%total Bs (block-from X Bs I Env).
+%total E1 (append-fenv E1 E2 R).
+%total R (map-cons-true R T).
+%total R (map-cons-false R F).
+%total A (append-blist A B R).
+%total A (append-envlist A B R).
+%total Envs (cross-one X Bs Envs R).
+%total D (th-solve-invalid C D).
+%total B (bnot-rel B B').
+%total B (band-rel B C D).
+%total B (bor-rel B C D).
+%total B (bxor-rel B C D).
+%total X (eqname-dec X Y B).
+%total D (eqname-dec-refl X D).
+%total D (agree-of-dec X W Y W' D A).
+%total A (dec-of-agree X W Y W' A D).
+%total D (agree-all-of-dec X W Vs D A).
+%total A (dec-of-agree-all X W Vs A D).
+%total D (wcons-of-dec Vs D A).
+%total A (dec-of-wcons Vs A D).
+%total A (eqbits-dec A B C).
+%total Env (bvlookup Env X Bs).
+%total B (flookup-select B B' B2 Out).
+%total B (mem-v-select B C2 C).
+%total B (nodup-select B X W Vs2 Vs').
+%total B (find-result B Bv R2 R).
+%total R (solve-case3 R C R2).
+%total E (width E N).
+%total A (rev-bits A R).
+%total Bs (shr-bits Bs N R).
+%total Bs (shl-bits Bs N R).
+%total B (fit-width-aux B W Bs R).
+%total E (vars E Vs).
+%total A (rev-flist A R).
+%total N (bit-atoms X N Fs).
+%total B (mul-f A B N R).
+%total A (slt-f A B F).
+%total Bv (to-env Bv Env).
+%total N (all-bits N Bl).
+%total Bss (cross-envs X Bss Envs R).
+%total A (map-not A R).
+%total A (map-and A Y R).
+%total A (map2-and A B R).
+%total A (map2-or A B R).
+%total A (map2-xor A B R).
+%total A (ult-bits A B R).
+%total X (agree-dec X W Y W' B).
+%total X (eq-pair-dec X I Y J B).
+%total E1 (same-width-dec E1 E2 B).
+%total A (sub-bits A B R).
+%total A (add-bits A B R).
+%total W (fit-width W Bs R).
+%total C (cvars C Vs).
+%total E (blast E Fs).
+%total Vs (all-envs Vs Envs).
+%total B (mul-lsb A B N R).
+%total A (slt-bits A B R).
+%total Vs (agree-all-dec X W Vs B).
+%total Env (flookup Env X I B).
+%total Vs (mem-v-dec X W Vs B).
+%total E (wf-dec E B).
+%total C (blast-c C F).
+%total A (mul-bits A B R).
+%total Vs (wcons-dec Vs B).
+%total F (feval Env F B).
+%total Vs (nodup-v Vs Vs').
+%total C (cwf-dec C B).
+%total E (bveval Env E Bs).
+%total C (check C Bv B).
+%total Envs (find-dec C Envs R).
+%total B2 (solve-case2 B2 C Vs R).
+%total B1 (solve-case1 B1 C R).
+%total C (solve C R).
+%query 1 *
+
+solve (bveq (bvvar x (s (s z))) (bvconst (bcons true (bcons false bnil)))) R.
+---------- Solution 1 ----------
+R = sat (becons x (bcons true (bcons false bnil)) benil).
+____________________________________________
+
+%query 1 *
+
+solve (bvult (bvvar x (s z)) (bvconst (bcons false bnil))) R.
+---------- Solution 1 ----------
+R = unsat.
+____________________________________________
+
+%query 1 *
+
+solve (bvslt (bvvar x (s z)) (bvconst (bcons true bnil))) R.
+---------- Solution 1 ----------
+R = unsat.
+____________________________________________
+
+%query 1 *
+
+solve (bvslt (bvvar x (s (s z))) (bvconst (bcons false (bcons false bnil)))) R.
+---------- Solution 1 ----------
+R = sat (becons x (bcons true (bcons true bnil)) benil).
+____________________________________________
+
+%query 1 *
+
+solve
+   (bvult (bvadd (bvvar x (s (s z))) (bvconst (bcons false (bcons true bnil))))
+       (bvconst (bcons true (bcons false bnil))))
+   R.
+---------- Solution 1 ----------
+R = sat (becons x (bcons true (bcons true bnil)) benil).
+____________________________________________
+
+%query 1 *
+
+solve
+   (bveq (bvadd (bvvar x (s (s z))) (bvvar x (s (s (s z)))))
+       (bvconst (bcons false (bcons false bnil)))) R.
+---------- Solution 1 ----------
+R = invalid.
+____________________________________________
+
+%query 1 *
+
+solve
+   (bveq (bvadd (bvvar x (s (s z))) (bvvar y (s (s (s z)))))
+       (bvconst (bcons false (bcons false bnil)))) R.
+---------- Solution 1 ----------
+R = invalid.
+____________________________________________
+
+%query 1 *
+
+solve (bveq (bvvar x (s (s z))) (bvvar y (s (s z)))) R.
+---------- Solution 1 ----------
+R =
+   sat
+      (becons x (bcons true (bcons true bnil))
+          (becons y (bcons true (bcons true bnil)) benil)).
+____________________________________________
+
+%query 1 *
+
+solve (bvult (bvvar x (s (s z))) (bvvar x (s (s z)))) R.
+---------- Solution 1 ----------
+R = unsat.
+____________________________________________
+
+%query 1 *
+
+wcons-dec (vcons x (s (s z)) (vcons x (s (s (s z))) vnil)) B.
+---------- Solution 1 ----------
+B = false.
+____________________________________________
+
+%query 1 *
+
+wcons-dec (vcons x (s (s z)) (vcons y (s (s (s z))) vnil)) B.
+---------- Solution 1 ----------
+B = true.
+____________________________________________
+
+[Closing file exactsmt.elf]
+%% OK %%
+TWELF_RC=0
