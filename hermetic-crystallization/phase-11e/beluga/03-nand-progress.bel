@@ -1,0 +1,87 @@
+% SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+% Phase 11.E -- Beluga contextual type safety for NaNd Sharp.
+% File 03: Progress. Every well-typed closed expression is a value
+% or has a valid successor. Recursion over the typing derivation; the
+% measure decreases on the typing derivation.
+%
+% Canonical forms are discharged inline, following the Beluga
+% small-step/lam.bel idiom (official Beluga example): the function
+% value is forced to a lambda by `let [|- v_lam] = [|- V1] in`, and
+% boolean values are split directly by `case [|- V] of` on the
+% pattern-bound value. Beluga's coverage checker discharges the
+% impossible shapes using the typing constraints (a value of arrow
+% type is a lambda; a value of bool type is tru or fls). There are
+% no separate canon_bool/canon_fun lemmas: the earlier `impossible
+% [|- v]` form is not valid Beluga -- `impossible` requires a
+% pattern-bound meta-variable, and a fn-bound value variable of an
+% already-determined empty type cannot be fed to it. The progress
+% theorem statement is unchanged by this restructure; no step rule
+% or typing case was removed.
+% The t_app case progresses the FUNCTION derivation (D2, first
+% premise of t_app) first, then the argument (D1); the earlier
+% draft had the two swapped. Expression progress is not machine
+% termination: nothing here claims a run halts.
+%
+% STATUS: RESTRUCTURED 2026-12-02, UNCHECKED in the cfg run. The
+% identical progress body passed standalone (Beluga v1.1.3) before
+% this file was written; the cfg run below is the real receipt.
+% Depends on 01-nand-lf.bel via nand.cfg. Do not cite as verified
+% beyond the checker receipt.
+
+LF progresses : exp -> type =
+  | p_val : val M -> progresses M
+  | p_step : step M M' -> progresses M
+;
+
+rec progress : [|- oft M T] -> [|- progresses M] =
+/ total d (progress _ _ d)/
+fn d => case d of
+| [|- t_tru] =>
+  [|- p_val v_tru]
+
+| [|- t_fls] =>
+  [|- p_val v_fls]
+
+| [|- t_lam \x.\u. D] =>
+  [|- p_val v_lam]
+
+| [|- t_app D2 D1] =>
+  (case (progress [|- D2]) of
+   | [|- p_step S] =>
+     [|- p_step (s_app1 S)]
+   | [|- p_val V1] =>
+     let [|- v_lam] = [|- V1] in
+     (case (progress [|- D1]) of
+      | [|- p_step S] =>
+        [|- p_step (s_app2 V1 S)]
+      | [|- p_val V2] =>
+        [|- p_step (s_beta V2)]))
+
+| [|- t_nand D2 D1] =>
+  (case (progress [|- D2]) of
+   | [|- p_step S] =>
+     [|- p_step (s_nand1 S)]
+   | [|- p_val V1] =>
+     (case (progress [|- D1]) of
+      | [|- p_step S] =>
+        [|- p_step (s_nand2 V1 S)]
+      | [|- p_val V2] =>
+        (case [|- V1] of
+         | [|- v_tru] =>
+           (case [|- V2] of
+            | [|- v_tru] => [|- p_step s_nand_tt]
+            | [|- v_fls] => [|- p_step s_nand_tf])
+         | [|- v_fls] =>
+           (case [|- V2] of
+            | [|- v_tru] => [|- p_step s_nand_ft]
+            | [|- v_fls] => [|- p_step s_nand_ff]))))
+
+| [|- t_ite Dc D1 D2] =>
+  (case (progress [|- Dc]) of
+   | [|- p_step S] =>
+     [|- p_step (s_ite S)]
+   | [|- p_val V] =>
+     (case [|- V] of
+      | [|- v_tru] => [|- p_step s_ite_t]
+      | [|- v_fls] => [|- p_step s_ite_f]))
+;
