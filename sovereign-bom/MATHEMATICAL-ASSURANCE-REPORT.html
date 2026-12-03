@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mathematical Assurance Report — SOVEREIGN-BOM</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:1100px;margin:2em auto;padding:0 1em;color:#111}
+h1{font-size:1.6em}h2{font-size:1.25em;margin-top:1.6em}table{border-collapse:collapse;width:100%;margin:1em 0}
+th,td{border:1px solid #999;padding:.4em .6em;text-align:left;vertical-align:top;font-size:.92em}
+th{background:#eee}.note{background:#f7f7f7;border-left:4px solid #888;padding:.6em 1em;margin:1em 0}
+.warn{background:#fff4e5;border-left:4px solid #c80;padding:.6em 1em;margin:1em 0}
+code{font-size:.9em}footer{margin-top:2em;color:#555;font-size:.85em}
+</style>
+</head>
+<body>
+<h1>Mathematical Assurance Report — SOVEREIGN-BOM</h1>
+<p><strong>SnapKitty Collective — SOVEREIGN-BOM</strong> · generated 2026-12-03T18:02:36Z (UTC) · evidence-only: every claim links to a file + hash. No risk scores are assigned anywhere in this delivery; findings are evidence statements.</p>
+<h2>1. Proof inventory</h2>
+<p>339 proof records (338 inventoried + 1 assembly-time addition for the current QCGates.lean version). Line-anchored counts: Lean <code>^theorem</code> 3,792 (+107 QCGates current version = 3,899); Coq <code>^Theorem</code> 320 + <code>^Lemma</code> 1,056; Lean <code>^def</code> 9,562 (+36 = 9,598); Coq <code>^Definition</code> 734. Sorry tokens: 28 (Lean). Admitted tokens: 20 (Coq), across 28 files with sorry&gt;0 or admitted&gt;0 in the per-file table. NOTE: the inventory header states 24 sorry tokens across 27 files; its own per-file table sums to 28 sorry tokens across 28 files (independent awk check confirms the table sum). A direct substring grep of the files gives 32 (includes 'sorryAx' and comment mentions). The report follows the per-file table.</p>
+<table><tr><th>Kind</th><th>Files</th></tr>
+<tr><td>Coq</td><td>163</td></tr>
+<tr><td>Klong/K (dropped source)</td><td>2</td></tr>
+<tr><td>Lean</td><td>120</td></tr>
+<tr><td>Perl/Prolog (.pl)</td><td>40</td></tr>
+<tr><td>SMT</td><td>9</td></tr>
+<tr><td>Twelf</td><td>5</td></tr>
+</table>
+<table><tr><th>Classification</th><th>Files</th></tr>
+<tr><td><strong>COMPUTATIONALLY_TESTED</strong></td><td>7</td></tr>
+<tr><td><strong>CONDITIONAL</strong></td><td>3</td></tr>
+<tr><td><strong>NOT_ESTABLISHED</strong></td><td>282</td></tr>
+<tr><td><strong>PROVED</strong></td><td>47</td></tr>
+</table>
+<h2>2. Notable proved (receipt-backed)</h2>
+<ul>
+<li><strong>Church (7 files):</strong> coqchk Axioms &lt;none&gt;, 219 Closed.</li>
+<li><strong>ExactSMT.v + Extract031.v:</strong> 21/21 + 4/4 Closed, coqchk exit 0, Axioms none; Datalog AUTHORIZED 11/11; Twelf NOT_ESTABLISHED (never loaded; binary absent).</li>
+<li><strong>PocklingtonM31.v + HEEObligations.v:</strong> Q = 2,147,483,647 prime (witness 7); six HEE obligations over F_Q; coqc + coqchk exit 0, 5/5 and 17/17 Closed, zero axioms.</li>
+<li><strong>ADR-027 (4 Lean files):</strong> HawkAutoOracle / HawkGalois / HawkGaloisRing / Math003Procedure — Lean exit 0, l0_gate.pl ADMIT (HawkGaloisRing under v4.34.0-rc1 + Mathlib in Codespace).</li>
+<li><strong>sovereign-finance Coq/Lean:</strong> settlement / rounding / ParrPapers / QAL / SnapKittyProofs — 500/500 theorems, axiom-free (as stated in the inventory).</li>
+<li><strong>QCGates.lean (107 theorems, 74 by decide):</strong> Lean v4.34.0-rc1 exit 0 in 5m14.8s; 22 sampled axioms (13 axiom-free, 9 [propext]), zero sorryAx; zero sorry/Admitted/axiom/native_decide. QC-EXTENSION-RECEIPT.txt (Black Box lane). Open: general matVec-matMul composition lemma + Kronecker mixed-product law; 8x8 matrix-product form of the decomposition.</li>
+<li><strong>QC kernel v2 + QCMatrix v2:</strong> kernel exit 0 under v4.34.0-rc1, axioms identical to v1 ([propext] gatesOf_nonempty only); QCMatrix v2 12/12 decide tests PASS. SHA3-512 kernel v2 1d0d2829…, QCMatrix v2 1e8dab06….</li>
+</ul>
+<h2>3. Refuted (proposition level)</h2>
+<ul>
+<li>QC-DEBT: 766 of 1,250 checkable depth/width claims false as stated (depth 219, width 547).</li>
+<li>SF-026: 4 negations proved.</li>
+<li>4 pasted prime seals false as stated and corrected.</li>
+</ul>
+<h2>4. Invalidated</h2>
+<p>The v1 QC kernel angle claims are INVALIDATED: QGate.RX/RY/RZ (θ : Rat) auto-bound Rat as an implicit type variable under v4.19.0 (no Rat in Init.Prelude); every batch angle elaborated as Nat 0. Superseded by kernel v2 (QRat angles). Depth/width/decomposition verdicts are unaffected because they never inspect θ — to be confirmed by the v2 re-run, which FAILED (see §6).</p>
+<h2>5. Proof debt</h2>
+<p>audit/proof-debt.jsonl: 6,123 lines — open 6,101, closed 22 (SF 30, QC-DEBT 5,000, README-DEBT 500, PF 470, RH-DEBT 50, UAD 25, FAB 18, PY-DEBT 17, DD 13). The canonical Reimann-Operator ledger holds only 22 SF entries and ZERO QC-DEBT entries — the two ledgers DIVERGED.</p>
+<h2>6. Integration coverage</h2>
+<ul>
+<li>Fermat/Pocklington: PROVED. ExactSMT: PROVED (Twelf NOT_ESTABLISHED). NaNdSharp: NOT_ESTABLISHED (spec files only). DQT: NOT_ESTABLISHED (no proof file or receipt).</li>
+<li>Quantum circuits: PARTIAL — kernel/matrix v2 proved; QCGates.lean current version PROVED (107 theorems, 74 by decide; Lean v4.34.0-rc1 exit 0 in 5m14.8s, QC-EXTENSION-RECEIPT.txt) while the inventoried version (380 lines) remains NOT_ESTABLISHED as recorded; qc_extract.pl catalog (1,229 decide theorems) and per-id map (5,000 rows) reconcile exactly with the first run's verdicts; 3,125/5,000 QC-DEBT entries missing semantics.</li>
+<li>Sedona proof-debt conservation: EVIDENCED (deceit receipt CONSERVATION_VERDICT PASS; receipt cites older commit 7e51d357, not current HEAD).</li>
+<li>Machine correspondence: PARTIAL — NAND virtual ISA verified (Haskell 30/30, C11 27/27, Coq 13 files / 103 lemmas, coqchk 5/5, zero axioms), virtual ISA only; black_linalg.c absent from all five trees.</li>
+</ul>
+<div class="warn"><strong>Flags:</strong> exactsmt.elf on-disk sha256 cfae5e05 differs from ADR031-TWELF-RECEIPT.txt c0fc9e6a — the file changed after that receipt. QCMatrix v2 PROVED rests on the task record (no standalone receipt file). NandBlackLinalg.v CONDITIONAL rests on the AGENTS.md record (no standalone receipt). QC-DEBT compiler v2 re-run FAILED 2026-12-03 ~09:37 PST: audit/proof-debt.jsonl: No such file or directory; RERUN_EXIT=2. Axiom drift under v4.34.0-rc1: HawkAutoOracle/HawkGalois theorems moved [] to [propext] (recorded, not yet reported to the owner).</div>
+
+<footer>Source evidence: evidence/cbom-inventory.txt, evidence/pbom-inventory.txt, evidence/hbom-inventory.txt, evidence/sbom-census.txt, evidence/sbom-file-manifest.txt. Deliverables: CBOM.cyclonedx.json, PBOM.xml, HBOM.xml, SBOM.cyclonedx.xml, SBOM.spdx.json, TRUST-GRAPH.xml, SOVEREIGN-BOM-RECEIPT.txt.</footer>
+</body>
+</html>
