@@ -1,0 +1,60 @@
+SPDX-License-Identifier: AGPL-3.0-only
+Copyright (C) 2026 AHMADALIPARR
+HEE / HP-OTR DROP — DIAGNOSIS (2026-12-03 ~08:30-08:35 PST)
+Owner: "Ok now start working I. Fermat and use this build it out"
+
+PLACEMENT (verbatim, unedited):
+  ~/workspace/.scratch/hee/hee-theorems.kg   (8,662 bytes, HEE correctness theorems O1-O6)
+  ~/workspace/.scratch/hee/hp-otr-reference.py (8,101 bytes, HP-OTR runnable reference)
+  Python file NOT run and NOT ported (standing zero-Python + consolidate-and-port rules);
+  preserved as evidence only.
+
+KLONG RUNTIME: present and working: ~/workspace/.tools/klong/kg (742,896 bytes) + klong.image.
+  Trivial program exit 0. Docs extracted to /tmp/klong/ (klong-ref.txt, klong-intro.txt, test.kg).
+
+DIALECT FINDING (measured, not assumed): the dropped file is Kona-style K, NOT Klong.
+  Fails under kg at the first non-Klong construct. Each construct probed in isolation:
+  1. `//` comments — NOT comments in Klong. Klong comments are `:"..."` shifted strings
+     (ref.txt:91-93,173) or .comment("end-of-comment") blocks. `//` and `/` at line start
+     both fail ("monad expected: :/"). `====` separator lines fail (:eof).
+  2. `{[x y]; ...}` explicit parameter lists — NOT Klong. Klong functions take IMPLICIT
+     x, y, z only (intro.txt:281-294, Ackermann example). `{[x;y];...}` and `{[x y];...}`
+     both define a NILAD ("wrong arity: :nilad" on call).
+  3. `(a;b)` parenthesized lists — NOT Klong. Grammar: '(' e ')' is ONE expression;
+     lists are `[a;b]` brackets. `(1;2)` fails ("expected :), got: :;").
+  4. Multi-parameter functions (5-7 params: hsme 5, hsme_taylor 6, fp_loop 7, hee 5,
+     anomaly_op 5) CANNOT be expressed directly in Klong (max 3 implicit args x,y,z).
+     A Klong run would need a redesign (list-packed args / currying), not a translation.
+  No Kona / ngn/k interpreter on this host (command -v k: absent; .tools has no kona).
+  Prior art: k/holographic.k (2026-11-29) was also never executed — no ngn/k binary.
+
+COMMENT TRANSLATION (scratch run copy only; original untouched):
+  ~/workspace/.scratch/hee/translate_comments.pl (Pure Perl) + hee-run.kg (249 lines).
+  Top-level `//...` / `====` lines -> `:"..."` in place (" doubled); top-level trailing
+  ` //...` (mp, ifact) moved to a `:"..."` line above the code line. Code verified
+  byte-identical (strip-comments diff: CODE_IDENTICAL). Dropped 4 in-body comment
+  fragments (no comment form parses inside `{...}` — :"..." and .comment() both :eof):
+  madj tail, theorem_2 (A)/(B) lines, theorem_6 kappa line.
+  The run copy still does NOT parse: it stops at badd (line 16) on the `(a;b)` lists.
+  Translation to runnable Klong is a redesign, not a mechanical step — NOT done unasked.
+
+FERMAT CONNECTION (measured):
+  Q = 2147483647 = 2^31 - 1 (Mersenne prime). Q-1 = 2147483646
+    = 2 * 3^2 * 7 * 11 * 31 * 151 * 331 (verified by perl; all seven factors prime).
+  The HEE's "Fermat: Q prime" assumption is dischargeable via Pocklington
+  (NandPocklington.v, already proved). Existing prime certs in liquidops-nand/coq/:
+  prime_2, prime_3, prime_5, prime_11, prime_13, prime_641, prime_727, prime_17449,
+  prime_148721, prime_500000003, prime_1000000007, prime_6700417.
+  Missing for a Q chain: prime_7, prime_31, prime_151, prime_331 (small, direct).
+  ifact uses powmod(fact(n); Q-2) — inverse via Fermat's little theorem, already
+  proved as fermat_little_nat (ADR-028 closure).
+
+ROUTE DECISION (awaiting owner): options offered 2026-12-03 ~08:35 PST:
+  (a) Prove Q prime via Pocklington (bounded Fermat task; discharges the HEE assumption).
+  (b) B_delta ring in Coq first (foundation module; first step of the full formalization).
+  (c) Full six-obligation HEE formalization in Coq over the Fermat foundation.
+
+PARKED BY THIS REDIRECT: Phase 11.B verify-path fix (fetch complete, 119 blobs, 16.8M
+  at ~/workspace/.scratch/ph11b-verify/; fix = verify.sh Coq leg to generated/vo/ PLUS
+  SHA256SUMS update since the manifest covers verify.sh; fetched-tree manifest check:
+  only ../phase-11b-charter.md unread (not fetched, outside prefixes), all other entries OK).
