@@ -1,0 +1,58 @@
+% SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+% Phase 11.E -- Beluga contextual type safety for NaNd Sharp.
+% File 08: Cross-language correspondence obligations (Mission §10).
+%
+% Each family below is declared with NO constructors. That is
+% deliberate: a family with no constructors is the STATEMENT of a
+% correspondence obligation, not a proof of it. Nothing in this file
+% claims any bridge is established.
+%
+% Beluga proof acceptance does not automatically establish native
+% implementation correctness. Coq proof acceptance does not
+% automatically establish Beluga source-language correctness. The
+% complete bridge requires separately established compiler-
+% correctness and refinement obligations, one per family below.
+%
+% E-12 (wrap-vs-trap): RESOLVED 2026-12-02 by owner decision
+% (TRAPPING effective-address semantics; the Phase 11.D VM is
+% authoritative). The Beluga machine now traps on effective-address
+% overflow (ea_checked / ex_load_trap / ex_store_trap, 07b/07c);
+% the old wrapping addr_of model is removed (see freeze/ for the
+% original). PC overflow is separate: the 16-bit PC wraps and
+% JMP/JZ truncate to 16 bits, matching ISA.hs. The FSL.hs addr_add
+% wrap is a separate file outside this mission's scope and is
+% untouched here. exec_trap0 is restated as trap_or_fault (07c):
+% a valid instruction preserves trap = b0 or faults exactly on
+% its effective address. The remaining correspondence obligation
+% is E-11: the Beluga trap state must match the VM trap state
+% exactly (halted + trap set, pc post-fetch, regs/mem unchanged),
+% checked against goldens.
+%
+% STATUS: CHECKED 2026-12-03 ~01:5x PST, check-run-163: beluga v1.1.3
+% exit 0, Type Reconstruction done, coverage + totality checked.
+% Receipt: CHECK-RUN-163-RECEIPT.txt. The six families below are
+% statements of obligation (no constructors), not proofs.
+
+% Haskell: LiquidOps symbolic semantics agrees with the Beluga
+% denotation of the same source expression.
+LF corr_haskell : exp -> type = ;
+
+% OCaml: the typed compilation of a source expression preserves
+% the Beluga typing and step semantics.
+LF corr_ocaml : exp -> type = ;
+
+% Scheme: independent evaluation of a source expression agrees
+% with the Beluga denotation.
+LF corr_scheme : exp -> type = ;
+
+% Coq: the Coq machine-refinement theory of the same machine
+% state agrees with the Beluga machine-state typing.
+LF corr_coq : mstate -> type = ;
+
+% C11: the freestanding native VM executes the same transitions
+% as the Beluga machine on the same binary.
+LF corr_c11 : mstate -> type = ;
+
+% SystemVerilog: the hardware model executes the same transitions
+% as the Beluga machine on the same binary.
+LF corr_sv : mstate -> type = ;
