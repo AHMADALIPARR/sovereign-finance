@@ -1,0 +1,107 @@
+% SPDX-License-Identifier: LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
+% Phase 11.E -- Beluga contextual type safety for NaNd Sharp.
+% File 03: Progress + canonical forms. Every well-typed closed
+% expression is a value or has a valid successor. Recursion over the
+% typing derivation; the measure decreases on the typing derivation.
+% Canonical forms: a boolean value is tru or fls; a function value is
+% a lambda. NAND progress reduces the left operand, then the right
+% once the left is a value, then the truth-table rule. Expression
+% progress is not machine termination: nothing here claims a run halts.
+%
+% STATUS: UNCHECKED. No beluga binary on this host; this proof program
+% has not been type-checked, coverage-checked, or totality-checked.
+% Depends on 01-nand-lf.bel via nand.cfg. Do not cite as verified.
+
+LF progresses : exp -> type =
+  | p_val : val M -> progresses M
+  | p_step : step M M' -> progresses M
+;
+
+LF boolval : exp -> type =
+  | bv_tru : boolval tru
+  | bv_fls : boolval fls
+;
+
+LF funval : exp -> type =
+  | fv_lam : funval (lam A M)
+;
+
+rec canon_bool : [|- oft V bool] -> [|- val V] -> [|- boolval V] =
+/ total d (canon_bool _ d v)/
+fn d => fn v => case d of
+| [|- t_tru] => [|- bv_tru]
+| [|- t_fls] => [|- bv_fls]
+| [|- t_app D2 D1] => impossible [|- v]
+| [|- t_nand D2 D1] => impossible [|- v]
+| [|- t_ite Dc D1 D2] => impossible [|- v]
+;
+
+rec canon_fun : [|- oft V (arr A B)] -> [|- val V] -> [|- funval V] =
+/ total d (canon_fun _ _ _ d v)/
+fn d => fn v => case d of
+| [|- t_lam D] => [|- fv_lam]
+| [|- t_app D2 D1] => impossible [|- v]
+| [|- t_nand D2 D1] => impossible [|- v]
+| [|- t_ite Dc D1 D2] => impossible [|- v]
+;
+
+rec progress : [|- oft M T] -> [|- progresses M] =
+/ total d (progress _ _ d)/
+fn d => case d of
+| [|- t_tru] =>
+  [|- p_val v_tru]
+
+| [|- t_fls] =>
+  [|- p_val v_fls]
+
+| [|- t_lam D] =>
+  [|- p_val v_lam]
+
+| [|- t_app D2 D1] =>
+  let [|- P1] = progress [|- D1] in
+  case P1 of
+  | [|- p_step S] =>
+    [|- p_step (s_app1 S)]
+  | [|- p_val V1] =>
+    let [|- fv_lam] = canon_fun [|- D1] [|- V1] in
+    let [|- P2] = progress [|- D2] in
+    case P2 of
+    | [|- p_step S] =>
+      [|- p_step (s_app2 V1 S)]
+    | [|- p_val V2] =>
+      [|- p_step (s_beta V2)]
+
+| [|- t_nand D2 D1] =>
+  let [|- P1] = progress [|- D2] in
+  case P1 of
+  | [|- p_step S] =>
+    [|- p_step (s_nand1 S)]
+  | [|- p_val V1] =>
+    let [|- B1] = canon_bool [|- D2] [|- V1] in
+    let [|- P2] = progress [|- D1] in
+    case P2 of
+    | [|- p_step S] =>
+      [|- p_step (s_nand2 V1 S)]
+    | [|- p_val V2] =>
+      let [|- B2] = canon_bool [|- D1] [|- V2] in
+      case B1 of
+      | [|- bv_tru] =>
+        (case B2 of
+         | [|- bv_tru] => [|- p_step s_nand_tt]
+         | [|- bv_fls] => [|- p_step s_nand_tf])
+      | [|- bv_fls] =>
+        (case B2 of
+         | [|- bv_tru] => [|- p_step s_nand_ft]
+         | [|- bv_fls] => [|- p_step s_nand_ff])
+
+| [|- t_ite Dc D1 D2] =>
+  let [|- P] = progress [|- Dc] in
+  case P of
+  | [|- p_step S] =>
+    [|- p_step (s_ite S)]
+  | [|- p_val V] =>
+    let [|- B] = canon_bool [|- Dc] [|- V] in
+    case B of
+    | [|- bv_tru] => [|- p_step s_ite_t]
+    | [|- bv_fls] => [|- p_step s_ite_f]
+;
