@@ -1,0 +1,98 @@
+MATH-003 RESEARCH-PROCEDURE KERNEL — RECEIPT
+=============================================
+Date: 2026-12-02 ~23:11-23:20 PST. LOCAL work on htch-runtime.
+Environment SANDBOX_ONLY, orchestration PERL_ONLY, GitHub DENIED.
+No Python anywhere. No subagents on this code (Bot, this chat).
+
+SPEC (Ahmad, 23:03 + 23:08 PST, Non-Vacuous Kernel Contract)
+  Constraint 1 — Explicit Non-Degenerate Inputs: State, Q : Nat,
+    step : State → OracleResponse → State,
+    isValidWitness : Witness → Prop depending non-trivially on the
+    target instance (LatticeInstance or CipherInstance). Gate: any
+    unused-variable warning on instance/map/budget = automatic
+    rejection by the L0 Perl linter.
+  Constraint 2 — Soundness & Budget Monotonicity:
+    runProcedure (inst : Instance) (budget : Nat) : Option Witness.
+    Soundness: runProcedure inst budget = some w →
+      isValidWitness inst w. Monotonicity: b₁ ≤ b₂ →
+      runProcedure inst b₁ = some w → runProcedure inst b₂ = some w.
+    (Not provable by returning none unconditionally — the fixture
+    proves it returns some on a concrete instance.)
+  Constraint 3 — Non-Vacuity Witness: concrete decidable fixture
+    (inst₀, b₀, w₀) with runProcedure inst₀ b₀ = some w₀ and
+    isValidWitness inst₀ w₀, no custom axioms ([] or [propext] only).
+  Constraint 4 — Honest Boundary Separation: termination and
+    soundness over an abstract oracle proved in Lean; empirical
+    hardness / cryptographic assumptions as explicit theorem
+    hypotheses, never global axiom items.
+
+L0 PERL LINTER (l0_gate.pl, 2231 bytes, chmod +x)
+  Saved verbatim as supplied, then FIXED once (see below).
+  First run on MythosRefutation.lean: REJECT, line 138, token
+    'native_decide' — a FALSE POSITIVE: the token is inside a /--
+    doc comment ("/-- PD-M03 ... not by citing the native_decide
+    original. -/"). Root cause: the as-supplied script stripped --
+    line comments BEFORE handling /- block comments, so the /--
+    opener was eaten (its -- matched the line-comment strip) and the
+    block body looked like code. Fix: block comments first, then --
+    with a (?<!\/) lookbehind. The token check itself is unchanged
+    (still rejects native_decide in code). Grep confirmed every
+    forbidden-token hit in the refutation is inside a comment
+    (lines 9, 15, 17-18, 125, 138); zero axiom declarations.
+  Re-run: ADMIT MythosRefutation.lean, exit 0 (l0_gate_baseline.txt).
+  Known limitation (recorded, not hidden): nested /- block comments
+    are not tracked (the regex closes at the first -/); no -- comment
+    in either file contains /- (grep-checked).
+
+KERNEL (Math003Procedure.lean, 6852+ bytes, core Lean only)
+  Instance: kind (lattice | cipher), dim, modulus, oracle
+    (State → OracleResponse, abstract — any oracle).
+  isValidWitness: lattice arm — evidence * claimed % modulus = 1
+    ∧ claimed ≤ dim; cipher arm — evidence + claimed = modulus
+    ∧ claimed ≤ dim. Uses kind, modulus, dim, claimed, evidence.
+  checkWitness: Boolean reflection, proved (checkWitness_eq).
+  step: uses both args (stepsUsed+1, proposal, nextSeed).
+  search: structural recursion on fuel (= budget); termination by
+    construction, no termination hypothesis.
+  runProcedure (inst) (budget) : Option Witness — the specified
+    signature exactly.
+  Theorems: search_sound, runProcedure_sound (Constraint 2
+    soundness); search_extend, search_mono, runProcedure_mono
+    (Constraint 2 monotonicity, via Nat.exists_eq_add_of_le —
+    Nat.le_induction does NOT exist in Lean 4.19.0 core, it is a
+    Mathlib lemma; the file imports nothing).
+  Fixture (Constraint 3): inst₀ = lattice, dim 2, modulus 7,
+    oracle proposes ⟨claimed 2, evidence 4⟩ at step 0.
+    runProcedure inst₀ 1 = some ⟨2, 4⟩ (by rfl).
+    isValidWitness inst₀ ⟨2, 4⟩ (⟨rfl, Nat.le_refl 2⟩ — 4*2%7=1,
+    2≤2). Silent-oracle fixture: runProcedure instSilent 5 = none
+    (not a constant dummy return).
+
+VERIFICATION (Lean v4.19.0, ~/.elan/bin, pinned)
+  lean Math003Procedure.lean: exit 0.
+  l0_gate.pl Math003Procedure.lean: ADMIT, exit 0 (l0_gate_math003.txt).
+  #print axioms:
+    fixture_some, fixture_valid, fixture_none: NO axioms.
+    checkWitness_eq: [propext].
+    search_sound, search_extend, search_mono, runProcedure_sound,
+    runProcedure_mono: [propext, Quot.sound].
+  Quot.sound provenance (bisected, recorded honestly): the equation
+    lemmas search.eq_1/eq_2/eq_def are axiom-free ([]); the
+    simplifier's match-congruence (simp only [search] and
+    simp only [hresp]/[hc, ...] rewriting under the match) pulls
+    Quot.sound in. Replacing the search-unfold with rw did NOT
+    remove it (the remaining simp only calls also pull it). A
+    rw/dsimp rewrite of the two proofs is the route to [propext]
+    only; NOT landed, NOT claimed. No custom axioms, no sorryAx,
+    no Lean.ofReduceBool anywhere in the file.
+
+SCOPE (what this is and is not)
+  This is the research-procedure FRAMEWORK satisfying Constraints
+  1-4 over an abstract oracle. It does NOT construct a real HAWK
+  lattice automorphism, a real Möbius Bridge, or a real attack —
+  those remain OPEN mathematical questions (MATH-001/002/004).
+  Plugging a real search oracle into this framework is the next
+  substantive step, and it needs a real oracle, not a fixture.
+  MATH-003's procedure is now specified and implemented at the
+  kernel level; the procedure's TARGET (what it searches for in a
+  real instance) is still Ahmad's call.
