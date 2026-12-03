@@ -1,0 +1,792 @@
+Phase 11.E -- PROOF DEBT LEDGER
+Recorded 2026-12-02 (PST). Staging: ~/workspace/.scratch/phase-11e/phase-11e/
+Delivery target (not yet pushed): hermetic-crystallization/phase-11e/
+in Sovereign Finance. Nothing here has been pushed. Enki handles
+all pushes/PRs after Ahmad approves exact contents.
+
+VERIFIED (measured, this session)
+  V-01  Beluga pin: v1.1.3 = 5e35f62b07a4ef4ce8cf0ee8b0f82fa01f73704f
+        (2025-09-09); master HEAD 820615cc4758086eb7641f62340a3ab93a689303.
+        Source https://github.com/Beluga-lang/Beluga; docs
+        https://beluga-lang.readthedocs.io/. beluga.opam requires
+        dune >= 3.7, ocaml >= 4.14, extlib, gen, linenoise, sedlex,
+        omd, uri. Beluga is GPL-3.0-only; no Beluga source copied
+        into the deliverable.
+  V-02  Toolchain inventory: OCaml 4.14.1, findlib 1.9.6, zarith 1.13,
+        coqc/coqchk 8.18.0, GHC 9.4.7, cabal 3.8.1.0, gcc 13.3.0,
+        GNU Make 4.3 present. opam, dune, beluga, harpoon absent.
+        No unauthorized installation performed.
+  V-03  Reference hashes recorded in REFERENCE-HASHES.txt: 5 Haskell
+        sources, 16 Coq files, 2 spec files, 10 new .bel files,
+        nand.cfg, check.sh. Hashes only; no verified suite re-run.
+  V-04  check.sh runs and fails closed: beluga absent -> UNRESOLVED,
+        exit 2. (UNRESOLVED here is check.sh's mechanism when beluga
+        is absent, not an obligation state.) Zero .py files in the
+        delivery tree (verified).
+  V-05  Phase 11.D receipts V-01..V-09 stand on their records;
+        not re-run (AGENTS.md rule).
+  V-06  Ahmad's verbatim is_app progress case moved 2026-12-02
+        from liquidops-nand/beluga/progress.bel into this
+        delivery as beluga/progress.bel (sha256 recorded in
+        REFERENCE-HASHES.txt; move verified byte-identical
+        before a header note was added). It is the verbatim
+        source record of the application case, NOT in nand.cfg
+        and NOT part of the checked set. The liquidops-nand
+        beluga/ directory was removed; one copy remains, here.
+  V-07  Freeze 2026-12-02 ~20:10 PST (FREEZE-11E.txt): the 10
+        original .bel files (1,849 lines) plus nand.cfg,
+        check.sh, PROOF-DEBT-11E.txt, REFERENCE-HASHES.txt,
+        TOOLCHAIN-RECEIPT.txt copied to freeze/; sha256 of
+        all 10 files verified against REFERENCE-HASHES.txt
+        (all OK) before any toolchain or proof modification.
+        Every subsequent correction is diffed against freeze/.
+  V-08  BLACK-LINALG native C11 added 2026-12-02 ~21:52 PST
+        (Ahmad's code, staged on his "Phase 11.E" call):
+        native/black_linalg.c (555 lines, sha256 66c9cbe4...,
+        header added 2026-12-03 ~14:10 UTC on Ahmad's "make
+        sure there headers" — SL-AGPL3-001 line 1, the only
+        change; pre-header 889dbb99... byte-identical to the
+        drop) + native/black_linalg.
+        receipt.txt + native/black_linalg.check-output.txt.
+        check.sh now builds it (gcc -std=c11 -O3 -Wall
+        -Wextra -Werror, 0 warnings) and runs it BEFORE the
+        Beluga gate, failing the run on any C failure;
+        the zero-.py gate now covers beluga/ and native/.
+        check-run-100: C part PASS (exit 0; Lanczos ortho
+        <=1.73e-14, CG rel_res <=7.78e-14, Wiedemann n=17/64
+        VERIFIED_EXACT); Beluga part still FAIL at 07b
+        (E-17, unchanged). NOTE: REFERENCE-HASHES.txt .bel
+        entries predate the post-freeze rewrites (e.g. 03
+        listed 97518743, current dad34cc1); freeze/ is the
+        reference for the originals. Only the native/ entries
+        and the check.sh hash above are current in that file.
+
+DISCHARGED (this session, 2026-12-02)
+  E-12  Wrap-vs-trap: DISCHARGED on the Beluga side by owner
+        decision (TRAPPING effective-address semantics; the
+        Phase 11.D VM is authoritative, ISA.hs exec Load/Store:
+        addr = full 32-bit reg + imm as Int; trap iff addr >
+        65535; failure state halted+ trap set, pc post-fetch,
+        regs/mem unchanged). The Beluga model now traps:
+        ea_result / ea_checked (ea_ok / ea_trap_hi /
+        ea_trap_carry) with ea_checked_total deciding via
+        zero_dec on the high 16 bits and add_out_total on
+        the low-16 carry; ex_load_trap / ex_store_trap set
+        halted+ trap; the wrapping addr_of model is REMOVED
+        (original preserved in freeze/). PC overflow inspected
+        separately and UNCHANGED: the 16-bit PC wraps (inc16)
+        and JMP/JZ truncate to 16 bits, matching ISA.hs.
+        exec_trap0 RESTATED as trap_or_fault (see E-16).
+        NOTE: FSL.hs addr_add still wraps on disk; that file
+        is outside this mission's scope (BELUGA_TOOLCHAIN_ONLY)
+        and is untouched here. PO-010's FSL side remains for
+        its owner to call.
+
+OPEN OBLIGATIONS
+  E-01  Beluga toolchain RESOLVED (2026-12-02 ~20:26 PST): isolated
+        opam switch, Beluga v1.1.3 binary verified (sha256 bfdfc8d4...).
+        See TOOLCHAIN-RECEIPT.txt (receipt write-up still owed).
+  E-02  01-nand-lf.bel: PASS (check-run-086 and later; Type
+        Reconstruction done, totality annotations enforced).
+  E-03  02-nand-preservation.bel: PASS. Draft bugs fixed (beta-case
+        argument order, truth-table destructuring); statement kept.
+  E-04  03-nand-progress.bel: PASS, REWRITTEN (same theorem
+        statement). canon_bool/canon_fun/boolval/funval DELETED:
+        their `impossible [|- v]` form is invalid Beluga; canonical
+        forms discharged inline per examples/small-step/lam.bel.
+  E-05  04-nand-context.bel: PASS. weaken/subst_oft/unique/det
+        restated per Beluga unique3/subject-red idioms; val_no_step
+        generalized; all statements kept.
+  E-06  05-nand-completeness.bel: PASS. Valuation redesigned
+        first-order (venv/lookup); lower_sound, denote_n_not helper,
+        complete2 Sigma-packaged. 16 two-variable truth tables
+        machine-checked as part of the file.
+  E-07  06-nand-bitvec.bel: PASS. Width chains regenerated (32-bit
+        chain corrected); nand_total/nand_len/concat_len Sigma-
+        packaged. All statements kept.
+  E-08  07a PASS (incl. vec_add_sum + sig_vasum helper, sig_inc16
+        now carries the incremented value as a term, sig_mem_read
+        loose 2-index Sigma carrying the read value as a term).
+        ADR-022 INTEGRATION COMPLETE 2026-12-03 ~01:5x PST,
+        check-run-163: ALL TEN files PASS (beluga v1.1.3 exit 0,
+        Type Reconstruction done 10/10, coverage + totality
+        checked, black_linalg PASS). 07b: fetch chain Pi-bound
+        (sig_in/sig_wd/sig_rw/sig_fe carry I first); dec_nand
+        via nand_rb, ex_nand UNCHANGED. 07c: mpreserv (fetch-first
+        + nested let-patterns), mprogress (mlam S), exec_total,
+        dec_load/dec_store/dec_ldi all PASS. 08: six empty
+        families given `= ;` blocks (statements, not proofs).
+        Receipt: CHECK-RUN-163-RECEIPT.txt. Hashes in
+        REFERENCE-HASHES.txt updated to check-run-163 bytes.
+        OPEN under ADR-022: old-to-new / new-to-old execution
+        correspondence LEMMAS (not yet written); BELUGA-07C-08
+        mem_sim; E-15 rename, E-09, E-13, E-11, N1-N7.
+        FILE 09 PROGRESS 2026-12-03 ~02:1x PST, check-run-171:
+        11/11 files PASS (beluga exit 0, coverage + totality,
+        black_linalg PASS). 09-nand-old-new-correspondence.bel
+        (164 lines, sha256 330d00a7...): old machine LFs
+        (old_mstate, old_addr_of, old_mem_read, old_mem_write,
+        old_reg_write rebuilt on current rt_write without
+        not_zero, old_exec with the defective ex_nand reading
+        DV and AV), mem_sim relation DEFINED, old_to_new_halt
+        + new_to_old_halt PROVEN both directions. Frozen-baseline
+        findings: nibble-addressed rt_read incoherent (rtr_left
+        needs a 5-bit nibble; (nib bnil) ill-typed) -- never
+        checkable; bvec-32 chains missing two parens; mr_miss
+        writes the read value; TR is a bit. OPEN: mem_sim base
+        case + induction; NAND correspondence (conditional,
+        needs missing B-read + fresh reg_write); load/store
+        correspondence (conditional on ea_valid). Receipt:
+        CHECK-RUN-171-RECEIPT.txt.
+        MEM_SIM BASE CASE 2026-12-03 ~02:2x PST, check-run-174:
+        11/11 files PASS (beluga exit 0, coverage + totality,
+        black_linalg PASS). mem_sim redefined INDUCTIVE
+        (sim_empty + sim_upd), replacing Pi-premise sim_mk
+        (unprovable: a Pi premise cannot be inverted inside an
+        LF lambda). mem_sim_base_lookup + mem_sim_base_read
+        PROVEN both directions (empty-trie lookup <-> flat read
+        of the zero-base mem; sim_empty instance). 09 is now
+        204 lines, sha256 a4df85ae.... OPEN: general mem_sim
+        agreement recs (arbitrary tries, need the
+        lookup-after-store lemma); NAND correspondence
+        (conditional, needs missing B-read + fresh reg_write);
+        load/store correspondence (conditional on ea_valid).
+        Receipt: CHECK-RUN-174-RECEIPT.txt.
+        LOOKUP_STORE_SAME 2026-12-03 ~02:3x PST, check-run-177:
+        11/11 files PASS (beluga exit 0, coverage + totality,
+        black_linalg PASS). lookup_store_same PROVEN (a lookup
+        in the updated trie at the stored address returns the
+        stored value; structural induction on the mem_store
+        derivation, 6 arms). 09 is now 234 lines, sha256
+        e8c8a71b.... OPEN: lookup_store_other (different
+        address, via neq_vec); general mem_sim agreement recs
+        (arbitrary tries); NAND correspondence (conditional,
+        needs missing B-read + fresh reg_write); load/store
+        correspondence (conditional on ea_valid).
+        Receipt: CHECK-RUN-177-RECEIPT.txt.
+        LOOKUP_STORE_OTHER 2026-12-03 ~02:4x PST, check-run-180:
+        11/11 files PASS (beluga exit 0, coverage + totality,
+        black_linalg PASS). lookup_store_other PROVEN (a lookup
+        in the updated trie at a different address returns the
+        old value; induction on the neq_vec derivation, 3 arms;
+        head-differ arms reuse the old lookup, tail-differ arms
+        recurse on the sub-store). The lookup-after-store lemma
+        is now COMPLETE (same + different address). 09 is now
+        291 lines, sha256 f8b22db2.... OPEN: general mem_sim
+        agreement recs (arbitrary tries, by induction on
+        mem_sim); NAND correspondence (conditional, needs
+        missing B-read + fresh reg_write); load/store
+        correspondence (conditional on ea_valid).
+        Receipt: CHECK-RUN-180-RECEIPT.txt.
+        LOOKUP_SAME_VALUE 2026-12-03 ~02:5x PST, check-run-181:
+        11/11 files PASS (beluga exit 0, coverage + totality,
+        black_linalg PASS, first attempt). lookup_same_value
+        PROVEN (EQ-indexed lookup value conversion: a store at
+        A plus a lookup at an equal address B returns the
+        lookup at B with the stored value; induction on the
+        eq_vec derivation). 09 is now 333 lines, sha256
+        e1fee05f.... OPEN: general mem_sim agreement recs
+        (arbitrary tries; sim_upd same-address arm uses
+        lookup_same_value); NAND correspondence (conditional,
+        needs missing B-read + fresh reg_write); load/store
+        correspondence (conditional on ea_valid).
+        Receipt: CHECK-RUN-181-RECEIPT.txt.
+        READ_LOOKUP_AGREEMENT 2026-12-03 ~02:5x PST, check-run-183:
+        11/11 files PASS (beluga exit 0, coverage + totality,
+        black_linalg PASS). lookup_eq_addr PROVEN (EQ-indexed
+        lookup address conversion, by induction on the eq) and
+        mem_sim_read_lookup PROVEN (general agreement, read ->
+        lookup, by induction on mem_sim; mr_hit arm uses
+        lookup_store_same + lookup_eq_addr, mr_miss arm recurses
+        and lifts with lookup_store_other). 09 is now 398 lines,
+        sha256 7ce6eef9.... Failed run 182 recorded (mr_hit arm
+        used lookup_same_value, which expects a lookup at the
+        eq's second address; the arm needs an ADDRESS conversion,
+        lookup_eq_addr). OPEN: the reverse agreement (lookup ->
+        read) -- its same-address arm would need eq-rewriting
+        of the goal's value, which Beluga cannot do; NAND
+        correspondence (conditional, needs missing B-read +
+        fresh reg_write); load/store correspondence (conditional
+        on ea_valid). Receipt: CHECK-RUN-183-RECEIPT.txt.
+        MEM_SIM_AGREE 2026-12-03 ~02:5x PST, check-run-185:
+        11/11 files PASS (beluga exit 0, coverage + totality,
+        black_linalg PASS). mem_sim_agree PROVEN (shared-value
+        Sigma sig_agree: a trie lookup and a flat read at the
+        same address with the SAME value term, by induction on
+        mem_sim; sim_upd splits via mem_read_total, mr_hit arm
+        uses lookup_store_same + lookup_eq_addr, mr_miss arm
+        recurses and lifts with lookup_store_other + mr_miss).
+        The reverse agreement (lookup -> read) is SUPERSEDED
+        by mem_sim_agree (route (a) unstatable, test161). 09 is
+        now 442 lines, sha256 56a4261e.... Failed run 184
+        recorded (a let-bound derivation cannot be the scrutinee
+        of another let -- destructure the rec call directly).
+        OPEN: NAND correspondence (conditional, needs missing
+        B-read + fresh reg_write); load/store correspondence
+        (conditional on ea_valid; both directions now use
+        mem_sim_agree). Receipt: CHECK-RUN-185-RECEIPT.txt.
+        MEM_SIM_OLD_READ_LOOKUP 2026-12-03 ~02:5x PST,
+        check-run-186: 11/11 PASS. mem_sim_old_read_lookup
+        PROVEN (old_mem_read -> mem_lookup, by induction on
+        mem_sim, casing on the OLD read; mirrors
+        mem_sim_read_lookup; the defective mr_miss mem never
+        enters the lookup construction, and the sim_upd +
+        old_mr_miss arm forces V = V0 by unification).
+        OLD_TO_NEW_LOAD 2026-12-03 ~03:0x PST, check-run-189:
+        11/11 files PASS (beluga exit 0, coverage + totality,
+        black_linalg PASS). old_to_new_load PROVEN (disjunctive
+        Sigma sig_old_new_load: sig_onl_load = new load (EA
+        valid: HI zero + carry b0; lookup via
+        mem_sim_old_read_lookup; EA check rebuilt from the old
+        EA's own components so the SUM is shared; reg_write
+        rebuilt from the old reg_write); sig_onl_trap = new
+        trap (EA overflow: HI nonzero, or HI zero + carry b1);
+        sig_onl_r0 = old wrote r0 via the tree (old_rgw_node
+        with V = 0; no new step, is_zero V evidence). Helpers
+        split_hi_zero + carry_out + vec_add_carry (decide HI
+        and the add carry by induction on the derivations,
+        since indices cannot be named as terms). Failed runs
+        187 (HI free meta-variable illegal) and 188
+        (split_hi_zero unbound -- helpers defined after use;
+        moved before the Sigma). 09 is now 573 lines, sha256
+        6f4f8b22.... OPEN: new_to_old_load; store
+        correspondence (both directions); NAND correspondence
+        (conditional, needs missing B-read + fresh reg_write).
+        Receipts: CHECK-RUN-186-RECEIPT.txt,
+        CHECK-RUN-189-RECEIPT.txt.
+        NEW_TO_OLD_LOAD BLOCKED 2026-12-03 ~03:0x PST
+        (test162, standalone): mem_sim_agree_old (a trie
+        lookup + flat read built as an OLD flat read at the
+        same address with the same value, by induction on
+        mem_sim, mirroring mem_sim_agree) FAILS in the miss
+        case (beluga exit 1, line 604): Expected sig_agree_old
+        ... (mupd ... (i16 W) V') [stored value], Actual
+        ... (mupd ... (i16 W) V) [read value]. The defective
+        frozen mr_miss (difference (e)) writes the READ value
+        at the update address, so an old read in the sim's
+        mem does not exist in the miss case (V = V0 is not
+        guaranteed). The hit arm and sim_empty arm elaborate
+        fine. Therefore new_to_old_load is BLOCKED by the
+        mr_miss defect (the old-to-new direction is unaffected:
+        it takes the old read as a premise). The store
+        correspondence is NOT blocked (old_mem_write is just
+        mupd, no read involved) and is the next atomic step.
+        Receipt: TEST162-RECEIPT.txt. File 09 untouched,
+        still green (check-run-189).
+        STORE CORRESPONDENCE COMPLETE 2026-12-03 ~03:1x PST,
+        check-runs 190-201 (green run-200 old_to_new_store,
+        green run-201 new_to_old_store, first attempt):
+        11/11 files PASS (beluga exit 0, coverage + totality,
+        black_linalg PASS). old_to_new_store PROVEN
+        (disjunctive Sigma sig_old_new_store: store / trap;
+        EA split via split_hi_zero + vec_add_carry; trie
+        store via mem_store_total at the EA sum; post-state
+        sim via sim_upd). new_to_old_store PROVEN (takes
+        the new store's COMPONENTS as premises -- the new
+        side has ex_store_trap with no old counterpart, so
+        a whole-exec premise would need a trap arm with
+        nothing to build; EA rebuilt from the ea_checked's
+        own components; old write is old_mw; post-state sim
+        is sim_upd). No read is involved, so the mr_miss
+        defect does not block either store direction
+        (contrast new_to_old_load, test162). Helpers:
+        vec_split_parts + vec_add_out (run-190),
+        old_write_val + old_addr_val (unused by the final
+        store code -- the mlam-bound LO and the rebuilt AD'
+        carry the terms instead; kept as proven utilities).
+        Failed runs 191-199 recorded (rigid case-pattern
+        lengths; helper-before-use; splice dropped ";";
+        stray ";"; rebuilt terms don't unify; Sigma Pi-bound
+        term is fresh on destructuring; i16 casing on a
+        Sigma term gives a fresh SUM; leftover metas;
+        vec_split_parts' LO shadows the mlam LO). Fix that
+        landed: components-as-premises + mlam-bound VA/VD/
+        ADDR/LO/HI with explicit lengths (bvec 32/32/16/16)
+        + mlam LO used directly + rebuilt AD' in ea_ok.
+        09 is now 713 lines, sha256 68b042bf.... OPEN:
+        new_to_old_load (BLOCKED by mr_miss defect,
+        test162); NAND correspondence (conditional, needs
+        missing B-read + fresh reg_write). Receipts:
+        CHECK-RUN-200-RECEIPT.txt,
+        CHECK-RUN-201-RECEIPT.txt.
+        NAND CORRESPONDENCE COMPLETE 2026-12-03 ~03:1x PST,
+        check-runs 202-212 (green run-202 old_to_new_nand,
+        first attempt; green run-212 new_to_old_nand):
+        11/11 files PASS. old_to_new_nand PROVEN
+        (disjunctive Sigma sig_old_new_nand: nand / r0 /
+        diverge; new NAND value via nand_total + nand_rb;
+        r0 needs no value agreement; nonzero decides via
+        vec_dec, reg_write via reg_write_total with rt_depth
+        premise and not_zero casing to a literal nibble).
+        new_to_old_nand PROVEN (disjunctive Sigma
+        sig_new_old_nand: nand / diverge; helper
+        rt_write_convert rebuilds an rt_write with a new
+        value; missing read rt_read T DV VA' is an extra
+        premise; r0 needs no value agreement; nonzero
+        decides via vec_dec). Failed runs 203-211 recorded
+        (rt_write_convert Val' leftover -- pass explicitly;
+        nested boxes don't parse; type ascription on a boxed
+        expression CRASHES Beluga, apxnorm.ml:836 -- never
+        ascribe boxed expressions; nand_total's result V' is
+        an index metavariable -- use nand_rb's Pi-bound W';
+        root cause: sig_non_nand's old states mention M,
+        which is NOT a family index of sig_new_old_nand
+        (indexed by M'), so M was a leftover metavariable --
+        fix: Pi-bind M in the constructor and pass it
+        explicitly). NOTE: the NAND post-state T'' = T'
+        needs reg_write / rt_write determinism, an open
+        follow-up, NOT claimed. Receipts:
+        CHECK-RUN-202-RECEIPT.txt,
+        CHECK-RUN-212-RECEIPT.txt.
+        CONTROL-FLOW + LDI COMPLETE 2026-12-03 ~03:1x PST,
+        check-run-213 (first attempt): 11/11 files PASS.
+        jmp, jz_t, jz_f, invalid PROVEN both directions
+        (identical old/new, direct rebuild from the old's
+        components; PC index inferred from vec_split, never
+        named). LDI PROVEN both directions (same constant
+        W32; old_rgw_zero -> rgw_zero; old_rgw_node RTW ->
+        rgw_node RTW NZ with not_zero from zero_dec_total;
+        rt_write shared). old_to_new_ldi is disjunctive
+        (Sigma sig_old_new_ldi: ldi / r0) because the old
+        can use old_rgw_node for r0 (post-state differs from
+        T) while the new has no such step. File 09 header
+        STATUS updated to check-run-213 (run-214, green).
+        09 is now 980 lines, sha256 e557e817....
+        Receipts: CHECK-RUN-213-RECEIPT.txt,
+        CHECK-RUN-214-RECEIPT.txt. OPEN: new_to_old_load
+        (BLOCKED by mr_miss defect, test162); reg_write /
+        rt_write determinism (NAND post-state T'' = T' gap).
+        DETERMINISM PROVEN 2026-12-03 ~03:1x PST,
+        check-run-215 (first attempt): 11/11 files PASS.
+        eq_bvec_refl + eq_regtree LF + eq_regtree_refl +
+        rt_write_det + reg_write_det PROVEN. Two writes to
+        the same register with the same value give
+        eq_regtree post-states (rt_write_det by induction
+        on the first derivation, second forced to the same
+        constructor by the address; the unchanged subtree's
+        eq comes from eq_regtree_refl after casing on the
+        mlam tree T to bind L/R0 as terms; reg_write_det
+        reduces rgw_node to rt_write_det, rgw_zero both
+        give T, cross cases pruned by type unification).
+        This closes the NAND post-state T'' = T' gap at the
+        lemma level (the rebuilt tree is eq_regtree-equal
+        to the original post-state when the values agree).
+        Using the eq to share the post-state inside the
+        NAND Sigmas is a further integration step, not done
+        here. File 09 is now 1062 lines, sha256 c7982924....
+        Receipt: CHECK-RUN-215-RECEIPT.txt. OPEN:
+        new_to_old_load (BLOCKED by mr_miss defect,
+        test162); NAND Sigma post-state sharing (using the
+        determinism eq inside sig_old_new_nand /
+        sig_new_old_nand).
+        NAND SIGMA POST-STATE SHARING PROVEN 2026-12-03
+        ~03:1x PST, check-runs 216-218 (green run-216 eq
+        infrastructure, failed run-217 single-pass move,
+        green run-218): 11/11 files PASS. eq_vec_to_eq_bvec
+        + eq_bvec_sym + eq_bvec_trans + eq_regtree_sym +
+        eq_regtree_trans + rt_write_convert_eq +
+        reg_write_convert_eq PROVEN (run-216, first
+        attempt). sig_old_new_nand's sig_onn_nand arm and
+        sig_new_old_nand's sig_non_nand arm now carry
+        {Told} {Tnew} + eq_regtree Tnew Told (the new
+        post-state vs the old post-state). old_to_new_nand
+        builds the eq in the nonzero value-agreeing arm
+        (reg_write_convert_eq gives EQ1 old-vs-converted;
+        reg_write_det gives EQ2 converted-vs-new; trans +
+        sym give new-vs-old; r0 arm carries refl).
+        new_to_old_nand mirrors it (reg_write_convert_eq
+        on the new reg_write; reg_write_det vs the rebuilt
+        old reg_write; trans gives new-vs-old; r0 arm
+        carries refl). Failed run-217 recorded (eq_regtree
+        unbound -- the eq block sat after the NAND Sigmas;
+        Beluga is single-pass; the Perl move duplicated the
+        block, the trailing duplicate was deleted by sed).
+        A full exec correspondence can now chain NAND steps
+        knowing the post-states agree (via the carried eq).
+        File 09 is now 1202 lines, sha256 5de43d17....
+        Receipts: CHECK-RUN-216/217/218-RECEIPT.txt. OPEN:
+        new_to_old_load (BLOCKED by mr_miss defect,
+        test162); the full exec correspondence (chaining
+        the per-instruction Sigmas into a multi-step
+        simulation).
+        FORWARD EXEC DISPATCH PROVEN 2026-12-03 ~03:1x PST,
+        check-runs 219-225 (failed 219 paren, 220 leftover
+        P/H/TR, 221 rigid store LO/HI, 222 nested box,
+        223 jmp post-state bug, 224 PC paren; green 225):
+        11/11 files PASS. old_to_new_exec + sig_old_new_exec
+        PROVEN. The dispatch cases on the old exec and calls
+        the matching per-instruction rec: halt (direct),
+        NAND (missing B-read computed via rt_read_total from
+        the rt_depth premise, BV bound by casing on the
+        instruction then the nibble), load (wraps
+        sig_old_new_load), LDI (wraps sig_old_new_ldi),
+        jmp/jz_t/jz_f/invalid (direct). The STORE arm
+        returns sig_one_store_open (the old store exec,
+        explicitly out of scope -- the dispatch cannot call
+        old_to_new_store from a case pattern because the
+        pattern's LO/HI have rigid lengths, law 31; the store
+        correspondence remains available in its component
+        form, run-200). The reverse dispatch is NOT written
+        (needs new_to_old_load, BLOCKED by mr_miss).
+        CORRECTED in this run: the run-213 jmp/jz_t recs now
+        state the true post-state (i16 PC) with {PC : bvec
+        16} as an mlam arg (the run-213 form stated the
+        post-state PC as P, a valid but weak lemma covering
+        only self-jumps). File 09 is now 1277 lines, sha256
+        2af1d5e2.... Receipts: CHECK-RUN-219/220/221/222/
+        223/224/225-RECEIPT.txt. OPEN: new_to_old_load
+        (BLOCKED by mr_miss defect, test162); the reverse
+        exec dispatch (needs new_to_old_load); the multi-step
+        exec_star simulation (chaining dispatch steps).
+        MULTI-STEP FRAMEWORK PROVEN 2026-12-03 ~03:1x PST,
+        check-run-239 (failed 226-238, green 239): 11/11
+        files PASS. old_exec_star / exec_star (multi-step
+        runs: refl + step) and exec_star_trans /
+        old_exec_star_trans (transitivity / concatenation)
+        PROVEN. The single-step dispatch (run-225) is the
+        proven entry point; a multi-step run can be lifted
+        one step at a time by the caller, who names the
+        intermediate states. The full forward multi-step
+        simulation rec (old_to_new_exec_star, chaining the
+        dispatch across a run via a disjunctive Sigma) is
+        NOT proven -- attempted in runs 226-238, BLOCKED by
+        a Beluga index-unification limitation (the run's end
+        state, once bound by destructuring the recursive
+        result's Sigma as a rigid pattern variable, cannot
+        unify with the meta-variable that es_step /
+        exec_star_trans needs for the concatenated run's
+        end state). Recorded as an OPEN follow-up in the
+        file with the failure mode and the proposed route
+        (carry the end state as a family index rather than
+        a Pi-bound Sigma term). File 09 is now 1338 lines,
+        sha256 4a2a1467.... Receipts: CHECK-RUN-226/227/
+        228/229/230/231/232/233/234/235/236/237/238/
+        239-RECEIPT.txt. The full forward multi-step
+        simulation rec was attempted in runs 226-242 (17
+        failed runs, 4 distinct routes) and is BLOCKED by a
+        Beluga expressiveness limitation: a rec cannot
+        COMPUTE its return type's end-state index -- the end
+        state must be determined by the rec's inputs, and
+        every route to name it produces a rigid variable
+        that cannot unify with the meta-variable es_step /
+        exec_star_trans needs. Routes tried and recorded in
+        the file: (a) Pi-bound end state in the Sigma (runs
+        226-238); (b) family-index end state with a free
+        variable in the rec's return type (run-240); (c) end
+        state as an inferred index of the inner exec_star
+        (run-241); (d) end state as an mlam arg passed as _
+        (run-242). Proposed future routes: an LF relation
+        rather than a rec, or a simulation over a fixed-
+        length run where the end state is an input. File 09
+        reverted to the run-239 green state, check-run-243
+        green (11/11), 1351 lines, sha256 df91d783....
+        Receipts: CHECK-RUN-240/241/242/243-RECEIPT.txt.
+        OPEN: new_to_old_load (BLOCKED by mr_miss defect,
+        test162); the reverse exec dispatch (needs
+        new_to_old_load); the full multi-step simulation rec
+        (BLOCKED by the Beluga end-state expressiveness
+        limitation, runs 226-242).
+  E-09  General n-variable finite-function completeness NOT proved.
+        Only the 2-variable case (tt2, realizes, complete2) is
+        stated. The general theorem is an open obligation; no
+        finite truth-table example substitutes for it.
+  E-10  Renaming invariance and capture avoidance are HOAS
+        metalanguage properties, noted in 04's header and here,
+        not separate theorems.
+  E-11  Cross-language correspondence (08): six families declared
+        with zero constructors -- statements only. Haskell, OCaml,
+        Scheme, Coq, C11, SystemVerilog bridges unestablished.
+        Beluga acceptance does not establish native correctness
+        and vice versa.
+  E-12  See DISCHARGED above (trapping EA semantics; FSL side open).
+  E-13  Symbolic jump targets and memory addresses have no exec
+        derivation; progress through them is not claimed.
+        Symbolic path conditions are preserved; unresolved
+        outcomes stay unresolved. The mprogress theorem covers
+        concrete (constant) machine states only.
+  E-14  check.sh has run 118 times (check-run-001..118); files 01-06,
+        07a AND 07b pass (check-run-116, 2026-12-02 ~23:00 PST).
+        Full nand.cfg green NOT yet reached (blocked at 07c,
+        E-17 remainder). Entry point itself works (fail-closed,
+        exit codes recorded).
+  E-17  REMEDIATING: fetch leg resolved 2026-12-02 ~23:00 PST
+        (check-run-116); remainder in 07c owned by the 11.E chat.
+        fetch_from_read restructured to the test101
+        shape: state components (T, M, P, H, TR) are mlam-bound
+        implicits and the return type is the explicit
+        [|- sig_fetch (mkstate T M P H TR)]; casing on the mlam-bound
+        P refines the return type, so do_fetch's T/M/H/TR implicits
+        resolve. The 16-level PC-increment decision tree stays inlined
+        (generator /tmp/gen_fetch.sh, test101 shape). fetch_total
+        restructured the same way (mlam components + mtyped).
+        07b is GREEN (01, 02, 03, 04, 05, 06, 07a, 07b all Type
+        Reconstruction done in check-run-116). The old fn-bound `s`
+        + rigid S shape (check-runs 113-115) is NOT retried.
+        REMAINDER (07c, in progress): 07c parses (15 bcons-chain
+        paren defects fixed, check-runs 117-118) but fails type
+        reconstruction. Two helpers VALIDATED standalone and added
+        to 07c: rt_read_val (test102, exit 0) returns a register
+        value as a TERM + the rt_read derivation in one Sigma
+        (T outer, decreasing slot 2 after free N; d let-destructured,
+        write_depth_w idiom); nand_val (test103, exit 0) rebuilds
+        the NAND result as a TERM by recursing on the vec_nand
+        derivation (vec_add_sum idiom; bit_nand determines the bit).
+        nand_second is SUSPECT (index-as-term V/W) and is replaced
+        by rt_read_val + nand_total + nand_val in the dec_nand
+        rewrite. BLOCKER (design, not yet implemented): the
+        instruction fields (D, A, B) are indices of the decode
+        derivation, not terms; exec_total cannot case on them.
+        The fix is to thread the fetched word/instruction as a TERM
+        through the Sigmas (lookup_val: trie+address -> instr16 term
+        + mem_lookup; then word_of_total -> word term; decode_total
+        -> instruction term; case on the instruction term in
+        exec_total), which touches sig_fetch/sig_read_word in 07b
+        and mprogress/exec_total/load_from/store_from in 07c.
+        Also owed: mem_sim correspondence (old mem vs trie) and the
+        full ten-file green run with coverage/totality.
+        Original E-17 root cause (loose sig_mem_read, VF[A] outside
+        the pattern fragment, 3-index Sigma, hole) is superseded by
+        the trie + read_word + test101-shape resolution for fetch;
+        the same loose-Sigma disease is what the 07c rewrite
+        addresses for load/store/exec.
+        BELUGA-07C-08 LOCK (2026-12-02 ~23:06 PST, SUPREME):
+        construct lookup_val + dependent word/instruction witnesses
+        + trie read/write correspondence; remove index-as-term and
+        nand_second; prove lookup/decode totality, explicit invalid-
+        opcode trap, execution correspondence, R0 + memory-frame
+        preservation, progress-or-trap, determinism; temporal order
+        algebraic construction -> witnesses -> type reconstruction
+        -> coverage -> totality -> ISA correspondence; SANDBOX_ONLY,
+        GitHub DENIED, PERL_ONLY, EVIDENCE_OR_SILENCE.
+        PROGRESS 2026-12-02 ~23:00-23:20 PST: (1) lookup_val
+        VALIDATED test104 exit 0, added to 07c (trie + address ->
+        instr16 TERM + mem_lookup; T outer decreasing slot 2;
+        mt_empty reads zero for any address). (2) Dependent
+        instruction witness instr_of_word VALIDATED test105 exit 0,
+        added to 07b (word -> decode derivation + instruction TERM;
+        16-way OP case). (3) 07b witness threading DONE, 07b GREEN
+        again (check-run-120): sig_word_decode now carries W + I,
+        word_decode_total uses instr_of_word, sig_read_word carries
+        W + I, sig_fetch carries I, fetch_from_read passes I in all
+        17 sig_fe leaves. (4) zext16_32_term VALIDATED test106
+        exit 0, added to 07c (16-bit value -> 32-bit TERM + vec_zext
+        derivation; 16 vz_zero inside 16 vz_cons; unblocks LOAD).
+        REMAINING: rewrite exec_total (mlam I, case on S1 for T/M,
+        case on I for fields; dec_nand via rt_read_val + nand_total
+        + nand_val + reg_write_total; dec_load via rt_read_val +
+        ea_checked_total + vec_add_sum + lookup_val + zext16_32_term
+        + reg_write_total; dec_store via mem_store_total; dec_ldi/
+        dec_jmp/dec_jz via rt_read_val + helpers), update mprogress
+        (new fetch_total call + pass I to exec_total), fix
+        exec_trap0 impossible [|- v] -> impossible v, then mem_sim
+        correspondence + full ten-file green run. PROCESS SLIP:
+        one python3 -c diagnostic use during test106 inspection
+        (read-only, touched no deliverable); not repeated.
+        PROGRESS 2026-12-02 ~23:15-23:35 PST (check-runs 121-128):
+        exec_total REWRITTEN (mlam I; case on S1 for M, case on I
+        for fields; dec_nand/load/store/ldi/jmp/jz all in place);
+        mprogress UPDATED (fetch_total + pass I to exec_total);
+        mpreserv RESTRUCTURED (fn-bound t destructured once via
+        let [|- mt RZ DEP] = t, write_read_r0 call sites kept);
+        exec_trap0 FIXED (impossible [|- v] -> impossible v);
+        nand_second/rt_read_nib/load_from/store_from/jmp_from/
+        jz_from DELETED (index-as-term). rt_read_val `_`-inference
+        fix VALIDATED (test113 exit 0: rt_read_val [|- _] [|- V]
+        [|- DEP] lets Beluga infer T from DEP; applied to all 8
+        rt_read_val calls in exec_total). zext8_32_term VALIDATED
+        test107 exit 0, added to 07c (LDI leg).
+        REPACK FIX VALIDATED (test123 exit 0) and APPLIED to
+        dec_nand: casing on a Sigma-carried bvec N1 with a concrete
+        32-bit bcons pattern pins N1=32 and rebuilding from the
+        pattern-bound bits yields a bvec 32 reg_write_total accepts
+        (check-run-128: reg_write_total now passes, failure moves
+        to ex_nand line 174).
+        CURRENT BLOCKER (check-run-128, dec_nand ex_nand): the
+        rt_read_val Sigma LINK is lost at destructuring. sig_rv :
+        rt_read T V R -> bvec 32 -> sig_rt_val T V carries the value
+        as a SEPARATE term; destructuring [|- sig_rv R1 VA] gives
+        R1 : rt_read T AV R with R a FRESH index, unlinked from VA.
+        ex_nand needs VN : vec_nand VA VB V where VA/VB are R1/R2's
+        value indices; Beluga reports Expected vec_nand R2 R3 ?V,
+        Actual vec_nand VA VB C. FAILED approaches (do not retry):
+        test122 minimal repro (confirms the disease); test125b fused
+        Sigma sig_nex (R1 R2 VN WR in one Sigma) — construction-time
+        unification does NOT link R to VA either; test126
+        rt_read_build (value as mlam input, rebuild derivation) —
+        rfleaf case: pattern-bound leaf value V1 will not unify
+        with mlam-passed R. Root cause: Beluga will not unify a
+        Sigma-destructured derivation index with a carried term,
+        nor a pattern-bound value with an mlam-passed value. The
+        link survives ONLY when the shared variable appears in the
+        TYPES of two destructured components (sig_rw idiom). Next:
+        a rec that cases on the rt_read DERIVATIONS R1/R2 to extract
+        VA/VB as pattern-bound terms (so they are the SAME variables
+        in R1/R2's types and in VN's type), then builds VN from them
+        — i.e. nand_from_reads : rt_read -> rt_read -> sig_vec_nand.
+        dec_load/dec_store have the same link disease (R1/R2 vs
+        ea_checked VA) and will need the same treatment. 07c is
+        otherwise structurally complete; 01-07b all GREEN.
+  E-15  Naming divergence: beluga/progress.bel (verbatim source
+        record) uses is_app / of / vs_step / vs_val / s_app3;
+        the integrated files use t_app / oft / progresses /
+        p_step / p_val / canon_fun / s_beta. The two namings
+        must be reconciled into one signature before any
+        check can pass; neither side is checked today.
+        PLAN (2026-12-02, refined after reading both files):
+        check the current 10 files first and fix failures;
+        then rename the SHARED signature in 01/02/03/04 to
+        Ahmad's verbatim names where shapes match exactly
+        (oft -> of, t_app -> is_app, t_lam -> is_lam,
+        t_tru -> is_true, t_fls -> is_false, t_nand ->
+        is_nand, s_beta -> s_app3 -- same shape: val on the
+        argument only -- progresses -> vs, p_step -> vs_step,
+        p_val -> vs_val, v_tru -> v_true, v_fls -> v_false)
+        and re-run the checker green. KNOWN DIVERGENCES that
+        are NOT pure renames: his lam is unannotated
+        (Curry-style) vs integrated lam with a tp annotation
+        (Church-style); his exp constructors are true/false
+        vs integrated tru/fls (whether true/false parse as
+        Beluga identifiers is untested); ite exists only in
+        the integrated files (is_ite follows his pattern).
+        Those three are decided during the rename pass and
+        recorded here; integrated-only auxiliaries (canon_*,
+        boolval, funval, det) keep their names. progress.bel's
+        (* *) comments are not Beluga syntax and stay a
+        source-record matter only (the file is not in
+        nand.cfg; no (* appears in any Beluga example .bel).
+  E-16  ea_checked functionality + conditional trap-freedom NOT
+        proved. exec_trap0 was RESTATED 2026-12-02 as
+        trap_or_fault: a valid instruction either preserves
+        trap = b0 or faults exactly on its effective address.
+        The unconditional version is FALSE (a valid LOAD/STORE
+        with an overflowing address faults), so the restatement
+        is the true theorem, not a weakening. The conditional
+        corollary (valid address implies trap preserved) needs
+        a functionality lemma for ea_checked (same VA/IM gives
+        the same result) plus is_zero/not_zero and vec_add
+        discrimination; not claimed here. ALSO FOUND during the
+        restatement: the original exec_trap0 returned the input
+        trap0 derivation unchanged in its success branches,
+        which does not typecheck when exec changes the register
+        tree (T vs T'); the proof now cases on tr and rebuilds
+        t0 for the post-state.
+
+REJECTED / PRESERVED
+  None. No proposition was rejected in this phase; no
+  counterexample was found. (Mission §11: preserve any that
+  arise; none have.)
+
+CARRIED PHASE 11.D DEBT (unchanged, see phase-11d ledger)
+  PO-001, PO-003, PO-004, PO-006, PO-007, PO-008. PO-010: Beluga
+  side discharged by E-12 (trapping model); FSL.hs addr_add wrap
+  side still open for its owner to call.
+
+        ADR-011 PROGRESS 2026-12-02 ~23:38-23:45 PST (check-run-128
+        blocker, fused-rec attempts test127-test136):
+        test127/test128 fused rec (nand_step casing on tree T,
+        addresses as data): test127 failed totality annotation
+        slot count; test128 (general N) failed at rgw_node
+        construction — real reg_write wraps rt_write (rgw_node :
+        rt_write -> not_zero -> reg_write), NOT two reg_write
+        derivations; WR must come from existing reg_write_total.
+        test129 dependent Sigma constructor {R:[|- bvec]} in LF
+        type: PARSE ERROR (LF cannot name a term variable in a
+        constructor). test130 read_val_eq (eq32 + sig_val_eq):
+        leaf value not bindable from derivation casing. test131
+        sig_rve with eq32 V1 R: leftover metavariables, no location.
+        test132 explicit Pi (W : bvec) in LF constructor: "Type
+        ascriptions may not appear as LF types" — Beluga LF cannot
+        name constructor arguments. test133 nand_from_reads casing
+        on rt_read derivations R1/R2: VA/VB are implicit indices,
+        NOT bound as terms ("This free meta-variable is illegal"
+        at nand_total [|- VA] [|- VB]). test134 VA/VB as mlam
+        args to nand_from_reads: leftover metavariables (free T/A/B/N
+        for recursive call undetermined from derivation indices).
+        test135 fused rec with divergence handled by casing on
+        subtrees as rfleaf: COVERAGE FAILURE — subtrees are general
+        trees, not leaves, for general N. test136 DEFINITIVE MINIMAL
+        REPRO (use_both): two rt_read_val Sigmas + nand_total cannot
+        be combined into a linked Sigma — Expected vec_nand R2 R3 ?V,
+        Actual vec_nand VA VB C, identical to check-run-128.
+        CONCLUSION: a Sigma cannot link a carried term to a
+        derivation index (LF cannot name constructor arguments; Sigma
+        destructuring yields RIGID indices, never unifiable with a
+        carried term; derivation casing does not bind indices as
+        terms). The link survives ONLY when VA/VB are pattern-bound
+        from casing on the TREE T in the SAME case analysis that
+        builds R1/R2/VN by direct construction. Next: generate the
+        unrolled fused rec (nand_reads) casing on T (depth 4) with
+        explicit case splits for the two-address divergence
+        (A/B going different ways), WR built separately via
+        reg_write_total. Do not retry: Sigma, eq32, mlam-value,
+        derivation-casing, fused-Sigma construction.
+
+        ADR-011 PROGRESS 2026-12-02 (nand_reads integration + VALUE-link
+        blocker). Generator ~/workspace/.scratch/phase-11e/gen_nand_reads.pl
+        (Perl) emits the fully unrolled depth-4 decision tree nand_reads
+        (4898 lines) + LF sig_nand_reads. Validated standalone at depths
+        1/2/4 (test143/test145/test146, exit 0). Integrated into 07c:
+        sig_nand_reads + generated rec spliced after nand_val; exec_total
+        S1 case keeps T; dec_nand uses nand_reads [|- _] [|- AV] [|- BV]
+        [|- DEP] (T inferred from DEP, see below). 07c now 5299 lines,
+        sha256 fe36e37f056d71f670aca4f9226acf34763cd53dd16b428645deb5beda6dcfb1.
+        CHECK-RUN-129: 01-07b green; 07c fails at ex_nand WR: Expected
+        reg_write "i2 ?D V ?T', Actual reg_write "i7 "i6 (bcons...) T' —
+        the R1/R2/VN LINK IS FIXED (VN is linked); only the TREE mismatched
+        (nand_reads' T from S1 vs reg_write_total's T from DEP).
+        FIX: nand_reads takes a DEP argument ([|- rt_depth T (s^4 z)],
+        fn _dep, unused in body); dec_nand passes [|- _] for T so Beluga
+        infers T from DEP — the same T reg_write_total infers. Generator
+        updated (gen_nand_reads.pl). CHECK-RUN-131: tree and destination
+        now MATCH; only the VALUE mismatches: Expected V (VN's result),
+        Actual (bcons B1...B32) (repacked term from nand_val). The repack
+        fixes LENGTH (bvec N1 -> bvec 32) but NOT the term/index LINK:
+        VN's result V_idx is a RIGID index (from Sigma destructuring of
+        sig_nr); a rigid index cannot unify with a built term.
+        CHECK-RUN-132: passing [|- _] for V to reg_write_total FAILS
+        ("Expression is not closed") — Beluga does NOT infer an mlam
+        argument from the expected type of a let-bound result's later use.
+        test147 (2-bit, exit 0) PROVES the mechanism: casing on VN
+        (vec_nand derivation) refines V_idx so a term built from literals
+        in the innermost branch unifies with V (ex_mk accepted). Scaling
+        to 32 bits by unrolling is EXPONENTIAL (4^32 leaves: each of 32
+        levels has 4 bit_nand constructors; a linear-code "tail via let"
+        structure puts the work at the top where V_idx is not refined,
+        losing the link; a rec cannot preserve the link because rec
+        results are opaque to the unifier and accumulator values are not
+        tracked by the type checker). Do not retry: unrolled VN-casing
+        (gen_nand_val_case.pl v1 exponential, v2 link lost at top let),
+        `_` for V in reg_write_total, Sigma/eq32/mlam-value routes
+        (already dead, tests 122-136). CURRENT BLOCKER (dec_nand VALUE
+        link): needs an owner call on restructuring — e.g. restructure
+        ex_nand/reg_write in 07a/07b so the NAND result is available as
+        a term without crossing a Sigma boundary, or a different exec
+        proof strategy. dec_load/dec_store carry the SAME latent link
+        disease (lookup_val/zext term vs mem_lookup/vec_zext index),
+        unverified (checker has not reached them). 07c reverted to the
+        repack state (check-run-131) as best-known; nand_reads stays
+        integrated. No push; black-linalg PR on 22:15 hold; GitHub key
+        revoked 23:33 PST.
+
+ADR-017 DECISIVE RESULT 2026-12-03 ~00:45 PST (this chat, LOCAL)
+  Test150 (durable: ~/workspace/.scratch/phase-11e/beluga-test/test150.bel):
+  nand_val_eq + eq_to_term + real reg_write_total (07a pattern, depth-2
+  adapted) + ex_nand, NON-ZERO dest (nib 01, rgw_node path). Beluga
+  exit 1 at ex_nand: Expected reg_write "i9 (nib ...) "i6 ?T' (value =
+  rigid index "i6, VN's result C), Actual reg_write "i9 (nib ...)
+  (bcons X1 (bcons X2 bnil)) T' (value = rebuilt term from eq_to_term
+  + repack). CONFIRMED: a rec-built term is NOT accepted as VN's
+  result index at ex_nand. ADR-017 equality transport does NOT close
+  the link in Beluga v1.1.3: the transport needs target C as a term,
+  C is a rigid index from Sigma destructuring, and Beluga's unifier
+  does not use eq proofs. Verified components (standalone exit 0):
+  nand_val_eq (dependent witness, eq_bvec with B explicit), eq_to_term
+  (linear, builds C as a term from the eq), transport recs (work with
+  an explicit target term; fail with leftover metavariables when the
+  target comes only from the eq's type). Remaining routes: (a)
+  exponential unrolling (FORBIDDEN by ADR-017), (b) restructuring
+  ex_nand/reg_write (FORBIDDEN by ADR-017 preserve list — needs owner
+  override), (c) a Beluga mechanism not yet found. /tmp wiped by VM
+  cleanup mid-session (test89-test150 + /tmp backups lost); 07c intact
+  5299 lines sha fe36e37f; test infrastructure moved to durable
+  ~/workspace/.scratch/phase-11e/beluga-test/.
