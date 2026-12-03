@@ -179,26 +179,6 @@ def matCNOT : List (List AlgC) :=
 def matCH : List (List AlgC) :=
   [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, halfS, halfS], [0, 0, halfS, -halfS]]
 
-/-- Named rotation matrices, so the compiler can state gate-correctness
-propositions against them (gateMatrix's rotation branches return these). -/
-def matRXHalf : List (List AlgC) :=
-  [[halfS, -AlgC.ii * halfS], [-AlgC.ii * halfS, halfS]]
-
-def matRXQuarter : List (List AlgC) :=
-  [[cosPi8, -AlgC.ii * sinPi8], [-AlgC.ii * sinPi8, cosPi8]]
-
-def matRYHalf : List (List AlgC) :=
-  [[halfS, -halfS], [halfS, halfS]]
-
-def matRYQuarter : List (List AlgC) :=
-  [[cosPi8, -sinPi8], [sinPi8, cosPi8]]
-
-def matRZHalf : List (List AlgC) :=
-  [[eNegPi4, 0], [0, ePi4]]
-
-def matRZQuarter : List (List AlgC) :=
-  [[eNegPi8, 0], [0, ePi8]]
-
 /-- Defining unitary of a gate. Angles other than 1/2 and 1/4 (multiples of
 pi) map to the zero matrix; the compiler refuses those before emitting. -/
 def gateMatrix : QCKernel.QGate → List (List AlgC)
@@ -213,16 +193,16 @@ def gateMatrix : QCKernel.QGate → List (List AlgC)
   | QCKernel.QGate.CNOT => matCNOT
   | QCKernel.QGate.CH => matCH
   | QCKernel.QGate.RX θ =>
-    if θ = QCKernel.QRat.half then matRXHalf
-    else if θ = QCKernel.QRat.quarter then matRXQuarter
+    if θ = QCKernel.QRat.half then [[halfS, -AlgC.ii * halfS], [-AlgC.ii * halfS, halfS]]
+    else if θ = QCKernel.QRat.quarter then [[cosPi8, -AlgC.ii * sinPi8], [-AlgC.ii * sinPi8, cosPi8]]
     else [[0, 0], [0, 0]]
   | QCKernel.QGate.RY θ =>
-    if θ = QCKernel.QRat.half then matRYHalf
-    else if θ = QCKernel.QRat.quarter then matRYQuarter
+    if θ = QCKernel.QRat.half then [[halfS, -halfS], [halfS, halfS]]
+    else if θ = QCKernel.QRat.quarter then [[cosPi8, -sinPi8], [sinPi8, cosPi8]]
     else [[0, 0], [0, 0]]
   | QCKernel.QGate.RZ θ =>
-    if θ = QCKernel.QRat.half then matRZHalf
-    else if θ = QCKernel.QRat.quarter then matRZQuarter
+    if θ = QCKernel.QRat.half then [[eNegPi4, 0], [0, ePi4]]
+    else if θ = QCKernel.QRat.quarter then [[eNegPi8, 0], [0, ePi8]]
     else [[0, 0], [0, 0]]
 
 -- Validation: closed gate identities by decide.
