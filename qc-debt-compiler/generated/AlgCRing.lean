@@ -15,15 +15,12 @@
 -- normalized QRat (normalize_of_normalized); hence normalize is
 -- idempotent (normalize_normalize). The witness is proved by rfl.
 -- Compile ONLY with Lean v4.34.0-rc1 (same as QCMatrix).
--- NEXT (not claimed): the denotation lemmas — normAux preserves the
--- value (normAux_denot), two normalized QRats with equal denotation
--- are equal (normalized_eq_of_denot_eq), and from those the
--- normalize homomorphism (normalize_add, normalize_mul) and the full
--- AlgC ring laws (associativity, commutativity, distributivity for
--- arbitrary AlgC). Those are the next hand-written lemmas, built on
--- the ones proved here. No sorry, no Admitted, no decide. The
--- theorems below are written for the owner to verify; no verification
--- is claimed here.
+-- NEXT (not claimed): the normalize homomorphism (normalize_add,
+-- normalize_mul) and the full AlgC ring laws (associativity,
+-- commutativity, distributivity for arbitrary AlgC). Those are the
+-- next hand-written lemmas, built on the ones proved here. No sorry,
+-- no Admitted, no decide. The theorems below are written for the
+-- owner to verify; no verification is claimed here.
 
 import QCMatrix
 
@@ -73,6 +70,150 @@ theorem normalize_normalize (q : QCKernel.QRat) :
     QCKernel.QRat.normalize (QCKernel.QRat.normalize q) = QCKernel.QRat.normalize q := by
   apply normalize_of_normalized
   exact normAux_normalized q.k q.num
+
+-- Denotation lemmas: a QRat ⟨n, k⟩ denotes n / 2^k. Cross-multiplied,
+-- a and b denote the same value iff a.num * 2^b.k = b.num * 2^a.k.
+
+/-- 2^m is a multiple of 2 when m ≥ 1. -/
+theorem two_pow_eq_two_mul {m : Nat} (hm : 1 ≤ m) : ∃ t : Int, (2 : Int) ^ m = 2 * t := by
+  obtain ⟨m', hm'⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
+  subst hm'
+  exact ⟨(2 : Int) ^ m', by rw [pow_succ, mul_comm]⟩
+
+/-- 2^m is never zero. -/
+theorem two_pow_ne_zero (m : Nat) : (2 : Int) ^ m ≠ 0 := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [pow_succ]
+    intro hzero
+    rcases Int.mul_eq_zero.mp hzero with h1 | h1
+    · exact ih h1
+    · omega
+
+/-- Cancel a nonzero Int factor from the right. -/
+theorem int_mul_right_cancel {x y c : Int} (hc : c ≠ 0) (h : x * c = y * c) : x = y := by
+  have h0 : (x - y) * c = 0 := by
+    rw [sub_mul, h, sub_self]
+  rcases Int.mul_eq_zero.mp h0 with h1 | h1
+  · exact sub_eq_zero.mp h1
+  · exact absurd h1 hc
+
+/-- normAux preserves the denotation: the value of normAux n k is n / 2^k.
+    By induction on k; the even case halves n and uses the IH times 2. -/
+theorem normAux_denot : ∀ (k : Nat) (n : Int),
+    (QCKernel.QRat.normAux n k).num * (2 : Int) ^ k
+      = n * (2 : Int) ^ (QCKernel.QRat.normAux n k).k := by
+  intro k
+  induction k with
+  | zero =>
+    intro n
+    simp [QCKernel.QRat.normAux]
+  | succ k ih =>
+    intro n
+    by_cases h : n % 2 = 0
+    · have e : QCKernel.QRat.normAux n (k + 1) = QCKernel.QRat.normAux (n / 2) k := by
+        simp [QCKernel.QRat.normAux, h]
+      have ih' := ih (n / 2)
+      have h2 : (n / 2) * 2 = n := by omega
+      rw [e]
+      calc (QCKernel.QRat.normAux (n / 2) k).num * (2 : Int) ^ (k + 1)
+          = (QCKernel.QRat.normAux (n / 2) k).num * ((2 : Int) ^ k * 2) := by rw [pow_succ]
+        _ = ((QCKernel.QRat.normAux (n / 2) k).num * (2 : Int) ^ k) * 2 := by rw [mul_assoc]
+        _ = ((n / 2) * (2 : Int) ^ (QCKernel.QRat.normAux (n / 2) k).k) * 2 := by rw [ih']
+        _ = ((n / 2) * 2) * (2 : Int) ^ (QCKernel.QRat.normAux (n / 2) k).k := by rw [mul_right_comm]
+        _ = n * (2 : Int) ^ (QCKernel.QRat.normAux (n / 2) k).k := by rw [h2]
+    · have e : QCKernel.QRat.normAux n (k + 1) = ⟨n, k + 1⟩ := by
+        simp [QCKernel.QRat.normAux, h]
+      rw [e]
+
+/-- Two normalized QRats with equal denotation are equal. This is the
+    lemma that makes normalize a canonicalization: the defect (⟨2,1⟩
+    vs ⟨1,0⟩) is closed because equal-denotation forms normalize to
+    the same form. By cases on whether each k is 0; the mixed cases
+    are impossible (an odd number cannot equal an even multiple), and
+    the both-positive case compares exponents by trichotomy. -/
+theorem normalized_eq_of_denot_eq (a b : QCKernel.QRat)
+    (ha : a.k = 0 ∨ a.num % 2 = 1) (hb : b.k = 0 ∨ b.num % 2 = 1)
+    (h : a.num * (2 : Int) ^ b.k = b.num * (2 : Int) ^ a.k) : a = b := by
+  cases a with
+  | mk an ak =>
+  cases b with
+  | mk bn bk =>
+  by_cases hak : ak = 0
+  · by_cases hbk : bk = 0
+    · subst hak; subst hbk
+      simp only [pow_zero, mul_one] at h
+      subst h
+      rfl
+    · have hb2 : bn % 2 = 1 := by
+        cases hb with
+        | inl hb0 => exact absurd hb0 hbk
+        | inr hb1 => exact hb1
+      have hbk1 : 1 ≤ bk := by omega
+      obtain ⟨t, ht⟩ := two_pow_eq_two_mul hbk1
+      subst hak
+      rw [pow_zero, mul_one] at h
+      have hbn : bn = 2 * (an * t) := by
+        rw [← h, ht, mul_left_comm]
+      omega
+  · by_cases hbk : bk = 0
+    · have ha2 : an % 2 = 1 := by
+        cases ha with
+        | inl ha0 => exact absurd ha0 hak
+        | inr ha1 => exact ha1
+      have hak1 : 1 ≤ ak := by omega
+      obtain ⟨t, ht⟩ := two_pow_eq_two_mul hak1
+      subst hbk
+      rw [pow_zero, mul_one] at h
+      have han : an = 2 * (bn * t) := by
+        rw [← h, ht, mul_left_comm]
+      omega
+    · have ha2 : an % 2 = 1 := by
+        cases ha with
+        | inl ha0 => exact absurd ha0 hak
+        | inr ha1 => exact ha1
+      have hb2 : bn % 2 = 1 := by
+        cases hb with
+        | inl hb0 => exact absurd hb0 hbk
+        | inr hb1 => exact hb1
+      rcases lt_trichotomy ak bk with hlt | heq | hgt
+      · have hbk' : bk = ak + (bk - ak) := by omega
+        have hpow : (2 : Int) ^ bk = (2 : Int) ^ ak * (2 : Int) ^ (bk - ak) := by
+          conv_lhs => rw [hbk']
+          rw [pow_add]
+        rw [hpow] at h
+        have h2 : an * ((2 : Int) ^ ak * (2 : Int) ^ (bk - ak))
+            = (an * (2 : Int) ^ (bk - ak)) * (2 : Int) ^ ak := by
+          rw [mul_left_comm, mul_comm ((2 : Int) ^ ak) (an * (2 : Int) ^ (bk - ak))]
+        rw [h2] at h
+        have hcancel : an * (2 : Int) ^ (bk - ak) = bn :=
+          int_mul_right_cancel (two_pow_ne_zero ak) h
+        have hd : 1 ≤ bk - ak := by omega
+        obtain ⟨t, ht⟩ := two_pow_eq_two_mul hd
+        have hbn : bn = 2 * (an * t) := by
+          rw [← hcancel, ht, mul_left_comm]
+        omega
+      · subst heq
+        have hcancel : an = bn := int_mul_right_cancel (two_pow_ne_zero ak) h
+        subst hcancel
+        rfl
+      · have hak' : ak = bk + (ak - bk) := by omega
+        have hpow : (2 : Int) ^ ak = (2 : Int) ^ bk * (2 : Int) ^ (ak - bk) := by
+          conv_lhs => rw [hak']
+          rw [pow_add]
+        rw [hpow] at h
+        have h2 : bn * ((2 : Int) ^ bk * (2 : Int) ^ (ak - bk))
+            = (bn * (2 : Int) ^ (ak - bk)) * (2 : Int) ^ bk := by
+          rw [mul_left_comm, mul_comm ((2 : Int) ^ bk) (bn * (2 : Int) ^ (ak - bk))]
+        rw [h2] at h
+        have hcancel : bn * (2 : Int) ^ (ak - bk) = an :=
+          int_mul_right_cancel (two_pow_ne_zero bk) h.symm
+        have hd : 1 ≤ ak - bk := by omega
+        obtain ⟨t, ht⟩ := two_pow_eq_two_mul hd
+        have han : an = 2 * (bn * t) := by
+          rw [← hcancel, ht, mul_left_comm]
+        omega
 
 -- The defect, stated exactly and proved (owner's witness).
 
