@@ -1,0 +1,88 @@
+MYTHOS-ORIGINAL-FOUR — KERNEL-CHECKED REFUTATION RECEIPT
+==========================================================
+Date: 2026-12-02 ~23:01 PST. LOCAL on htch-runtime. No network,
+no GitHub, no push, no dispatch, no credentials. Orchestration Perl
+(L0 gate only); the proofs are Lean. No Python anywhere.
+
+TOOLCHAIN (verified by actual invocation)
+  lean NOT on PATH. Binaries at ~/.elan/bin/.
+  leanprover/lean4:v4.19.0 (commit 6caaee842e94) — the version the
+    mythos files were authored/verified against; used for the primary
+    build. leanprover/lean4:v4.34.1 (commit 5045d0056413) — second
+    kernel, independent check. Also installed: v4.12.0, v4.14.0,
+    v4.34.0-rc1.
+  leanchecker is NOT in the v4.19.0 toolchain (absent binary); the
+    second-kernel build is the independent verification.
+
+SOURCES (verbatim; SHA3-512)
+  MythosCryptanalysis.lean (original, 52 lines)
+    e4e21da89ec4f3c12cadaca7157afb6eae15c9be1522e6866eebe5270f5045d7f54db0772b50728b99fcf555b6f614dcb360e8ca185b3fa64d048fe02b536aa7
+    sha256 48b2c44c... = the recorded 6c543ea original.
+  MythosConstruction.lean (PR #19 construction, 138 lines; extracted
+    verbatim from PR-mythos-construction.patch, filename renamed only)
+    9e188cb3476711c9bc8ee65ecd2d2b73d0a7f6dad7b1f696de6ad0bd4a002fcf4bb939d54e759b3858916dd5c33580505ad51d89a4a056e97fd853b8c32a3a5f
+  Mythos14R.lean (41 lines)
+    1c53a0af11ef2f2aaca5cd096dd352713e19b4d1743486d8023e79f44da2f8a983d6894f67f03d581c9b894e280237096ff7181514978e4eff336cdf4e6f6981
+  evidence/MythosCryptanalysis_HoleProof.lean
+    3dd8a6927afa3be51cf72020a0fa5dbc5dd7ec06bfc69ab0ccf6d90899e6ca2524783902f7fd37626733d3f08795ec9a8f95189e92746c98321e92e9a3f08c23
+  evidence/Mythos.lean (hkdsl, Mathlib import; evidence only, NOT
+    compiled here — no Mathlib on this host for either kernel)
+    6f2187424f514a1d4e2e6ce85b75d913b7b99afd32dca23f8b85c76224cf97ad29a55a4d4dd6a359e9eb9d734f3e0beb18b6a3bee36df0805261494499b19e03
+  PR-mythos-construction.patch sha256
+    4ab4ba9416b2e45e07718795dbb4635e6128ca0dceb17842fe909fbfa842d2ee (215 lines)
+
+COMPILE RESULTS (lean -o / lean, LEAN_PATH=<workdir>:<toolchain lib>)
+  v4.19.0: MythosCryptanalysis.lean exit 0 (sorry warnings; its two
+    theorems depend on [sorryAx] — the original's own sorry, preserved).
+    Mythos14R.lean exit 0. MythosConstruction.lean exit 0 (#print
+    axioms: 5 theorems no axioms, 2 on [propext] — matches the ledger).
+    MythosRefutation.lean exit 0.
+  v4.34.1 (verify-4.34.1/): all four files exit 0, same axiom profile.
+  MythosRefutation.olean 53,272 bytes.
+
+REFUTATION LEMMAS (MythosRefutation.lean, 14 lemmas)
+  13 depend on NO axioms; 1 (effectiveKeyBits_when_flag_true) on
+  [propext] only. Zero sorryAx. Zero Lean.ofReduceBool (numeric facts
+  reproved by kernel `decide`, never by citing a native_decide theorem).
+  The single grep hit for sorry/Admitted/sorryAx is line 9, a header
+  comment describing the original. Zero in code.
+  Unused-variable warnings (L, phi, s, B, h0) are the refutation's
+  signature: the linter confirms the results do not use the lattice,
+  the map, the AES state, the bridge, or the round count.
+
+  MATH-001: isAutomorphism_vacuous (every map satisfies the predicate);
+    hawk256_halving_independent (holds for every L, phi; definitional
+    256/2 = 128); hawk_costs_are_literals (38, 64 by projection);
+    effectiveKeyBits_flag_only (depends only on the flag + nominal
+    bits); effectiveKeyBits_when_flag_true (the definition itself).
+  MATH-002: mobiusBridge_constant_in_guess ([state] for every guess);
+    mobiusBridge_ignores_aes (holds for every AESState, unseen);
+    mobiusBridge_original_empty ([] for every input — DD-005);
+    pd_m04_independent_of_bridge (exists n, n = 256, provable for an
+    arbitrary bridge B, unused); pd_m04_is_just_256.
+  MATH-004: hawk_reduction_is_literal_inequality (38 < 64 /\ 108 < 128,
+    holds for every L, phi); aes_runtime_is_literal_inequality
+    (2^89 < 2^91 /\ 2^91 < 2^99, holds for every L, phi);
+    aes_bounds_independent_of_rounds (bounds hold with roundsAttacked
+    = 0); aes_default_fields_are_literals (200 / 800 / 105).
+  MATH-003: no research procedure is specified in any of the four
+    mythos files; the specification is the missing owner input.
+    Nothing invented to fill it.
+
+L0 ADMISSION (admission_mythos.pl, Perl gate)
+  k=1 n=1 s=1 e=1 d=1 f=0 -> ADMIT MythosRefutation, exit 0.
+  Scope: the refutation file only. It admits the REFUTATION of the
+  claims AS PROVED. It does NOT admit any positive construction.
+
+OPEN (not settled by this refutation)
+  Whether HAWK admits a usable lattice automorphism; whether a real
+  Mobius Bridge exists; whether any real attack achieves the bounds;
+  MATH-003's procedure specification (owner input required).
+  Corroboration already kernel-checked elsewhere (not duplicated here):
+  SF-026 mythos_trust_scalar_refuted — the exact 1/p^2 sum over the
+  11 mythos primes is 0.00021622, so the true total is 0.461967, not
+  the seal's 0.461965.
+  Context: SF-026-MYTHOS-FORMAL was REOPENED 2026-12-02
+  (LEDGER-RECONCILIATION-007/008): attestation-only admission
+  REJECTED; the two original theorems are VACUOUS. This refutation
+  is consistent with that reopening.
