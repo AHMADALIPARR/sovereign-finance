@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hbom version="1.0" xmlns="urn:snapkitty:hbom:1.0" generated="2026-12-03T18:02:36Z" source-evidence="evidence/hbom-inventory.txt">
+  <summary>
+    <items>44</items>
+    <category code="A" name="CPU AArch64/ARM64">4</category>
+    <category code="D" name="accelerator dependency">2</category>
+    <category code="F" name="FPGA">1</category>
+    <category code="G" name="GPU/accelerator">10</category>
+    <category code="M" name="microcode">1</category>
+    <category code="R" name="HSM/TPM/root of trust">2</category>
+    <category code="T" name="runtime target">2</category>
+    <category code="V" name="virtualization">2</category>
+    <category code="W" name="firmware">2</category>
+    <category code="X" name="CPU x86_64">11</category>
+    <category code="Y" name="memory">7</category>
+    <note>Only two CPU architectures are admitted anywhere in the stack (x86_64, AArch64); the Makefile errors otherwise. GPU rows are emitted PTX/SASS text and configuration only — no receipt establishes execution on real NVIDIA/AMD hardware. RISC-V: 0 rows.</note>
+  </summary>
+  <items>
+    <item id="X01">
+      <category>CPU x86_64</category>
+      <sourceRef>monorepo/README.md:974-981</sourceRef>
+      <description>Measured build host: CPU   &quot;AMD EPYC 9D25 126-Core Processor&quot;, 4 allocated vCPUs (1 socket, 4 cores,   1 thread/core), 7.7 GiB memory, OS Linux htch-runtime 7.0.0-44-generic   x86_64, gcc 13.3.0, cmake 3.28.3, patsopt 0.4.2, Nim 1.6.14 (Linux amd64),   Mojo 1.2.0 (2016d0cd), LLVM 19.1.1. Re-run 2026-11-25 from scratch copy.   | Provenance: as stated, a measured host snapshot, not a required   target machine; no vendor beyond the CPU model string. | Portability:   the same README (line 839) states the AArch64 target config names a   different host than this x86_64 measurement environment (intent vs   measurement). | Verification: MEASURED-AS-RECORDED in monorepo/README.md   section 9 (this file); &quot;no GPU on this host&quot; at assets/cpu-snapshot.svg:17.</description>
+    </item>
+    <item id="X02">
+      <category>CPU x86_64</category>
+      <sourceRef>liquidops-nand/elf/exit42_elf.h:2,8 and   liquidops-nand/elf/elf64.h:114</sourceRef>
+      <description>Minimal 132-byte x86-64 ELF, embedded   verbatim; readelf confirms EXEC / x86-64 / entry 0x400078 / 1 PT_LOAD   (R E, filesz=memsz=0x84). elf64.h:114 rejects non-x86-64 machine.   | Provenance: none stated (no vendor/toolchain named in the header).   | Portability: x86-64 only by the e_machine check. | Verification:   VERIFIED as stated in liquidops-nand/native/proof-obligations.txt V-04   context (native C11 core, test_nand 27/27); ELF round-trip claimed in   the same file. Receipt: liquidops-nand/native/proof-obligations.txt.</description>
+    </item>
+    <item id="X03">
+      <category>CPU x86_64</category>
+      <sourceRef>monorepo/vm-abi/holyc/vm_core.HC:3</sourceRef>
+      <description>&quot;HolyC native   x86-64 VM core&quot;; VM_ABI_VERSION 0x00010001, VM_MODULE_MAGIC 0x564D4D4F.   | Provenance: author&apos;s own HolyC code (no vendor). | Portability:   x86-64 only as written. | Verification: NOT_ESTABLISHED as a machine   correspondence. HolyC sources are not compiled by the Linux build   (monorepo/README.md:324). No kernel-checked x86-64 correspondence   receipt found in scope.</description>
+    </item>
+    <item id="X04">
+      <category>CPU x86_64</category>
+      <sourceRef>monorepo/vm-abi/holyc/bridge.asm:3,7</sourceRef>
+      <description>&quot;x86-64 assembly   bridge using a shared physical mailbox&quot;, BITS 64, MAILBOX_BASE 0x00090000.   | Provenance: none stated. | Portability: x86-64 only (BITS 64, SysV).   | Verification: NOT_ESTABLISHED (no receipt in scope; bridge is exercised   only via the QEMU bridge demo, see V01).</description>
+    </item>
+    <item id="X05">
+      <category>CPU x86_64</category>
+      <sourceRef>monorepo/vm-abi/qemu/verify_bridge.sh:89,100-102</sourceRef>
+      <description>  QEMU target-list x86_64-softmmu; builds qemu-system-x86_64 with ninja -j2.   | Provenance: pristine QEMU 8.2.2 tarball, sha256-verified (see V01).   | Portability: x86_64 softmmu target only. | Verification: script is a   rebuild procedure with a zero-warning gate, not itself a run receipt;   run recorded in monorepo/README.md:1044-1069 (see V01).</description>
+    </item>
+    <item id="X06">
+      <category>CPU x86_64</category>
+      <sourceRef>monorepo/sdk/asm/callx64_nasm.asm:3 and   monorepo/sdk/c11/as_tramp.h:3,24</sourceRef>
+      <description>NASM x86-64 argument/FP marshaling   trampoline, SysV AMD64 (Linux); as_tramp.h: on non-x86-64 targets only   0-argument void functions are supported.   | Provenance: none stated. | Portability: x86-64 full trampoline;   degraded (0-arg void only) elsewhere. | Verification: NOT_ESTABLISHED   (no receipt in scope).</description>
+    </item>
+    <item id="X07">
+      <category>CPU x86_64/AArch64</category>
+      <sourceRef>monorepo/Makefile:28-37</sourceRef>
+      <description>ARCH dispatch:   x86_64 -&gt; as_callfunc_x64_gcc.o; aarch64 -&gt; as_callfunc_arm64_gcc.o;   anything else errors (&quot;Unsupported ARCH ... falling back to   AS_MAX_PORTABILITY not configured&quot;).   | Provenance: none stated. | Portability: exactly two architectures   admitted, no fallback. | Verification: NOT_ESTABLISHED (no receipt).</description>
+    </item>
+    <item id="X08">
+      <category>CPU x86_64</category>
+      <sourceRef>Reimann-Operator/sedona-k/README.md:240</sourceRef>
+      <description>ngn/k:   &quot;Any Linux x86-64 build of ngn/k should work; point K_BIN at it.&quot;   | Provenance: ngn/k from codeberg.org/ngn/k.git, built from source, NOT   vendored (binary name in .gitignore); lines 230-236. | Portability:   Linux x86-64 only as stated. | Verification: NOT_ESTABLISHED (no run   receipt for ngn/k in scope).</description>
+    </item>
+    <item id="X09">
+      <category>CPU x86_64</category>
+      <sourceRef>.scratch/sf-live-57998b81/hermetic-array/flake.nix:45   and .scratch/sf-live-57998b81/hermetic-array/.github/workflows/ci.yml:119  </sourceRef>
+      <description>hermetic-array target system x86_64-linux; CompCert configured   x86_64-linux; release tarballs named   hermetic-array-&lt;tag&gt;-linux-x86_64-{gcc,compcert}.tar.gz (README.md:1125-1126).   | Provenance: CompCert / gcc-14 toolchains as named in the workflow.   | Portability: x86_64-linux only as configured. | Verification:   NOT_ESTABLISHED in scope (no build receipt for hermetic-array cited here).</description>
+    </item>
+    <item id="X10">
+      <category>CPU x86_64</category>
+      <sourceRef>.scratch/sf-live-57998b81/hermetic-crystallization/receipts/KERNEL-GATE-FSTAR-2026-12-01.md:9-12  </sourceRef>
+      <description>F* 2026.11.29, platform Linux_x86_64, OCaml 5.3.0; release tarball   fstar-v2026.11.29-Linux-x86_64.tar.gz, sha256   890953c55b1bea2e2c9a5c9ba6bf7896db21a2a59fe41a16feab8c820133018a,   source github.com/FStarLang/FStar/releases/download/v2026.11.29/...   | Provenance: FStarLang release tarball, hash as stated. | Portability:   Linux x86_64 only as stated. | Verification: receipt file itself is the   record (this file); install path ~/workspace/.tools/fstar/fstar/bin/fstar.exe.</description>
+    </item>
+    <item id="X11">
+      <category>CPU x86_64</category>
+      <sourceRef>.scratch/sf-live-57998b81/vanishing-calculator/README.md:2925,2931  </sourceRef>
+      <description>Kernel/OS &quot;Linux htch-runtime 7.0.0-44-generic ... x86_64 GNU/Linux&quot;;   Lean &quot;version 4.12.0, x86_64-unknown-linux-gnu&quot;.   | Provenance: as stated, a recorded environment table. | Portability:   x86_64 as recorded. | Verification: NOT_ESTABLISHED beyond the README   table (no independent receipt cited here). --- CPU AArch64 / ARM64 ---</description>
+    </item>
+    <item id="A01">
+      <category>CPU AArch64</category>
+      <sourceRef>monorepo/snapkitty-heterogeneous/config/targets.toml:6-8   and monorepo/snapkitty-heterogeneous/CMakeLists.txt:16-17</sourceRef>
+      <description>Host:   architecture aarch64, Linux, GNU ABI. CMake gate: FATAL_ERROR &quot;SnapKitty   ARM64 host build requires AArch64&quot; unless CMAKE_SYSTEM_PROCESSOR matches   aarch64|arm64|ARM64. | Provenance: none stated. | Portability: AArch64   host build is mandatory for this package; x86_64 host is rejected by   the gate (contrast X01: the recorded measurement host is x86_64).   | Verification: FAILED-AS-RECORDED — monorepo/README.md:989 records   heterogeneous runtime `make` exit 2, &quot;CMakeLists.txt:3: parse error&quot;.   NOT_ESTABLISHED.</description>
+    </item>
+    <item id="A02">
+      <category>CPU ARM64</category>
+      <sourceRef>monorepo/vm-abi/holyc/qemu_arm64_holyc.HC:3-4,58,109</sourceRef>
+      <description>  &quot;HolyC + QEMU ARM64 Sandbox for PTX Attack Stack ... Runs SM89 PTX   kernels inside ARM64 QEMU user-mode&quot;; ARM64Init 1GB sandbox @ 0x40000000,   SP base+size-0x1000; emulates Hopper paths (WMMA -&gt; ARM SME2 FMOPA ZA tile,   TMA -&gt; ARM64 LDR with prefetch) with a cycle model.   | Provenance: none stated. | Portability: ARM64 guest model; PTX input   is translated/emulated, not executed natively. | Verification:   NOT_ESTABLISHED. File states it is HolyC source and &quot;the Linux build   does not compile .HC files&quot; (monorepo/README.md:867).</description>
+    </item>
+    <item id="A03">
+      <category>CPU AArch64</category>
+      <sourceRef>monorepo/sdk/asm/arm64_gcc.S:3,9-10</sourceRef>
+      <description>&quot;AArch64 (GAS)   native dispatch stub, Linux AAPCS64&quot;; global arm64_call.   | Provenance: none stated. | Portability: AArch64 only. | Verification:   NOT_ESTABLISHED (no receipt in scope).</description>
+    </item>
+    <item id="A04">
+      <category>CPU AArch64</category>
+      <sourceRef>monorepo/Makefile:35-37</sourceRef>
+      <description>aarch64 backend object   as_callfunc_arm64_gcc.o (see X07). | Provenance: none stated.   | Portability: AArch64 only for this branch. | Verification:   NOT_ESTABLISHED. --- GPU / accelerator ---</description>
+    </item>
+    <item id="G01">
+      <category>GPU NVIDIA SM80</category>
+      <sourceRef>monorepo/snapkitty/asm/vec_add_sm80.ptx:4-5</sourceRef>
+      <description>  PTX .version 7.8, .target sm_80, .address_size 64; .entry vec_add with   three .u64 pointers + .u32 count. | Provenance: none stated (no vendor   beyond the NVIDIA SM80 target name). | Portability: SM80 PTX text;   &quot;PTX is a virtual instruction representation; native instruction   generation and device launch are separate&quot; (monorepo/README.md:801).   | Verification: NOT_ESTABLISHED for device execution; emitter-side   only. No GPU launch receipt in scope.</description>
+    </item>
+    <item id="G02">
+      <category>GPU NVIDIA SM89</category>
+      <sourceRef>monorepo/occam-gpu/sass/flash_attention.ptx:7-8</sourceRef>
+      <description>  &quot;SM89 Paged Attention with Tensor Core WMMA&quot;, &quot;Hopper Architecture&quot;;   .version 8.5, .target sm_89; TMA async copy, WMMA m16n16k16 tiles,   FP16 input / FP32 accumulate. | Provenance: none stated. | Portability:   sm_89 only. | Verification: NOT_ESTABLISHED for device execution   (PTX text emission only; see G01 note).</description>
+    </item>
+    <item id="G03">
+      <category>GPU NVIDIA SM89</category>
+      <sourceRef>monorepo/occam-gpu/sass/dequant_q4k.ptx:8 and   monorepo/occam-gpu/sass/dequant_q4k.sass:3</sourceRef>
+      <description>GGUF Q4_K dequantization to   FP16, PTX 8.5 sm_89; native SASS for dequant_gguf_q4k (sm_89).   | Provenance: none stated. | Portability: sm_89 only. | Verification:   NOT_ESTABLISHED for device execution.</description>
+    </item>
+    <item id="G04">
+      <category>GPU NVIDIA</category>
+      <sourceRef>monorepo/snapkitty-heterogeneous/config/targets.toml:13-16  </sourceRef>
+      <description>[nvidia] enabled, runtime nvidia-driver-api, kernel_ir PTX,   machine_code SASS, architectures sm_86/sm_89/sm_90,   minimum_compute_capability 8.6. | Provenance: none stated.   | Portability: sm_86+ only; older compute capability excluded by the   minimum. | Verification: NOT_ESTABLISHED (config only; runtime build   failed as recorded, see A01).</description>
+    </item>
+    <item id="G05">
+      <category>GPU AMD GFX1100</category>
+      <sourceRef>monorepo/snapkitty/asm/vec_add_gfx1100.s (header;   s_load_dwordx2 / global_store_b32 forms)</sourceRef>
+      <description>AMD GFX1100 assembly   representation, RDNA3 (backend.h: gfx_level &quot;e.g. 11 for RDNA3&quot;).   | Provenance: none stated. | Portability: GFX1100 only.   | Verification: FAILED-AS-RECORDED — monorepo/README.md:993:   llvm-mc -arch=amdgcn -mcpu=gfx1100 exit 1, &quot;Five invalid operands;   first at line 26, column 34&quot; (global_store_b32 v[4:5], v6, s[4:5]).   NOT_ESTABLISHED.</description>
+    </item>
+    <item id="G06">
+      <category>GPU AMD</category>
+      <sourceRef>monorepo/snapkitty-heterogeneous/config/targets.toml:21-22  </sourceRef>
+      <description>[amd] enabled, runtime ROCm-HIP, kernel_ir AMDGPU, architectures   gfx1030/gfx90a/gfx942. | Provenance: none stated. | Portability:   listed GFX targets only. | Verification: NOT_ESTABLISHED (config only).</description>
+    </item>
+    <item id="G07">
+      <category>GPU IR</category>
+      <sourceRef>monorepo/occam-gpu/include/backend.h:12-16 and   monorepo/occam-gpu/backend/spirv_emit.c:6,15</sourceRef>
+      <description>GPU IR backends:   BACKEND_PTX, BACKEND_SASS, BACKEND_AMDGPU, BACKEND_SPIRV; SPIR-V emitter   writes header (magic + version + generator + bound + schema) + minimal   entry point. backend_opts sm_version e.g. 80 (Ampere), gfx_level e.g. 11.   | Provenance: none stated. | Portability: four backends from one IR;   SPIR-V consumer must validate capabilities/interface itself   (monorepo/README.md:811). | Verification: FAILED-AS-RECORDED —   monorepo/README.md:989,995: occam-gpu build.sh exit 2 (unused   amdgpu_rules/ptx_rules); GPU IR proofs patsopt exit 1, 26 errors.   Emitter tests only; &quot;target toolchain and device checks are separate&quot;   (README.md:791-792). NOT_ESTABLISHED.</description>
+    </item>
+    <item id="G08">
+      <category>GPU (Futhark)</category>
+      <sourceRef>Reimann-Operator/README.md:93,377 and   Reimann-Operator/futhark/candidate_arrays.fut:17,28</sourceRef>
+      <description>&quot;GPU kernels |   Futhark | Flat-array SoA compaction, spectral filtering, pruning&quot;;   CandidateSoA [n] with nine i64/f64 columns; three .fut files   (candidate_arrays, recursive_prune, spectral_filter).   | Provenance: none stated. | Portability: Futhark kernels; no device   named. | Verification: NOT_ESTABLISHED for GPU execution (no GPU run   receipt in scope; Futhark is a source language here, not a measured run).</description>
+    </item>
+    <item id="G09">
+      <category>GPU NVIDIA</category>
+      <sourceRef>monorepo/occam-gpu/sass/cuda_kernels.c:3-4,60-61,74-75</sourceRef>
+      <description>  Host launch wrappers for SM89 PTX kernels; CUDA_CHECK(cudaLaunchKernel   ...) + cudaDeviceSynchronize() for flash_attention_paged and   dequant_gguf_q4k; build note &quot;nvcc -arch=sm_89&quot; (monorepo/README.md:865).   | Provenance: CUDA driver/runtime API as named; no version stated.   | Portability: sm_89 host launch; requires CUDA toolchain + device,   neither present on the measured host (X01: &quot;no GPU on this host&quot;).   | Verification: NOT_ESTABLISHED (no launch receipt in scope).</description>
+    </item>
+    <item id="G10">
+      <category>GPU discovery</category>
+      <sourceRef>monorepo/snapkitty-heterogeneous/runtime/discovery/nvidia_discovery.c:48,   amd_discovery.c:30-31, linux_discovery.c:25-32</sourceRef>
+      <description>NVIDIA: dlopen   libcuda.so.1, cuInit/cuDeviceGetCount/cuDeviceGet/cuDeviceGetName/   cuDeviceComputeCapability. AMD: dlopen libamdhip64.so,   hipGetDeviceCount. Linux: probes /dev/dri, /dev/kfd, /dev/nvidiactl;   prints &quot;[SnapKitty Linux AArch64]&quot;.   | Provenance: system driver libraries loaded at runtime, not vendored.   | Portability: Linux device nodes as listed; NVIDIA vs AMD selected   by which library loads. | Verification: NOT_ESTABLISHED (no discovery   run receipt in scope; runtime build failed, see A01). --- FPGA ---</description>
+    </item>
+    <item id="F01">
+      <category>FPGA</category>
+      <sourceRef>liquidops-nand/native/proof-obligations.txt:216 (PO-008) and   .scratch/sf-live-57998b81/hermetic-crystallization/phase-11-charter.md:191   and .scratch/sf-live-57998b81/hermetic-crystallization/src/hw.hpp:6</sourceRef>
+      <description>  NO FPGA target is specified anywhere in scope. What IS stated:   &quot;RTL simulation, synthesis, FPGA and silicon remain separate admission   categories, none claimed&quot; (PO-008; verilator/iverilog/yosys NOT on PATH,   checked 2026-12-02); &quot;Keep hardware simulation, synthesized hardware,   FPGA validation and physical silicon as separate acceptance categories&quot;   (charter); hw.hpp: &quot;synthesized hardware, not FPGA validation, and not   silicon.&quot; | Provenance: n/a. | Portability: n/a. | Verification:   NOT_ESTABLISHED — explicitly excluded by the sources themselves. --- Firmware ---</description>
+    </item>
+    <item id="W01">
+      <category>Firmware</category>
+      <sourceRef>(absence row) find for *firmware*/*microcode*/*.uc over all   five trees returned NO firmware file (only monorepo/ucode-disasm/   ucode_disasm.c and monorepo/assets/terminal-ucode.svg). Generic mentions   only: monorepo/README.md:70 (&quot;...device interfaces, firmware and   hardware&quot;) and README.md:1446 (&quot;External compilers, runtimes, drivers   and device firmware retain their respective Sovereign Terms of   Engagements and distribution terms&quot;). No firmware blob, version, vendor,   or flashing procedure is specified anywhere in scope.  </sourceRef>
+      <description>Provenance: none stated. | Portability: n/a. | Verification:   NOT_ESTABLISHED (nothing to verify).</description>
+    </item>
+    <item id="W02">
+      <category>Firmware/BIOS</category>
+      <sourceRef>monorepo/README.md:1046</sourceRef>
+      <description>Address 0xF0000 &quot;sits in   BIOS ROM and is unusable — guest writes there are dropped&quot;; this is why   the HolyC mailbox moved to 0x90000 (see Y03). | Provenance: none stated.   | Portability: x86 PC BIOS address map as assumed. | Verification:   stated as a design fact in the README; no independent receipt in scope. --- Microcode ---</description>
+    </item>
+    <item id="M01">
+      <category>Microcode</category>
+      <sourceRef>monorepo/ucode-disasm/ucode_disasm.c:4-5,47 and   monorepo/README.md:1318</sourceRef>
+      <description>Portable C11 bit-field parser / structured   disassembly table generator for &quot;undocumented 32-bit microcode / raw   binary words&quot;; mask/match decode table, 15 ordered rules, four input   forms, tag check, table/CSV output, 25-word built-in sample dump.   | Provenance: &quot;undocumented&quot; as stated — NO vendor, NO device, NO   microcode source is named; the dump is a built-in sample, not a vendor   microcode image. | Portability: hosted C11, reads textual dumps   (not device-specific). | Verification: MEASURED-AS-RECORDED —   monorepo/README.md:988: compile+run exit 0, 0.18 s, &quot;27 default lines,   26 CSV lines&quot;; README.md:1122: &quot;Decoder compiles and emits the 25-row   table, exit 0&quot;. This verifies the decoder on its sample, NOT any real   microcode image. --- Memory architecture ---</description>
+    </item>
+    <item id="Y01">
+      <category>Memory</category>
+      <sourceRef>liquidops-nand/native/nand_memory.h:2,11,14</sourceRef>
+      <description>NAND machine:   &quot;Fixed-capacity memory: M[0..65535], 16-bit cells&quot;; NAND_MEM_SIZE 65536;   uint16_t cell[65536]. | Provenance: none stated (virtual machine, not   physical RAM). | Portability: fixed capacity by definition.   | Verification: VERIFIED — liquidops-nand/native/proof-obligations.txt   V-04/V-08: native C11 test_nand 27/27; Coq NandMemory/NandTransition   compile, coqchk 5/5 PASS, Print Assumptions 13/13 closed, zero axioms.   Receipt: liquidops-nand/native/proof-obligations.txt.</description>
+    </item>
+    <item id="Y02">
+      <category>Memory/registers</category>
+      <sourceRef>liquidops-nand/native/nand_registers.h:2 and   liquidops-nand/src/LiquidOps/ISA.hs:3-7</sourceRef>
+      <description>NAND register file R[0..15],   32-bit each; ISA: 16-bit instruction word OP[15:12] DST[11:8] A[7:4]   B[3:0]; program = contiguous 16-bit little-endian words loaded at   address 0; M[0..65535] 16-bit cells; PC 16-bit (wraps).   | Provenance: none stated (virtual ISA). | Portability: fixed word   widths by definition. | Verification: VERIFIED — same receipt as Y01   (proof-obligations.txt V-01..V-08: Haskell ISA 30/30, C 27/27, Coq   13/13, cross-runtime goldens identical).</description>
+    </item>
+    <item id="Y03">
+      <category>Memory/mailbox</category>
+      <sourceRef>monorepo/vm-abi/holyc/bridge.asm:7-13,   monorepo/vm-abi/qemu/holyc_qemu_bridge.c:46, monorepo/README.md:1046,1056  </sourceRef>
+      <description>HolyC/QEMU shared mailbox: 40 bytes at 0x90000 in writable RAM   (cmd u64 @0x00, arg_a @0x08, arg_b @0x10, result @0x18, status @0x20);   cmd 0=idle/1=ADD/2=XOR, status 0=pending/1=done; 10 ms poller.   Monitor read confirms cmd=0, arg_a=0xFF00FF00, arg_b=0x00FF00FF,   result=0xFFFFFFFF, status=1. | Provenance: none stated.   | Portability: x86 PC physical address as assumed. | Verification:   MEASURED-AS-RECORDED in monorepo/README.md:1044-1069 (demo timings   0.012489 s / 0.017136 s; irq_count ~1,005/s). No kernel-checked   correspondence receipt in scope.</description>
+    </item>
+    <item id="Y04">
+      <category>Memory</category>
+      <sourceRef>monorepo/vm-abi/holyc/vm_core.HC:7-10</sourceRef>
+      <description>HolyC VM:   VM_PAGE_SIZE 4096, VM_MAX_REGIONS 64, VM_MAX_CTX 32,   VM_TRACE_RING_SIZE 4096; caps VM_CAP_RING0/MEM/C11/JIT/TRACE/REPL.   | Provenance: none stated. | Portability: x86-64 VM core as written.   | Verification: NOT_ESTABLISHED (no receipt in scope).</description>
+    </item>
+    <item id="Y05">
+      <category>Memory (SoA ABI)</category>
+      <sourceRef>Reimann-Operator/README.md:345 and   Reimann-Operator/lean/SovereignRHLock.lean:101</sourceRef>
+      <description>Klong 64-bit SoA binary   layout: 32-byte header (&quot;SRHLK64\0&quot;, version, N, column count 9 as   little-endian int64), then nine columns of N little-endian 8-byte values   (candidate_id, parent_id, generation int64; zero_real, zero_imag,   eigenvalue_real, entropy, residual float64; status int64); byte length   32 + 72*n. | Provenance: none stated. | Portability: 64-bit   little-endian as defined. | Verification: NOT_ESTABLISHED as a machine   correspondence (Lean lemma states the byte-length arithmetic only).</description>
+    </item>
+    <item id="Y06">
+      <category>Memory</category>
+      <sourceRef>monorepo/vm-abi/holyc/qemu_arm64_holyc.HC:58,109</sourceRef>
+      <description>ARM64   sandbox: 1GB RAM at 0x40000000, SP base+size-0x1000; PTX loaded to   guest ram_base+0x1000. | Provenance: none stated. | Portability:   ARM64 guest model only. | Verification: NOT_ESTABLISHED (HolyC source,   not compiled by Linux build).</description>
+    </item>
+    <item id="Y07">
+      <category>Memory/privileged</category>
+      <sourceRef>monorepo/vm-abi/holyc/Ring0Probe.HC:3,6-9,33</sourceRef>
+      <description>  Ring 0: raw VGA text buffer at 0xB8000 (80x25, attr 0x0A); PIT ports   0x43/0x42, PC speaker port 0x61 (divisor 1193180/freq); inline x86-64   asm reads CR0 &amp; CR3; IDT hook (per file header).   | Provenance: none stated (x86 PC hardware as assumed). | Portability:   x86-64 Ring 0 only. | Verification: NOT_ESTABLISHED (HolyC source,   not compiled by Linux build; no Ring 0 run receipt in scope). --- HSM / TPM / root of trust ---</description>
+    </item>
+    <item id="R01">
+      <category>HSM/TPM/ROT</category>
+      <sourceRef>(absence row) Whole-word grep for HSM, TPM, TrustZone,   SGX, SEV, &quot;Secure Enclave&quot; and grep for &quot;root of trust&quot;, &quot;root-of-trust&quot;,   &quot;hardware root&quot;, &quot;secure boot&quot;, &quot;measured boot&quot; over all five trees   (same exclusions): ZERO hits. No HSM, no TPM, no secure enclave, no   TrustZone, no SGX/SEV, no hardware root of trust, no secure/measured   boot is specified anywhere in scope.</sourceRef>
+      <description>Provenance: n/a.   | Portability: n/a. | Verification: NOT_ESTABLISHED (nothing specified).</description>
+    </item>
+    <item id="R02">
+      <category>Hardware trust (as stated)</category>
+      <sourceRef>.scratch/sf-live-57998b81/assertica/SECURITY.md:160-167  </sourceRef>
+      <description>&quot;1. Malicious Hardware — Threat: CPU, memory, or storage deliberately   corrupted. Status: OUT OF SCOPE | This is a property of the execution   environment, not the compiler. Mitigation: Use trusted hardware. Run on   air-gapped systems if paranoia warrants.&quot; This is a recommendation, NOT   a specified HSM/TPM/root-of-trust module and NOT a capability claim.   | Provenance: none stated. | Portability: n/a. | Verification:   NOT_ESTABLISHED. --- Virtualization ---</description>
+    </item>
+    <item id="V01">
+      <category>Virtualization (QEMU)</category>
+      <sourceRef>monorepo/vm-abi/qemu/verify_bridge.sh:30,46-50   and monorepo/vm-abi/qemu/patches/ (6 patches)</sourceRef>
+      <description>QEMU 8.2.2, pristine   tarball sha256 847346c1b82c1a54b2c38f6edbd85549edeb17430b7d4d3da12620e2962bc4f3   (expected, verified by the script); six HolyC bridge patches   (pc_piix, apic, hmp-cmds-target, hmp-commands-info, hmp-target,   system-meson); bridge files holyc_qemu_bridge.c/.h, holyc_qemu_traps.c.   | Provenance: pristine upstream QEMU 8.2.2 tarball + local patches as   listed. | Portability: qemu-system-x86_64 build. | Verification:   MEASURED-AS-RECORDED in monorepo/README.md:1044-1069: binary   72,529,440 bytes; boot to T:/Home&gt; prompt 40.783851 s (TempleOS timer);   RunBridgeDemo 0.012489 s / 0.017136 s; Main.HC 0.000250/0.000295 s;   irq_count ~1,005/s. The script itself enforces a zero-warning rebuild   gate; no separate run-receipt file found in scope.</description>
+    </item>
+    <item id="V02">
+      <category>Virtualization (VirtualBox)</category>
+      <sourceRef>sovereign-beam-mojo/vm/bootstrap.sh:2   and sovereign-beam-mojo/README.md:25,54 and   sovereign-beam-mojo/docs/API_CLIENT_DECISION.md:11</sourceRef>
+      <description>VirtualBox guest   provisioning (Ubuntu/Debian guest); &quot;VM containment: VirtualBox,   host-only / internal network, read-only shared artifact mount, snapshot   disk; Hypervisor boundary; execution never touches the host&quot;; mock mode:   &quot;the VirtualBox guest only (host-only network, no internet)&quot;.   | Provenance: VirtualBox as named; no version stated. | Portability:   guest is the deployment target (OTP 29 / Elixir 1.20 / Mojo 1.2).   | Verification: NOT_ESTABLISHED for the guest itself in scope   (bootstrap.sh is a provisioning script; PORT_PROTOCOL.md:91 notes the   VirtualBox guest compile is still the deployment check). --- Runtime targets (BEAM / Mojo) ---</description>
+    </item>
+    <item id="T01">
+      <category>Runtime (BEAM)</category>
+      <sourceRef>sovereign-beam-mojo/vm/bootstrap.sh:8-10,31-42 and   sovereign-beam-mojo/control/mix.exs:8,18 and sovereign-beam-mojo/README.md:26  </sourceRef>
+      <description>Control plane Elixir 1.20.5 / Erlang/OTP 29.1.2 (BEAM); mix.exs:   elixir &quot;~&gt; 1.20&quot;, release include_erts: false; README: &quot;Elixir 1.20 /   Erlang/OTP 29 (BEAM) | Supervision trees, GenServers, job queues, crash   isolation. No heavy buffers on the BEAM heap.&quot;   | Provenance: Erlang Solutions repo, pinned versions (bootstrap.sh:30).   | Portability: BEAM (no CPU arch pinned in mix.exs; guest is x86_64   per X01 context, not stated in these files). | Verification:   MEASURED-AS-RECORDED in sovereign-beam-mojo/docs/PORT_PROTOCOL.md:91-96:   SHA-256/framing verified in Elixir against :crypto; Port loops PASS.   Guest compile still the deployment check (not done per that file).</description>
+    </item>
+    <item id="T02">
+      <category>Runtime (Mojo)</category>
+      <sourceRef>sovereign-beam-mojo/vm/bootstrap.sh:10,47-49 and   sovereign-beam-mojo/kernels/field_ops.mojo:20,33 and   sovereign-beam-mojo/kernels/holo_verify.mojo:16,25 and   sovereign-beam-mojo/README.md:27</sourceRef>
+      <description>Compute: Mojo 1.2.0; kernels   field_ops (Goldilocks field ops) and holo_verify (pure-Mojo SHA-256);   bootstrap installs via Modular installer (curl get.modular.com, version   1.2.0). README: &quot;Mojo 1.2 | Goldilocks field ops, binary packing /   verification, SHA-256 receipts at native speed. Called only via a Port /   NIF boundary.&quot; | Provenance: Modular installer as named in the script.   | Portability: Mojo 1.2.0 as pinned; no CPU arch stated in these files.   | Verification: MEASURED-AS-RECORDED in sovereign-beam-mojo/docs/   PORT_PROTOCOL.md:91: &quot;field_ops self-test PASS (9 checks), holo_verify   CLI VERIFIED on empty / abc / README / 1,000,000 x a, and Port loops   PASS for both workers&quot; (compiled/run on host, Mojo 1.2.0). --- External accelerator dependencies ---</description>
+    </item>
+    <item id="D01">
+      <category>Accel dep (CUDA driver)</category>
+      <sourceRef>monorepo/snapkitty-heterogeneous/runtime/discovery/nvidia_discovery.c:48  </sourceRef>
+      <description>Runtime dependency: dlopen(&quot;libcuda.so.1&quot;, RTLD_NOW|RTLD_LOCAL);   dlsym cuInit, cuDeviceGetCount, cuDeviceGet, cuDeviceGetName,   cuDeviceComputeCapability. &quot;The heterogeneous discovery adapters   currently use the CUDA driver API and HIP when those libraries are   present&quot; (monorepo/README.md:84). | Provenance: system-installed NVIDIA   driver library, loaded dynamically, not vendored; no version stated.   | Portability: Linux + NVIDIA driver present. | Verification:   NOT_ESTABLISHED (no discovery run receipt; driver absent on measured   host, X01 &quot;no GPU on this host&quot;).</description>
+    </item>
+    <item id="D02">
+      <category>Accel dep (HIP)</category>
+      <sourceRef>monorepo/snapkitty-heterogeneous/runtime/discovery/amd_discovery.c:30-31  </sourceRef>
+      <description>Runtime dependency: dlopen(&quot;libamdhip64.so&quot;, RTLD_NOW|RTLD_LOCAL);   dlsym hipGetDeviceCount. | Provenance: system-installed ROCm/HIP   runtime, loaded dynamically, not vendored; no version stated.   | Portability: Linux + AMD HIP present. | Verification: NOT_ESTABLISHED   (no discovery run receipt; runtime build failed, see A01). ================================================================</description>
+    </item>
+  </items>
+  <absent>
+    <item>HSM/TPM/root of trust: none specified anywhere in the stack (zero-hit grep + as-stated note).</item>
+    <item>Secure boot: none specified anywhere.</item>
+    <item>Firmware image: none specified anywhere.</item>
+    <item>FPGA target: none specified anywhere (explicit non-claim in proof obligations).</item>
+    <item>RISC-V target: none specified anywhere.</item>
+  </absent>
+  <provenance>
+    <item>AArch64 host requirement (snapkitty-heterogeneous) vs x86_64 measurement host is a genuine in-tree intent-vs-measurement contradiction.</item>
+    <item>Offline capability is stated in only two files (VirtualBox host-only network; one air-gapped recommendation marked OUT OF SCOPE).</item>
+    <item>QEMU 8.2.2 tarball sha256 is on record in the inventory.</item>
+    <item>black_linalg.c is absent from all five trees; only NandBlackLinalg.v references it.</item>
+  </provenance>
+  <verificationCoverage>
+    <item>NAND virtual ISA verified: Haskell 30/30, C11 27/27, Coq 13 files / 103 lemmas, coqchk 5/5, zero axioms — virtual ISA only; FPGA/silicon explicitly excluded.</item>
+    <item>GPU builds/tests mostly failed where recorded; no receipt establishes execution on real NVIDIA/AMD hardware.</item>
+  </verificationCoverage>
+</hbom>

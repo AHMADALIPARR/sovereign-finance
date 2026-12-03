@@ -1,0 +1,94 @@
+{
+   "added" : [
+      {
+         "bytes" : 190,
+         "hash" : "92e72a2b3f1d9be59c7b48786270a4472ddde159c652627f6a38b38e5e6c79f127c7b42d03863fdebefda7f3eee62b9e6ba122f0b0a03c40ee2772bb1657d40b",
+         "path" : "src/notes.md"
+      }
+   ],
+   "baselineManifest" : "ca-test/run1/manifest.tsv",
+   "changed" : [
+      {
+         "newBytes" : 473,
+         "newHash" : "841fb956b6011e5e826565df0fbe2c79e86cdb0d8db278dabd2dfc73e562c0a5e2b4c33aef90b27175665a6ba3dc5ba34b24305183f63a817b4566c1612a2e32",
+         "oldBytes" : 416,
+         "oldHash" : "26301ca2d42047fb91267796d9ddc6d304d0189a5b9f947374a291a6041da01b9675c10f6e3c358eee13e2fcb6213f4b0f95ef1de4ed937147064d3b09843aaf",
+         "path" : "src/crypto.c"
+      }
+   ],
+   "counts" : {
+      "added" : 1,
+      "changed" : 1,
+      "removed" : 0,
+      "unchanged" : 6
+   },
+   "cryptoExposure" : {
+      "baselineAssetCount" : 1,
+      "baselineAvailable" : true,
+      "currentAssetCount" : 2,
+      "deltaByFile" : {
+         "src/crypto.c" : {
+            "addedTerms" : [
+               "HMAC"
+            ],
+            "baselineTerms" : [
+               "AES"
+            ],
+            "currentTerms" : [
+               "AES",
+               "HMAC"
+            ],
+            "removedTerms" : [],
+            "resolution" : "manifest-dir-relative:/home/hatch/workspace/.scratch/sovereign-bom/ca-test/src/crypto.c"
+         }
+      },
+      "method" : "re-sweep-changed-files-only",
+      "note" : ""
+   },
+   "currentManifest" : "ca-test/run2/manifest.tsv",
+   "dependencyImpact" : {
+      "dependentsByFile" : {
+         "src/crypto.c" : [
+            "src/app.c"
+         ]
+      },
+      "method" : "sbom-dependency-edges",
+      "methodNote" : "Dependents taken from the baseline SBOM dependency edges (SBOM.cyclonedx.xml next to the baseline manifest)."
+   },
+   "generated" : "2026-12-03T17:43:25Z",
+   "receipts" : [
+      {
+         "changedCoveredFiles" : [],
+         "coveredFiles" : [
+            "src/main.lean"
+         ],
+         "detail" : "no covered file changed or removed",
+         "receipt" : "OTHER-RECEIPT.txt",
+         "status" : "CURRENT"
+      },
+      {
+         "changedCoveredFiles" : [
+            "src/crypto.c"
+         ],
+         "coveredFiles" : [
+            "src/crypto.c"
+         ],
+         "detail" : "covers changed or removed file(s)",
+         "receipt" : "TEST-RECEIPT.txt",
+         "status" : "STALE"
+      }
+   ],
+   "receiptsDir" : "ca-test/receipts",
+   "removed" : [],
+   "tool" : "continuous-assurance.pl",
+   "toolVersion" : "1.0.0",
+   "unchanged" : [
+      "src/LICENSE",
+      "src/README.md",
+      "src/app.c",
+      "src/crypto.h",
+      "src/main.lean",
+      "src/util.pl"
+   ],
+   "unchangedCount" : 6
+}

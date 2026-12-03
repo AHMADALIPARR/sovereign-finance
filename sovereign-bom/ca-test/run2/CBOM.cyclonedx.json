@@ -1,0 +1,82 @@
+{
+   "bomFormat" : "CycloneDX",
+   "components" : [
+      {
+         "bom-ref" : "AES@src/crypto.c",
+         "classification" : "unverified",
+         "cryptoProperties" : {
+            "assetType" : "algorithm"
+         },
+         "name" : "AES",
+         "properties" : [
+            {
+               "name" : "sovereign-bom:evidence",
+               "value" : "src/crypto.c:8, src/crypto.c:13"
+            },
+            {
+               "name" : "sovereign-bom:source-file",
+               "value" : "src/crypto.c"
+            },
+            {
+               "name" : "sovereign-bom:verification",
+               "value" : "not-verified-by-this-tool"
+            },
+            {
+               "name" : "sovereign-bom:classification-note",
+               "value" : "Fixed-string mention only; not verified."
+            }
+         ],
+         "type" : "cryptographic-asset"
+      },
+      {
+         "bom-ref" : "HMAC@src/crypto.c",
+         "classification" : "unverified",
+         "cryptoProperties" : {
+            "assetType" : "algorithm"
+         },
+         "name" : "HMAC",
+         "properties" : [
+            {
+               "name" : "sovereign-bom:evidence",
+               "value" : "src/crypto.c:12"
+            },
+            {
+               "name" : "sovereign-bom:source-file",
+               "value" : "src/crypto.c"
+            },
+            {
+               "name" : "sovereign-bom:verification",
+               "value" : "not-verified-by-this-tool"
+            },
+            {
+               "name" : "sovereign-bom:classification-note",
+               "value" : "Fixed-string mention only; not verified."
+            }
+         ],
+         "type" : "cryptographic-asset"
+      }
+   ],
+   "metadata" : {
+      "properties" : [
+         {
+            "name" : "sovereign-bom:policy",
+            "value" : "sovereign-bom-policy"
+         },
+         {
+            "name" : "sovereign-bom:crypto-method",
+            "value" : "fixed-string sweep of policy cryptoClassificationsOfInterest"
+         }
+      ],
+      "timestamp" : "2026-12-03T17:43:17Z",
+      "tools" : [
+         {
+            "name" : "sovereign-bom.pl",
+            "vendor" : "SnapKitty Collective",
+            "version" : "1.0.0"
+         }
+      ]
+   },
+   "serialNumber" : "urn:uuid:d259bad5-3dd5-cd41-51f2-0198491c5a32",
+   "specVersion" : "1.7",
+   "version" : 1
+}

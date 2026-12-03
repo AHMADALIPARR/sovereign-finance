@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Engineering Remediation Report — SOVEREIGN-BOM</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:1100px;margin:2em auto;padding:0 1em;color:#111}
+h1{font-size:1.6em}h2{font-size:1.25em;margin-top:1.6em}table{border-collapse:collapse;width:100%;margin:1em 0}
+th,td{border:1px solid #999;padding:.4em .6em;text-align:left;vertical-align:top;font-size:.92em}
+th{background:#eee}.note{background:#f7f7f7;border-left:4px solid #888;padding:.6em 1em;margin:1em 0}
+.warn{background:#fff4e5;border-left:4px solid #c80;padding:.6em 1em;margin:1em 0}
+code{font-size:.9em}footer{margin-top:2em;color:#555;font-size:.85em}
+</style>
+</head>
+<body>
+<h1>Engineering Remediation Report — SOVEREIGN-BOM</h1>
+<p><strong>SnapKitty Collective — SOVEREIGN-BOM</strong> · generated 2026-12-03T18:02:36Z (UTC) · evidence-only: every claim links to a file + hash. No risk scores are assigned anywhere in this delivery; findings are evidence statements.</p>
+<p>Each row is one finding, the evidence for it, the concrete remediation, and the evidence that remediation would produce. Status is OPEN for every row; no remediation is claimed done.</p>
+<table><tr><th>ID</th><th>Finding</th><th>Evidence (file + line)</th><th>Remediation</th><th>Evidence it would produce</th><th>Status</th></tr>
+<tr><td>R-02</td><td>QC-DEBT v2 re-run failed (exit 2)</td><td>qcdebt-inspect/qc-rerun.log: audit/proof-debt.jsonl not found; RERUN_EXIT=2</td><td>Fix the ledger path resolution in the re-run state, then re-run the full compiler (kernel + 7 batches) under Lean v4.34.0-rc1 with QRat angles.</td><td>New QC-OBLIGATIONS-RECEIPT.txt with v2 verdicts; confirms or corrects 1,109/766/3,125.</td><td>OPEN</td></tr>
+<tr><td>R-03</td><td>Snapshot HEAD 29867bb, not d3714c1</td><td>sbom-census.txt §2 (git state, sf-live-57998b81)</td><td>Re-fetch the snapshot at d3714c1 (or record 29867bb as the inventoried snapshot) and re-run the SBOM census against it.</td><td>Updated sbom-census.txt + sbom-file-manifest.txt at the correct HEAD.</td><td>OPEN</td></tr>
+<tr><td>R-01</td><td>v1 kernel angle claims invalidated</td><td>generated/QCKernel.lean v1 (superseded); kernel v2 1d0d2829…</td><td>Complete the v2 re-run (R-02) and the fix PR (kernel v2 + QCMatrix.lean + regenerated batches/receipt + compiler re-pin).</td><td>Merged fix PR with v2 verification receipts.</td><td>OPEN</td></tr>
+<tr><td>R-04/R-06</td><td>Ed25519 exposure; PQC harness unwired and unrun</td><td>CBOM A-04, A-06 (evidence/cbom-inventory.txt)</td><td>Wire the ML-DSA/SLH-DSA harness to the Ed25519 workspaces (or record the owner decision not to) and run it on a host whose OpenSSL provides ML-DSA/SLH-DSA.</td><td>Wiring commit + harness run receipt (exit 0, algorithm availability confirmed).</td><td>OPEN</td></tr>
+<tr><td>R-05</td><td>WORM seal claimed but unimplemented</td><td>CBOM A-07 (evidence/cbom-inventory.txt)</td><td>Implement the Ed25519 + SHA3-256 seal (real Keccak + Ed25519) or retract the sealing claim from the receipt-log code and docs.</td><td>Sealing implementation + test receipt, or a commit removing the claim.</td><td>OPEN</td></tr>
+<tr><td>R-07</td><td>27 files with sorry/Admitted tokens</td><td>evidence/pbom-inventory.txt §1 (per-file sorry/admitted columns)</td><td>Per file: prove the obligation or remove the token; re-run the kernel checks.</td><td>Updated PBOM rows with PROVED classification and receipt citations.</td><td>OPEN</td></tr>
+<tr><td>R-08</td><td>691 files with no license header; two trees without LICENSE</td><td>evidence/sbom-census.txt §4</td><td>Owner decision first (the 2026-12-03 &quot;No headers&quot; instruction is an unresolved scope question against the AGPLv3-only rule); then add headers per the standing rule and re-run the license scan.</td><td>License scan re-run showing header coverage; LICENSE files in liquidops-nand and sovereign-beam-mojo.</td><td>OPEN</td></tr>
+<tr><td>R-09</td><td>1 .py file in inventoried source</td><td>evidence/sbom-census.txt §9 (Reimann untracked red_qi_numpy.py)</td><td>Owner decision: remove the file or record it as an authorized exception with its purpose.</td><td>Commit removing the file, or a written exception record.</td><td>OPEN</td></tr>
+<tr><td>R-10</td><td>AArch64 vs x86_64 contradiction</td><td>evidence/hbom-inventory.txt §2</td><td>Decide the host architecture for snapkitty-heterogeneous and correct the Makefile/README to match the measurement host.</td><td>Corrected Makefile/README + a build receipt on the decided host.</td><td>OPEN</td></tr>
+<tr><td>R-11</td><td>black_linalg.c absent from all five trees</td><td>evidence/hbom-inventory.txt §2</td><td>Restore black_linalg.c to the trees or correct the NandBlackLinalg.v reference; re-verify the 33/33 correspondence values.</td><td>File present with SHA3-512 + re-verification receipt.</td><td>OPEN</td></tr>
+<tr><td>R-12</td><td>exactsmt.elf hash differs from its receipt</td><td>evidence/pbom-inventory.txt §3 (on-disk cfae5e05… vs receipt c0fc9e6a…)</td><td>Re-run the Twelf load/totality check on the current file (needs owner authorization to fetch Twelf 1.7.1) or record the hash change with a new receipt.</td><td>New ADR031-TWELF-RECEIPT.txt matching the current bytes.</td><td>OPEN</td></tr>
+<tr><td>R-16</td><td>.lake/packages per-file hashes not established</td><td>evidence/sbom-census.txt §5, §9</td><td>Hash the 140,326 files (or record the E2 exclusion as a standing boundary with the manifest revs as the sole provenance).</td><td>Per-file manifest for .lake/packages, or a recorded standing boundary.</td><td>OPEN</td></tr>
+<tr><td>R-18</td><td>No offline CVE assessment; no fresh-clone verification; no dynamic linkage</td><td>evidence/sbom-census.txt §9</td><td>Obtain an offline CVE database and run the assessment; run fresh-clone verification for the current HEADs; capture ldd output for the 7 dynamically-linked ELFs.</td><td>CVE assessment receipt, fresh-clone verification receipts, ldd outputs.</td><td>OPEN</td></tr>
+<tr><td>QCGates</td><td>QCGates.lean — inventoried version NOT_ESTABLISHED; current version compiled</td><td>generated/QCGates.lean (inventoried a1cde8b9… 380 lines; current fe9c4d40… 386 lines); QC-EXTENSION-RECEIPT.txt (c029e442…); evidence/pbom-inventory.txt §3 (pre-compile state)</td><td>DONE by the Black Box lane 2026-12-03 ~09:57 PST for the current version: Lean v4.34.0-rc1 exit 0 in 5m14.8s, 107 theorems, 74 by decide, 22 sampled axioms (13 axiom-free, 9 [propext]), zero sorryAx. Added as a separate PROVED record at assembly time; the inventoried version stays NOT_ESTABLISHED as recorded. Remaining open: the general matVec-matMul composition lemma + Kronecker mixed-product law, the 8x8 matrix-product form of the decomposition, and backward proof search (design stage).</td><td>QC-EXTENSION-RECEIPT.txt; PBOM.xml QCGates.lean records (one NOT_ESTABLISHED, one PROVED).</td><td>DONE (compiled version); follow-ups OPEN</td></tr>
+</table>
+
+<footer>Source evidence: evidence/cbom-inventory.txt, evidence/pbom-inventory.txt, evidence/hbom-inventory.txt, evidence/sbom-census.txt, evidence/sbom-file-manifest.txt. Deliverables: CBOM.cyclonedx.json, PBOM.xml, HBOM.xml, SBOM.cyclonedx.xml, SBOM.spdx.json, TRUST-GRAPH.xml, SOVEREIGN-BOM-RECEIPT.txt.</footer>
+</body>
+</html>

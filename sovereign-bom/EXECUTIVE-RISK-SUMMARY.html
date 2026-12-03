@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Executive Risk Summary — SOVEREIGN-BOM</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:1100px;margin:2em auto;padding:0 1em;color:#111}
+h1{font-size:1.6em}h2{font-size:1.25em;margin-top:1.6em}table{border-collapse:collapse;width:100%;margin:1em 0}
+th,td{border:1px solid #999;padding:.4em .6em;text-align:left;vertical-align:top;font-size:.92em}
+th{background:#eee}.note{background:#f7f7f7;border-left:4px solid #888;padding:.6em 1em;margin:1em 0}
+.warn{background:#fff4e5;border-left:4px solid #c80;padding:.6em 1em;margin:1em 0}
+code{font-size:.9em}footer{margin-top:2em;color:#555;font-size:.85em}
+</style>
+</head>
+<body>
+<h1>Executive Risk Summary — SOVEREIGN-BOM</h1>
+<p><strong>SnapKitty Collective — SOVEREIGN-BOM</strong> · generated 2026-12-03T18:02:36Z (UTC) · evidence-only: every claim links to a file + hash. No risk scores are assigned anywhere in this delivery; findings are evidence statements.</p>
+<h2>Headline numbers</h2>
+<table><tr><th>Measure</th><th>Value</th></tr>
+<tr><td>Inventoried source files</td><td>1,621 (27,420,182 bytes) across 5 trees; 145,406 files seen, 143,788 excluded by boundary</td></tr>
+<tr><td>Binaries hashed</td><td>221 (6,979,836 bytes)</td></tr>
+<tr><td>Proof files</td><td>339 records (338 inventoried + 1 assembly-time addition for the current QCGates.lean version) — PROVED 47, COMPUTATIONALLY_TESTED 7, CONDITIONAL 3, NOT_ESTABLISHED 282, INVALIDATED 1 object (v1 kernel).</td></tr>
+<tr><td>Cryptographic assets</td><td>11 — 1 standardized post-quantum harness (unwired, unrun), 2 quantum-vulnerable, 6 unverified, 1 experimental, 1 not-a-crypto-asset</td></tr>
+<tr><td>Hardware rows</td><td>44 — x86_64 11, AArch64 4, GPU 10, FPGA 1, firmware 2, microcode 1, memory 7, HSM/TPM 2 (absence), virtualization 2, runtime 2, accelerator deps 2</td></tr>
+<tr><td>Proof debt</td><td>6,123 lines — open 6,101, closed 22; ledgers diverged (Reimann holds 22 SF entries, zero QC-DEBT)</td></tr>
+<tr><td>License coverage</td><td>429 AGPL-3.0-only SPDX, 367 SL-AGPL3-001, 110 AGPL-3.0 no-SPDX, 12 AGPL-3.0-or-later, 1 BSL-1.0, 691 NONE</td></tr>
+</table>
+<h2>The five material findings</h2>
+<ol>
+<li><strong>QC-DEBT v2 re-run failed (R-02).</strong> The 1,109 proved / 766 refuted / 3,125 missing-semantics verdicts are first-run values under the superseded v1 kernel; they are NOT re-established under v4.34.0-rc1 + QRat angles.</li>
+<li><strong>Snapshot is stale (R-03).</strong> The inventoried sovereign-finance snapshot is at 29867bb (PR #19), not the briefed d3714c1 (PR #25) — it does not contain the merged QC-DEBT compiler.</li>
+<li><strong>Post-quantum migration is not wired (R-04/R-06).</strong> The only PQC replacement (ML-DSA/SLH-DSA harness) is not connected to any workspace and cannot have run on this host; the quantum-vulnerable Ed25519 surface is unadmitted and unbuildable.</li>
+<li><strong>Most proofs are not established (R-07).</strong> 282 of 339 proof records have no verifying receipt in this mission; 27 files carry sorry/Admitted tokens.</li>
+<li><strong>License coverage is incomplete (R-08/R-17).</strong> 691 files carry no license header; one component license is BSL-1.0; two trees have no LICENSE file.</li>
+</ol>
+<h2>What is established</h2>
+<p>Fermat/Pocklington prime proof and the six HEE obligations (Coq, zero axioms); ExactSMT (Coq, zero axioms); Church (Coq, zero axioms); ADR-027 Hawk/MATH-003 kernels (Lean, l0_gate ADMIT); QC kernel v2 + QCMatrix v2 (12/12 decide tests); NAND virtual ISA (Haskell/C11/Coq); the full file inventory with SHA3-512 hashes; the cryptographic inventory with 0 private keys found.</p>
+<h2>What is not established</h2>
+<p>Offline CVE assessment (none performed); fresh-clone verification of current HEADs; dynamic linkage; per-file hashes of .lake/packages; GPU execution on real hardware; HSM/TPM/firmware; NIST guidance mapping; PQC performance; migration complexity and interoperability. See ENTERPRISE-RISK-REPORT.html for the full finding list and ENGINEERING-REMEDIATION-REPORT.html for the fix list.</p>
+
+<footer>Source evidence: evidence/cbom-inventory.txt, evidence/pbom-inventory.txt, evidence/hbom-inventory.txt, evidence/sbom-census.txt, evidence/sbom-file-manifest.txt. Deliverables: CBOM.cyclonedx.json, PBOM.xml, HBOM.xml, SBOM.cyclonedx.xml, SBOM.spdx.json, TRUST-GRAPH.xml, SOVEREIGN-BOM-RECEIPT.txt.</footer>
+</body>
+</html>

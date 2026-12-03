@@ -1,0 +1,441 @@
+{
+   "bomFormat" : "CycloneDX",
+   "components" : [
+      {
+         "bom-ref" : "crypto:A-01",
+         "cryptoProperties" : {
+            "algorithm" : "SHA-256 (self-contained C implementation)",
+            "assetType" : "algorithm",
+            "cryptoFunctions" : [
+               "hashing"
+            ]
+         },
+         "description" : "full from-scratch SHA-256 implementation (init/update/final streaming API + one-shot). Callers: Reimann-Operator/src/ro_main.c:326 and :583 (ro_sha256(b.p, b.len, dg) / ro_sha256(p.p, p.len, dg) â digesting ledger blobs for the SHA-256 ledger). Linked into libro_core.a.",
+         "name" : "SHA-256 (self-contained C implementation)",
+         "properties" : [
+            {
+               "name" : "classification",
+               "value" : "unverified"
+            },
+            {
+               "name" : "classification-basis",
+               "value" : "no verification receipt, test vector run, or formal proof for this implementation was found on disk (only callers + CMake build lines). The code CLAIMS FIPS 180-4 in its own comment; that is author assertion, not verification. Grover note: hash function â Grover-affected (preimage strength halved in the quantum model), basis \"algorithm family\" only."
+            },
+            {
+               "name" : "source-file",
+               "value" : "Reimann-Operator/src/ro_sha256.c"
+            },
+            {
+               "name" : "source-lines",
+               "value" : "src/ro_sha256.c:5 \"Self-contained SHA-256 per FIPS 180-4. Byte-oriented, endian-independent.\"; K constants :9-16; compress() :20-47; ro_sha256_init :49; ro_sha256_update :60; ro_sha256_final :77; ro_sha256() one-shot :99-105; ro_hex32 :107."
+            },
+            {
+               "name" : "migration-notes",
+               "value" : "no replacement named in the tree; no long-lived confidentiality requirement stated for this ledger digest."
+            }
+         ],
+         "type" : "cryptographic-asset"
+      },
+      {
+         "bom-ref" : "crypto:A-02",
+         "cryptoProperties" : {
+            "algorithm" : "SHA-256 (pure Mojo implementation + Elixir :crypto cross-check)",
+            "assetType" : "algorithm",
+            "cryptoFunctions" : [
+               "hashing"
+            ]
+         },
+         "description" : "full from-scratch SHA-256 in Mojo; CLI + port worker that prints VERIFIED/MISMATCH for a file against an expected hex digest. Cross-check oracle: sovereign-beam-mojo/control/lib/receipt_store.ex:21 uses Erlang :crypto.hash(:sha256, bytes) (library call, not an implementation); test sovereign-beam-mojo/control/test/sha256_and_framing_test.exs:14,28,45 compares the Mojo worker against :crypto on 5 vectors + 50 random inputs.",
+         "name" : "SHA-256 (pure Mojo implementation + Elixir :crypto cross-check)",
+         "properties" : [
+            {
+               "name" : "classification",
+               "value" : "unverified"
+            },
+            {
+               "name" : "classification-basis",
+               "value" : "the \"all PASS on 2026-11-24\" claim exists ONLY as a comment in the file header; no test-run receipt for sha256_and_framing_test.exs was found on disk in the scope trees. Grover note: same as A-01 (hash function, Grover-affected, basis \"algorithm family\")."
+            },
+            {
+               "name" : "source-file",
+               "value" : "sovereign-beam-mojo/kernels/holo_verify.mojo"
+            },
+            {
+               "name" : "source-lines",
+               "value" : ":19-30 header comment (\"SHA-256 here is PURE Mojo â Mojo 1.2 stdlib hashlib is the Hasher trait (Fnv1a / AHasher), not a cryptographic SHA-256, so there is no stdlib call to use. The algorithm below is verified in Elixir by control/test/sha256_and_framing_test.exs ... 5 test vectors ... plus 50 random inputs, all vs :crypto â all PASS on 2026-11-24.\"); def sha256(data) :94-188 (K table, H IV, padding, chunk loop); verify_bytes :190; verify_file :200."
+            },
+            {
+               "name" : "migration-notes",
+               "value" : "none stated; :crypto.hash(:sha256) is the library reference the tests compare against, not a migration target."
+            }
+         ],
+         "type" : "cryptographic-asset"
+      },
+      {
+         "bom-ref" : "crypto:A-03",
+         "cryptoProperties" : {
+            "algorithm" : "SHA-256 (library calls, .NET System.Security.Cryptography)",
+            "assetType" : "algorithm",
+            "cryptoFunctions" : [
+               "hashing"
+            ]
+         },
+         "description" : "calls to the platform SHA-256 library for chain hashes, account-id hashes, and event seals. NOT an implementation of SHA-256.",
+         "name" : "SHA-256 (library calls, .NET System.Security.Cryptography)",
+         "properties" : [
+            {
+               "name" : "classification",
+               "value" : "unverified"
+            },
+            {
+               "name" : "classification-basis",
+               "value" : "library call; no receipt on disk proves these call sites correct. Grover note: same as A-01."
+            },
+            {
+               "name" : "source-file",
+               "value" : "not stated"
+            },
+            {
+               "name" : "source-lines",
+               "value" : ""
+            },
+            {
+               "name" : "migration-notes",
+               "value" : "none stated."
+            }
+         ],
+         "type" : "cryptographic-asset"
+      },
+      {
+         "bom-ref" : "crypto:A-04",
+         "cryptoProperties" : {
+            "algorithm" : "ML-DSA-65 + SLH-DSA-SHA2-192s (OpenSSL EVP_PKEY calls, PQ twin harness)",
+            "assetType" : "algorithm",
+            "cryptoFunctions" : [
+               "signing"
+            ]
+         },
+         "description" : "real PQC sign/verify calls delegated to OpenSSL; dual-signature (ML-DSA + SLH-DSA) admission gate over a synthetic manifest.",
+         "name" : "ML-DSA-65 + SLH-DSA-SHA2-192s (OpenSSL EVP_PKEY calls, PQ twin harness)",
+         "properties" : [
+            {
+               "name" : "classification",
+               "value" : "standardized post-quantum"
+            },
+            {
+               "name" : "classification-basis",
+               "value" : "ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) are NAMED in code (sf026_ops.c:221, quoted under A-05) and actually CALLED via OpenSSL EVP_PKEY with the algorithm names \"ML-DSA-65\" and \"SLH-DSA-SHA2-192s\" (pq_twin.c:53). Execution caveat (recorded, does not change the class): NO run receipt for pq_twin was found in the snapshot (only mentions in docs/REFERENCE.md, pq/Makefile, pq_twin.c itself), and the Makefile states the local OpenSSL 3.0.20 lacks these algorithms â so the harness as written cannot have run in this environment. The implementation is the OpenSSL provider, not code in this tree."
+            },
+            {
+               "name" : "source-file",
+               "value" : "sf-live-57998b81/pq/pq_twin.c"
+            },
+            {
+               "name" : "source-lines",
+               "value" : ":1 \"Local defensive reference harness. No networking or private key export.\"; :53 'EVP_PKEY *ml=keygen(\"ML-DSA-65\"),*sl= keygen(\"SLH-DSA-SHA2-192s\");'; keygen() :20-24 (EVP_PKEY_CTX_new_from_name); sign_msg() :25-29 (EVP_DigestSign); verify_msg() :30-34 (EVP_DigestVerify); admit() :44-52 requires BOTH signatures verify (auth=verify_msg(ml,...)&&verify_msg(sl,...)); tamper checks :69-72 (flipping s1[0] / s2[0] must deny); main :53-78 (48 boolean cases, 6 admitted). Also EVP_Q_digest SHA256 :19 (artifact digest)."
+            },
+            {
+               "name" : "migration-notes",
+               "value" : "this IS the PQC alternative present in the stack; see Migration Analysis."
+            }
+         ],
+         "type" : "cryptographic-asset"
+      },
+      {
+         "bom-ref" : "crypto:A-05",
+         "cryptoProperties" : {
+            "algorithm" : "ML-DSA / SLH-DSA availability probe (comment + liboqs check, no crypto call)",
+            "assetType" : "algorithm",
+            "cryptoFunctions" : [
+               "signing"
+            ]
+         },
+         "description" : "fail-closed gate: if no liboqs/OpenSSL PQC provider is present, admission is denied. No key generation, signing, or verification code in this file.",
+         "name" : "ML-DSA / SLH-DSA availability probe (comment + liboqs check, no crypto call)",
+         "properties" : [
+            {
+               "name" : "classification",
+               "value" : "unverified"
+            },
+            {
+               "name" : "classification-basis",
+               "value" : ""
+            },
+            {
+               "name" : "source-file",
+               "value" : "sf-live-57998b81/c/sf026_ops.c"
+            },
+            {
+               "name" : "source-lines",
+               "value" : ":221-223 \"/* ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) via established implementation. * No custom primitives. Check for liboqs or OpenSSL provider. */\"; :224-229 probes 'ldconfig -p | grep -c liboqs' and sets MLDSA_SLHDSA_AVAILABLE; :233-234 \"Unavailable crypto stage denies admission\" (crypto_admits = crypto_available); :240-243 full admission requires crypto_admits. Also :35-41 hk_valid_native/nand over (accounting, entropy_ok, proof_valid); :115-120 entropy is a hardcoded 'double entropy = 0.0; entropy_ok = (entropy <= 0.20)' â NOT a real entropy measurement."
+            },
+            {
+               "name" : "migration-notes",
+               "value" : "the fail-closed \"deny if PQC unavailable\" gate is the only migration-adjacent behaviour found; no migration plan file exists."
+            }
+         ],
+         "type" : "cryptographic-asset"
+      },
+      {
+         "bom-ref" : "crypto:A-06",
+         "cryptoProperties" : {
+            "algorithm" : "Ed25519 + BLAKE3 + SHA-2 (Rust crate dependencies, declared, NOT admitted)",
+            "assetType" : "algorithm",
+            "cryptoFunctions" : [
+               "signing"
+            ]
+         },
+         "description" : "third-party Rust crates DECLARED in Cargo.toml manifests of the snap-os / native workspaces inventoried by crate-zero. No Ed25519/BLAKE3/SHA-2 source code, key, or signature call is present in the scope trees; the inventory is a dependency listing.",
+         "name" : "Ed25519 + BLAKE3 + SHA-2 (Rust crate dependencies, declared, NOT admitted)",
+         "properties" : [
+            {
+               "name" : "classification",
+               "value" : "unverified"
+            },
+            {
+               "name" : "classification-basis",
+               "value" : ""
+            },
+            {
+               "name" : "source-file",
+               "value" : "not stated"
+            },
+            {
+               "name" : "source-lines",
+               "value" : ""
+            },
+            {
+               "name" : "migration-notes",
+               "value" : "the receipt states the required replacement route is re-implementation \"with verified C++/ATS/Hermetic Array/ P-machine/NaNd Sharp components or an independently validated implementation â not by admitting these Rust crates\" (CRATE-ZERO-INVENTORY.md:134-140). No PQC replacement for Ed25519 is named for this workspace; the PQ twin harness (A-04) is a separate component, not wired to bifrost/native. The snap-os workspace cannot build as-is (broken fontan-lisopp path dep)."
+            }
+         ],
+         "type" : "cryptographic-asset"
+      },
+      {
+         "bom-ref" : "crypto:A-07",
+         "cryptoProperties" : {
+            "algorithm" : "Ed25519 + SHA3-256 (WORM receipt log â claimed sealing, String fields only)",
+            "assetType" : "algorithm",
+            "cryptoFunctions" : [
+               "signing",
+               "hashing"
+            ]
+         },
+         "description" : "the \"Ed25519 signature\" and \"SHA3-256 chain hash\" exist ONLY as String/ByteArray FIELDS and comments in Lean structures. No Keccak/SHA3 implementation exists anywhere in scope (keccak = 0 hits); no Ed25519 signing/verification code exists in this component. The Prolog file explicitly marks ed25519_security as ASSUMED, and ProofStatus.Assumed is defined as \"External obligation (crypto, hardware)\".",
+         "name" : "Ed25519 + SHA3-256 (WORM receipt log â claimed sealing, String fields only)",
+         "properties" : [
+            {
+               "name" : "classification",
+               "value" : "unverified"
+            },
+            {
+               "name" : "classification-basis",
+               "value" : ""
+            },
+            {
+               "name" : "source-file",
+               "value" : "not stated"
+            },
+            {
+               "name" : "source-lines",
+               "value" : ""
+            },
+            {
+               "name" : "migration-notes",
+               "value" : "none stated; the log's stated sealing mechanism (Ed25519) is itself quantum-vulnerable by algorithm family, and the stack's PQC alternative (A-04) is not referenced by these files."
+            }
+         ],
+         "type" : "cryptographic-asset"
+      },
+      {
+         "bom-ref" : "crypto:A-08",
+         "cryptoProperties" : {
+            "algorithm" : "AES (cryptanalysis MODEL only â no cipher implementation anywhere in scope)",
+            "assetType" : "algorithm",
+            "cryptoFunctions" : [
+               "encryption"
+            ]
+         },
+         "description" : "AES appears ONLY as (a) a Lean structure modelling a claimed 7-round \"MÃ¶bius Bridge\" attack with literal numeric fields, (b) the Lean tactic name \"aesop\" (false-positive matches, e.g. treasury/zk/upstream-lean/BridgeCorrectness.lean:157+), and (c) debt ledger titles. NO AES encryption/decryption implementation, S-box, key schedule, or AES library call exists in any scope tree.",
+         "name" : "AES (cryptanalysis MODEL only â no cipher implementation anywhere in scope)",
+         "properties" : [
+            {
+               "name" : "classification",
+               "value" : "unverified"
+            },
+            {
+               "name" : "classification-basis",
+               "value" : ""
+            },
+            {
+               "name" : "source-file",
+               "value" : "not stated"
+            },
+            {
+               "name" : "source-lines",
+               "value" : ""
+            },
+            {
+               "name" : "migration-notes",
+               "value" : "none applicable â no AES deployment exists in scope."
+            }
+         ],
+         "type" : "cryptographic-asset"
+      },
+      {
+         "bom-ref" : "crypto:A-09",
+         "cryptoProperties" : {
+            "algorithm" : "HAWK (lattice signature â Lean MODEL only, no implementation)",
+            "assetType" : "algorithm",
+            "cryptoFunctions" : [
+               "signing"
+            ]
+         },
+         "description" : "HAWK appears only as Lean structures/numbers modelling a claimed lattice automorphism. No HAWK signing, verification, key generation, or lattice arithmetic implementation is in the scope trees. \"lattice\" hits in monorepo (4) are a Mojo SIMD neighbour fold (monorepo/snapkitty-heterogeneous/mojo/kernels/lattice_fold.mojo:7, sha256 269498211ed7dbb190271d44a06f679e566c90f4ebacf05ae229d78813191c9f) â a compute-grid fold, NOT cryptographic lattice arithmetic. \"lattice\" hits in sf-live are the HAWK model + \"lattice automorphism\" prose. No ML-KEM/Kyber/Dilithium code exists (all 0 hits).",
+         "name" : "HAWK (lattice signature â Lean MODEL only, no implementation)",
+         "properties" : [
+            {
+               "name" : "classification",
+               "value" : "experimental"
+            },
+            {
+               "name" : "classification-basis",
+               "value" : "HAWK is modelled, not implemented, and no standardization claim for HAWK appears on disk; the model theorems are kernel-checked only as Lean statements about the model's own fields (same SF-026 receipt as A-08), not as a signature scheme. No NIST guidance is cited on disk for HAWK."
+            },
+            {
+               "name" : "source-file",
+               "value" : "not stated"
+            },
+            {
+               "name" : "source-lines",
+               "value" : ""
+            },
+            {
+               "name" : "migration-notes",
+               "value" : "HAWK is not a deployed dependency, so it is not a migration source; it is not a replacement for anything in the stack (no file wires HAWK to Ed25519 or to the WORM log)."
+            }
+         ],
+         "type" : "cryptographic-asset"
+      },
+      {
+         "bom-ref" : "crypto:A-10",
+         "cryptoProperties" : {
+            "algorithm" : "PCG64 / NumPy-compatible RNG (simulation PRNG â NOT a CSPRNG)",
+            "assetType" : "algorithm",
+            "cryptoFunctions" : [
+               "random-number-generation"
+            ]
+         },
+         "description" : "deterministic seeded PRNG reproducing NumPy's PCG64 for simulation. No file claims it is a cryptographic RNG, and no /dev/urandom, getrandom, or OS CSPRNG call for key material was found in the scope trees (the only /dev/urandom hit is in a build-output release script, sovereign-beam-mojo/control/_build/.../bin/sovereign_beam_mojo:49, excluded as build output).",
+         "name" : "PCG64 / NumPy-compatible RNG (simulation PRNG â NOT a CSPRNG)",
+         "properties" : [
+            {
+               "name" : "classification",
+               "value" : "unverified"
+            },
+            {
+               "name" : "classification-basis",
+               "value" : ""
+            },
+            {
+               "name" : "source-file",
+               "value" : "not stated"
+            },
+            {
+               "name" : "source-lines",
+               "value" : ""
+            },
+            {
+               "name" : "migration-notes",
+               "value" : "none â it is not used for keys, nonces, or signatures anywhere on disk; no KDF exists in scope (KDF = 0 hits) to migrate."
+            }
+         ],
+         "type" : "cryptographic-asset"
+      },
+      {
+         "bom-ref" : "crypto:A-11",
+         "cryptoProperties" : {
+            "algorithm" : "Certificates (proof / primality certificates â NOT X.509/TLS)",
+            "assetType" : "certificate"
+         },
+         "description" : "every \"certificate\" hit read is a PROOF certificate (mathematical / admission / numerical), not an X.509 certificate. X.509 = 0 hits; \"BEGIN CERTIFICATE\" = 0 hits; TLS = 0 hits (case-sensitive, all trees).",
+         "name" : "Certificates (proof / primality certificates â NOT X.509/TLS)",
+         "properties" : [
+            {
+               "name" : "classification",
+               "value" : "unverified"
+            },
+            {
+               "name" : "classification-basis",
+               "value" : ""
+            },
+            {
+               "name" : "source-file",
+               "value" : "not stated"
+            },
+            {
+               "name" : "source-lines",
+               "value" : ""
+            },
+            {
+               "name" : "migration-notes",
+               "value" : "none applicable. ZERO-HIT / ABSENT PRIMITIVES (evidence of absence in the searched trees) ------------------------------------------------------------------------ RSA: 0 real hits. Case-sensitive 6 hits are all \"UNIVERSAL OBJECT\" ASCII art (\"LEGACY OF THE UNIVERSAL OBJECT\", Reimann-Operator README.md:25,58 and docs/zeta_cyberpunk_ascii.txt:4,25,58) plus 1 sf-live hit of the same kind. Case-insensitive 145 hits are substrings (universal, traversal, adversarial, \"Resolve conversation\"). No RSA key generation, encryption, or signing code. ECC / ECDSA / X25519: 0 real hits. ECC case-sensitive 5 hits are the same \"UNIVERSAL\" art. ECDSA 0, X25519 0 in both passes. HMAC: 0 hits, both passes. No HMAC implementation or call. ML-KEM / Kyber: 0 hits, both passes. No ML-KEM implementation or call. Dilithium: 0 hits. SPHINCS: 0 hits. (Only ML-DSA and SLH-DSA exist, A-04/A-05.) KDF / \"key derivation\": 0 hits. No KDF (PBKDF2, scrypt, Argon2, HKDF) exists in scope. (scrypt/argon/pbkdf/bcrypt/chacha: 0 real hits.) TLS: 0 real hits (see A-11; ci hits are substrings). SHA-512 / SHA512: 0 hits, both passes. SHA3-512 appears ONLY as a hash-of-file provenance string in Coq file headers/receipts (e.g. liquidops-nand/coq/NandPocklington.v:15, EulerTotient.v:18, FermatFactorization.v:23 \"SHA3-512 recorded in the correspondence receipt\") â a file-integrity label, not a SHA3 implementation. No Keccak/SHA3 implementation (keccak = 0 hits). Certificates (X.509/TLS): 0 (see A-11). Private keys: 0 (see header note). MIGRATION ANALYSIS (only from evidence) ---------------------------------------- Quantum-vulnerable dependencies ACTUALLY FOUND: 1. Ed25519 (elliptic-curve signatures) â declared Rust dependencies ed25519-dalek 2 and ed25519-zebra 4.0 in the snap-os/native workspaces (A-06). Quantum-vulnerable by algorithm family (Shor). NOT admitted to the hermetic stack per CRATE-ZERO-RECEIPT.md (FCD-CZ-005); the snap-os workspace cannot build as-is (broken fontan-lisopp path dep). 2. Ed25519 as the CLAIMED sealing mechanism of the WORM receipt log (A-07) â a String field / comment only, no implementation, no keys; quantum-vulnerable by algorithm family IF it were ever implemented as named. The code itself marks it assumed/external. 3. NO RSA, ECC/ECDSA, or X25519 dependency was found, so there is no RSA/ECC migration burden in scope. 4. AES: no AES deployment exists in scope (A-08), so there is no AES migration burden; Grover consideration recorded only as \"quantum-affected (Grover halves effective strength)\", basis \"algorithm family\". 5. SHA-256 (A-01/A-02/A-03) and BLAKE3/sha2 crates (A-06): hash functions, Grover-affected, not Shor-vulnerable; no file states a plan to replace them. Long-lived confidentiality requirements: NOT ESTABLISHED. No file in the scope trees states a long-lived confidentiality requirement, a data-retention horizon, or a harvest-now-decrypt-later concern. Replacement dependencies present in the stack: - ML-DSA-65 + SLH-DSA-SHA2-192s via OpenSSL EVP_PKEY in pq/pq_twin.c (A-04) â the only PQC alternative present. It is a standalone reference harness; NO file wires it to the Ed25519 workspaces (A-06) or the WORM log (A-07). No ML-KEM exists anywhere in scope. - The crate-zero receipt's stated replacement route for the Rust crates is re-implementation with verified components, not admission of a PQC crate (A-06). Migration complexity: NOT_ESTABLISHED. No file measures or estimates migration complexity, effort, or cost. Interoperability requirements: NOT ESTABLISHED. No file states interoperability requirements for a migration (no protocol, format, or cross-system compatibility requirement on disk). Measured performance overhead: NOT MEASURED. No receipt in scope measures PQC performance overhead (no timings for ML-DSA/SLH-DSA keygen/sign/verify, no benchmark comparing classical vs PQC). (pq_twin.c prints signature SIZES as constants â ML_LEN 3309, SL_LEN 16224 â which are fixed sizes in the source, not measured performance.) NIST guidance mapping: NO NIST MAPPING ESTABLISHED. No file on disk contains NIST guidance text; FIPS 204 / FIPS 205 are named only as parentheticals in a code comment (sf026_ops.c:221). No mapping of any asset to NIST guidance is established from on-disk text. NOT-ESTABLISHED / NOT-MEASURED LIST (summary) ---------------------------------------------- - Long-lived confidentiality requirements: NOT ESTABLISHED - Migration complexity: NOT_ESTABLISHED - Interoperability requirements: NOT ESTABLISHED - Measured PQC performance overhead: NOT MEASURED - NIST guidance mapping: NO NIST MAPPING ESTABLISHED - pq_twin execution (ML-DSA/SLH-DSA sign/verify run): NO RECEIPT; Makefile states host OpenSSL 3.0.20 lacks these algorithms - ro_sha256.c correctness (test vectors / proof): NO RECEIPT - holo_verify.mojo SHA-256 correctness: claimed PASS 2026-11-24 in a file comment only; NO TEST-RUN RECEIPT on disk - Ed25519/BLAKE3/sha2 crate validation: explicitly NOT validated (CRATE-ZERO-RECEIPT.md FCD-CZ-005) - SHA3-256 / Ed25519 WORM sealing: NO IMPLEMENTATION on disk - AES cipher: NO IMPLEMENTATION on disk (model only) - HAWK signature: NO IMPLEMENTATION on disk (model only) - CSPRNG / KDF / HMAC / TLS / X.509 / RSA / ECDSA / X25519 / ML-KEM / Kyber / Dilithium / SPHINCS: ABSENT from all five trees - Deprecated assets: NONE identified (no file or receipt says so) FILE HASHES (sha256sum, as read) --------------------------------- cdd188d8914adf33d826299bbe8fd51f579ba1a6c728d71be08ffe565b10d838 Reimann-Operator/src/ro_sha256.c f7c4001275051c9756ef9bfee5b25fa78f812ac828363ed96fac8515a19c4949 Reimann-Operator/include/ro_sha256.h 77440921759f09c3b87ca5d2ba445aea86c4a0c20f04af0352a666dfac97681e Reimann-Operator/src/ro_numpy_rng.c be07e93101d3480725b808212498c9afafeeb5113b373b92a4d48162c5246646 sovereign-beam-mojo/kernels/holo_verify.mojo 035326b92c5aa246c0b7d4a65b89489527a01710892035a5bc0dd007670f87b2 sf-live-57998b81/pq/pq_twin.c 07a6c13b9a5c94bb2b52840963a9a9e79361c4ac224b39a91cac1865973512a4 sf-live-57998b81/pq/Makefile 1b6624b9c9995ca4bcc7b61192fbd3d0ce2badec11eb593c9598a61c1149a894 sf-live-57998b81/c/sf026_ops.c eddb5671c5f2d5d2444a0401c1a65c9282b76801e0f56d9f12af9d7180a72299 sf-live-57998b81/hkdsl/SnapKittyProofs.lean 277dd23a8b4dcb66de859721d8e0f9f93c015e85f5555265faeb202f8ea540b1 sf-live-57998b81/hkdsl/ParrPapers.lean cc13a076ba8f4abfe514445cf4e51b1ad166b0f2c01654232d3afec0d10ccf92 sf-live-57998b81/hkdsl/QAL.lean f5a6399c583211c79e5009ea834161565cef65f12fc297318fd88599af4a0836 sf-live-57998b81/lean/SF026.lean 226e711552abc0410f7ff29da0738fa68f5c68b115153264491a0a1cdc0b53e0 sf-live-57998b81/audit/receipts/sf-026.json 378a275245f49c3835001b95e0ac003cbb884a504570c36a8b35f8feb2a23931 sf-live-57998b81/hermetic-crystallization/crate-zero/CRATE-ZERO-INVENTORY.md 436bb6862983e88a544e6123d54140ac7f76bd6e848d465ca132543bd0d29767 sf-live-57998b81/hermetic-crystallization/crate-zero/CRATE-ZERO-RECEIPT.md 269498211ed7dbb190271d44a06f679e566c90f4ebacf05ae229d78813191c9f monorepo/snapkitty-heterogeneous/mojo/kernels/lattice_fold.mojo e80da42ebe9a94b13e42d6cb4a67dc5e09ea2cd5950106414ac87bff8e039dc6 sf-live-57998b81/devflow-finance-twin-csharp/src/DevflowFinanceTwin/Finance/Scala/TreasuryPipeline.cs 4c5cd1d5c88b76c00d3cee8dbb46d4861e1219a43f7a346ebe83c05a9ba69edb sf-live-57998b81/devflow-finance-twin-csharp/src/DevflowFinanceTwin/Integration/SystemPipeline.cs 2b9e41f45ae16fc274e323999853a77e26fb99eaff6e0e4a2064914a9064bad2 sf-live-57998b81/devflow-finance-twin-csharp/src/DevflowFinanceTwin/CryptographicAuditLayer.cs 10b24b0cab77c7170e8c1cfefc175da2064a1b6b5077a1bc94a4f31e0c916bb8 sf-live-57998b81/devflow-finance-twin-csharp/src/DevflowFinanceTwin/QuantumAbstractionLayer.cs END OF CBOM INVENTORY"
+            }
+         ],
+         "type" : "cryptographic-asset"
+      }
+   ],
+   "metadata" : {
+      "component" : {
+         "bom-ref" : "cryptographic-inventory",
+         "description" : "Cryptographic assets actually present in the authorized sovereign stack, classified from evidence only.",
+         "name" : "sovereign-stack-cryptographic-inventory",
+         "type" : "application"
+      },
+      "properties" : [
+         {
+            "name" : "method",
+            "value" : "Read-only fixed-string search (BMH method) over T1-T5, exclusions recorded; every hit read in surrounding context."
+         },
+         {
+            "name" : "private-keys",
+            "value" : "None found: PEM armor header scan returned 0 hits in all five trees."
+         },
+         {
+            "name" : "absent-0-real-hits",
+            "value" : "RSA, ECC/ECDSA, X25519, HMAC, ML-KEM/Kyber, Dilithium, SPHINCS, KDF (PBKDF2/scrypt/Argon2/HKDF), TLS, X.509, SHA-512, SHA3/Keccak implementation, any private key."
+         },
+         {
+            "name" : "nist-guidance-mapping",
+            "value" : "NO NIST MAPPING ESTABLISHED: no NIST guidance text on disk; FIPS 204/205 appear only as a code-comment parenthetical."
+         },
+         {
+            "name" : "performance-overhead",
+            "value" : "NOT MEASURED: no PQC timing/benchmark receipt on disk."
+         },
+         {
+            "name" : "migration-complexity",
+            "value" : "NOT_ESTABLISHED: nothing measures it."
+         },
+         {
+            "name" : "long-lived-confidentiality",
+            "value" : "NOT_ESTABLISHED: no file states such a requirement."
+         },
+         {
+            "name" : "interoperability",
+            "value" : "NOT_ESTABLISHED: none stated."
+         }
+      ],
+      "timestamp" : "2026-12-03T18:02:36Z",
+      "tools" : [
+         {
+            "name" : "sovereign-bom assembler",
+            "vendor" : "SnapKitty Collective",
+            "version" : "1.0"
+         }
+      ]
+   },
+   "serialNumber" : "urn:uuid:a6d5770a-854e-2b92-7366-19838e01e1fc",
+   "specVersion" : "1.7",
+   "version" : 1
+}

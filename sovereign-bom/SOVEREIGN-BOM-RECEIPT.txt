@@ -1,0 +1,128 @@
+SOVEREIGN-BOM — RECEIPT
+SnapKitty Collective · commercial enterprise delivery · generated 2026-12-03T18:02:36Z (UTC)
+Assembler: assemble-bom.pl (Pure Perl, core only) over evidence/ (five workstreams, 2026-12-03).
+Toolchain: perl v5.38.2, openssl 3.0.13 (SHA3-512). No network, no Python, no remote writes.
+
+== 1. INVENTORY BOUNDARY ==
+Trees: T1 /home/hatch/workspace/Reimann-Operator (branch adr-008-acceptance, HEAD 6c137d600acd625899e4df64f0a2fa98b00418d7; 247 tracked, 3 modified, 133 untracked non-build files)
+      T2 /home/hatch/workspace/liquidops-nand (local only, not a git repo)
+      T3 /home/hatch/workspace/monorepo (Kuda working copy, not a git repo)
+      T4 /home/hatch/workspace/sovereign-beam-mojo (HEAD 99be21cb32a19d4cc95f191f1f08c9390c36442b, clean)
+      T5 /home/hatch/workspace/.scratch/sf-live-57998b81 (sovereign-finance read snapshot; HEAD 29867bb Merge PR #19 — NOT d3714c1 as originally briefed; d3714c1 Merge PR #25 exists in history but is not checked out)
+Seen: 145,406 regular files + 3 symlinks. Inventoried source: 1,621 files (27,420,182 bytes). Excluded: 143,788 files.
+Exclusions: E1 .git internals; E2 .lake/packages (140,326 files, 9 fetched Lean packages, ~7 GB); E3 .lake/build+config (228 files);
+  E4 build/cache dirs; E5 derived binaries (221 files, listed separately); E6 3 symlinks; E7 node_modules (none found).
+Scratch provenance dirs (census only, not hashed into the source manifest): qcdebt-inspect (44 files), hee (44), adr027-local (27), exactpropsat (115), church-chapel (123).
+Binaries: 221 files, 6,979,836 bytes (T1 62, T2 108, T3 6, T4 2, T5 43).
+Static imports: 1,591 statements, 417 distinct edges (C 856, Haskell 287, Lean 210, Coq 181, Elixir 22, Prolog 14, OCaml 9, Nim 7, Isabelle 5).
+Licenses (first-6KB scan): AGPL-3.0-only SPDX 429, SL-AGPL3-001 367, AGPL-3.0 no-SPDX 110, AGPL-3.0-or-later 12, AGPL* 4, COPYRIGHT-ONLY 7, BSL-1.0 1, NONE 691 (census §4, authoritative).
+  Assembler per-file tally (same files, pattern-order method): AGPL-3.0 no-SPDX=114, AGPL-3.0-only=318, AGPL-3.0-only OR LicenseRef-SnapKitty-Opaque-1.0=111, AGPL-3.0-or-later=12, BSL-1.0=1, COPYRIGHT-ONLY=2, LicenseRef-Sovereign-Leviathan-SL-AGPL3-001=368, NONE=695.
+  Difference vs the census: the assembler's 'AGPL-3.0 no-SPDX' count is 114 (census 110);
+  the 4 premidoral .md files stating 'GNU Affero General Public License v3 or later' are classified
+  AGPL-3.0-or-later by the assembler (census: AGPL*); remaining few-file differences are first-match
+  ordering (SL 368 vs 367; COPYRIGHT-ONLY 2 vs 7;
+  NONE 695 vs 691). The SBOM components carry the assembler's per-file labels; the census tally above is the recorded census.
+Proof files: 338 inventoried (Lean 119, Coq 163, Twelf 5, Beluga 0, SMT 9, Prolog 12, Klong/K 2, Perl/tooling 28) —
+  339 PBOM records after the assembly-time QCGates.lean addition (see below).
+  Classes: PROVED 47, COMPUTATIONALLY_TESTED 7, CONDITIONAL 3, NOT_ESTABLISHED 282.
+  Line-anchored (summed from the per-file table): Lean theorem 3899, Coq Theorem 320, Coq Lemma 1056, Lean def 9598, Coq Definition 734; sorry 28, Admitted 20.
+  Assembly-time correction: QCGates.lean has TWO PBOM records. The inventoried version (380 lines, hash
+    a1cde8b9...) remains NOT_ESTABLISHED as recorded. The current version (386 lines, hash fe9c4d40...) was
+    added as a separate PROVED record on QC-EXTENSION-RECEIPT.txt (2026-12-03 ~09:57 PST; Lean v4.34.0-rc1
+    exit 0, 5m14.8s, 107 theorems, 74 by decide; receipt SHA3-512 c029e442...). The file changed between
+    the PBOM inventory (17:45 UTC) and the compile (17:57 UTC), so the row was NOT upgraded in place.
+  Extract stage (Black Box lane, receipted): qc_extract.pl + generated/qc-decide-catalog.jsonl (1,229 rows) +
+    generated/qc-debt-generalization.jsonl (5,000 rows); per-id map reconciles exactly with the first run's verdicts.
+Crypto assets: 11 (CBOM.cyclonedx.json). Hardware rows: 44 (HBOM.xml). Trust-graph nodes: 656, edges: 900 (binary-to-source links: 153 of 221).
+SBOM components: 1928 (1,621 files + 221 binaries + 9 lake packages + 77 external import modules).
+SPDX packages: 1852, relationships: 1852.
+
+== 2. DELIVERABLES (SHA3-512) ==
+5855b623400d2ea21e2604b8f727dbe4d4072e6181af1c9ea772e9e27f95b3d1223a8f6682ead4e1054f14d78b0267750af396e9ee56b4d3987c2f7ee5fbede8  SBOM.cyclonedx.xml
+d511bca051595db4ef5563041adcdd30c14bd08040f3958bd1e40eb936d58f53a6de9787e2d51e4dbaff68e6cc15b0d6b88d57ae5574736803e317ed7c9a8113  SBOM.spdx.json
+6c1d739cede441c7bff90ad35856fa0f6233e8c4b1a19e0710b2dc233adb462b6a3f6b056aa083c411f249c8db944c70feb3185a593a4f8018018f3a5f1d6580  CBOM.cyclonedx.json
+07b794d214f6380b8b02e20580acb53aa13a08b233dcfe0700fc27ea8cbe3596c385560eb36532973dd8b7397631aeef29169857df7f3b59678e208c9f9b963c  PBOM.xml
+14447e63dd6bb259a1a024125fe23e69f4cc5f4b2faec55ae610a6890d2d2de11a556d27c4501c33350adf1303fb2e3c8c76484a677d2140d2b267da7d97d7ab  HBOM.xml
+83b175c703fbd91cde2aafc65f90cdff972a5db171567091b7ffeea7b1bf2be338f32021e7a69cce800e271ba873b782b46e8e2e1bc469467f609df3c31eb8de  TRUST-GRAPH.xml
+8034b161e99e4961b5192c497ff2a6a0d4b39663755bebb884f3c0e04d91eab4653ddb8601a2fd7f6511a4fd9962937a273b179fcad0f7b80e52a2cc0cb9353d  PQC-MIGRATION-REPORT.html
+0858e57c18b2f7191c7add2a55b28758f33a7c549ba254d5d89749ff14401eff4244dbf7436dba9531f335641852c1da67e17381e6cf9c732fbd70ce0a59c64c  MATHEMATICAL-ASSURANCE-REPORT.html
+2eb3374d66bee2c1a9062da168f6f10d694ce56c1cc3ed01e664631c33ceb65d802cb1fb1967d7389d0ebac2f3d4a00cdc32b51c050f0a356c76aea95ac60b2a  ENTERPRISE-RISK-REPORT.html
+8b91fce63ee3dbc8bd944c633787e9e04a0e876a3c08cf039081870be3a48a11295e4bb44dd51df1046c493c2e8e9e49bfe812bbf674f4472c53609ce61b7426  EXECUTIVE-RISK-SUMMARY.html
+541baeeff95392dc0594459ab1043d5a9eec33440c431d27e073d4bc37885460a94a1f1093f3843b1b50374d1c3c1b3265fc2ddb349f642d071b3e7f7a0dfada  ENGINEERING-REMEDIATION-REPORT.html
+90638966df5d7e1a8316d8a41de0d1797660b660f56f5d91133b9ce1747d6ade82a550ade613cf5f52dce6153c3834ae16b345a04ee2900eefa71b9400a35ccf  COMMERCIAL-SERVICE-CATALOG.md
+f035db8d062d85b85f5af28582793593b82d7aa59c9222a4e74a3b181c63e403251dcfc24c3b4364aa0c0323b771964a06c8c7ea12a60c9ee85c7118ec1bea46  sovereign-bom.pl
+64ac1b6377226f9b64e34378298c6614fe2f18736c8c37b4b4a540a166271f84e6746e23e68bf4f39d8953dd4dbfbb0560bb3c4e1706c1778f6a6296a5d796da  sovereign-bom-policy.json
+7f2b0b1a1b85ddffc2dc127319c15253dea2ba2f4887dab34569fef3beee72d947ab6ca1acee795180afb63128de980abc8a32c351358b5e395d64c1337b0f66  continuous-assurance.pl
+48020c37e33ac12c8fcfe11de470ec2fe7fe6944126efae141230cdd52b9290285d4facc1d35564278c8742fb1978c2e5d456a83d55c2df1f7a237b60a8235e2  CONTINUOUS-ASSURANCE-TEST-RECEIPT.txt
+806520a4a68397518ba77f79c3746dd2d1e9168422ed0fcf6dc58341abeec8e81dd8a86091026c71983da69719edd5b16dd2125e9d251abfdf01f4a4364387f4  ca-test/BOM-DIFF.json
+3b41026bb615b33c3be73ebb9121f79ecf902fb5ed1a6d61f3af343a3ec888ff28c5cc641ce179fa7babc618f93093a1de03d7b390a6574b07deeb4f5bb51e28  SHA3-512SUMS
+(SOVEREIGN-BOM-RECEIPT.txt itself is not hashed in SHA3-512SUMS; its hash is recorded by the assembler run output.)
+
+== 3. CLI + CONTINUOUS ASSURANCE (extension) ==
+sovereign-bom.pl: repeatable Perl CLI (source dirs + policy config -> BOMs). Policy: sovereign-bom-policy.json.
+continuous-assurance.pl: hash-watch, dependency impact, stale-receipt invalidation, crypto-exposure recalculation, BOM diffs.
+Test receipt: CONTINUOUS-ASSURANCE-TEST-RECEIPT.txt — baseline run1 (7 files, 1 CBOM asset AES, exit 0); one file changed
+  (src/crypto.c AES-128 -> AES-256 + HMAC) and one added (src/notes.md); run2 exit 0 (8 files, 2 CBOM assets);
+  continuous-assurance exit 0 — changed 1, added 1, removed 0, unchanged 6; TEST-RECEIPT.txt -> STALE,
+  OTHER-RECEIPT.txt -> CURRENT; crypto exposure AES -> AES+HMAC (assets 1 -> 2); dependent: src/app.c.
+  Error paths verified (no-args exit 2, missing dir/manifest exit 1). Fixture: ca-test/ (see BOM-DIFF.json).
+
+== 4. VALIDATION ==
+SBOM.cyclonedx.xml: PASS — well-formed (Perl tag-balance check)
+PBOM.xml: PASS — well-formed (Perl tag-balance check)
+HBOM.xml: PASS — well-formed (Perl tag-balance check)
+TRUST-GRAPH.xml: PASS — well-formed (Perl tag-balance check)
+SBOM.spdx.json: PASS — valid JSON
+CBOM.cyclonedx.json: PASS — valid JSON
+SBOM.spdx.json field spdxVersion: present (SPDX-2.3)
+SBOM.spdx.json field dataLicense: present (CC0-1.0)
+SBOM.spdx.json field SPDXID: present (SPDXRef-DOCUMENT)
+SBOM.spdx.json field documentNamespace: present (urn:uuid:23012024-0755-9c09-73d2-e32e59e99019)
+CBOM.cyclonedx.json field bomFormat: present (CycloneDX)
+CBOM.cyclonedx.json field specVersion: present (1.7)
+CBOM.cyclonedx.json field serialNumber: present (urn:uuid:a6d5770a-854e-2b92-7366-19838e01e1fc)
+SBOM.cyclonedx.xml schema: CycloneDX 1.7 namespace present
+xmllint: NOT PRESENT — XML validated with the Perl tag-balance check only
+CycloneDX/SPDX schema validation: NOT PERFORMED — no schemas available offline; structure-validated only
+
+== 5. WHAT WAS VALIDATED ==
+- All 4 XML deliverables: well-formed (Perl tag-balance check; xmllint not present).
+- All 2 JSON deliverables: valid JSON (Perl JSON::PP) with required top-level fields present.
+- Every SBOM component carries a SHA3-512 hash from the census manifest; binaries carry hash + size.
+- Every PBOM proof record carries its SHA3-512 proof-object hash from the inventory.
+- CLI + continuous assurance were actually run on the test fixture (see section 3).
+
+== 6. EXPLICITLY NOT ESTABLISHED ==
+- Full CycloneDX/SPDX schema validation (no schemas available offline; structure-validated only).
+- Vulnerabilities: not assessed offline (no offline CVE check performed; none evidenced in stack records).
+- Fresh-clone verification of current HEADs (receipt statements reference older commits; no build re-run here).
+- Dynamic linkage (no ldd output exists in any receipt or script in scope).
+- Per-file hashes of .lake/packages (140,326 files; counts/bytes + manifest revs only).
+- z3 / SWI-Prolog versions; Coq version outside phase-11b; GHC version for liquidops beyond the ghc-9.4.7 build-path string.
+- Substance of Reimann's 3 modified tracked files; provenance of the non-git trees (liquidops, monorepo).
+- License status of the 691 NONE files beyond the first-6KB scan.
+- QC-DEBT verdicts 1,109/766/3,125 NOT re-established under v4.34.0-rc1 + QRat angles (v2 re-run FAILED, RERUN_EXIT=2).
+- GPU execution on real NVIDIA/AMD hardware; HSM/TPM/root of trust; secure boot; firmware image; FPGA target; RISC-V target.
+- NIST guidance mapping; PQC performance overhead; migration complexity; interoperability; long-lived confidentiality.
+- QCMatrix v2 PROVED rests on the task record (no standalone receipt file). NandBlackLinalg.v CONDITIONAL rests on the AGENTS.md record.
+- exactsmt.elf on-disk sha256 (cfae5e05…) differs from ADR031-TWELF-RECEIPT.txt (c0fc9e6a…) — file changed after that receipt.
+- Axiom drift under Lean v4.34.0-rc1 (HawkAutoOracle/HawkGalois [] -> [propext]) recorded, not yet reported to the owner.
+- Snapshot HEAD discrepancy: sf-live-57998b81 is at 29867bb (Merge PR #19), not d3714c1 (Merge PR #25).
+- Evidence-internal discrepancy (flagged, not resolved): the PBOM inventory header states 24 sorry tokens
+  across 27 files, but its own per-file table sums to 28 sorry tokens across 28 files (independent awk
+  check confirms the table sum; a direct substring grep of the files gives 32, including 'sorryAx' and
+  comment mentions). The PBOM and the reports follow the per-file table.
+
+== 7. EVIDENCE INPUTS (SHA3-512) ==
+9560b7c1d64dc2162bc272b47650140c5d6310e9beb510b1f3e41ac5df00d66560ecb4021e066eef1871161aea2cad718dd979cee785f6fb502a4f573774d971  evidence/cbom-inventory.txt
+9d5263acac23017ccd85b48ea89def169b3f3fa8e07a85ecd73b61a088f8d999f772cbc8134fcbb8193d9cdb8ab59171d9a12cd99e4fced2cbe613eb75cf5bed  evidence/hbom-inventory.txt
+efb0a4463dd334d572dcb11493841ec35a90b9b15736d66e28acab50cbed7559ae08476ef9e244e7fce26c06931e1bb0e251d28dd5529175360cac1475ba1c26  evidence/pbom-inventory.txt
+71fd3d7e11590ff74df73c155c636058916fda26adf41b084db8f9d20699d49324bd23c89ba9a009cf5c3b7b3256cb16128df0be61da167125df7168e1c2610b  evidence/sbom-census.txt
+d25354d84871a74d4c0cada0fe8e24ab59e9225760c605fc104d93100e8e9826d1f703ffcaa702035468a4bc64cf100d09426ae086963a889dafcda4a198fdcb  evidence/sbom-file-manifest.txt
+
+== 8. COMMERCIAL MODEL ==
+See COMMERCIAL-SERVICE-CATALOG.md: five products (Sovereign Discovery, Sovereign PQC Migration,
+Sovereign Mathematical Assurance, Sovereign Continuous Assurance, Sovereign Enterprise Appliance) and six
+service lines (initial discovery assessment, migration engineering, formal verification services, annual
+enterprise licensing, recurring assurance subscriptions, on-premises deployment and support).
+No certifications are claimed. No compliance claims are made without certification.
