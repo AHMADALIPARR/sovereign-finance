@@ -1,0 +1,5 @@
+# Polynomial: 3x^2 + 1, evaluate at x=2, differentiate w.r.t. x.
+# Expected: value 13, derivative 6x, derivative at x=2 is 12.
+expr Plus[Times[3, Power[x, 2]], 1]
+env x = 2
+diff x
