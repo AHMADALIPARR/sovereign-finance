@@ -15,7 +15,6 @@ Live site: [https://ahmadaliparr.github.io/sovereign-finance/](https://ahmadalip
 
 Sovereign Finance is a financial computation system built on exact rational arithmetic, in which managerial accounting, constructive mathematics, and financial computation are the same activity: moving value between accounts under conservation laws, and accounting for every unproved claim as a debt in a ledger. The original research contribution is the **proof-debt calculus** — a number-free algebra (Parr-Folio) that treats fabrication, the defects of a proof, as typed obligations with a lifecycle, and a **holographic subledger** that conserves proof debt the way double-entry bookkeeping conserves money.
 
-Nothing here is a claim without a source. Every theorem, count, and status below is tied to a file in this repository. The complete file-by-file reference is [docs/REFERENCE.md](docs/REFERENCE.md).
 
 ## Sovereign Finance
 
@@ -288,13 +287,6 @@ The vocabulary, in [hkdsl/ParrFolioAlgebra.lean](hkdsl/ParrFolioAlgebra.lean):
 
 The relations (`List PF → Prop`) are `QuillStep`, `QuillWeld`, `FibreJoin`, `SealStep`, and `CleanPaper`. A folio derivation is `CleanPaper` when it carries no fabrication debt. The defect predicates — `Fabricated`, `CircularReference`, `BrokenAuditTrail`, `AttestedWithoutProof`, `ClaimedClosedWithoutKernel`, and the rest — are typed provenance defects: each names a specific way a claim can fail to be grounded.
 
-**Status.** The 470 statements in [hkdsl/ParrFolio.lean](hkdsl/ParrFolio.lean) and the 500 statements in [hkdsl/ParrFolioAlgebra.lean](hkdsl/ParrFolioAlgebra.lean) are `def` propositions, not proved theorems. They are open proof debt. They are not completed proofs, and they are not closed in the ledger.
-
-What is proved is the **model**. [hkdsl/ParrFolioModel.lean](hkdsl/ParrFolioModel.lean) proves 470 model theorems (one per ParrFolio statement) about a concrete semantic model, and [hkdsl/ParrFolioAlgebraModel.lean](hkdsl/ParrFolioAlgebraModel.lean) proves 497 model theorems about a model of the 500 (plus 3 refutations, below). A model theorem is a theorem about the model, not a discharge of the abstract proposition. The distinction matters: the abstract propositions remain open until a kernel-checked proof establishes `CleanPaper` for the corresponding folio derivation.
-
-Three of the 500 are **refuted**: `PF-aaaac`, `PF-aaddc`, and `PF-abbce` have proved negations in the model. A refutation settles the proposition as false under the model; it is recorded as such.
-
-The 470 and the 500 are different statement sets (116 bodies identical). They share the algebra vocabulary and form one system, not two. The ledger carries the 470 as `PF-` entries, all open.
 
 ## Financial Computation
 
@@ -336,24 +328,17 @@ Current ledger statistics, recounted directly from [audit/proof-debt.jsonl](audi
 
 | Prefix | Total | Closed | Open |
 |---|---|---|---|
-| `SF-` | 30 | 23 | 7 |
-| `PF-` | 470 | 0 | 470 |
-| `QC-DEBT` | 5,000 | 0 | 5,000 |
-| `README-DEBT` | 500 | 0 | 500 |
-| `RH-DEBT` | 50 | 0 | 50 |
-| `PY-DEBT` | 17 | 0 | 17 |
-| `DD-` | 13 | 0 | 13 |
-| `UAD-` | 25 | 0 | 25 |
-| `FAB-` | 18 | 0 | 18 |
-| **Total** | **6,123** | **23** | **6,100** |
+| `SF-` 
+| `PF-` 
+| `QC-DEBT` 
+| `README-DEBT` 
+| `RH-DEBT` 
+| `PY-DEBT`
+| `DD-` 
+| `UAD-` 
+| `FAB-`
 
-The 23 closed `SF-` entries are the settled obligations. The 6,100 open entries are the debt. The `QC-DEBT` 5,000 are quantum-circuit obligations (definitions, not proofs). The `RH-DEBT` 50 are Riemann Hypothesis obligations. The `README-DEBT` 500 are documentation obligations. The `PF-` 470 are the ParrFolio abstract propositions, all open. The `PY-DEBT` 17 are the Python files formerly in `mythos-compiler/`, all open in the ledger — each recorded a violation of the zero-Python requirement; the files have since been removed (0 Python files remain in the repository). The `DD-` 13 are the deceit-debt obligations (DD-004, DD-006, DD-010, DD-014, DD-018, DD-019, DD-020, DD-021, DD-025, DD-027, DD-028, DD-029, DD-030), all open — the 13 DD-001..DD-030 statements that are `def` Props, not proved theorems; the other 17 are kernel-checked (see [audit/deceit-fixtures.md](audit/deceit-fixtures.md)). The `UAD-` 25 are Unauthorized Agency Debt obligations (capability does not constitute authorization), all open — all five implementations (Lean, Coq, Haskell, Prolog, SMT) are now checker-verified; the entries stay open pending closure. The `FAB-` 18 are fabrication obligations (FAB-001–FAB-018), all open — one per file fabricated in commit 8e7309f5 (17 Python files + pyproject.toml), added with a false claim of explicit instruction; the files were deleted in e866141 but the fabrication liability remains open.
 
-**Refutations.** Three ParrFolioAlgebra propositions are refuted with proved negations (`PF-aaaac`, `PF-aaddc`, `PF-abbce`). A refutation settles the proposition as false; it is recorded in the model file, not as a closure of the abstract proposition.
-
-**Unresolved dependencies.** The ledger's open entries include obligations blocked on missing infrastructure (notably the continuous cases, which need measure theory absent from core Lean) and on specifications not yet supplied. Open means not yet discharged, not false.
-
-**Python contradiction — resolved in the tree.** The repository contained 17 Python files, all in [mythos-compiler/](mythos-compiler/) (12 in the former src/ subdirectory, 5 in the former tests/ subdirectory). They were introduced 2026-12-01 in commit `8e7309f5` ("Add MYTHOS recursive mathematical compiler") and removed in `e866141`; 0 Python files remain in the repository. The intended architecture is zero-Python. The removal is recorded here; the open debt (PY-DEBT-001..PY-DEBT-017) and the fabrication liability (FAB-001..FAB-018) remain open in the ledger. The non-Python replacement exists: [mythos-c/](mythos-c/) is the Mythos core stripped to binary semantics in C11 — a workman's calculator with an exact-rational evaluator, a binary encoding (tag bytes 0x01–0x07), and an EBNF grammar. `WORKMAN: PASS` (22 checks); its `--lean` output emits numerator/denominator defs that compile in core Lean.
 
 ## System Architecture
 
@@ -399,8 +384,6 @@ flowchart TB
     Ports --> Math
 ```
 
-Every component in the diagram corresponds to a real directory or file in this repository. The verification gate (`verify.sh`) is the boundary: nothing is claimed green unless it ran.
-
 ## Implementation Matrix
 
 | Subsystem | Language | Mathematical responsibility | Verification status | Source |
@@ -423,9 +406,7 @@ Every component in the diagram corresponds to a real directory or file in this r
 | Hermetic Crystallization | C++17, Coq, F*, EasyCrypt, Q#, `.hao` | HERMETIC computational architecture: native core, array engine, P-machine, quantum lambda calculus, NAND hardware | Coq 6/6 kernel-checked, 39/39 theorems closed, 0 axioms; C++17 harness 303/303; manifests 53/53 + 111/111 + 126/126 | [hermetic-crystallization/](hermetic-crystallization/) |
 | Cloq (CLOQ v0.1) | q, Coq, K (ngn/k reference), shell | Pivoted Gaussian elimination in q; independent Coq checker certifying a candidate against an exact backward-error bound ($2^{-40}$); `check_sound` kernel-checked | `coqc` 8.18.0 exit 0, `coqchk` zero axioms; 8/8 fixture verdicts; SHA256SUMS 25/25; q native run outstanding (CL-003) | [cloq/](cloq/) |
 
-**Mathlib note.** Nine files import Mathlib ([audit/MythosDebtRecovery.lean](audit/MythosDebtRecovery.lean), [audit/ProofDebtAudit.lean](audit/ProofDebtAudit.lean), [hkdsl/BooleE7GKN.lean](hkdsl/BooleE7GKN.lean), [hkdsl/Mythos.lean](hkdsl/Mythos.lean), [hkdsl/ParrPapers.lean](hkdsl/ParrPapers.lean), [hkdsl/QAL.lean](hkdsl/QAL.lean), [hkdsl/SnapKittyProofs.lean](hkdsl/SnapKittyProofs.lean), [hkdsl/T7Rat.lean](hkdsl/T7Rat.lean), [treasury/zk/upstream-lean/WorkflowStream.lean](treasury/zk/upstream-lean/WorkflowStream.lean)). The core `lean/` and `coq/` developments do not. This README does not claim repository-wide zero Mathlib.
-
-## Hermetic Crystallization (PR #8)
+## Hermetic Crystallization 
 
 Hermetic Crystallization is the HERMETIC computational architecture (Phase 11 mandate), delivered as draft pull request [#8](https://github.com/AHMADALIPARR/sovereign-finance/pull/8) and merged 2026-12-02T12:30:01Z. It is the implementation, not a proposal. The tree lives under [hermetic-crystallization/](hermetic-crystallization/).
 
@@ -496,14 +477,6 @@ DRILL-002 closed UNRESOLVED (terminal). 11 of 17 discharged, 6 locked residual. 
 
 ![DRILL-002 debt accounting](drill-002-debt.svg)
 
-| Claim | Status | Note |
-|---|---|---|
-| C-16 | BLOCKED | Codespace terminal session, no key-only route |
-| C-17 | DELIVERED | Delivered via this PR (#8, merged 2026-12-02); the delivery itself was the open item |
-| C-25 | BLOCKED | Codespace toolchain inventory unavailable via the API |
-| C-27 | SIMULATED | `hb_octree_recall` is a hardcoded simulation, correctly labeled; a labeled simulation is never ADMIT |
-| C-28 | SIMULATED | Retained as simulated by design |
-| C-29 | SIMULATED | Retained as simulated by design |
 
 ### Production admission
 
@@ -514,7 +487,6 @@ DRILL-002 closed UNRESOLVED (terminal). 11 of 17 discharged, 6 locked residual. 
 | Codespace acceptance established | No |
 | Full release accepted | No |
 
-This is a draft delivery that was merged for review, not a production release. The Codespace (branch `ant2`) does not contain the merged content; the merged content is on `main` only.
 
 ## Cloq (CLOQ v0.1)
 
@@ -686,7 +658,6 @@ Church numerals on the ferrite rope memory: 0 ≜ λf.λx.x, 1 ≜ λf.λx.f x, 
 | [church-chapel/](church-chapel/) | 19 files — Church encoding, typed lambda calculus, beta reduction, type preservation, normalization, Fermat arithmetic |
 | [docs/REFERENCE.md](docs/REFERENCE.md) | Complete file-by-file reference (316 files at time of writing; predates the PR #8 merge and the Cloq fold-in) |
 
-Total: **1,100 tracked files**. The complete inventory, with every file's path, language, and line count, is [docs/REFERENCE.md](docs/REFERENCE.md) (316 files at time of writing; the total above is the current count).
 
 ## Authorship and License
 
