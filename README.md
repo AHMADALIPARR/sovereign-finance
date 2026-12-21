@@ -614,28 +614,6 @@ $S = 2^{1074}$, $M = S \cdot A$, $v = S \cdot b$, $y = S \cdot x$, $r = v \cdot 
 | `cloq/SHA256SUMS` | SHA-256 manifest, 25/25 OK |
 | `cloq/AUTHORING-CHECKS.txt` | Authoring reference-check results |
 
-### Proof debt
-
-`cloq/PROOF-DEBT.md` ledger. No proof debt is closed by the text of a verdict.
-
-| ID | Obligation | Status |
-|---|---|---|
-| CL-001 | Original KSB+ source retained byte-for-byte | Verified by authoring comparison |
-| CL-002 | Fixtures independently decoded, CRC and expected exact residual verdicts checked | Verified by authoring reference check; not native |
-| CL-003 | q syntax, startup and solver native integration | UNRESOLVED — q unavailable |
-| CL-004 | Coq source compilation and theorem kernel checking | UNRESOLVED in authoring sandbox (coqc/coqchk unavailable); kernel-checked on this host 2026-12-02 (coqc 8.18.0 exit 0, coqchk zero axioms) |
-| CL-005 | Full KSB+ codec equivalence against ngn/k | UNRESOLVED — scope limited to needed subset |
-| CL-006 | Abstract binary64 and matrix norm refinement proof | UNRESOLVED |
-| CL-007 | Gaussian elimination correctness and forward-error/conditioning guarantees | UNRESOLVED |
-| CL-008 | Complete FP64 rounding calibration and cross-platform repeatability | UNRESOLVED |
-| CL-009 | Native negative-case checker tests | UNRESOLVED — test source supplied |
-| CL-010 | End-to-end trust boundary including shell bridge and filesystem race resistance | UNRESOLVED — local trusted toolchain assumed |
-
-### Scope — what check_sound does not prove
-
-`check_sound` proves that a true checker result entails successful decoding and the exact integer inequality. It does not prove nonsingularity, a unique solution, forward accuracy, the IEEE rounding of every q operation, the mathematical equivalence of a particular norm implementation to an abstract norm theory, or correctness of the original ngn/k source. An ill-conditioned matrix can satisfy the backward bound while having a large forward error. The q solver refuses zero pivots. The Coq checker can admit a singular system with an accurate candidate: its contract is intentionally residual-only. The threshold is fixed policy, not an empirically calibrated bound.
-
-Requirements: KX q (licensed installation, intended target 4.1 or newer; native version not verified), Coq 8.19 (intended target; `coqc`, `coqchk`), POSIX shell and GNU `realpath`, `od`, `awk`, `sed`, `sha256sum`, `make`. `Q_BIN`, `COQC`, `COQCHK` can point to installed binaries. No Python / BLAS / LAPACK runtime dependency.
 
 ## Verification
 
