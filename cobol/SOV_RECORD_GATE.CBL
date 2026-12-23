@@ -1,4 +1,4 @@
-================================================================
+      * ================================================================
       * SOV_RECORD_GATE.CBL — Sovereign COBOL Record Gate
       * Upgrade 3: Cryptographic State at the Variable Assignment Layer
       *
@@ -50,8 +50,8 @@
        01 WS-EOF                  PIC X VALUE 'N'.
 
       *── PHI constant: φ⁻¹ = 0.6180339887... ─────────────────────────
-       01 WS-PHI-INV              PIC 9V9(10) VALUE 0.6180339887.
-       01 WS-PHI-INV-SQ           PIC 9V9(10) VALUE 0.3819660113.
+       01 WS-PHI-INV              PIC 9V9(10) VALUE 0,6180339887.
+       01 WS-PHI-INV-SQ           PIC 9V9(10) VALUE 0,3819660113.
 
       *── Actor message queue (Upgrade 4: non-blocking ring buffer) ────
        01 WS-QUEUE-HEAD           PIC 9(3) VALUE 0.
@@ -68,7 +68,8 @@
        01 LS-RECORD-LEN           PIC 9(5).
        01 LS-RETURN-CODE          PIC 9(2).
 
-       PROCEDURE DIVISION USING LS-RECORD-BUF LS-RECORD-LEN LS-RETURN-CODE.
+       PROCEDURE DIVISION USING LS-RECORD-BUF LS-RECORD-
+      -    LEN LS-RETURN-CODE.
 
       *── MAIN: non-recursive, flat PERFORM structure ───────────────────
        000-MAIN.
@@ -94,7 +95,7 @@
                    MOVE 2 TO WS-VALIDATION-CODE
                END-IF
            END-PERFORM
-           IF WS-TRACE-ACCUMULATOR NOT EQUAL 1.0000000000
+           IF WS-TRACE-ACCUMULATOR NOT EQUAL 1,0000000000
                MOVE 1 TO WS-VALIDATION-CODE
            END-IF.
            EXIT.

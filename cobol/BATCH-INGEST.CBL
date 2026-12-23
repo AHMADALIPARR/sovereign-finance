@@ -50,26 +50,25 @@
        FILE SECTION.
        FD  INGEST-FILE
            RECORDING MODE IS F.
-       01  INGEST-RECORD-LINE.
-           COPY WORM-RECORD.
+           COPY WORM-RECORD REPLACING ==WORM-LEDGER-RECORD== BY
+      -        ==INGEST-RECORD-LINE==.
 
        FD  WORM-LEDGER-FILE
            RECORDING MODE IS F.
-       01  LEDGER-WRITE-LINE.
-           COPY WORM-RECORD.
+           COPY WORM-RECORD REPLACING ==WORM-LEDGER-RECORD== BY
+      -        ==LEDGER-WRITE-LINE==.
 
        FD  LEDGER-READ-FILE
            RECORDING MODE IS F.
-       01  LEDGER-READ-LINE.
-           COPY WORM-RECORD.
+           COPY WORM-RECORD REPLACING ==WORM-LEDGER-RECORD== BY
+      -        ==LEDGER-READ-LINE==.
 
        FD  EXCEPT-FILE
            RECORDING MODE IS F.
        01  EXCEPT-RECORD-LINE.
            05  EX-REASON-CODE         PIC X(08).
            05  EX-REASON-TEXT         PIC X(60).
-           05  EX-ORIGINAL-RECORD.
-               COPY WORM-RECORD.
+           05  EX-ORIGINAL-RECORD PIC X(2459).
 
        WORKING-STORAGE SECTION.
        01  WS-INGEST-STATUS           PIC X(02) VALUE SPACES.
@@ -123,14 +122,14 @@
            OPEN INPUT INGEST-FILE
            IF NOT WS-INGEST-OK
                DISPLAY "BATCH-INGEST: cannot open INGEST-FILE, status "
-                   WS-INGEST-STATUS
+      -            WS-INGEST-STATUS
                STOP RUN
            END-IF
 
            OPEN EXTEND WORM-LEDGER-FILE
            IF NOT WS-LEDGER-OK
-               DISPLAY "BATCH-INGEST: cannot open ledger EXTEND, status "
-                   WS-LEDGER-STATUS
+               DISPLAY "BATCH-INGEST: ledger open failed, status "
+      -            WS-LEDGER-STATUS
                CLOSE INGEST-FILE
                STOP RUN
            END-IF
@@ -138,7 +137,7 @@
            OPEN OUTPUT EXCEPT-FILE
            IF NOT WS-EXCEPT-OK
                DISPLAY "BATCH-INGEST: cannot open EXCEPT-FILE, status "
-                   WS-EXCEPT-STATUS
+      -            WS-EXCEPT-STATUS
                CLOSE INGEST-FILE
                CLOSE WORM-LEDGER-FILE
                STOP RUN
@@ -209,7 +208,7 @@
                    MOVE 'N' TO WS-LEDGER-EMPTY-SW
                ELSE
                    DISPLAY "BATCH-INGEST: ledger WRITE failed, status "
-                       WS-LEDGER-STATUS
+      -                WS-LEDGER-STATUS
                    MOVE "WRTFAIL " TO WS-REJECT-CODE
                    MOVE "ledger write failed" TO WS-REJECT-TEXT
                    PERFORM 3000-ROUTE-TO-EXCEPTION
@@ -226,9 +225,9 @@
            WRITE EXCEPT-RECORD-LINE
            ADD 1 TO WS-REJECT-COUNT
            DISPLAY "BATCH-INGEST: rejected seq="
-               WR-SEQUENCE OF INGEST-RECORD-LINE
-               " record-id=" WR-RECORD-ID OF INGEST-RECORD-LINE
-               " reason=" WS-REJECT-TEXT.
+      -        WR-SEQUENCE OF INGEST-RECORD-LINE
+      -        " record-id=" WR-RECORD-ID OF INGEST-RECORD-LINE
+      -        " reason=" WS-REJECT-TEXT.
 
        8100-READ-NEXT-INGEST.
            READ INGEST-FILE

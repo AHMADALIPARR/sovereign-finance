@@ -1,4 +1,4 @@
-RECONCILE-LEDGER.CBL
+      * RECONCILE-LEDGER.CBL
       *
       * Reads the WORM ledger file sequentially and verifies structural
       * continuity of the chain.  This is NOT cryptographic
@@ -49,8 +49,8 @@ RECONCILE-LEDGER.CBL
        FILE SECTION.
        FD  WORM-LEDGER-FILE
            RECORDING MODE IS F.
-       01  LEDGER-RECORD-LINE.
-           COPY WORM-RECORD.
+           COPY WORM-RECORD REPLACING ==WORM-LEDGER-RECORD== BY
+      -        ==LEDGER-RECORD-LINE==.
 
        FD  REPORT-FILE
            RECORDING MODE IS F.
@@ -129,14 +129,14 @@ RECONCILE-LEDGER.CBL
            OPEN INPUT WORM-LEDGER-FILE
            IF NOT WS-LEDGER-OK
                DISPLAY "RECONCILE-LEDGER: cannot open ledger, status "
-                   WS-LEDGER-STATUS
+      -            WS-LEDGER-STATUS
                STOP RUN
            END-IF
 
            OPEN OUTPUT REPORT-FILE
            IF NOT WS-REPORT-OK
                DISPLAY "RECONCILE-LEDGER: cannot open report, status "
-                   WS-REPORT-STATUS
+      -            WS-REPORT-STATUS
                CLOSE WORM-LEDGER-FILE
                STOP RUN
            END-IF
@@ -193,7 +193,7 @@ RECONCILE-LEDGER.CBL
                    TO WS-SEEN-RECORD-ID (WS-SEEN-IDX)
            ELSE
                DISPLAY "RECONCILE-LEDGER: WS-MAX-RECORDS exceeded - "
-                   "duplicate detection incomplete beyond this point"
+      -            "duplicate detection incomplete beyond this point"
                ADD 1 TO WS-ANOMALY-COUNT
                SET WS-OVERALL-FAIL TO TRUE
            END-IF

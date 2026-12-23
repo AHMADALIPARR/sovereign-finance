@@ -40,8 +40,8 @@
        FILE SECTION.
        FD  WORM-LEDGER-FILE
            RECORDING MODE IS F.
-       01  LEDGER-RECORD-LINE.
-           COPY WORM-RECORD.
+           COPY WORM-RECORD REPLACING ==WORM-LEDGER-RECORD== BY
+      -        ==LEDGER-RECORD-LINE==.
 
        FD  ARCHIVE-FILE
            RECORDING MODE IS F.
@@ -105,7 +105,7 @@
            OPEN INPUT WORM-LEDGER-FILE
            IF NOT WS-LEDGER-OK
                DISPLAY "ARCHIVE-SEGMENT: cannot open ledger, status "
-                   WS-LEDGER-STATUS
+      -            WS-LEDGER-STATUS
                STOP RUN
            END-IF
 
@@ -135,14 +135,14 @@
            OPEN INPUT WORM-LEDGER-FILE
            IF NOT WS-LEDGER-OK
                DISPLAY "ARCHIVE-SEGMENT: cannot reopen ledger, status "
-                   WS-LEDGER-STATUS
+      -            WS-LEDGER-STATUS
                STOP RUN
            END-IF
 
            OPEN OUTPUT ARCHIVE-FILE
            IF NOT WS-ARCHIVE-OK
                DISPLAY "ARCHIVE-SEGMENT: cannot open archive, status "
-                   WS-ARCHIVE-STATUS
+      -            WS-ARCHIVE-STATUS
                CLOSE WORM-LEDGER-FILE
                STOP RUN
            END-IF
@@ -159,7 +159,7 @@
            WRITE ARCHIVE-RECORD-LINE
            IF NOT WS-ARCHIVE-OK
                DISPLAY "ARCHIVE-SEGMENT: archive WRITE failed, status "
-                   WS-ARCHIVE-STATUS
+      -            WS-ARCHIVE-STATUS
            END-IF
            PERFORM 8100-READ-NEXT-LEDGER-RECORD.
 
