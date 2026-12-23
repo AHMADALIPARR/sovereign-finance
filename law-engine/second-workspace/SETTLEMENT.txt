@@ -1,0 +1,10 @@
+SECOND_WORKSPACE_SETTLEMENT PR184
+ELF files=283 bytes=1305411712 hex_digits=2610823424 distinct_sha=281
+ELF types REL=203 DYN_PIE=46 DYN_SHARED=32 EXEC=2
+octave elf_register exit=0 hex_eq_2bytes=1
+copybook cobc=0 regina=0 cursor2->3 dup_reject overflow_reject total1079
+SF bridge v1 PR39 head91ef1ad0 contract775c498 tests9/9 exit0
+dotnet SDK install in progress at settlement; Consolidation.cs sha18314f61
+  agent-repaired exact-rational reconstruction, canonical supplied text in chat
+merge=0 JJ merges
+dotnet SDK 8.0.134 installed exit0; Consolidation.cs first build CS0023 unary minus missing exit1; repaired reconstruction, dotnet run ALL PASS 23/23 exit0 sha a104c739

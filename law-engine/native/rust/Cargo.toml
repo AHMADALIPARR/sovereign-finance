@@ -1,0 +1,11 @@
+[package]
+name = "carto-nemotron-fsm-adapter"
+version = "0.1.0"
+edition = "2021"
+
+# No external dependencies. The transition logic is the original
+# law-engine/carto/runtime/nemotron-fsm.rs, included verbatim via
+# fsm.rs (see that file); this crate adds only a CLI around
+# NemotronFabric::handle and contains no transition table of its own.
+
+[dependencies]

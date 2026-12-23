@@ -1,0 +1,5 @@
+record_id	category	source_path	source_sha256	status	detail
+SAMPLE-BAD-1	VO	samples/sample-malformed.tsv	XYZ	CREDITED	bad sha
+SAMPLE-BAD-2	BOGUS	samples/sample-malformed.tsv	NONE	OPEN	bad category
+SAMPLE-VO-1	VO	samples/sample-malformed.tsv	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	CREDITED	duplicate id when run with sample-records.tsv
+SHORT-ROW	VO	only-three-fields

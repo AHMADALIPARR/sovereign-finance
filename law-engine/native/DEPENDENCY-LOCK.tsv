@@ -1,0 +1,13 @@
+component	version	source	license	status
+rustc	1.75.0	system	MIT/Apache-2.0	EXECUTED
+cargo	1.75.0	system	MIT/Apache-2.0	EXECUTED
+GnuCOBOL	3.1.2.0	system	GPL-3.0	EXECUTED
+Regina REXX	3.9.5	system	LGPL-2.0	EXECUTED
+SWI-Prolog	9.0.4	system	BSD-2-Clause	EXECUTED
+Node.js	v24.22.1	system	MIT	EXECUTED
+GHC	9.4.7	system	BSD-3-Clause	EXECUTED_PR183_BRIDGE
+SQLite	3.45.1	system	public-domain	AVAILABLE_NOT_IN_CARTO_RUNTIME
+Nix	NOT_FOUND	system	-	NOT_EXECUTED
+cartographer-agent	c5d9c1df1259f379c00cdf391777da864274d7d4	SNAPKITTYWEST/cartographer-agent	Sovereign Source License v1.0	ORIGINAL
+sovereign-finance	a8e17a3340023dc9fcccf8d8a196068acf43d390	AHMADALIPARR/sovereign-finance	see PR183	BRIDGE_PR183
+wolfram-qlambda	70bb3835b41a9b37eb4581b17eb8f6579aca90a67616778c9abf59e375908ef6	AHMADALIPARR/wolfram-qlambda-frontend	-	NOT_EXECUTED
