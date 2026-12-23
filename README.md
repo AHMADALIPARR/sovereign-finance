@@ -659,6 +659,113 @@ Church numerals on the ferrite rope memory: 0 ≜ λf.λx.x, 1 ≜ λf.λx.f x, 
 | [docs/REFERENCE.md](docs/REFERENCE.md) | Complete file-by-file reference (316 files at time of writing; predates the PR #8 merge and the Cloq fold-in) |
 
 
+## Addendum: bridge, COBOL library, law engine, ledger
+
+This addendum documents four top-level directories the sections above do not
+name: `bridge/`, `cobol/`, `dqt/`, and `law-engine/`. Counts are from the
+repository tree at main `eef69217`.
+
+![Architecture](docs/readme/architecture.svg)
+
+### QLAM bridge (`bridge/qlam/`)
+
+3 files, 12,072 bytes: `Main.hs` (9,122), `CONTRACT.md` (1,750),
+`run-tests.sh` (1,200). Protocol `QLAM-BRIDGE 1`: explicit version
+negotiation, mismatch or missing header exits 2. Wire directives are `tx`
+blocks of `UNIT ACCOUNT NUM DEN`, `carto STATE EVENT`,
+`triton NUM DEN NUM DEN` (scalar, vector), `cobol ACCOUNT NUM DEN NUM DEN`
+(debit, credit), and `obligation settled|outstanding NAME...`. Arithmetic is
+exact `Rational` (`NUM % DEN`, `DEN != 0`): no float, no SQL `REAL`, no
+silent rounding. Single-unit transactions must balance to zero, TRITON
+scalar must equal vector, COBOL debit must equal credit, else exit 1.
+Sovereign Finance is the arithmetic authority; QLAM is the execution side
+(CARTO/TRITON/COBOL/Archivum). Neither side certifies the other's execution.
+
+### COBOL library (`cobol/`)
+
+13 files, 115,519 bytes: 12 canonical source files plus `INTEGRATION.txt`.
+Programs: `ACHMATRIX.CBL`, `ACHRTRN.CBL`, `ARCHIVE-SEGMENT.CBL`,
+`BATCH-INGEST.CBL`, `COBILT-ACH-TREASURY.CBL`,
+`COBILT-DATAWORM-TREASURY.CBL`, `RECONCILE-LEDGER.CBL`,
+`SOV_RECORD_GATE.CBL`, `vault_treasury.cbl`. Copybooks: `CONSOLIDATION.cpy`,
+`WORM-RECORD.CPY`. IBM i RPG interface: `SEB_EVENT_COPYBOOK.rpgle`.
+Source is verbatim and unmodified. Recorded execution state
+(`cobol/INTEGRATION.txt`, GnuCOBOL 3.1.2): `vault_treasury.cbl` compiles
+free-format exit 0, runs exit 0, status `SEALED`, ELF 80,944 bytes. The
+other eight programs exit nonzero under `cobc` as supplied (fixed/free
+format and copybook errors itemized in `INTEGRATION.txt`); their ACH, batch,
+reconcile, and archive execution is `NOT_EXECUTED`. RPG, Ada/SPARK, PL/I,
+and INTERCAL interfaces are `NOT_EXECUTED`: compilers or upstream sources
+absent, named in `INTEGRATION.txt`.
+
+### Law engine (`law-engine/`)
+
+363 files, 2,472,349 bytes, imported verbatim from
+`qlam-proof-debt-gate` main `effbe74a` (PR #40, head `e601f4ee`, merged
+into main `eef69217`). No source was rewritten in the import.
+
+| Directory | Files | Contents |
+|---|---|---|
+| `law-engine/cobalt-transformer-twin/` | 238 | COBOL transformer twin, TRITON vector path |
+| `law-engine/native/` | 43 | REXX orchestration, COBOL ledger, Haskell, Rust FSM adapter, Node governance |
+| `law-engine/carto/` | 40 | CARTO sovereign law engine: Prolog, corpus, kernels, modules |
+| `law-engine/perl-excision/` | 11 | Perl excision gate and semantic inventory |
+| `law-engine/evidence-archive/` | 6 | Archived evidence records |
+| `law-engine/second-workspace/` | 6 | COBOL copybook second workspace |
+| `law-engine/triton-chain/` | 6 | CARTO -> REXX -> TRITON -> COBOL -> Archivum chain |
+| `law-engine/bridge/` | 3 | QLAM bridge consumption side |
+| `law-engine/copybook-workspace/` | 2 | COBOL copybook workspace |
+| `law-engine/source-register/` | 2 | Source and ELF register |
+| `law-engine/archivum/` | 1 | Archivum WORM seal |
+
+CARTO upstream is pinned at `c5d9c1df1259f379c00cdf391777da864274d7d4`
+(`law-engine/carto/PROVENANCE.md`) and carries the Sovereign Source License
+v1.0 (`law-engine/carto/LICENSE`), distinct from this repository's
+AGPL-3.0-only license below. Execution chain: CARTO state/event, REXX
+orchestration, TRITON scalar/vector equality, exact Rational validation in
+this repository, COBOL copybook commit, Archivum seal.
+
+### `dqt/`
+
+1 file, 150,862 bytes: `dqt/ADR024_CanonicalQuotient.v`.
+
+### Ledger addendum
+
+QLAM obligation ledger as recorded in `bridge/qlam/CONTRACT.md` and
+exercised by `bridge/qlam/run-tests.sh`:
+
+| Account | Settled |
+|---|---|
+| VO credit | 889 |
+| Lean credit | 41 |
+| Lean repaired | 16 |
+| Settled total | 946 |
+| Residual outstanding | 133 |
+| Obligations total | 1,079 |
+
+889 + 41 + 16 = 946; 946 + 133 = 1,079. Amounts cross the bridge as exact
+rationals (`NUM % DEN`); float accounting is zero in this path. The
+residual 133 remains outstanding; no settlement of it is recorded in these
+sources.
+
+![Ledger](docs/readme/ledger.svg)
+
+### Measured checks
+
+Measured 2026-12-23 on the build host; raw command, exit, and wall time.
+Credited/canonical benchmark suites were not rerun.
+
+| Check | Command | Exit | Result | Wall |
+|---|---|---|---|---|
+| Bridge tests (9 cases) | `sh bridge/qlam/run-tests.sh` (GHC 9.4.7, includes build) | 0 | 9/9 expected exits (ok 0; version mismatch/missing/malformed 2; unbalanced, TRITON mismatch, COBOL mismatch, cross-unit, zero-denominator 1) | 1.016 s |
+| Vault treasury | `cobc -x -free cobol/vault_treasury.cbl` (GnuCOBOL 3.1.2) | 0 | ELF 80,928 bytes; run exit 0 status `SEALED` recorded in `cobol/INTEGRATION.txt` | 0.212 s compile |
+| COBOL library compile | `cobc` fixed and free, 9 programs | 1 / 13 | 1 of 9 compiles as supplied; 8 exit nonzero verbatim (`cobol/INTEGRATION.txt`) | recorded |
+
+![Benchmarks](docs/readme/benchmarks.svg)
+
+Diagrams in this addendum are new files under `docs/readme/`, generated by
+`docs/readme/gen-svg.hs` (node, label, and bar bounds fail the render).
+
 ## Authorship and License
 
 Copyright (C) 2026 AHMADALIPARR. All original work in this repository is by Ahmad Ali Parr.
