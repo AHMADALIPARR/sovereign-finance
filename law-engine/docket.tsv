@@ -1,0 +1,10 @@
+id	observation	evidence	materiality	affected_account	required_correction	state
+F1	README 7 hunks with 4 escaped-n splits	PR183 README diff review	material	readme	Repair escaped newline splits, add-only hunks	issued
+F2	tests 18/24 exit 1	PR183 test run	material	ledger-tests	Fix failing 6 tests, exit 0	issued
+F3	AP inputs absent	PR183 import inputs	material	sovereign-finance	Restore AP inputs or fail closed naming them	issued
+F4	import.pl fail-open on missing inputs exit 0	docs/computational-accounting/ledger/import.pl (PR183)	material	ledger-import	Fail closed nonzero on missing inputs	issued
+F5	gen-readme counts 889/190/943 vs fallback 888/191/134	docs/computational-accounting/gen-readme.pl (PR183)	material	readme-counts	Reconcile to 889 VO + 41 Lean + 16 repairs = 946, residual 133	issued
+F6	57 successful Lean executions not recognized individually	41 passes + 16 repairs evidence	material	lean-credit	Recognize 57 individually from existing evidence	issued
+F7	946/133 reconciliation not established as persisted balances	889+41+16=946, residual 133	material	execution-credit	Closing statements from verified persisted balances; no trial-balance-zero unless established	issued
+F8	19-tensor register mixes verified source with unexamined GGUF payloads	tensors.tsv (PR183)	material	tensor-register	Distinguish verified source definitions from unexamined historical GGUF payloads	issued
+F9	CoordEqXb, Reimann 6/7, nix pin unresolved	exact finding text not recoverable from records available to CARTO writer; recorded as gap, not invented	material	coordination	Resolve or record exact blocker per item	issued

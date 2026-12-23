@@ -1,0 +1,4 @@
+record_id	category	source_path	source_sha256	status	detail
+SAMPLE-VO-1	VO	samples/sample-records.tsv	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	CREDITED	SAMPLE_ONLY_NOT_CREDIT
+SAMPLE-LEAN-1	LEAN	samples/sample-records.tsv	ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad	CREDITED	SAMPLE_ONLY_NOT_CREDIT
+SAMPLE-RES-1	RESIDUAL	samples/sample-records.tsv	NONE	OPEN	SAMPLE_ONLY_NOT_CREDIT

@@ -1,0 +1,17 @@
+ORIGIN human-supplied finale (chat) / upstream CARTO c5d9c1df TRITON 54384b87
+Consolidation.cs sha18314f61 compile=PENDING_TOOLCHAIN_INSTALL
+Forge.sol sha2e929a00 ForgeArt.sol sha77613510 compile=PENDING_SOLC deploy=0
+constitution.apl shad2b7187 dyalog_exit=0 cases14 passed14
+Budget.hs sha86ad3179 ghc_exit=0 run_exit=0
+budget.cob sha490a980a cobc_exit=0 run_exit=0
+deed.mjs sha759d666c node_check=0
+provenance.ex sha6a9f892a compile=PENDING_TOOLCHAIN_INSTALL
+ELF workspace bytes125200 sha36ffb449 ELF64 DYN x86-64 magic7f454c46
+ELF budget-hs bytes8959688 sha0b90ffc9 ELF64 EXEC x86-64
+ELF budget-cob bytes128456 shad1b58f95 ELF64 DYN x86-64
+sha_hex_chars=64=2*32bytes unidentified_exec=0
+apt elixir+mono-mcs exit=0
+Elixir mix test 14 tests 0 failures exit=0
+C# mcs exit=1 record unsupported mono C#7 (dotnet absent)
+Solidity solcjs0.8.26 Forge exit=0 ForgeArt exit=0 deploy=0
+NOTE staged pragma ^0.8.26 vs supplied ^0.8.24 agent-modified

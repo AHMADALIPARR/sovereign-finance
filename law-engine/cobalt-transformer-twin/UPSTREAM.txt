@@ -1,0 +1,4 @@
+upstream=SNAPKITTYWEST/cobalt-transformer-twin
+head=54384b879a7b094d9febb00a4626e70f9320fbbb
+license_file=ABSENT_UPSTREAM MIT_claimed_in_README_cabal_Cargo
+binary_excluded=web/dist/pkg/cobol_transformer_wasm_bg.wasm 478562B connector_non_utf8

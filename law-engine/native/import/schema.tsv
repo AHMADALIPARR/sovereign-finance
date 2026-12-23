@@ -1,0 +1,7 @@
+field	position	type	required	rule
+record_id	1	string	yes	unique across inputs; [A-Za-z0-9._-]+; COBOL PIC X(32)
+category	2	enum	yes	VO|LEAN|LEAN16|RESIDUAL; COBOL PIC X(8)
+source_path	3	string	yes	nonempty path of the actual record source
+source_sha256	4	string	yes	64 lowercase hex; RESIDUAL may use NONE; COBOL PIC X(64)
+status	5	enum	yes	CREDITED for VO/LEAN/LEAN16; OPEN for RESIDUAL; COBOL PIC X(10)
+detail	6	string	no	free text, no tabs
