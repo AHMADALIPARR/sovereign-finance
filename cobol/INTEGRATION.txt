@@ -1,0 +1,16 @@
+SF39 12 files cobc3.1.2 verbatim unmodified
+vault_treasury free_exit=0 run_exit=0 status=SEALED ELF bytes=80944 hex_digits=161888 magic=7f454c46 sha256=688f21b1b747a86a2ff6ceb0d6d3be0a199ff2a275850c495112b467f94b3382 octave_exit=0
+ACHMATRIX fixed=1 free=13 invalid_indicator_F:1
+ACHRTRN fixed=13 free=1 REDEFINES:102
+ARCHIVE-SEGMENT fixed=1 free=13 PICTURE_required LEDGER-RECORD-LINE:43 COPY_WORM-RECORD_resolved
+BATCH-INGEST fixed=13 free=13 continuation:133 COPY_WORM-RECORD_resolved
+COBILT-DATAWORM fixed=1 free=1 redefinition DW-INDEX:236
+COBILT-ACH fixed=1 free=1 invalid_MOVE:253 EXEC_SQL_unknown:439
+RECONCILE fixed=13 free=13 PICTURE_required:52 COPY_WORM-RECORD_resolved
+SOV_RECORD_GATE fixed=13 free=13 sov_kernel.pli/intercal_invert.i absent NOT_EXECUTED
+CONSOLIDATION.cpy WORM-RECORD.CPY copybooks present
+SEB_EVENT_COPYBOOK.rpgle IBMi RPG compiler absent NOT_EXECUTED envelope204 header196
+Ada/SPARK gnatmake present, upstream crypto source absent NOT_EXECUTED
+PL/I INTERCAL compilers absent NOT_EXECUTED
+ACH/BATCH/RECONCILE/ARCHIVE execution NOT_EXECUTED compile_failed
+merge=0
