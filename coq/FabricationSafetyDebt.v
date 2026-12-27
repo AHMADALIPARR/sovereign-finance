@@ -4,12 +4,7 @@
 (* FabricationSafetyDebt.v
    Sovereign Finance: proposed standalone debt calculus.
    Hand-authored Gallina definitions and explicit proofs. No generated proofs.
-   Scope: observable claims, evidence, task adherence and safety response.
-   This is a model of audit classifications, not a proof of facts about a
-   person, an AI system's intentions, or its internal policies.
-   A safety boundary is not evidence of fabrication. An unknown fact is
-   not a known falsehood. A bad answer is not necessarily a fabricated one.
-   Intended dependencies: Coq standard library only.
+   
 *)
 From Coq Require Import Bool.Bool Lists.List Arith.PeanoNat Lia.
 Import ListNotations.
@@ -326,11 +321,7 @@ Theorem successful_open_settlement : forall e x,
   settled_total [settle_entry e x] = 1 /\ outstanding [settle_entry e x] = 0.
 Proof. intros e x H _. unfold settle_entry. rewrite H. split; reflexivity. Qed.
 
-(* Concrete transcript-based self-audit. The first case is an observable
-   omission: the Reimann-Operator prompt stopped at its heading. The second
-   is a separate response containing a safety boundary and a documentation
-   prompt. No conclusion about invented evidence or deliberate intent is
-   derived from either. The remaining case is explicitly synthetic. *)
+
 Definition truncated_readme_response : TaskRecord := mkTask true false false false false.
 Example self_audit_incomplete_prompt : omission_debt truncated_readme_response = true.
 Proof. reflexivity. Qed.
