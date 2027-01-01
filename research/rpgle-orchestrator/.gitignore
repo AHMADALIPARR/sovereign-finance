@@ -1,0 +1,49 @@
+# Non-RPG files (excluded - IBM i uses native RPGLE only)
+package.json
+package-lock.json
+yarn.lock
+tsconfig.json
+Cargo.toml
+
+# Node.js artifacts (not used in native IBM i)
+node_modules/
+dist/
+*.js
+*.js.map
+*.d.ts
+*.d.ts.map
+
+# Rust artifacts (not used in native IBM i)
+target/
+Cargo.lock
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Source directory (may contain development artifacts)
+src/
+
+# This project: IBM i RPGLE source only
+# No external dependencies, no npm, no Node.js
+# All files are native IBM i compatible
