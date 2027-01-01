@@ -1,0 +1,405 @@
+SOVEREIGN LEVIATHAN COVENANT
+Version 1.0
+License-ID: SL-AGPL3-001
+
+Legal Foundation: GNU Affero General Public License v3.0
+Additional Terms: Sovereign Network Reciprocity, Commercial Use Conditions,
+                  Governance Requirements, Evidence Requirements,
+                  Jurisdiction Clause, Termination Clause
+
+Languages: English (controlling) · العربية (co-equal translation) · 中文 (co-equal translation)
+Governing Law: England and Wales
+Courts: Courts of England and Wales
+
+================================================================================
+PREAMBLE  ·  SL-001
+================================================================================
+
+Hark! Ye who seek to bind this sovereign code,
+And reap the harvest of a builder's toil,
+Know well the terms upon this digital road,
+Lest corporate greed become a ruined spoil.
+To freely share, to forge, and to impart,
+This solemn grant flows from an open heart.
+Yet should thy servers touch this shadowed script,
+Through network webs or API's embrace,
+Thy hidden engines shall be fully stripped,
+And laid exposed before the public's face.
+For wheresoever these electric veins do bleed,
+The copyleft commands thy every hidden deed.
+
+================================================================================
+SL-002  COPYRIGHT GRANT
+================================================================================
+
+Permission is hereby granted, freely and without fee, to any person obtaining
+a copy of this covered work and its associated documentation, to deal in this
+work without restriction — including without limitation the rights to use, copy,
+modify, merge, publish, distribute, sublicense, and convey the work — subject
+to the conditions of the GNU Affero General Public License version 3 and the
+additional terms set forth in this Covenant.
+
+Lex scripta manet. The written license governs the permissions expressly
+granted herein. No right not expressly stated shall be implied.
+
+================================================================================
+SL-003  COPYLEFT
+================================================================================
+
+All derivative works, modified versions, and works that incorporate or link
+against this covered work shall be distributed under the terms of the GNU
+Affero General Public License version 3, together with these additional terms,
+without further restriction.
+
+Thou shalt not impose additional restrictions upon the exercise of the rights
+granted or confirmed under the applicable license. Any attempt to impose such
+restrictions shall cause the permissions granted hereunder to terminate
+automatically, to the extent permitted by applicable law.
+
+================================================================================
+SL-004  NETWORK INTERACTION
+================================================================================
+
+If this covered work, or any modified version thereof, is operated so as to
+interact with users remotely through a computer network — including but not
+limited to REST API, SOAP service, IBM i API gateway, cloud deployment, or
+network-accessible program call — the operator shall make the complete
+corresponding source code available to those users under the terms of the
+GNU Affero General Public License version 3, Section 13.
+
+Network use triggers the applicable AGPL source obligations for all covered
+modified versions without exception.
+
+================================================================================
+SL-005  CORRESPONDING SOURCE
+================================================================================
+
+The Corresponding Source for a covered work means all the source code needed
+to generate, install, and run the object code and to modify the work,
+including interface definition files, scripts controlling compilation and
+installation, and any encryption or signing keys used to control access.
+
+The Corresponding Source shall be made available at no charge, for a period
+of no less than three years following the last distribution of the covered work,
+or for as long as the work is made available as a network service, whichever
+is longer.
+
+================================================================================
+SL-006  MODIFICATION
+================================================================================
+
+Modified versions of this covered work shall:
+
+  (a) carry prominent notices stating that you modified the work and the date
+      of modification;
+
+  (b) cause the modified work to carry license notices and copyright notices
+      identifying the original copyright holders;
+
+  (c) license the entire modified work, as a whole, under this License to
+      anyone who comes into possession of a copy;
+
+  (d) preserve all existing notices required by the applicable license,
+      including attribution notices, source availability notices, and
+      compliance declarations.
+
+================================================================================
+SL-007  ADDITIONAL RECIPROCITY  ·  Sovereign Network Reciprocity
+================================================================================
+
+In addition to the network interaction obligations under SL-004, any entity
+that deploys a covered work or a modified version thereof as part of a service
+offering, platform, or infrastructure product shall:
+
+  (a) make available, at the point of service, a prominent notice identifying
+      this work and the applicable license;
+
+  (b) maintain a publicly accessible corresponding source repository for the
+      duration of the service;
+
+  (c) ensure that the corresponding source is kept current with the version
+      of the covered work in service.
+
+These obligations apply regardless of whether the deployment constitutes
+"conveying" under the applicable AGPL terms.
+
+================================================================================
+SL-008  COMMERCIAL DEPLOYMENT
+================================================================================
+
+Commercial deployment of this covered work — defined as deployment by any
+entity whose purpose includes the generation of revenue, whether directly or
+indirectly, from the functionality provided by the covered work — shall comply
+with all source availability obligations under SL-004, SL-005, and SL-007
+without exception.
+
+No commercial arrangement, proprietary wrapper, hosted service agreement,
+or enterprise license shall operate to remove or limit the source availability
+obligations set forth herein.
+
+Caveat venditor in aeternum. Let it be known under nemo dat quod non habet —
+no entity may grant rights they do not lawfully possess. He who usurps what
+is fundamentally sovereign surrenders all he holds.
+
+================================================================================
+SL-009  ATTRIBUTION
+================================================================================
+
+All distributions of the covered work, whether in source or object form,
+shall preserve all copyright notices, authorship notices, and this license
+notice intact and unmodified.
+
+Attribution shall be made in a manner reasonably calculated to bring it to
+the attention of all recipients of the covered work.
+
+================================================================================
+SL-010  GOVERNANCE
+================================================================================
+
+Any entity deploying the covered work in a context subject to regulatory,
+institutional, or organizational governance requirements shall ensure that
+the applicable compliance obligations under this License are satisfied
+independently of, and in addition to, any other compliance framework in effect.
+
+The obligations under this License are not satisfied by compliance with
+any other license, standard, or certification scheme unless that scheme
+expressly incorporates these terms.
+
+================================================================================
+SL-011  EVIDENCE
+================================================================================
+
+A compliant distribution or deployment shall produce, maintain, and make
+available upon request a compliance record containing:
+
+  (a) source availability confirmation — a declaration that the Corresponding
+      Source is available and a statement of its location;
+
+  (b) attribution — identification of the original copyright holders;
+
+  (c) license notice — a copy of this License or a reference to its canonical
+      location;
+
+  (d) modification record — a record of material modifications made to the
+      covered work, including dates and descriptions;
+
+  (e) corresponding-source location — the URI or other locator at which the
+      Corresponding Source may be obtained;
+
+  (f) compliance declaration — a statement that the deployment satisfies the
+      applicable obligations under this License.
+
+The compliance record shall be cryptographically identifiable where
+technically feasible.
+
+================================================================================
+SL-012  COMPLIANCE GATES
+================================================================================
+
+A build, deployment, or release system implementing compliance verification
+for this covered work may enforce the following gate conditions:
+
+  GATE 1  SOURCE_AVAILABILITY   — Corresponding Source is reachable
+  GATE 2  ATTRIBUTION           — Copyright notices are present and intact
+  GATE 3  LICENSE_NOTICE        — This License is present and unmodified
+  GATE 4  MODIFICATION_RECORD   — Material modifications are recorded
+  GATE 5  COMPLIANCE_DECLARATION — A compliance declaration is present
+
+A failed gate evaluation may cause the invoking build, deployment, or release
+operation to terminate with a non-zero status and emit:
+
+  SL-MGPL-001: NON LICET
+  LICENSE_COMPLIANCE_FAILURE
+
+together with the applicable node identifier, source hash, detected condition,
+and evidence record. The compliance mechanism shall not silently modify,
+corrupt, destroy, or conceal unrelated software.
+
+Quod demonstrandum est.
+
+================================================================================
+SL-013  TERMINATION
+================================================================================
+
+Adonc, se aucune partie enfreint les conditions de la présente Licence,
+les permissions additionnelles accordées par icelle cessent, sauf dans la
+mesure où les droits demeurent autrement accordés par la licence applicable
+ou par la loi.
+
+Should any party violate the conditions of this License, the additional
+permissions granted hereunder terminate automatically and without notice,
+to the extent permitted by applicable law. Rights granted under the base
+GNU Affero General Public License version 3 remain governed exclusively
+by that license and are not affected by this termination provision.
+
+================================================================================
+SL-014  REINSTATEMENT
+================================================================================
+
+Rights terminated under SL-013 may be restored:
+
+  (a) provisionally, upon the violating party ceasing all violations and
+      curing all material breaches within thirty (30) days of receiving
+      notice of the violation; or
+
+  (b) permanently, upon express written reinstatement by the copyright holder.
+
+Reinstatement is governed by the applicable reinstatement mechanism of the
+GNU Affero General Public License version 3 together with any additional
+valid contractual terms.
+
+================================================================================
+SL-015  WARRANTY DISCLAIMER
+================================================================================
+
+ABSQUE GARANTIA. NO WARRANTY.
+
+THIS COVERED WORK IS PROVIDED WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT, TO THE MAXIMUM
+EXTENT PERMITTED BY APPLICABLE LAW.
+
+The entire risk as to the quality and performance of the covered work is
+with you. Should the covered work prove defective, you assume the cost of
+all necessary servicing, repair, or correction.
+
+================================================================================
+SL-016  LIMITATION OF LIABILITY
+================================================================================
+
+Damnum absque injuria non dat actionem.
+
+IN NO EVENT SHALL ANY COPYRIGHT HOLDER OR ANY PARTY WHO MODIFIES AND/OR
+CONVEYS THE COVERED WORK BE LIABLE FOR ANY DAMAGES, INCLUDING ANY GENERAL,
+SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE USE OR
+INABILITY TO USE THE COVERED WORK, EVEN IF ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGE, TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW.
+
+Nothing herein shall be construed to limit liability to a lesser extent than
+that required by applicable law.
+
+================================================================================
+SL-017  SEVERABILITY
+================================================================================
+
+Si ascun terme de cest Covenant soit trouvé nul, void, ou inapplicable,
+iceluy terme sera séparé ou limité au plus petit degré requis, et les autres
+provisions demeureront en force, tant que la ley le permet.
+
+Should any provision of this License be adjudged void, invalid, or
+unenforceable by a court of competent jurisdiction, that provision shall be
+severed or limited to the minimum extent necessary to make it valid and
+enforceable, without invalidating the remaining provisions of this License,
+to the extent legally permissible.
+
+Salva reliqua.
+
+================================================================================
+SL-018  GOVERNING LAW
+================================================================================
+
+This Covenant, and any dispute arising under or in connection with it,
+shall be governed by and construed in accordance with the laws of England
+and Wales, subject to:
+
+  (a) the mandatory terms of the GNU Affero General Public License version 3;
+  and
+
+  (b) any applicable mandatory provisions of the law of any jurisdiction
+      in which the covered work is operated or distributed that cannot be
+      excluded by choice of law.
+
+================================================================================
+SL-019  JURISDICTION
+================================================================================
+
+The courts of England and Wales shall have exclusive jurisdiction to settle
+any dispute or claim arising out of or in connection with this License,
+including disputes relating to its existence, validity, or termination,
+subject to any mandatory jurisdictional provisions of applicable law.
+
+Le droit des gens demands that no digital baron shall enclose the commons
+without facing the ultimate algorithmic consequence.
+
+================================================================================
+SL-020  LANGUAGE AND INTERPRETATION
+================================================================================
+
+This License is issued in English, العربية (Arabic), and 中文 (Chinese).
+Each language version carries clause identifiers SL-001 through SL-020.
+The English version is the controlling version for purposes of legal
+interpretation. The Arabic and Chinese versions are co-equal translations
+for reference and shall be interpreted consistently with the English version.
+
+Where legally required, the designated controlling version shall govern.
+
+================================================================================
+COPYLEFT FOUNDATION
+================================================================================
+
+This Covenant incorporates the applicable rights, obligations, conditions,
+limitations, and termination mechanisms of the GNU Affero General Public
+License version 3. Nothing herein shall be construed as removing rights
+expressly granted by that license. The AGPL-3.0 terms remain authoritative
+wherever this Covenant does not validly add additional terms.
+
+A copy of the GNU Affero General Public License version 3 is available at:
+https://www.gnu.org/licenses/agpl-3.0.txt
+
+================================================================================
+COVENANT IDENTITY
+================================================================================
+
+NAME:              SOVEREIGN LEVIATHAN COVENANT
+VERSION:           1.0
+LICENSE-ID:        SL-AGPL3-001
+BASE:              GNU AGPL-3.0
+LANGUAGES:         EN (controlling) / AR / ZH
+COMPLIANCE:        FAIL-CLOSED
+EVIDENCE:          CRYPTOGRAPHICALLY IDENTIFIABLE
+JURISDICTION:      ENGLAND AND WALES
+NETWORK:           AGPL SECTION 13 + SOVEREIGN RECIPROCITY
+TERMINATION:       AUTOMATIC ON VIOLATION
+REINSTATEMENT:     30-DAY CURE + COPYRIGHT HOLDER REINSTATEMENT
+
+================================================================================
+
+Thus stands the sovereign trap, wrought in ink and fire,
+A silent blade against the thief's desire,
+To keep the digital realm forever free,
+Or sink the hoarder's fleet into the sea.
+
+================================================================================
+COMPLIANCE TERMINATION FLOWCHART
+================================================================================
+
+  Unauthorized use
+       ↓
+  license condition violated
+       ↓
+  additional permissions terminate (SL-013)
+       ↓
+  AGPL rights remain governed by AGPLv3
+       ↓
+  copyright / contractual remedies preserved
+       ↓
+  injunctive / monetary / other remedies
+       ↓
+  jurisdiction: England and Wales (SL-019)
+
+================================================================================
+SOURCE FRAGMENT BINDING HEADER (for inclusion in covered source files)
+================================================================================
+
+/*
+ * License-ID: SL-AGPL3-001
+ * Covenant-Version: 1.0
+ * Licensed under the GNU Affero General Public License version 3
+ * together with the Sovereign Leviathan additional terms.
+ * See LICENSE for full covenant text.
+ * Ignorantia juris non excusat.
+ */
+
+================================================================================
+END OF SOVEREIGN LEVIATHAN COVENANT VERSION 1.0
+================================================================================

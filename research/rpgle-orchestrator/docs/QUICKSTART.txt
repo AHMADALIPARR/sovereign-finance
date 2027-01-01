@@ -1,0 +1,300 @@
+================================================================================
+PERSONA-BASED ORCHESTRATOR - QUICK START GUIDE
+================================================================================
+
+WHAT IS THIS?
+=============
+This is a complete IBM RPG-IV (ILE RPG) implementation of a persona-based
+task orchestration system. It runs on IBM i systems and automates complex
+multi-stage approval workflows.
+
+FILE SUMMARY
+============
+ORCHDATA.rpgle  - All data structures (import with /COPY)
+ORCHVAL.rpgle   - Validation procedures
+ORCHPERS.rpgle  - Persona merging procedures
+ORCHGATE.rpgle  - Gate execution procedures
+ORCHRES.rpgle   - Task resolution/routing procedures
+ORCHSVC.rpgle   - Service module (data loading + XML output)
+ORCHMAIN.rpgle  - Main program (entry point)
+GHAGENT.rpgle   - GitHub integration procedures
+COMPILE.rpgle   - Compilation instructions and reference
+
+STEP 1: COMPILE
+===============
+Manually compile in this order:
+
+1a. Create library:
+    CRTLIB LIB(ORCHLIB)
+
+1b. Create data definitions module:
+    CRTRPGMOD MODULE(ORCHLIB/ORCHDATA) SRCFILE(SRCLIB/ORCSRC) +
+             DBGVIEW(*ALL)
+
+1c. For each service program (ORCHVAL, ORCHPERS, ORCHGATE, GHAGENT, ORCHRES):
+    CRTRPGMOD MODULE(ORCHLIB/{NAME}) SRCFILE(SRCLIB/ORCSRC) DBGVIEW(*ALL)
+    CRTSRVPGM SRVPGM(ORCHLIB/{NAME}) +
+             MODULE(ORCHLIB/{NAME} ORCHLIB/ORCHDATA) +
+             EXPORT(*ALL)
+
+1d. Create service module:
+    CRTRPGMOD MODULE(ORCHLIB/ORCHSVC) SRCFILE(SRCLIB/ORCSRC) DBGVIEW(*ALL)
+    CRTSRVPGM SRVPGM(ORCHLIB/ORCHSVC) +
+             MODULE(ORCHLIB/ORCHSVC ORCHLIB/ORCHDATA) +
+             EXPORT(*ALL)
+
+1e. Create binding directory:
+    CRTBNDDIR BNDDIR(ORCHLIB/ORCH)
+    ADDBNDDIRE BNDDIR(ORCHLIB/ORCH) +
+              OBJ((ORCHLIB/ORCHVAL *SRVPGM) +
+                  (ORCHLIB/ORCHPERS *SRVPGM) +
+                  (ORCHLIB/ORCHGATE *SRVPGM) +
+                  (ORCHLIB/GHAGENT *SRVPGM) +
+                  (ORCHLIB/ORCHRES *SRVPGM) +
+                  (ORCHLIB/ORCHSVC *SRVPGM))
+
+1f. Create main program:
+    CRTRPGMOD MODULE(ORCHLIB/ORCHMAIN) SRCFILE(SRCLIB/ORCSRC) +
+             DBGVIEW(*ALL)
+    CRTPGM PGM(ORCHLIB/ORCHMAIN) +
+           MODULE(ORCHLIB/ORCHMAIN) +
+           BNDDIR('ORCHLIB/ORCH') +
+           BNDSRVPGM((ORCHLIB/ORCHVAL ORCHLIB/ORCHPERS +
+                      ORCHLIB/ORCHGATE ORCHLIB/GHAGENT +
+                      ORCHLIB/ORCHRES ORCHLIB/ORCHSVC))
+
+STEP 2: RUN
+===========
+Execute the main program:
+
+CALL ORCHLIB/ORCHMAIN PARM('TASK123' 'CODE_REVIEW' +
+                            '/tmp/input.xml' +
+                            '/tmp/assignment.xml' +
+                            '/tmp/evidence.xml')
+
+Parameters:
+  1. Task ID (50A): Unique identifier (e.g., 'TASK123')
+  2. Task Type (50A): Type of work - see next section
+  3. Input path (256A): XML file with task details (/tmp/...)
+  4. Output path 1 (256A): Where to write assignment.xml
+  5. Output path 2 (256A): Where to write evidence.xml
+
+STEP 3: CHECK RESULTS
+=====================
+The program creates two XML files:
+
+assignment.xml:
+  - Which persona was selected
+  - Which policy is enforced
+  - Which gates must be passed
+  - Example:
+    <assignment>
+      <taskId>TASK123</taskId>
+      <personaId>35</personaId>
+      <personaName>Security Engineer</personaName>
+      <policyId>policy:security-strict</policyId>
+      <gates>
+        <gate>SecurityGate</gate>
+        <gate>ComplianceGate</gate>
+      </gates>
+    </assignment>
+
+evidence.xml:
+  - Results of each gate execution
+  - Evidence collected
+  - Pass/fail status
+  - Example:
+    <evidence>
+      <taskId>TASK123</taskId>
+      <gateResults>
+        <gateResult>
+          <gateId>SecurityGate</gateId>
+          <passed>1</passed>
+          <evidence>
+            <key>cve-scan.json</key>
+            <value>CVE scan completed</value>
+          </evidence>
+        </gateResult>
+      </gateResults>
+    </evidence>
+
+TASK TYPES SUPPORTED
+====================
+CODE_REVIEW        -> Compiler Engineer + Formal Methods Engineer
+SECURITY_AUDIT     -> Security Engineer (most restrictive)
+RELEASE            -> Release Manager (all gates required)
+COMPLIANCE         -> Multiple reviewers required
+PERFORMANCE        -> Compiler Engineer (Formal Methods for proofs)
+FORMAL_PROOF       -> Formal Methods Engineer
+
+PERSONAS PROVIDED
+=================
+ID 32: Compiler Engineer (Engineering)
+       - IR design, Optimization, Code generation
+       - Policy: Engineering Default (peer review, tests pass)
+       - Gates: Compliance, Release
+
+ID 34: Formal Methods Engineer (Engineering)
+       - Specification, Proof engineering, Model checking
+       - Policy: Engineering Default
+       - Gates: Compliance, Security
+
+ID 35: Security Engineer (Security)
+       - Vulnerability assessment, Penetration testing
+       - Policy: Security Strict (read-only plus findings)
+       - Gates: Security, Compliance
+
+ID 40: Release Manager (Operations)
+       - Release planning, Deployment, Version management
+       - Policy: Release Strict (all gates required)
+       - Gates: Release, Compliance
+
+POLICIES
+========
+engineering-default
+  Allows: repo.view, repo.list, issue.view/list, pr.view/list
+  Denies: repo.delete, repo.update, pr.merge, issue.delete
+  Requirements: Peer review, Tests pass, No main commits
+
+security-strict
+  Allows: repo.view, issue.view, pr.view (READ-ONLY)
+  Denies: All write/merge operations
+  Requirements: Log findings, Incident response, CISO sign-off
+
+release-strict
+  Allows: repo.view/list, pr.view, workflow.view
+  Denies: repo.update/delete, pr.merge, issue.delete
+  Requirements: All gates pass, Changelog, SemVer, CISO approval
+
+read-only
+  Allows: repo.view, issue.list, pr.list
+  Denies: All modifications
+  Requirements: Observation only
+
+GATES
+=====
+ComplianceGate (60s timeout, BLOCKING)
+  Checks: Commit messages, PR approvals, No credentials, License headers
+  Evidence needed: 5 items
+
+ReleaseGate (300s timeout, BLOCKING)
+  Checks: Tests pass, Build success, Changelog, Version, Docs
+  Evidence needed: 6 items
+
+SecurityGate (180s timeout, BLOCKING)
+  Checks: No CVEs, No secrets, No unsafe deps, SAST passes
+  Evidence needed: 5 items
+
+PerformanceGate (600s timeout, NON-BLOCKING)
+  Checks: Compile time <5%, Binary size <10%, Runtime <2%, Memory <5%
+  Evidence needed: 3 items
+
+ERROR CODES
+===========
+10xx - Validation errors (persona/policy/gate not found)
+20xx - Gate configuration errors (missing rules/evidence)
+40xx - Persona merge errors
+50xx - Gate discharge errors
+60xx - Task resolution errors (no persona match)
+70xx - GitHub CLI errors
+
+Example: Code 1001 = Persona not found
+
+TYPICAL WORKFLOW
+================
+1. Generate XML task description with inputs
+2. Call ORCHLIB/ORCHMAIN with task ID and type
+3. System selects best-fit persona
+4. System loads associated policy and gates
+5. System validates assignment against policy
+6. System executes each gate (parallel capable)
+7. System collects evidence from gate executions
+8. System generates two XML files
+9. Downstream system reads assignment + evidence
+10. Process continues based on gate results
+
+EXAMPLE INPUT XML (input.xml)
+=============================
+<?xml version="1.0"?>
+<task>
+  <type>CODE_REVIEW</type>
+  <repository>company/awesome-project</repository>
+  <branch>feature/new-compiler-feature</branch>
+  <commits>5</commits>
+  <files_changed>23</files_changed>
+  <tests_coverage>87</tests_coverage>
+  <build_status>SUCCESS</build_status>
+  <security_scan>CLEAN</security_scan>
+</task>
+
+COMMON ISSUES & SOLUTIONS
+=========================
+Issue: "Persona ID not found" (error 1001)
+Solution: Check personas.json loaded correctly, verify persona ID
+
+Issue: "Policy violation" (error 6004)
+Solution: Task operation denied by policy, assign different persona
+
+Issue: "Gate failed" (various codes)
+Solution: Evidence missing or validation failed, check evidence.xml
+
+Issue: "No suitable persona found" (error 6003)
+Solution: Task type not supported, add new task type to ORCHRES
+
+PRODUCTION CONSIDERATIONS
+==========================
+- Replace hardcoded data in ORCHSVC with DB2/i queries
+- Implement logging via QSYS.QMHSNDPM
+- Add GitHub credential management
+- Set up audit tables for compliance
+- Consider parallel gate execution
+- Add monitoring/alerts for policy violations
+- Regular security reviews of gate rules
+- Implement automatic retry for transient failures
+
+FILES NEEDED TO COMPILE
+=======================
+ORCHDATA.rpgle   (copy to SRCLIB/ORCSRC)
+ORCHVAL.rpgle    (copy to SRCLIB/ORCSRC)
+ORCHPERS.rpgle   (copy to SRCLIB/ORCSRC)
+ORCHGATE.rpgle   (copy to SRCLIB/ORCSRC)
+ORCHRES.rpgle    (copy to SRCLIB/ORCSRC)
+ORCHSVC.rpgle    (copy to SRCLIB/ORCSRC)
+ORCHMAIN.rpgle   (copy to SRCLIB/ORCSRC)
+GHAGENT.rpgle    (copy to SRCLIB/ORCSRC)
+
+WHERE TO GET HELP
+=================
+- COMPILE.rpgle - Detailed compilation instructions
+- README_RPG.txt - Full system documentation
+- Error codes section above
+- Each .rpgle file has inline comments
+
+QUICK TEST
+==========
+Create /tmp/test_input.xml:
+  <?xml version="1.0"?>
+  <task>
+    <type>SECURITY_AUDIT</type>
+    <repository>test/repo</repository>
+  </task>
+
+Run:
+  CALL ORCHLIB/ORCHMAIN PARM('TEST001' 'SECURITY_AUDIT' +
+                              '/tmp/test_input.xml' +
+                              '/tmp/test_assign.xml' +
+                              '/tmp/test_evidence.xml')
+
+Check results:
+  DSPF /tmp/test_assign.xml
+  DSPF /tmp/test_evidence.xml
+
+Success indicators:
+- Both XML files created
+- Return code = 0
+- assignment.xml shows persona 35 (Security Engineer)
+- evidence.xml shows gate results
+
+================================================================================
+That's it! You're ready to orchestrate persona-based workflows on IBM i.
+================================================================================
