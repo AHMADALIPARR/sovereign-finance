@@ -1,3 +1,111 @@
+# SOVEREIGN-FINANCE
+**CLEARINGHOUSE STATEMENT · COMMIT `a7db8b13` · LICENSE `AGPL-3.0-only` OR commercial**
+
+```text
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  SOVEREIGN-FINANCE  ·  CLEARINGHOUSE & FORMAL ACCOUNTING LEDGER             ║
+║  COMMIT: a7db8b13      LICENSE: AGPL-3.0-only / commercial                  ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║  PROOF CORE   │ Lean 4 (37.8%)  ·  Rocq Prover (10.3%)  ·  SMT / Prolog     ║
+║  LEDGER CORE  │ COBOL (7.5%)    ·  C (6.9%)             ·  Scheme (3.5%)    ║
+║  ACTIVE: 15   │ PENDING: 0      │ MISSING: 2            │ TOP-LEVEL: 51     ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+```
+
+| PROOF RESERVE | LANGUAGE | SHARE | ROLE |
+|---|---|---:|---|
+| Formal Proofs | Lean 4 | 37.8% | `lean/`, `hkdsl/`, `mythos-lean/` |
+| Interactive Prover | Rocq / Coq | 10.3% | `coq/`, `cloq/` |
+| Core Ledger | COBOL | 7.5% | `cobol/`, `law-engine/` |
+| Bare-Metal | C | 6.9% | `c/`, `mythos-c/` |
+| Functional / DSL | Scheme | 3.5% | Calculi & transforms |
+| Multi-Layer | Other | 34.0% | Haskell (`bridge/qlam/`), Perl, REXX, Prolog, SMT |
+
+![Architecture](hermetic-crystallization-architecture.svg)
+
+## Layer Stack
+
+```text
+┌──────────────────────────────────────────────────────────────────────┐
+│ L5 · LAW & COMPLIANCE ENGINE                                         │
+│      law-engine/ (COBOL · REXX · Perl)  ·  audit/  ·  assertica/     │
+├──────────────────────────────────────────────────────────────────────┤
+│ L4 · TREASURY, ACH & ZERO-KNOWLEDGE SETTLEMENT                       │
+│      cobol/ (Core Ledger)  ·  treasury/zk/  ·  vanishing-calculator/ │
+├──────────────────────────────────────────────────────────────────────┤
+│ L3 · BRIDGES & INTEROP                                               │
+│      bridge/qlam/ (Haskell)  ·  devflow-finance-twin-csharp/         │
+├──────────────────────────────────────────────────────────────────────┤
+│ L2 · COMPILERS & LOW-LEVEL RUNTIMES                                  │
+│      mythos-compiler/ · mythos-c/ · qc-debt-compiler/ · cloq/ · c/   │
+├──────────────────────────────────────────────────────────────────────┤
+│ L1 · FORMAL MATH, CALCULI & DSL                                      │
+│      coq/ · lean/ · mythos-lean/ · hkdsl/ · smt/ · prolog/ · dqt/    │
+├──────────────────────────────────────────────────────────────────────┤
+│ L0 · GATES, VERIFICATION & CRYPTOGRAPHIC BOM                         │
+│      verify.sh · Makefile · l0_gate.pl (main) · sovereign-bom/       │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+## Architecture & Quantitative Diagrams
+
+<p align="center">
+<img src="hermetic-crystallization-architecture.svg" width="48%" />
+<img src="cloq-pipeline.svg" width="48%" />
+</p>
+<p align="center">
+<img src="compound-growth.svg" width="32%" />
+<img src="portfolio-variance.svg" width="32%" />
+<img src="rational-operations.svg" width="32%" />
+</p>
+<p align="center">
+<img src="entropy.svg" width="32%" />
+<img src="drill-002-debt.svg" width="32%" />
+<img src="double-entry.svg" width="32%" />
+</p>
+
+## Posted & Cleared (ACTIVE at main `a7db8b13`)
+
+| Ref / ID | Domain | Artifact Path | Compiler / Gate | Status |
+|---|---|---|---|---|
+| SF-MATH-01 | Custom Math | `coq/` | Coq | ACTIVE |
+| SF-MATH-02 | Custom Math | `lean/` | Lean 4 | ACTIVE |
+| SF-HKDSL-01 | DSL | `hkdsl/` | Lean 4 / Coq | ACTIVE |
+| SF-GATE-01 | L0 Gate | `l0_gate.pl` | Perl | ACTIVE |
+| SF-GATE-02 | Release | `gates/gen_sbom.pl` | Perl | ACTIVE |
+| SF-GATE-03 | Release | `gates/gen_ledger_readme.pl` | Perl | ACTIVE |
+| SF-COBOL-01 | Ledger / ACH / Treasury | `cobol/` | COBOL | ACTIVE |
+| SF-TREASURY-01 | Treasury | `treasury/zk/` | — | ACTIVE |
+| SF-BRIDGE-01 | Bridge | `bridge/qlam/` | Haskell | ACTIVE |
+| SF-LAW-01 | Law Engine | `law-engine/` | COBOL / REXX / Perl | ACTIVE |
+| SF-SBOM-01 | Release | `sovereign-bom/SBOM.spdx.json` | SPDX | ACTIVE |
+| SF-SBOM-02 | Release | `sovereign-bom/SBOM.cyclonedx.xml` | CycloneDX | ACTIVE |
+| SF-SBOM-03 | Release | `sovereign-bom/CBOM.cyclonedx.json` | CycloneDX | ACTIVE |
+| SF-DOCS-01 | Documentation | `docs/REFERENCE.md` | — | ACTIVE |
+| SF-DOCS-02 | Documentation | `docs/README-ledger-prior.md` | — | ACTIVE |
+
+## Pending & Unresolved (Exceptions Queue)
+
+| Ref / ID | Domain | Artifact Path | Verification Note | Status |
+|---|---|---|---|---|
+| SF-MATH-03 | Custom Math | `math/fermat/FermatFactorization.v` | Filename search total=0 | MISSING |
+| SF-SBOM-04 | Release | `sbom.cdx.json` | Not on main; generator at `gates/gen_sbom.pl` | MISSING |
+
+## Verification Pipeline
+
+```text
+coq/ · lean/ · hkdsl/  ──▶  cobol/ · law-engine/ · treasury/zk/  ──▶  verify.sh  ──▶  sovereign-bom/
+```
+
+<details>
+<summary><b>View Full Top-Level Manifest (51 entries)</b></summary>
+
+.github · LICENSE · Makefile · README.md · assertica · audit · bridge · c · church-chapel · cloq-pipeline.svg · cloq · cobol · compound-growth.svg · coq · devflow-finance-twin-csharp · docs · double-entry.svg · dqt · drill-002-debt.svg · dylan-apple-workshop · entropy.svg · flt-rope · gates · haskell · hee · hermetic-array · hermetic-crystallization-architecture.svg · hermetic-crystallization · hkdsl · imports · k · l0_gate.pl · law-engine · lean-toolchain · lean · mythos-c · mythos-compiler · mythos-lean · portfolio-variance.svg · pq · prolog · qc-debt-compiler · quantabeta-core-port · rational-operations.svg · research · smt · sovereign-bom · treasury · vanishing-calculator · verify.sh · voxel
+
+</details>
+
+---
+
 # Sovereign Finance
 
 **Managerial accounting as constructive mathematics, with every obligation accounted for as proof debt.**
