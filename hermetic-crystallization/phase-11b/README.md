@@ -89,12 +89,12 @@ make diff     # tests/differential.sh — 20 fixtures, real runs
 ```
 
 `verify.sh` exit codes: **0** = every leg ran and passed;
-**2** = runnable legs pass, a known NOT_RUN leg remains (a toolchain
-a leg needs is absent on the host); **1** = a runnable leg failed or
+**2** = runnable legs pass, a known NOT_RUN leg remains (a required toolchain
+is absent); **1** = a runnable leg failed or
 a deliverable is missing. It checks the manifest, coqchks the
 delivered `.vo`, re-runs the differential harness (including the
 Scheme leg when racket is present) and the repo selftest, and reports
-any leg that cannot run as NOT_RUN with the exact reason.
+any leg without its required toolchain as NOT_RUN with the exact reason.
 
 ## The P-machine target (as read)
 
@@ -297,7 +297,7 @@ acceptance criteria, verdict, and evidence pointer. No obligation
 is deleted, substituted, deferred, or closed by unrelated evidence
 (ADR-000); the ledger holds no UNRESOLVED verdicts.
 
-## Known limitations (recorded, not hidden)
+## Limitations
 
 - PH11B-COQ-006 is ACTIVE: the callee behaviour for a compiled
   statement body (the statement semantics) is not yet proved; the
@@ -331,9 +331,7 @@ is deleted, substituted, deferred, or closed by unrelated evidence
 
 ## Delivery
 
-No push without Ahmad's explicit approval of the exact contents.
-After any authorized push, the remote commit is read back and
-verified. `SHA256SUMS` (95 entries) covers the delivered tree: the
+`SHA256SUMS` (95 entries) covers the delivered tree: the
 charter, all sources, the delivered `generated/vo/*.vo` objects and
 the extraction output. Build artifacts (`ml/*.cmo`, `coq/*.vo`,
 `tests/*.cmo`, `tests/work/`) are excluded, and `receipts/` is

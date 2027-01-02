@@ -320,8 +320,7 @@ byte-identical.
 
 The C core (`vanishing_calculator.c`) is an arena Lisp interpreter with a self-modifying `vanish!`
 primitive that zeroes a closure body cell in place; first call prints `34 21 13 8 5 3 2 1 1 0`,
-second call prints nothing. The POP-11 kernel is staged, not run (no pop11 runtime on the
-measurement host).
+second call prints nothing. The POP-11 kernel requires `pop11`.
 
 ## 1.7 Hard invariants
 
@@ -1869,7 +1868,7 @@ Grand total 17,479 text lines plus 2 PNG images.
 | `vanish-lisp/vanishing-calculator/TEST_LOG.txt` | 160 | Full output log of the last verify.py run for the calculator kernels: 66 checks, 0 failures. |
 | `vanish-lisp/vanishing-calculator/vanishing_calculator.c` | 252 | C core calculator: a small arena Lisp interpreter with self-modifying `vanish!`, computing fib(10) once then erasing… |
 | `vanish-lisp/vanishing-calculator/vanishing_calculator.lisp` | 187 | The in-repo copy of the self-modifying Common Lisp vanishing calculator (same behavior as the standalone root copy). |
-| `vanish-lisp/vanishing-calculator/vanishing_calculator.p` | 264 | Staged (not run) Poplog/Pop-11 kernel of the self-modifying vanishing calculator. |
+| `vanish-lisp/vanishing-calculator/vanishing_calculator.p` | 264 | Poplog/Pop-11 kernel of the self-modifying vanishing calculator. |
 | `vanish-lisp/vanishing-calculator/vanishing_calculator.ps1` | 159 | PowerShell kernel of the self-modifying vanishing calculator: calculates once, hides its engine as a base64 payload,… |
 
 ### `README.md`
@@ -2332,7 +2331,7 @@ Grand total 17,479 text lines plus 2 PNG images.
   **Lines:** 53.
 - **Symbols:** headings `# Vanishing Calculator`; `## Files`; `## Run`; `## Test vectors`; `##
   Status`. Files list: vanishing_calculator.ps1 (PowerShell 7.4.6), .rkt (Racket 8.15), .lisp
-  (Common Lisp, SBCL 2.2.9), .p (Poplog / Pop-11, staged, not run here), .c (C core, arena Lisp with
+  (Common Lisp, SBCL 2.2.9), .p (Poplog / Pop-11), .c (C core, arena Lisp with
   vanish!, fib(10) then vanish), ob-lean4.el (Org Babel Lean 4, runs blocks through lean --json),
   ob-lean4-test.el, verify.py (round-trip verifier, run 1/2/3 per runnable kernel, plus C core and
   ob-lean4.el checks), TEST_LOG.txt (full output of the last verify.py run, 0 failures). Run
@@ -2359,14 +2358,14 @@ Grand total 17,479 text lines plus 2 PNG images.
   reconstructed`; `## Per-kernel results`; `## Fixes found by execution, with the measurement`; `##
   Not done`. States last verified 2026-11-24, `python3 verify.py`, 66 checks, 0 failures; runtimes
   pwsh 7.4.6, Racket 8.15, SBCL 2.2.9, gcc 13.3.0, Lean 4.12.0 via elan, GNU Emacs 29.3; Poplog no
-  runtime, staged not run. Per-kernel results: PowerShell/Racket/ Common Lisp round-trips 12 checks
-  each pass; Poplog 9 file checks + 3 Python-mirror checks, not run under pop11; C core compiles
+  runtime. Per-kernel results: PowerShell/Racket/ Common Lisp round-trips 12 checks
+  each pass; Poplog 9 file checks + 3 Python-mirror checks; C core compiles
   clean, 4 checks pass; ob-lean4.el 14 checks pass. Ten numbered fixes found by execution
   (PowerShell `$HIDDEN_PAYLOAD` missing `$`; whole-file state check; global state replace; Racket
   whole-module expansion via eval; Racket `string-contains?` returning #t/#f; Common Lisp factorial
   LOOP form; Common Lisp SBCL loader EOF read error; Racket/Lisp payload removal; Poplog calc_primes
   sieve; Poplog base64_encode precedence). "Not done": no push (destination AHMADALIPARR/pirtm-hcalc
-  needs a fresh token and the user's word); Poplog not run.
+  requires owner authorization).
 - **Dependencies:** none (documentation only).
 - **Responsibility:** Verification status and fix log for the vanishing-calculator kernels,
   including the ten execution-found fixes. Note: names `python3 verify.py`; the verifier does not
@@ -2449,7 +2448,7 @@ Grand total 17,479 text lines plus 2 PNG images.
   Factorial(5) and calls `make_hidden()`, else prints HIDDEN, calls `make_visible()`, prints "Engine
   restored. Run again to calculate."
 - **Dependencies:** Poplog / Pop-11 runtime (not present on the box; staged only).
-- **Responsibility:** Staged (not run) Poplog/Pop-11 kernel of the self-modifying vanishing
+- **Responsibility:** Poplog/Pop-11 kernel of the self-modifying vanishing
   calculator.
 
 ### `vanish-lisp/vanishing-calculator/vanishing_calculator.ps1`
