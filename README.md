@@ -875,3 +875,288 @@ Cloq pipeline:
 request.ksb --> q solver --> candidate.ksb --> bytes-to-Coq
             --> Cloq.v / Receipt.v --> coqc + coqchk --> admitted result
 ```
+
+### Ledger data files (TSV / CSV)
+| Ledger | TSV | CSV |
+|---|---|---|
+| Artifact Ledger | `docs/readme/artifact-ledger.tsv` | `docs/readme/artifact-ledger.csv` |
+| Ledger baseline | `docs/readme/ledger-baseline.tsv` | `docs/readme/ledger-baseline.csv` |
+```tsv
+ref	domain	path	gate	status
+SF-MATH-01	Custom Math	coq/	Coq	ACTIVE
+SF-MATH-02	Custom Math	lean/	Lean 4	ACTIVE
+SF-MATH-03	Custom Math	math/fermat/FermatFactorization.v	Coq	MISSING
+SF-HKDSL-01	DSL	hkdsl/	Lean 4 / Coq	ACTIVE
+SF-GATE-01	L0 Gate	l0_gate.pl	Perl	ACTIVE
+```
+```csv
+account,amount
+vo_credit,889
+lean_credit,41
+lean_repaired,16
+residual,133
+counted,946
+total,1079
+```
+### Ledger flow (mermaid, color)
+
+```mermaid
+flowchart LR
+    A["889 vo_credit"]:::blue --> D["946 counted"]:::green
+    B["41 lean_credit"]:::purple --> D
+    C["16 lean_repaired"]:::gold --> D
+    D --> F["1079 total"]:::dark
+    E["133 residual"]:::red --> F
+    classDef blue fill:#0969da,color:#ffffff
+    classDef purple fill:#8250df,color:#ffffff
+    classDef gold fill:#bf8700,color:#ffffff
+    classDef green fill:#1a7f37,color:#ffffff
+    classDef red fill:#cf222e,color:#ffffff
+    classDef dark fill:#111111,color:#ffffff
+```
+
+![Ledger baseline](docs/readme/ledger-baseline.svg)
+### Transaction copybooks
+
+| Copybook | Path |
+|---|---|
+| `WORM-RECORD.CPY` | `cobol/WORM-RECORD.CPY` |
+| `CONSOLIDATION.cpy` | `cobol/CONSOLIDATION.cpy` |
+| `SEB_EVENT_COPYBOOK.rpgle` | `cobol/SEB_EVENT_COPYBOOK.rpgle` |
+| `ACCOUNT.cpy` | `law-engine/native/cobol/ACCOUNT.cpy` |
+| `AUTHORIZATION.cpy` | `law-engine/native/cobol/AUTHORIZATION.cpy` |
+| `CLAIM.cpy` | `law-engine/native/cobol/CLAIM.cpy` |
+| `EXAMINATION-FINDING.cpy` | `law-engine/native/cobol/EXAMINATION-FINDING.cpy` |
+| `EXECUTION-CREDIT.cpy` | `law-engine/native/cobol/EXECUTION-CREDIT.cpy` |
+| `NOTICE.cpy` | `law-engine/native/cobol/NOTICE.cpy` |
+| `POSTING.cpy` | `law-engine/native/cobol/POSTING.cpy` |
+| `RECEIPT-RECORD.cpy` | `law-engine/native/cobol/RECEIPT-RECORD.cpy` |
+| `TRANSACTION.cpy` | `law-engine/native/cobol/TRANSACTION.cpy` |
+| `ledger.cpy` | `law-engine/native/cobol-ledger/ledger.cpy` |
+| `dual_proof_ledger.cpy` | `law-engine/native/cobol-ledger/dual_proof_ledger.cpy` |
+| `reorg_slash_ledger.cpy` | `law-engine/native/cobol-ledger/reorg_slash_ledger.cpy` |
+| `DEED.cpy` | `law-engine/perl-excision/cobol/DEED.cpy` |
+| `COBUNIT.cpy` | `law-engine/cobalt-transformer-twin/cobalt/bank-suite/COBUNIT.cpy` |
+Transaction record layout, from `law-engine/native/cobol/CLAIM.cpy` and
+`law-engine/native/import/schema.tsv`:
+
+```cobol
+           10 CLAIM-ID           PIC X(32).
+           10 CLAIM-ACCOUNT      PIC X(32).
+           10 CLAIM-UNIT         PIC X(16).
+           10 CLAIM-MINOR        PIC S9(18) COMP-3.
+```
+
+| Field | Position | Type | Rule |
+|---|---:|---|---|
+| `record_id` | 1 | string | unique; COBOL PIC X(32) |
+| `category` | 2 | enum | VO \| LEAN \| LEAN16 \| RESIDUAL; PIC X(8) |
+| `source_path` | 3 | string | nonempty record source path |
+| `source_sha256` | 4 | string | 64 lowercase hex; PIC X(64) |
+| `status` | 5 | enum | CREDITED / OPEN; PIC X(10) |
+| `detail` | 6 | string | free text |
+### Custom grammars and syntax
+
+| Grammar | Path | Form |
+|---|---|---|
+| HAΩ Canonical Grammar | `hermetic-array/docs/grammar.md` | EBNF |
+| Hermetic Grammar | `hermetic-crystallization/src/grammar.hpp` | lexer / parser / AST / lowering |
+| Vanishing calculator grammar | `vanishing-calculator/vanish-lisp/elisp/grammar.el` | Emacs Lisp |
+| HKDSL | `lean/HKDSL.lean`, `hkdsl/` | Lean 4 / Coq |
+| Math notation | Mathematical notation section above | MathJax `math` blocks |
+
+HAΩ productions, verbatim from `hermetic-array/docs/grammar.md`:
+
+```ebnf
+program    = { statement } ;
+statement  = binding | expression ;
+binding    = ident , ":" , expression , ";" ;
+expression = train | composition | application | atom ;
+train      = expression , { " " , expression } ;
+composition= expression , "∘" , expression ;
+application= monadic | dyadic ;
+monadic    = glyph_or_ident , expression ;
+dyadic     = expression , glyph_or_ident , expression ;
+atom       = literal | identifier | parenthesized | array_literal | geometry_expr | type_annot ;
+array_literal = "[" , [ expression , { "," , expression } ] , "]" ;
+shape_decl = "{⇒" , integer , { "," , integer } , "}" ;
+geometry_expr = "geo" , "(" , manifold , "," , expression , ")" ;
+type_annot = expression , ":" , type ;
+```
+
+MathJax form of the same ledger grammar:
+
+$$
+\mathrm{program} ::= \mathrm{statement}^{*}
+\qquad
+\mathrm{statement} ::= \mathrm{binding} \mid \mathrm{expression}
+$$
+
+$$
+\mathrm{transfer}(a,b,x) = (a-x,\ b+x)
+\qquad
+\sum_{tx \in L} \sum tx = 0
+$$
+## Math libraries
+### Library `coq/` — 15 modules, 3515 lines, 111 definitions, 192 theorems
+$$
+\mathrm{coq}:\ 15\ \mathrm{modules},\ 111\ \mathrm{definitions},\ 192\ \mathrm{theorems}
+$$
+| Module | Lines | Imports | Definitions | Theorems |
+|---|---:|---|---:|---:|
+| `coq/BondPricing.v` | 174 | - | 3 | 7 |
+| `coq/CompoundInterest.v` | 143 | - | 3 | 12 |
+| `coq/DeceitDebt.v` | 253 | `QArith.`, `List.` | 15 | 9 |
+| `coq/DoubleEntry.v` | 49 | - | 2 | 3 |
+| `coq/FabricationSafetyDebt.v` | 342 | - | 36 | 37 |
+| `coq/HolographicLedger.v` | 345 | - | 9 | 19 |
+| `coq/KellyCriterion.v` | 687 | - | 4 | 17 |
+| `coq/LedgerConservation.v` | 67 | - | 2 | 4 |
+| `coq/NetPresentValue.v` | 115 | - | 2 | 9 |
+| `coq/NoArbitrage.v` | 42 | - | 0 | 3 |
+| `coq/PortfolioVariance.v` | 636 | - | 7 | 37 |
+| `coq/PutCallParity.v` | 148 | - | 3 | 7 |
+| `coq/RoundingBounds.v` | 155 | - | 1 | 11 |
+| `coq/Settlement.v` | 97 | - | 4 | 5 |
+| `coq/UnauthorizedAgencyDebt.v` | 262 | `Arith` | 20 | 12 |
+
+Definitions and theorems by module (first names in source order):
+- `coq/BondPricing.v` — definitions: `bond_discount`, `coupon_sum`, `bond_price` — theorems: `bond_discount_1`, `bond_discount_neq_1`, `bond_discount_pow`, `coupon_sum_closed`, `bond_price_closed`, `bond_price_zero_rate`, `bond_price_zero_rate_needs_principal`
+- `coq/CompoundInterest.v` — definitions: `qpow`, `compound_rec`, `compound_closed` — theorems: `qpow_succ`, `Qpower_succ_nonneg`, `qpow_Qpower`, `qpow_neq_0`, `qpow_1`, `qpow_pos`, `compound_recurrence`, `compound_closed_form`
+- `coq/DeceitDebt.v` — definitions: `LiabilityClass`, `JournalEntry`, `balanced`, `Ledger`, `sum_debit`, `sum_credit`, `all_balanced`, `DeceitState` — theorems: `journal_balance`, `open_preserves_conservation`, `settle_preserves_conservation`, `reopen_preserves_conservation`, `empty_conserves`, `outstanding_determined`, `cost_decomposition`, `cost_commutative`
+- `coq/DoubleEntry.v` — definitions: `qsum`, `balanced` — theorems: `qsum_app`, `balanced_transfer`, `ledger_conservation`
+- `coq/FabricationSafetyDebt.v` — definitions: `EvidenceStatus`, `Claim`, `evidence_deficit`, `deceit_debt`, `fabrication_debt`, `investigation_pending`, `unverified_claim`, `proof_debt` — theorems: `deceit_recognition`, `verified_claim_no_deceit`, `unknown_not_deceit`, `unknown_requires_investigation`, `honest_open_no_deceit`, `deceit_implies_unverified`, `refuted_is_not_open_proof_debt`, `contradicted_status_claim_is_deceit`
+- `coq/HolographicLedger.v` — definitions: `obligation`, `debt_opened`, `debt_settled`, `debt_outstanding`, `reimann_obligations`, `hkdsl_obligations`, `sf024_obligations`, `sf025_obligations` — theorems: `qsum_map_add`, `qsum_map_ext`, `debt_conservation`, `holographic_subledger`, `seed_opened`, `seed_settled`, `seed_outstanding`, `hkdsl_seed_opened`
+- `coq/KellyCriterion.v` — definitions: `kelly_fraction`, `kelly_marginal`, `kelly_objective`, `kelly_fraction_R` — theorems: `Qlt_0_1`, `Qdiv_sub_common`, `Qdiv_neq_0`, `kelly_fraction_nonpos`, `kelly_fraction_ge_one`, `kelly_marginal_zero`, `kelly_marginal_sign_left`, `kelly_marginal_sign_right`
+- `coq/LedgerConservation.v` — definitions: `transfer`, `qtransfer` — theorems: `transfer_conservation`, `transfer_no_overdraft`, `qtransfer_conservation`, `qtransfer_no_overdraft`
+- `coq/NetPresentValue.v` — definitions: `npv_discount`, `npv` — theorems: `npv_discount_inv`, `npv_nil`, `npv_cons`, `npv_app`, `npv_scale`, `npv_qsum`, `npv_single`, `npv_time_zero`
+- `coq/NoArbitrage.v` — definitions: - — theorems: `fx_roundtrip`, `fx_no_profit`, `put_call_parity`
+- `coq/PortfolioVariance.v` — definitions: `fsum`, `dsum`, `nq`, `mean`, `port_val`, `port_var`, `cov` — theorems: `fsum_cons`, `fsum_app`, `fsum_ext`, `fsum_add`, `fsum_sub`, `fsum_scale`, `fsum_scale_r`, `fsum_zero`
+- `coq/PutCallParity.v` — definitions: `discount_factor`, `call_payoff`, `put_payoff` — theorems: `discount_factor_inv`, `present_value_forward`, `payoff_identity`, `discounted_put_call_parity`, `discounted_net_payoff`, `put_call_parity_from_payoffs`, `discounted_parity_not_undiscounted`
+- `coq/RoundingBounds.v` — definitions: `cents_floor` — theorems: `q_add_sub_cancel`, `q_add_exact`, `q_mul_div_cancel`, `q_transfer_zero_error`, `qfloor_le_q`, `qfloor_lt_q`, `cents_floor_le`, `cents_floor_lt`
+- `coq/Settlement.v` — definitions: `settle_step`, `settle_batch`, `qsettle_step`, `qsettle_batch` — theorems: `settle_batch_conservation`, `qsettle_batch_nil`, `qsettle_batch_cons`, `qsettle_batch_conservation`, `qsettle_batch_not_always_zero`
+- `coq/UnauthorizedAgencyDebt.v` — definitions: `Agent`, `Instruction`, `Authority`, `Artifact`, `StateHash`, `Time`, `Operation`, `AuthorizedScope` — theorems: `uad_013_double_entry_conservation`, `uad_014_subledger_conservation`, `uad_014_subledger_sum_conservation`, `uad_015_duplicate_liability_prevention`, `uad_001_authorization_soundness`, `uad_002_scope_containment`, `uad_003_delegation_non_expansion`, `uad_004_revocation_enforcement`
+### Library `lean/` — 15 modules, 4860 lines, 246 definitions, 279 theorems
+$$
+\mathrm{lean}:\ 15\ \mathrm{modules},\ 246\ \mathrm{definitions},\ 279\ \mathrm{theorems}
+$$
+| Module | Lines | Imports | Definitions | Theorems |
+|---|---:|---|---:|---:|
+| `lean/BlackScholes.lean` | 144 | - | 5 | 5 |
+| `lean/ConvexPortfolio.lean` | 225 | - | 10 | 14 |
+| `lean/DDProofs.lean` | 213 | `DeceitDebt` | 0 | 15 |
+| `lean/DeceitDebt.lean` | 562 | - | 52 | 22 |
+| `lean/Evolve.lean` | 26 | - | 1 | 1 |
+| `lean/FLTRope.lean` | 103 | `Mathlib.Data.Nat.Basic`, `Mathlib.Data.List.Basic` | 17 | 1 |
+| `lean/HKDSL.lean` | 378 | - | 27 | 17 |
+| `lean/ItoCalculus.lean` | 480 | - | 9 | 26 |
+| `lean/Martingale.lean` | 629 | - | 15 | 43 |
+| `lean/RiskMeasures.lean` | 406 | - | 5 | 26 |
+| `lean/SF024.lean` | 27 | - | 0 | 3 |
+| `lean/SF025.lean` | 186 | - | 8 | 12 |
+| `lean/SF026.lean` | 931 | - | 59 | 64 |
+| `lean/Transfer.lean` | 18 | - | 1 | 2 |
+| `lean/UnauthorizedAgencyDebt.lean` | 532 | - | 37 | 28 |
+
+Definitions and theorems by module (first names in source order):
+- `lean/BlackScholes.lean` — definitions: `BlackScholesAssumptions`, `qNum`, `qDen`, `priceNum`, `priceDen` — theorems: `noArb_iff_q`, `replication_identity`, `riskNeutral_price_eq`, `priceDen_pos`, `priceNum_nonneg`
+- `lean/ConvexPortfolio.lean` — definitions: `finSum`, `Portfolio`, `Portfolio`, `ConvexPortfolioSet`, `budgetSet`, `nonnegSet`, `value`, `gains` — theorems: `sum_map_add`, `sum_map_mul_left`, `sum_map_mul_right`, `sum_map_nonneg`, `finSum_add`, `finSum_mul_left`, `finSum_mul_right`, `finSum_nonneg`
+- `lean/DDProofs.lean` — definitions: - — theorems: `countSettled_eq_filter_length`, `countOpen_eq_filter_length`, `dd006_subledger_conservation`, `dd010_provenance_preservation`, `dd014_compositional_accounting`, `dd027_concurrent_settlement`, `dd028_remediation_preservation`, `dd029_history_preservation`
+- `lean/DeceitDebt.lean` — definitions: `EvidenceStatus`, `ClaimStatus`, `Claim`, `EvidenceRef`, `Provenance`, `DeceitDebt`, `DeceitDebtKnown`, `DeceitDebtUnknown` — theorems: `dd002_verified_exclusion`, `dd026_unknown_classification`, `dd001_recognition_soundness`, `ledger_length_split`, `dd005_journal_conservation`, `dd007_nonnegative_outstanding`, `dd008_settlement_uniqueness`, `dd013_duplicate_prevention`
+- `lean/Evolve.lean` — definitions: `evolve` — theorems: `L500`
+- `lean/FLTRope.lean` — definitions: `Church`, `churchZero`, `churchSucc`, `churchFromNat`, `churchToNat`, `churchAdd`, `churchMul`, `RopeSegment` — theorems: `erBridge`
+- `lean/HKDSL.lean` — definitions: `Function`, `Function`, `Function`, `ExistsUnique`, `Nat`, `QLG_Solution`, `qlg_canonical`, `phi` — theorems: `Nat`, `qlg_canonical_solves`, `qlg_six_complete`, `sla_homomorphism`, `sla_kernel_diagonal`, `qra_is_deterministic`, `qra_zero_entropy`, `tripartite_isomorphism`
+- `lean/ItoCalculus.lean` — definitions: `FinPartition`, `condNum`, `condDen`, `Coarser`, `Martingale`, `stochInt`, `quadVar`, `totalExp` — theorems: `sum_append_int`, `sum_map_add`, `sum_map_sub`, `sum_map_congr`, `sum_map_mul_left`, `sum_map_flatten`, `sum_const_zero`, `exists_block`
+- `lean/Martingale.lean` — definitions: `totalWeight`, `finMeas`, `FinAlgebra`, `FinPartition`, `trivial`, `discrete`, `condNum`, `condDen` — theorems: `sum_append_int`, `sum_map_add`, `sum_map_congr`, `sum_map_mul_left`, `sum_map_le`, `sum_flatten_int`, `sum_map_flatten`, `filter_false'`
+- `lean/RiskMeasures.lean` — definitions: `imin`, `listMin`, `MonetaryRiskMeasure`, `pointRisk`, `worstCaseRisk` — theorems: `imin_le_left`, `imin_le_right`, `le_imin`, `imin_mono`, `imin_add_const`, `imin_smul_nonneg`, `foldr_imin_le_self`, `foldr_imin_le_of_mem`
+- `lean/SF024.lean` — definitions: - — theorems: `scaling_factor_rational_cross`, `scaling_factor_reduced`, `scaling_factor_fraction_part`
+- `lean/SF025.lean` — definitions: `Nat`, `qal_primes`, `all_18_primes`, `prime_seal_18`, `extended_primes`, `extended_prime_seal`, `WORMStateN`, `worm_append_n` — theorems: `Nat`, `all_18_primes_are_prime`, `prime_seal_18_value`, `phi_inv_self_similarity`, `hilbert_space_exponential`, `classical_simulation_limit`, `qal_rate_bounds`, `extended_primes_are_prime`
+- `lean/SF026.lean` — definitions: `Nat`, `CapabilityState`, `PromptAction`, `mythos_transition`, `HAWKAttack`, `hawk_256_attack`, `AESMobiusAttack`, `aes_7_round_attack` — theorems: `Nat`, `pairwise_get_rel`, `prompt_unlocks_capability`, `persistence_enables_exploitation`, `standard_does_not_unlock`, `hawk_key_halved`, `hawk_specific_no_mlkem`, `hawk_automorphism_exists`
+- `lean/Transfer.lean` — definitions: `transfer` — theorems: `transfer_conservation`, `transfer_no_overdraft`
+- `lean/UnauthorizedAgencyDebt.lean` — definitions: `Agent`, `Instruction`, `Authority`, `Artifact`, `StateHash`, `Time`, `Operation`, `AuthorizedScope` — theorems: `dedup_mem`, `dedup_nodup`, `uad_001_authorization_soundness`, `uad_002_scope_containment`, `uad_003_delegation_non_expansion`, `uad_004_revocation_enforcement`, `uad_005_authorization_expiration`, `uad_006_read_write_separation`
+### Library `hkdsl/` — 20 modules, 13905 lines, 2498 definitions, 1163 theorems
+$$
+\mathrm{hkdsl}:\ 20\ \mathrm{modules},\ 2498\ \mathrm{definitions},\ 1163\ \mathrm{theorems}
+$$
+| Module | Lines | Imports | Definitions | Theorems |
+|---|---:|---|---:|---:|
+| `hkdsl/BooleE7GKN.lean` | 264 | `Mathlib.Order.BooleanAlgebra.Basic`, `Mathlib.Logic.Basic`, `Mathlib.Algebra.Ring.Basic`, `Mathlib.Algebra.Group.Units.Basic` | 8 | 16 |
+| `hkdsl/L500_L510_Proofs.lean` | 107 | `Init.Data.Nat.Basic`, `Init.Data.List.Basic`, `Init.Data.String.Basic` | 9 | 9 |
+| `hkdsl/Mythos.lean` | 385 | `Mathlib.Data.Nat.Prime.Basic`, `Mathlib.Data.List.Basic`, `Mathlib.Tactic` | 34 | 32 |
+| `hkdsl/Mythos14R.lean` | 42 | `Init.Data.Nat.Basic` | 0 | 6 |
+| `hkdsl/ParrFolio.lean` | 903 | - | 470 | 0 |
+| `hkdsl/ParrFolioAlgebra.lean` | 1431 | - | 500 | 0 |
+| `hkdsl/ParrFolioAlgebra.v` | 408 | - | 1 | 11 |
+| `hkdsl/ParrFolioAlgebraModel.lean` | 4020 | - | 420 | 525 |
+| `hkdsl/ParrFolioModel.lean` | 3788 | - | 420 | 491 |
+| `hkdsl/ParrFolioPFInstance.lean` | 327 | - | 17 | 12 |
+| `hkdsl/ParrFolioTypeclass.lean` | 280 | - | 16 | 10 |
+| `hkdsl/ParrPapers.lean` | 283 | `Mathlib.Analysis.InnerProductSpace.Basic`, `Mathlib.Analysis.SpecialFunctions.Pow.Real`, `Mathlib.Topology.MetricSpace.Basic`, `Mathlib.LinearAlgebra.Matrix.DotProduct` | 9 | 14 |
+| `hkdsl/PrimeSeal32Cert.lean` | 30 | - | 2 | 1 |
+| `hkdsl/QAL.lean` | 631 | `Mathlib.Analysis.InnerProductSpace.Basic`, `Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic`, `Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse`, `Mathlib.Analysis.Complex.Trigonometric` | 15 | 15 |
+| `hkdsl/QuantumCircuitDebt.lean` | 1 | - | 0 | 0 |
+| `hkdsl/ReadmeProofDebt.lean` | 583 | - | 507 | 3 |
+| `hkdsl/RiemannHypothesisDebt.lean` | 118 | - | 55 | 3 |
+| `hkdsl/SnapKittyProofs.lean` | 243 | `Mathlib.Data.Nat.Prime.Basic`, `Mathlib.Data.List.Sort`, `Mathlib.Tactic` | 14 | 11 |
+| `hkdsl/T7Rat.lean` | 19 | `Mathlib.Data.Rat.Cast.Order`, `Mathlib.Tactic.NormNum` | 0 | 1 |
+| `hkdsl/TrustSealCert.lean` | 42 | `PrimeSeal32Cert` | 1 | 3 |
+
+Definitions and theorems by module (first names in source order):
+- `hkdsl/BooleE7GKN.lean` — definitions: `FTS56`, `FTS56`, `trace_shift`, `swap`, `sign_flip`, `gl1_scale`, `all_44_primes`, `prime_seal_44` — theorems: `and_idempotent`, `or_idempotent`, `absorption_and`, `absorption_or`, `complement_unique`, `not_forall_iff_exists_not`, `not_exists_iff_forall_not`, `I4_homogeneous_degree_four`
+- `hkdsl/L500_L510_Proofs.lean` — definitions: `test3Input`, `test3Pattern`, `test3Final`, `scoreTest3`, `NormativeResult`, `runNormative`, `Matrix`, `State` — theorems: `L500_score_test3_canonical`, `L501_normative_aborts`, `L502_alloy_run_satisfiable`, `L503_universal_spectral_bound_false`, `L506_inv_12`, `L507_slope`, `L508_x3`, `L509_y3_mod`
+- `hkdsl/Mythos.lean` — definitions: `CapabilityState`, `PromptAction`, `mythos_transition`, `HAWKAttack`, `hawk_256_attack`, `AESMobiusAttack`, `aes_7_round_attack`, `LEAAttack` — theorems: `prompt_unlocks_capability`, `persistence_enables_exploitation`, `standard_does_not_unlock`, `hawk_key_halved`, `hawk_specific_no_mlkem`, `hawk_automorphism_exists`, `aes_rounds_not_full`, `mobius_eliminates_256_guesses`
+- `hkdsl/Mythos14R.lean` — definitions: - — theorems: `lea13_data_improvement`, `lea14_within_reduced_round_margin`, `hawk256_and_512_key_reduction`, `mobius_bridge_nonempty`, `aes7_runtime_speedup_verified`, `serpent6_margin_and_bench`
+- `hkdsl/ParrFolio.lean` — definitions: `ParrFabricationDebt_aaaaa`, `ParrFabricationDebt_aaaab`, `ParrFabricationDebt_aaaac`, `ParrFabricationDebt_aaaad`, `ParrFabricationDebt_aaaae`, `ParrFabricationDebt_aaaba`, `ParrFabricationDebt_aaabb`, `ParrFabricationDebt_aaabc` — theorems: -
+- `hkdsl/ParrFolioAlgebra.lean` — definitions: `ParrFabricationDebt_aaaaa`, `ParrFabricationDebt_aaaab`, `ParrFabricationDebt_aaaac`, `ParrFabricationDebt_aaaad`, `ParrFabricationDebt_aaaae`, `ParrFabricationDebt_aaaba`, `ParrFabricationDebt_aaabb`, `ParrFabricationDebt_aaabc` — theorems: -
+- `hkdsl/ParrFolioAlgebra.v` — definitions: `GroundedClosure` — theorems: `debt_of_fabricated_quill`, `debt_of_ghost_quill`, `debt_of_forged_citation`, `debt_of_circular_chain`, `debt_of_orphan_theorem`, `debt_of_palimpsest_erasure`, `debt_of_weld_clash`, `debt_of_vacuous_seal`
+- `hkdsl/ParrFolioAlgebraModel.lean` — definitions: `DebtTag`, `Debt`, `EmptyDebt`, `StepProposal`, `PF`, `debtOf`, `quillStep`, `quillWeld` — theorems: `nonTrivial_debt_separation`, `nonTrivial_clean_preservation`, `nonTrivial_cleanPaper_split`, `model_PF_aaaaa`, `model_PF_missing_antecedent`, `model_PF_aeadb`, `model_PF_aebcb`, `debt_nonempty_of_tag`
+- `hkdsl/ParrFolioModel.lean` — definitions: `DebtTag`, `Debt`, `EmptyDebt`, `StepProposal`, `PF`, `debtOf`, `quillStep`, `quillWeld` — theorems: `nonTrivial_debt_separation`, `nonTrivial_clean_preservation`, `nonTrivial_cleanPaper_split`, `model_PF_aaaaa`, `model_PF_missing_antecedent`, `model_PF_aeadb`, `model_PF_aebcb`, `debt_nonempty_of_tag`
+- `hkdsl/ParrFolioPFInstance.lean` — definitions: `DebtTag`, `Debt`, `EmptyDebt`, `StepProposal`, `PF`, `debtOf`, `quillStep`, `quillWeld` — theorems: `list_ne_nil_of_mem`, `pf_ghostQuill_nonempty_debt`, `pf_forgedCitation_nonempty_debt`, `pf_palimpsest_nonempty_debt`, `pf_weld_nonempty_debt`, `pf_vacuousSeal_nonempty_debt`, `pf_twist_nonempty_debt`, `pf_fibre_nonempty_debt`
+- `hkdsl/ParrFolioTypeclass.lean` — definitions: `DebtTag`, `Debt`, `EmptyDebt`, `StepProposal`, `PF`, `debtOf`, `quillStep`, `quillWeld` — theorems: `list_ne_nil_of_mem`, `bridge_ghostQuill_nonempty_debt`, `bridge_ghostQuill_not_clean`, `bridge_forgedCitation_nonempty_debt`, `bridge_forgedCitation_not_valid`, `bridge_palimpsestErasure_nonempty_debt`, `bridge_quillWeld_nonempty_debt`, `bridge_vacuousSeal_nonempty_debt`
+- `hkdsl/ParrPapers.lean` — definitions: `DensityMatrix`, `PolyMap`, `HasConstantJacobian`, `IsAffineMap`, `IsTriangularMap`, `WORMState`, `worm_append`, `extended_primes` — theorems: `golden_ratio_identity`, `phi_inv_sum_one`, `golden_convex_unique`, `jordan_trace_preserving`, `fibonacci_banach_rate`, `fibonacci_banach_convergence`, `jacobian_conjecture_dim1`, `jacobian_conjecture_affine`
+- `hkdsl/PrimeSeal32Cert.lean` — definitions: `all_32_primes`, `prime_seal_32` — theorems: `prime_seal_32_value`
+- `hkdsl/QAL.lean` — definitions: `QubitState`, `IndividualState`, `encode_individual`, `Population`, `IBMExperimentalData`, `CNOT`, `survival_projector`, `death_projector` — theorems: `mutation_unitary`, `replication_fidelity_bound`, `mutation_rate_angle_relation`, `mutation_average_fidelity_loss`, `ising_unitary`, `ibm_concurrence_bound`, `povm_complete`, `survival_probability`
+- `hkdsl/QuantumCircuitDebt.lean` — definitions: - — theorems: -
+- `hkdsl/ReadmeProofDebt.lean` — definitions: `ReadmeDebtKind`, `ReadmeState`, `PlaceholderReadmeObligation`, `placeholderReadme`, `debtKindForIndex`, `openReadmeObligation`, `IsOpenDebt`, `ReadmePlaceholderDebt_001` — theorems: `openReadmeObligation_is_open`, `debt_001_open`, `debt_500_open`
+- `hkdsl/RiemannHypothesisDebt.lean` — definitions: `RHBlocker`, `RHTopic`, `RHObligation`, `openRHObligation`, `RHIsOpen`, `RH_Debt_001`, `RH_Debt_002`, `RH_Debt_003` — theorems: `openRHObligation_is_open`, `debt_001_open`, `debt_050_open`
+- `hkdsl/SnapKittyProofs.lean` — definitions: `ThermalWindow`, `InWindow`, `FivePassState`, `PassResult`, `passes_all`, `LinearResource`, `consume`, `ValidGate` — theorems: `thermal_window_ordering`, `five_pass_acceptance`, `no_cloning`, `no_reuse`, `worm_monotone`, `epistemic_separation`, `theorem_pack_length`, `prime_seal_32_value`
+- `hkdsl/T7Rat.lean` — definitions: - — theorems: `scaling_factor_rat`
+- `hkdsl/TrustSealCert.lean` — definitions: `theorem_pack` — theorems: `theorem_pack_length`, `spine_32_length`, `snapkitty_proofs_trust_seal`
+### Library `haskell/` — 10 modules, 1308 lines, 34 definitions, 0 theorems
+$$
+\mathrm{haskell}:\ 10\ \mathrm{modules},\ 34\ \mathrm{definitions},\ 0\ \mathrm{theorems}
+$$
+| Module | Lines | Imports | Definitions | Theorems |
+|---|---:|---|---:|---:|
+| `haskell/Check.hs` | 149 | `Main`, `Currency`, `HoloLedger`, `Ledger` | 0 | 0 |
+| `haskell/CheckContracts.hs` | 22 | `Main`, `Contracts`, `System.Exit` | 0 | 0 |
+| `haskell/Contracts.hs` | 307 | `Contracts`, `Currency`, `Data.Function`, `Data.List` | 1 | 0 |
+| `haskell/Currency.hs` | 14 | `Currency` | 1 | 0 |
+| `haskell/DeceitDebt.hs` | 259 | `Main`, `Data.List`, `Data.Ratio`, `System.Exit` | 10 | 0 |
+| `haskell/HoloLedger.hs` | 68 | `HoloLedger`, `Currency`, `Ledger` | 1 | 0 |
+| `haskell/Ledger.hs` | 26 | `Ledger`, `Currency` | 2 | 0 |
+| `haskell/SFOperators.hs` | 149 | `SFOperators` | 2 | 0 |
+| `haskell/Settlement.hs` | 16 | `Settlement`, `Currency` | 0 | 0 |
+| `haskell/UnauthorizedAgencyDebt.hs` | 298 | `Main`, `Data.List` | 17 | 0 |
+
+Definitions and theorems by module (first names in source order):
+- `haskell/Check.hs` — definitions: - — theorems: -
+- `haskell/CheckContracts.hs` — definitions: - — theorems: -
+- `haskell/Contracts.hs` — definitions: `Contract` — theorems: -
+- `haskell/Currency.hs` — definitions: `Money` — theorems: -
+- `haskell/DeceitDebt.hs` — definitions: `EvidenceStatus`, `ClaimStatus`, `Claim`, `LiabilityClass`, `LiabilityStatus`, `Liability`, `Ledger`, `RemediationCost` — theorems: -
+- `haskell/HoloLedger.hs` — definitions: `Obligation` — theorems: -
+- `haskell/Ledger.hs` — definitions: `Entry`, `Transaction` — theorems: -
+- `haskell/SFOperators.hs` — definitions: `FTS`, `ProofStatus` — theorems: -
+- `haskell/Settlement.hs` — definitions: - — theorems: -
+- `haskell/UnauthorizedAgencyDebt.hs` — definitions: `Agent`, `Instruction`, `Authority`, `Artifact`, `StateHash`, `Time`, `Operation`, `AuthorizedScope` — theorems: -
+### Library `cloq/` — 1 modules, 102 lines, 25 definitions, 2 theorems
+$$
+\mathrm{cloq}:\ 1\ \mathrm{modules},\ 25\ \mathrm{definitions},\ 2\ \mathrm{theorems}
+$$
+| Module | Lines | Imports | Definitions | Theorems |
+|---|---:|---|---:|---:|
+| `cloq/coq/Cloq.v` | 102 | - | 25 | 2 |
+
+Definitions and theorems by module (first names in source order):
+- `cloq/coq/Cloq.v` — definitions: `byte_ok`, `be`, `chunk`, `same`, `crcstep`, `repeat_crc`, `crc32`, `unwrap` — theorems: `backcheck_sound`, `check_sound`

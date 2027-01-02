@@ -1,0 +1,18 @@
+ref	domain	path	gate	status
+SF-MATH-01	Custom Math	coq/	Coq	ACTIVE
+SF-MATH-02	Custom Math	lean/	Lean 4	ACTIVE
+SF-MATH-03	Custom Math	math/fermat/FermatFactorization.v	Coq	MISSING
+SF-HKDSL-01	DSL	hkdsl/	Lean 4 / Coq	ACTIVE
+SF-GATE-01	L0 Gate	l0_gate.pl	Perl	ACTIVE
+SF-GATE-02	Release	gates/gen_sbom.pl	Perl	ACTIVE
+SF-GATE-03	Release	gates/gen_ledger_readme.pl	Perl	ACTIVE
+SF-COBOL-01	Ledger / ACH / Treasury	cobol/	COBOL	ACTIVE
+SF-TREASURY-01	Treasury	treasury/zk/	-	ACTIVE
+SF-BRIDGE-01	Bridge	bridge/qlam/	Haskell	ACTIVE
+SF-LAW-01	Law Engine	law-engine/	COBOL / REXX / Perl	ACTIVE
+SF-SBOM-01	Release	sovereign-bom/SBOM.spdx.json	SPDX	ACTIVE
+SF-SBOM-02	Release	sovereign-bom/SBOM.cyclonedx.xml	CycloneDX	ACTIVE
+SF-SBOM-03	Release	sovereign-bom/CBOM.cyclonedx.json	CycloneDX	ACTIVE
+SF-SBOM-04	Release	sbom.cdx.json	CycloneDX	MISSING
+SF-DOCS-01	Documentation	docs/REFERENCE.md	-	ACTIVE
+SF-DOCS-02	Documentation	docs/README-ledger-prior.md	-	ACTIVE
