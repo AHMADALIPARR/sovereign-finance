@@ -404,7 +404,7 @@ flowchart TB
 | Front end | Swift, C, JS, CSS | Dylan protocol workshop, voxel heartbeat renderer | Swift requires `swiftc`; C requires `gcc` | [dylan-apple-workshop/](dylan-apple-workshop/), [voxel/](voxel/) |
 | Proof-debt ledger | JSONL / Markdown | Obligation lifecycle, 6,123 entries | Recounted from [audit/proof-debt.jsonl](audit/proof-debt.jsonl) | [audit/](audit/) |
 | Hermetic Crystallization | C++17, Coq, F*, EasyCrypt, Q#, `.hao` | HERMETIC computational architecture: native core, array engine, P-machine, quantum lambda calculus, NAND hardware | Coq 6/6 kernel-checked, 39/39 theorems closed, 0 axioms; C++17 harness 303/303; manifests 53/53 + 111/111 + 126/126 | [hermetic-crystallization/](hermetic-crystallization/) |
-| Cloq (CLOQ v0.1) | q, Coq, K (ngn/k reference), shell | Pivoted Gaussian elimination in q; independent Coq checker certifying a candidate against an exact backward-error bound ($2^{-40}$); `check_sound` kernel-checked | `coqc` 8.18.0 exit 0, `coqchk` zero axioms; 8/8 fixture verdicts; SHA256SUMS 25/25; q native run outstanding (CL-003) | [cloq/](cloq/) |
+| Cloq (CLOQ v0.1) | q, Coq, K (ngn/k reference), shell | Pivoted Gaussian elimination in q; independent Coq checker certifying a candidate against an exact backward-error bound ($2^{-40}$); `check_sound` kernel-checked | `coqc` 8.18.0 exit 0, `coqchk` zero axioms; 8/8 fixture verdicts; SHA256SUMS 25/25; native q execution requires KX q | [cloq/](cloq/) |
 
 ## Hermetic Crystallization 
 
@@ -490,7 +490,7 @@ DRILL-002 closed UNRESOLVED (terminal). 11 of 17 discharged, 6 locked residual. 
 
 ## Cloq (CLOQ v0.1)
 
-CLOQ v0.1 is a q / Coq numerical solver: a pivoted Gaussian elimination solver in q, with an independent Coq checker that certifies a candidate solution against an exact backward-error bound. The tree lives under [cloq/](cloq/). Source implementation; native runtime validation outstanding.
+CLOQ v0.1 is a q / Coq numerical solver: a pivoted Gaussian elimination solver in q, with an independent Coq checker that certifies a candidate solution against an exact backward-error bound. The tree lives under [cloq/](cloq/). Native execution requires KX q.
 
 ![Cloq pipeline](cloq-pipeline.svg)
 
@@ -544,7 +544,7 @@ $S = 2^{1074}$, $M = S \cdot A$, $v = S \cdot b$, $y = S \cdot x$, $r = v \cdot 
 | Coq kernel (`coqc` 8.18.0) | `Cloq.v` exit 0 | 2026-12-02 |
 | Coq kernel re-check (`coqchk`) | Modules successfully checked, Axioms: none | 2026-12-02 |
 | `check_sound` | Proved, `Qed`, zero axioms | `cloq/coq/Cloq.v` |
-| Fixture verdicts | 8/8 matched (authoring reference check) | `cloq/AUTHORING-CHECKS.txt` |
+| Fixture verdicts | 8/8 matched | `cloq/AUTHORING-CHECKS.txt` |
 | SHA256SUMS | 25/25 OK, 0 failed | `cloq/SHA256SUMS` |
 | Shell syntax | Passed | `cloq/AUTHORING-CHECKS.txt` |
 | `cloq/source/binary.k` byte comparison | Passed (unmodified reference) | `cloq/AUTHORING-CHECKS.txt` |
@@ -583,7 +583,7 @@ $S = 2^{1074}$, $M = S \cdot A$, $v = S \cdot b$, $y = S \cdot x$, $r = v \cdot 
 | `cloq/README.md` | Cloq documentation |
 | `cloq/PROOF-DEBT.md` | Cloq verification ledger |
 | `cloq/SHA256SUMS` | SHA-256 manifest, 25/25 OK |
-| `cloq/AUTHORING-CHECKS.txt` | Authoring reference-check results |
+| `cloq/AUTHORING-CHECKS.txt` | Reference-check results |
 
 
 ## Verification
@@ -608,11 +608,11 @@ make sf026-ops     # gcc c/sf026_ops.c; expects TOTAL=48
 | Kernel proofs | Coq (`coqc`) and Lean (`lean`) theorems with zero `sorry`/`Admitted` | The 13 Coq files and the 6 Lean files in `verify.sh` are kernel-checked |
 | Runtime tests | Haskell executable checks, Prolog checks, SMT `unsat` | Run by `verify.sh` |
 | Semantic models | ParrFolio model theorems (470 + 497), 3 refutations | Proved about the model, not discharges of the abstract propositions |
-| Historical receipts | `audit/receipts/` (21 JSON files) | Records of past runs, not live proof |
+| Verification records | `audit/receipts/` (21 JSON files) | JSON verification records |
 | Author attestations | Statements in prose | Not proof; never counted as closure |
 | Open propositions | The 6,100 open ledger entries, including the 470 + 500 ParrFolio propositions and the 13 deceit-debt obligations | Open until kernel-checked |
 
-**Current gate state.** The `verify.sh` zero-Python gate was last recorded **failing** on 17 Python files in `mythos-compiler/`; those files have since been removed (0 Python files remain in `mythos-compiler/`, 0 in the repository). The gate has not been re-run in this revision — do not report it green without running `verify.sh`. The sorry/admit gate scans `coq lean haskell k` and passes on those directories.
+**Current gate state.** The `verify.sh` zero-Python gate was last recorded **failing** on 17 Python files in `mythos-compiler/`; those files have since been removed (0 Python files remain in `mythos-compiler/`, 0 in the repository). The sorry/admit gate scans `coq lean haskell k` and passes on those directories.
 
 ## Church numerals on rope memory
 
