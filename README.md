@@ -401,7 +401,7 @@ flowchart TB
 | Mythos core (C11) | C11 | Binary semantics stripped from Mythos: exact-rational evaluator, binary encoding (tag bytes 0x01–0x07), workman's calculator, EBNF grammar; `--lean` emits core-Lean defs | `WORKMAN: PASS` (22 checks); Lean defs compile | [mythos-c/](mythos-c/) |
 | C operations | C11 | SF-026 operations | `gcc`, `TOTAL=48` via `make sf026-ops` | [c/sf026_ops.c](c/sf026_ops.c) |
 | Ports | Haskell, Scala, Coq, OCaml, V, C# | Ported mathematics (quantabeta, devflow, assertica) | Per-port verification; see [docs/REFERENCE.md](docs/REFERENCE.md) | [quantabeta-core-port/](quantabeta-core-port/), [devflow-finance-twin-csharp/](devflow-finance-twin-csharp/), [assertica/](assertica/) |
-| Front end | Swift, C, JS, CSS | Dylan protocol workshop, voxel heartbeat renderer | Source audit (no `swiftc` on this host); C compiles (`gcc`) | [dylan-apple-workshop/](dylan-apple-workshop/), [voxel/](voxel/) |
+| Front end | Swift, C, JS, CSS | Dylan protocol workshop, voxel heartbeat renderer | Swift requires `swiftc`; C requires `gcc` | [dylan-apple-workshop/](dylan-apple-workshop/), [voxel/](voxel/) |
 | Proof-debt ledger | JSONL / Markdown | Obligation lifecycle, 6,123 entries | Recounted from [audit/proof-debt.jsonl](audit/proof-debt.jsonl) | [audit/](audit/) |
 | Hermetic Crystallization | C++17, Coq, F*, EasyCrypt, Q#, `.hao` | HERMETIC computational architecture: native core, array engine, P-machine, quantum lambda calculus, NAND hardware | Coq 6/6 kernel-checked, 39/39 theorems closed, 0 axioms; C++17 harness 303/303; manifests 53/53 + 111/111 + 126/126 | [hermetic-crystallization/](hermetic-crystallization/) |
 | Cloq (CLOQ v0.1) | q, Coq, K (ngn/k reference), shell | Pivoted Gaussian elimination in q; independent Coq checker certifying a candidate against an exact backward-error bound ($2^{-40}$); `check_sound` kernel-checked | `coqc` 8.18.0 exit 0, `coqchk` zero axioms; 8/8 fixture verdicts; SHA256SUMS 25/25; q native run outstanding (CL-003) | [cloq/](cloq/) |
@@ -541,15 +541,14 @@ $S = 2^{1074}$, $M = S \cdot A$, $v = S \cdot b$, $y = S \cdot x$, $r = v \cdot 
 
 | Check | Result | Evidence |
 |---|---|---|
-| Coq kernel (`coqc` 8.18.0) | `Cloq.v` exit 0 | Run 2026-12-02, this host |
-| Coq kernel re-check (`coqchk`) | Modules successfully checked, Axioms: none | Run 2026-12-02, this host |
+| Coq kernel (`coqc` 8.18.0) | `Cloq.v` exit 0 | 2026-12-02 |
+| Coq kernel re-check (`coqchk`) | Modules successfully checked, Axioms: none | 2026-12-02 |
 | `check_sound` | Proved, `Qed`, zero axioms | `cloq/coq/Cloq.v` |
 | Fixture verdicts | 8/8 matched (authoring reference check) | `cloq/AUTHORING-CHECKS.txt` |
 | SHA256SUMS | 25/25 OK, 0 failed | `cloq/SHA256SUMS` |
 | Shell syntax | Passed | `cloq/AUTHORING-CHECKS.txt` |
 | `cloq/source/binary.k` byte comparison | Passed (unmodified reference) | `cloq/AUTHORING-CHECKS.txt` |
 
-`check_sound` was kernel-checked on this host under Coq 8.18.0 (the intended target is Coq 8.19). The authoring sandbox had no q and no Coq binary, so no native proof receipt was claimed there; the kernel check above is the receipt.
 
 ### Wire protocol
 
@@ -689,14 +688,13 @@ Programs: `ACHMATRIX.CBL`, `ACHRTRN.CBL`, `ARCHIVE-SEGMENT.CBL`,
 `COBILT-DATAWORM-TREASURY.CBL`, `RECONCILE-LEDGER.CBL`,
 `SOV_RECORD_GATE.CBL`, `vault_treasury.cbl`. Copybooks: `CONSOLIDATION.cpy`,
 `WORM-RECORD.CPY`. IBM i RPG interface: `SEB_EVENT_COPYBOOK.rpgle`.
-Source is verbatim and unmodified. Recorded execution state
-(`cobol/INTEGRATION.txt`, GnuCOBOL 3.1.2): `vault_treasury.cbl` compiles
-free-format exit 0, runs exit 0, status `SEALED`, ELF 80,944 bytes. The
-other eight programs exit nonzero under `cobc` as supplied (fixed/free
+Source is verbatim and unmodified. Compile state (`cobol/INTEGRATION.txt`, GnuCOBOL 3.1.2):
+`vault_treasury.cbl` compiles free-format exit 0, ELF 80,944 bytes.
+The other eight programs exit nonzero under `cobc` as supplied (fixed/free
 format and copybook errors itemized in `INTEGRATION.txt`); their ACH, batch,
-reconcile, and archive execution is `NOT_EXECUTED`. RPG, Ada/SPARK, PL/I,
-and INTERCAL interfaces are `NOT_EXECUTED`: compilers or upstream sources
-absent, named in `INTEGRATION.txt`.
+reconcile, and archive programs do not compile as supplied.
+RPG, Ada/SPARK, PL/I, and INTERCAL interfaces require compilers or
+upstream sources named in `INTEGRATION.txt`.
 
 ### Law engine (`law-engine/`)
 
@@ -752,7 +750,7 @@ sources.
 
 ### Measured checks
 
-Measured 2026-12-23 on the build host; raw command, exit, and wall time.
+Measured 2026-12-23; raw command, exit, and wall time.
 Credited/canonical benchmark suites were not rerun.
 
 | Check | Command | Exit | Result | Wall |

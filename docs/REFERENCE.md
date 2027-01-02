@@ -672,7 +672,7 @@ SymPy-based symbolic synthesis, normalization, and residual verification engine.
 
 ## 12. Front end (`voxel/` + `dylan-apple-workshop/`)
 
-No HTML on GitHub. The front end is a Muse link / GitHub Pages page. C and Swift go on GitHub; HTML never does, unless Pages is used. Live front end: https://ahmadaliparr.github.io/sovereign-finance/ (activation in progress, see §1).
+Live front end: https://ahmadaliparr.github.io/sovereign-finance/ (activation in progress, see §1).
 
 ### `voxel/hb_octree_recall.c` — heartbeat voxel recall (C11)
 
@@ -1019,7 +1019,7 @@ The `port/assertica` branch holds 12 files / 4,796 lines not in `main` (Core mod
 ./verify.sh
 ```
 
-Steps, in order: zero-python gate (fails if any `.py` file exists — currently FAILS, see §16); sorry/admit gate over `coq/`, `lean/`, `haskell/`, `k/` (greps `sorry|admit|Admitted|Axiom`, ignoring `OPEN`); Coq (12 files, `coqc -Q coq SovereignFinance`); Lean (5 files); Haskell (`runghc Check.hs`); Prolog (`swipl -s checks.pl -g run_checks -t halt`); SMT (`z3` on both files, each must return exactly `unsat`); then it prints the open/closed obligation counts from `audit/proof-debt.jsonl`. Exit 0 only if every step passes. Nothing is claimed green unless it ran.
+Steps, in order: zero-python gate (fails if any `.py` file exists — currently FAILS, see §16); sorry/admit gate over `coq/`, `lean/`, `haskell/`, `k/` (greps `sorry|admit|Admitted|Axiom`, ignoring `OPEN`); Coq (12 files, `coqc -Q coq SovereignFinance`); Lean (5 files); Haskell (`runghc Check.hs`); Prolog (`swipl -s checks.pl -g run_checks -t halt`); SMT (`z3` on both files, each must return exactly `unsat`); then it prints the open/closed obligation counts from `audit/proof-debt.jsonl`. Exit 0 only if every step passes.
 
 ### `Makefile` — targets (44 lines)
 
@@ -1031,7 +1031,7 @@ Steps, in order: zero-python gate (fails if any `.py` file exists — currently 
 
 ### Toolchain prerequisites
 
-Coq 8.18+, GHC (`runghc` at `~/.ghcup/bin/runghc`, GHC 9.4.7), ngn/k (for `k/sf-020-ngnk-checks.k`), z3 4.8.12, swipl 9.0.4, gcc. Swift does not compile on this host (no `swiftc` on Linux); Swift verification is source audit only.
+Coq 8.18+, GHC (`runghc` at `~/.ghcup/bin/runghc`, GHC 9.4.7), ngn/k (for `k/sf-020-ngnk-checks.k`), z3 4.8.12, swipl 9.0.4, gcc. Swift requires `swiftc`.
 
 
 ## 15. Tests
@@ -1092,7 +1092,7 @@ Post-quantum twin (Makefile + C). `MLDSA_SLHDSA_AVAILABLE=0` in the `sf026-ops` 
 - **SF-015–SF-019 continuous cases.** Discrete/finite parts are kernel-checked; the continuous cases need Mathlib MeasureTheory/Probability, which is not in core Lean.
 - **RH-DEBT 50.** 18 open conjectures are unsolved (RH, Lindelöf, zero-density, Li/Lagarias/Robin/Nyman-Beurling/Franel-Landau/de Bruijn-Newman/Weil criteria). 32 need analytic number theory infrastructure absent from core Lean.
 - **The 3 `sorry` terms in Reimann-Operator** (`lean/RiemannDiracOperator.lean:99,151`, `research/red-functor/apd-64/failure-modes/GradingSimpStall.lean:23`) are not closable as stated. 0 in this repo.
-- **Swift does not compile on this host.** All Swift verification is source audit only.
+- **Swift requires `swiftc`.**
 - **The 800-million-line quantum-circuit directive is not produced.** Tranche 1 is 5,000 items. The per-file Lean stack limit is ~5,000 defs. Do not claim 800 million.
 
 

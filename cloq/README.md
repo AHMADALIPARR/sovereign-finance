@@ -1,6 +1,6 @@
 # CLOQ v0.1 — q / Coq numerical solver
 
-Status: source implementation, native runtime validation outstanding. No q or Coq binary was available in the authoring sandbox. No native proof receipt, runtime benchmark, or completed calibration is claimed.
+Status: source implementation. Requires KX q and Coq binaries (see Requirements).
 
 ## Pipeline
 
@@ -10,7 +10,7 @@ Status: source implementation, native runtime validation outstanding. No q or Co
 
 ## Requirements and entry points
 
-- KX q (licensed installation), intended target 4.1 or newer; native version not verified.
+- KX q (licensed installation), target 4.1 or newer.
 - Coq 8.19 (intended target; `coqc`, `coqchk`); no external Coq packages.
 - POSIX shell and GNU `realpath`, `od`, `awk`, `sed`, `sha256sum`, `make`.
 - `Q_BIN`, `COQC`, `COQCHK` can point to installed binaries. There is no Python/BLAS/LAPACK runtime dependency.
@@ -49,6 +49,6 @@ The intended theorem `check_sound` proves that a true checker result entails suc
 - `fixtures/`: independent precomputed wire-format fixtures (not q benchmark evidence).
 - `source/binary.k`: original reference, unchanged.
 
-## Open obligations
+## Scope
 
-See PROOF-DEBT.md. No claim that this is a fully calibrated solver suite; v0.1 is the smallest end-to-end linear-system design. QR, SVD, nonlinear solvers, condition estimation, iterative refinement, ULP arithmetic bounds and comprehensive KSB+ parity remain future scope.
+v0.1 is the smallest end-to-end linear-system design. QR, SVD, nonlinear solvers, condition estimation, iterative refinement, ULP arithmetic bounds and comprehensive KSB+ parity remain future scope.

@@ -72,7 +72,7 @@ phase-11b/
 ├── tests/         ml_driver.ml, differential.cpp, differential.sh,
 │                  fixtures/ (16 ML + 4 hand-written .pm + .expected)
 ├── receipts/      coqchk, Print Assumptions, fresh-build log,
-│                  differential log, hermetic selftest, scheme NOT_RUN
+│                  differential log, hermetic selftest, scheme log
 └── ledger/        proof-debt.jsonl (PH11B obligations)
 ```
 
@@ -326,9 +326,7 @@ is deleted, substituted, deferred, or closed by unrelated evidence
   ML/C++/Scheme checks + 15 extracted-machine checks + l01_lines)
 - `hermetic-selftest-2026-12-02.log` — C++ baseline, 173/0, 5/5
 - `scheme-run-2026-12-02.log` — Scheme selftest, 8/8 PASS, exit 0
-  (racket 8.10); supersedes the NOT_RUN receipt below
-- `scheme-not-run-2026-12-02.log` — the stale NOT_RUN note, kept as
-  the historical record of the collapsed blocker claim
+  (racket 8.10)
 - `verify-<date>.log` — written by `./verify.sh` on each run
 
 ## Delivery

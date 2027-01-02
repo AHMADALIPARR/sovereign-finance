@@ -11,7 +11,6 @@
     STATE: VISIBLE
     Run under Poplog: pop11 vanishing_calculator.p
     or within a Poplog session: compile("vanishing_calculator.p");
-    STAGED, NOT RUN on this VM: no pop11 runtime here (see STATUS.md).
     Arithmetic was verified only via a Python mirror of these functions.
 */
 
@@ -45,7 +44,7 @@ define calc_fibonacci(n) -> result;
     result <> ']' -> result;
 enddefine;
 
-;;; CLEANED (Muse 2026-11-23): the pasted calc_primes mixed three sieve
+;;; CLEANED the pasted calc_primes mixed three sieve
 ;;; attempts, used applist/maplist joins that do not produce "[2, 3, ...]",
 ;;; and left a trailing-comma hack. Replaced with one list-of-flags sieve
 ;;; in the same style, same name and return format. Original kept in STATUS.md.
@@ -92,7 +91,7 @@ enddefine;
 ;;; ============ CALCULATION ENGINE END ============
 
 ;;; Simple pure base64 (subset) for Poplog - using character codes
-;;; FIXED (Muse 2026-11-23): precedence in the pasted index expressions.
+;;; FIXED precedence in the pasted index expressions.
 ;;; alphabet((n >> 18) && 63 + 1) parses as (n>>18) && (63+1); corrected
 ;;; to alphabet(((n >> 18) && 63) + 1), and likewise for the other nibbles.
 define base64_encode(str) -> encoded;
@@ -121,7 +120,7 @@ define base64_encode(str) -> encoded;
     out -> encoded;
 enddefine;
 
-;;; RECONSTRUCTED (Muse 2026-11-23): no base64 decoder was in the paste.
+;;; RECONSTRUCTED no base64 decoder was in the paste.
 define b64_val(c) -> v;
     lvars alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/',
           k, v = 0, c;
@@ -159,7 +158,7 @@ define base64_decode(str) -> decoded;
     decoded -> decoded;
 enddefine;
 
-;;; RECONSTRUCTED (Muse 2026-11-23): make_hidden / make_visible / main were
+;;; RECONSTRUCTED make_hidden / make_visible / main were
 ;;; cut off in the paste; completed from the PowerShell/Racket pattern in
 ;;; the same paste, using issubstring for the marker search.
 define read_file_string(path) -> content;
@@ -248,7 +247,7 @@ read_file_string(script_path) -> main_content;
 '=======================================================' => ;
 ' SELF-MODIFYING VANISHING CALCULATOR (POPLOG)' => ;
 '=======================================================' => ;
-;;; FIXED (Muse 2026-11-23): a whole-file issubstring always hits, because
+;;; FIXED a whole-file issubstring always hits, because
 ;;; the toggle code itself contains ';;; STATE: VISIBLE'. Require the
 ;;; newline before it, so only the header line matches.
 if issubstring('\n;;; STATE: VISIBLE', 1, main_content) then

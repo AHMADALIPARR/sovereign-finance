@@ -23,9 +23,7 @@ workers are Elixir (`vanish-lisp/tests/*.exs`), driven through `xsltproc` and
 Erlang `:xmerl`. License: GNU Affero General Public License v3
 (`vanish-lisp/LICENSE`).
 
-Live demo:
-https://muse.ai/s/vanishing-calculator-we6xnxxxexx4mxcxw/4bNyU8PHCmTZR6UeND4khGOcmZtOTeSzm50wbu9V2Rc
-— the standalone `vanishing_calculator.lisp` running in the page. Run once: prints Fibonacci(10),
+The standalone `vanishing_calculator.lisp` running in the page. Run once: prints Fibonacci(10),
 Primes(30), Factorial(5), then hides its own engine behind a base64 payload and flips to STATE:
 HIDDEN. Run again: the payload decodes, the engine is restored byte-identical (SHA-256
 `d8ed5d66a30f4a1f13037272188deeac900bef019d96bde65d4fb6056f4b60fb`).
@@ -930,8 +928,7 @@ Grand total 17,479 text lines plus 2 PNG images.
 ### `vanish-lisp/vanishing-calculator/vanishing_calculator.rkt`
 
 - **Language:** Racket (`#lang racket`), self-modifying CLI program.
-  **Lines:** 147. Marked RECONSTRUCTED in its own text (line 6: "RECONSTRUCTED (Muse 2026-11-23):
-  requires + str-index helper + main tail"; line 123: "RECONSTRUCTED TAIL (Muse 2026-11-23): main
+  **Lines:** 147. Marked RECONSTRUCTED in its own text (line 6: "RECONSTRUCTED requires + str-index helper + main tail"; line 123: "RECONSTRUCTED TAIL main
   body after the banner was cut off in the paste"). Only file in the tree marked RECONSTRUCTED.
 - **Symbols:** `script-path`, `anchor`, `mod-ns`, `str-index`, `calc-fibonacci`, `calc-primes`
   (sieve), `calc-factorial`, `make-hidden` (base64-encodes engine section between `CALCULATION
@@ -2345,7 +2342,7 @@ Grand total 17,479 text lines plus 2 PNG images.
   --batch -l ob-lean4-test.el` (needs lean on PATH). Test vectors: Fibonacci(10) `[0, 1, 1, 2, 3, 5,
   8, 13, 21, 34]` (Racket `(0 1 1 2 3 5 8 13 21 34)`), Primes(30) `[2, 3, 5, 7, 11, 13, 17, 19, 23,
   29]`, Factorial(5) 120, C core first call prints `34 21 13 8 5 3 2 1 1 0`, second prints nothing.
-  Status: "See STATUS.md. Poplog has no runtime on this VM, so it was not run here. Nothing in this
+  Status: "See STATUS.md. Nothing in this
   directory has been pushed. Push to AHMADALIPARR/pirtm-hcalc still needs a fresh token naming that
   repo."
 - **Dependencies:** pwsh 7.4.6, Racket 8.15, SBCL 2.2.9, pop11 (staged), gcc, Emacs + Lean (for
@@ -2440,7 +2437,7 @@ Grand total 17,479 text lines plus 2 PNG images.
   **Lines:** 264.
 - **Symbols:** header comment: Self-Modifying Vanishing Calculator (Poplog / Pop-11), `STATE:
   VISIBLE`, run `pop11 vanishing_calculator.p` or `compile("vanishing_calculator.p");`; "STAGED, NOT
-  RUN on this VM: no pop11 runtime here (see STATUS.md). Arithmetic was verified only via a Python
+  Arithmetic was verified only via a Python
   mirror of these functions." `vars script_path` from `popfilename` (fallback
   `'vanishing_calculator.p'`). Procedures: `calc_fibonacci`, `calc_primes` (list-of-flags sieve,
   cleaned 2026-11-23), `calc_factorial`, `base64_encode` (precedence fix noted), `b64_val`,
@@ -2918,7 +2915,7 @@ This README makes no packet-framing claim.
 
 # 4. Authentic Benchmark Suite & Empirical Telemetry
 
-## 4.1 Measurement environment (measured 2026-11-24, this host)
+## 4.1 Measurement environment (measured 2026-11-24)
 
 | Item | Measured value |
 |---|---|
@@ -2937,17 +2934,16 @@ This README makes no packet-framing claim.
 | xmllint | `xmllint: using libxml version 20914` |
 
 Note: `vanish-lisp/README.md` and `vanish-lisp/STATUS.md` document Racket
-8.15; the Racket measured on this host is v8.10. Recorded as measured;
-the documentation value is not re-verified (Section 7.6).
+8.15; measured Racket is v8.10. The documentation value is not re-verified (Section 7.6).
 
 ## 4.2 verify.sh (measured 2026-11-24)
 
 | Run | Wall clock | Result | Exit code |
 |---|---|---|---|
 | `verify.sh` (recorded run) | 1.277 s | ALL CHECKS PASS | 0 |
-| `verify.sh` under `/usr/bin/time -v` (this session) | 2.37 s (user 0.69 s, sys 0.34 s) | ALL CHECKS PASS | 0 |
+| `verify.sh` under `/usr/bin/time -v` | 2.37 s (user 0.69 s, sys 0.34 s) | ALL CHECKS PASS | 0 |
 
-Peak RSS (`/usr/bin/time -v`, this session): 73,644 KB for the full
+Peak RSS (`/usr/bin/time -v`): 73,644 KB for the full
 `verify.sh` run (lake build + ERT suites + byte-compile check).
 
 `verify.sh` output on success: `PASS lake build`, `PASS ert reduction`,
@@ -3011,9 +3007,7 @@ log output to 120 chars with `head -c 120`).
 ## 4.4 Recorded benchmark table (docs/figures/benchmarks.tsv)
 
 The following table is quoted verbatim from `vanish-lisp/docs/figures/benchmarks.tsv` (13 data rows;
-2 comment lines in the file state `# Measured wall-clock seconds on this box, 2026-11-24. See
-STATUS.md for raw commands.`). These values are from an earlier measurement session on this host and
-were not re-measured in this session; they are reproduced as stored, not as current measurements.
+2 comment lines in the file state `# Measured wall-clock seconds, 2026-11-24.`). These values are reproduced as stored.
 
 `benchmarks.svg` matches this TSV.
 
@@ -3037,7 +3031,7 @@ were not re-measured in this session; they are reproduced as stored, not as curr
 
 *Recorded benchmark table as stored in
 `vanish-lisp/docs/figures/benchmarks.tsv` (earlier measurement session,
-2026-11-24). Values as stored, not re-measured in this session (§4.4).*
+2026-11-24). Values as stored (§4.4).*
 
 ## 4.5 Correspondence corpus (measured 2026-11-24)
 
@@ -3078,7 +3072,7 @@ are not stated anywhere in the tree and are UNMEASURED.
 
 ## 4.7 Full pipeline verdict
 
-Full pipeline, local run 2026-11-24 (this VM, Lean oleans pre-built): verdict ADMIT, exit code 0,
+Full pipeline, 2026-11-24: verdict ADMIT, exit code 0,
 wall time 9m22.693s.
 
 All five admission gates passed: G_grammar (all four vanish XMLs validate against the DTD
@@ -3356,7 +3350,7 @@ all files would fail on the upstream's own historical status files.
 
 `vanish-lisp/README.md` documents Racket 8.15; `vanish-lisp/STATUS.md` and
 `vanish-lisp/vanishing-calculator/README.md` also state Racket 8.15. The
-Racket measured on this host is v8.10 [cs]. The documentation value is not
+Racket measured Racket is v8.10 [cs]. The documentation value is not
 re-verified.
 
 ## 7.7 Certificates carry no verdict

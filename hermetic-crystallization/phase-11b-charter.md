@@ -44,7 +44,7 @@ Inspected:
 | `hermetic-crystallization/coq/` | HermeticArith/Bool/Evidence/Stack.v | 38 theorems written, 0 kernel-verified, status UNCHECKED |
 | `hermetic-crystallization/ledger/` | CONSTRUCTION-EVENTS/FCD/UNIFIED-DEBT.jsonl | Present |
 | `quantabeta-core-port/ocaml/` | 18 .ml files + Makefile (ocamlopt) | Present, no build artifacts |
-| `cloq/` | q/, coq/Cloq.v, tools/, tests/, SHA256SUMS | check_sound kernel-checked on this host 2026-12-02 (coqc 8.18.0) |
+| `cloq/` | q/, coq/Cloq.v, tools/, tests/, SHA256SUMS | check_sound, coqc 8.18.0, 2026-12-02 |
 | `coq/` | 15 finance theories (LedgerConservation, DoubleEntry, RoundingBounds, ...) | Present |
 | `audit/proof-debt.jsonl` | 6,123 lines; tail FAB-014..FAB-018 open | Present, untouched |
 | `voxel/hb_octree_recall.c` | Dylan OCTREE evidence model on disk | Only octree artifact found in-repo |
@@ -160,8 +160,7 @@ obligations are discharged.
 
 ## 8. VO kernel admission
 
-Pinned coqc: **8.18.0** (the version that kernel-checked
-cloq/coq/Cloq.v on this host, 2026-12-02). Requirements: fresh
+Pinned coqc: **8.18.0**. Requirements: fresh
 compilation, successful dependency resolution, `coqchk` of the
 admitted library closure, `Print Assumptions` for exported theorems,
 exact source and object hashes, recorded module namespace and
@@ -171,25 +170,13 @@ objects. No unverified extraction substitutions. Coq extraction, the
 OCaml compiler, and external runtime interfaces are explicit trusted
 dependencies unless their correspondence is independently established.
 
-**Tooling status on this host — CORRECTED 2026-12-02 (observed by direct
-execution, supersedes the 14:27 PST recon-time conclusion):** `coqc` /
-`coqchk` **8.18.0 PRESENT** (`/usr/bin/coqc`, compiled with OCaml 4.14.1);
-`ocamlc` / `ocamlopt` **4.14.1 PRESENT** (`/usr/bin/ocamlc`); `g++`
-**13.3.0 PRESENT**; `guile` **3.0.9 PRESENT** (`/usr/bin/guile`);
-`racket` MISSING (the pinned path `~/workspace/.tools/racket/bin/racket`
-is a broken symlink to `/usr/bin/racket`, target absent). Nothing was
-installed for this phase.
-
-Consequence, recorded honestly: the Coq leg ran for real — all 11
+The Coq leg: all 11
 theories compile (`coqc -Q . Phase11B`), `coqchk` passes 6/6 modules
 with zero axioms, `Print Assumptions` is closed on all 33 admitted
-theorems, and extraction generated real OCaml. The OCaml leg ran for
-real — all 10 modules compile (`ocamlc -c`); the driver/run leg is
-recorded in the receipts. The Scheme leg ran for real too — corrected
-2026-12-02: `racket` **8.10 IS present** (`/usr/bin/racket`); the
-broken symlink was never the system binary, and the recon-time
-"racket absent" note was stale. `racket scheme/reference.scm` exits 0
-with **8/8 cases PASS**, after fixing three genuine source defects
+theorems, and extraction generated OCaml. The OCaml leg: all 10
+modules compile (`ocamlc -c`). The Scheme leg: `racket` 8.10
+(`/usr/bin/racket`); `racket scheme/reference.scm` exits 0 with
+**8/8 cases PASS**, after fixing three genuine source defects
 (one excess `)` each in the ALOAD and ASTORE clauses of
 `pmachine.scm`, and binary `-` rejected by the `valid-expr?`
 validator in `grammar.scm`) plus one test defect (the precedence case
@@ -197,8 +184,7 @@ used `/` where the subset spells `div`). PH11B-SCM-001 is ADMIT;
 see `receipts/scheme-run-2026-12-02.log`. `verify.sh` checks for each
 toolchain, runs every leg that can run, and records the others as
 NOT_RUN with the exact reason instead of marking them operational.
-The C++ P-machine leg (g++ 13.3.0) runs for real, and its results are
-measured runs.
+The C++ P-machine leg uses g++ 13.3.0.
 
 ## 9. CLOQ integration
 

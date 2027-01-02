@@ -83,12 +83,12 @@ function Make-Hidden {
     $encoded = [Convert]::ToBase64String($bytes)
 
     $newContent = $before + "`n# [ENGINE HIDDEN - Run again to restore]`n"
-    # FIXED (Muse 2026-11-23): the pasted line wrote HIDDEN_PAYLOAD="..." with no $,
+    # FIXED the pasted line wrote HIDDEN_PAYLOAD="..." with no $,
     # which PowerShell executes as a command name and fails on the hidden run.
     # A $ variable assignment is the runnable form.
     $newContent += "`$HIDDEN_PAYLOAD=`"$encoded`"`n"
     $newContent += $after
-    # FIXED (Muse 2026-11-23): -replace is global and would also rewrite the
+    # FIXED -replace is global and would also rewrite the
     # "# STATE: VISIBLE" strings inside Make-Hidden/Make-Visible themselves.
     # Anchor to the header line only.
     $newContent = $newContent -replace '(?m)^# STATE: VISIBLE', '# STATE: HIDDEN'
@@ -131,14 +131,14 @@ function Make-Visible {
     Write-Host "[✓] Rewrote: $ScriptPath"
 }
 
-# RECONSTRUCTED TAIL (Muse 2026-11-23): Main body after the STATE line was cut off in the paste; completed from the same toggle pattern in the other kernels.
+# RECONSTRUCTED TAIL Main body after the STATE line was cut off in the paste; completed from the same toggle pattern in the other kernels.
 function Main {
     $content = Get-Content -Raw -Path $ScriptPath
     Write-Host "======================================================="
     Write-Host " SELF-MODIFYING VANISHING CALCULATOR (POWERSHELL)"
     Write-Host "======================================================="
 
-    # FIXED (Muse 2026-11-23): a whole-file -match always hits, because the
+    # FIXED a whole-file -match always hits, because the
     # toggle code itself contains "# STATE: VISIBLE". Anchor to the header line.
     if ($content -match '(?m)^# STATE: VISIBLE') {
         Write-Host ""
