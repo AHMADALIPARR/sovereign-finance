@@ -1,3 +1,80 @@
+# Sovereign Finance
+
+**Managerial accounting as constructive mathematics, with every obligation accounted for as proof debt.**
+
+[![License: AGPL v3 + Commercial](https://img.shields.io/badge/License-AGPL%20v3%20%2B%20Commercial-blue.svg)](LICENSE)
+[![PR #8 merged](https://img.shields.io/badge/PR%20%238-HERMETIC--RELEASE--001%20merged-brightgreen)](https://github.com/AHMADALIPARR/sovereign-finance/pull/8)
+[![GitHub Pages](https://img.shields.io/badge/Pages-live-brightgreen)](https://ahmadaliparr.github.io/sovereign-finance/)
+[![Lean 4](https://img.shields.io/badge/Lean-4-purple.svg)](lean/)
+[![Coq](https://img.shields.io/badge/Coq-8.18-orange.svg)](coq/)
+[![Haskell](https://img.shields.io/badge/Haskell-GHC%209.4-5e5086.svg)](haskell/)
+[![C11](https://img.shields.io/badge/C-C11-555.svg)](c/)
+[![Cloq](https://img.shields.io/badge/Cloq-check__sound%20kernel--checked-brightgreen)](cloq/)
+
+Live site: [https://ahmadaliparr.github.io/sovereign-finance/](https://ahmadaliparr.github.io/sovereign-finance/) — the Dylan Apple Workshop front end, served from the `gh-pages` branch.
+
+Sovereign Finance is a financial computation system built on exact rational arithmetic, in which managerial accounting, constructive mathematics, and financial computation are the same activity: moving value between accounts under conservation laws, and accounting for every unproved claim as a debt in a ledger. The original research contribution is the **proof-debt calculus** — a number-free algebra (Parr-Folio) that treats fabrication, the defects of a proof, as typed obligations with a lifecycle, and a **holographic subledger** that conserves proof debt the way double-entry bookkeeping conserves money.
+
+## Mathematical Architecture
+
+The foundation is exact rational arithmetic. There are no floats anywhere in the financial mathematics. Money is `Rational` (Haskell) and `Q` (Coq), and every operation is exact.
+
+![Rational operations](rational-operations.svg)
+
+### Transfer and conservation
+
+A transfer moves `x` from account `a` to account `b`:
+
+```
+transfer a b x = (a - x, b + x)
+```
+
+Conservation is the theorem that the total does not change:
+
+```
+(a - x) + (b + x) = a + b
+```
+
+This is proved for integers and for rationals: `transfer_conservation` and `qtransfer_conservation` in [coq/LedgerConservation.v](coq/LedgerConservation.v), and `transfer_conservation` in [lean/Transfer.lean](lean/Transfer.lean). The no-overdraft companion (`transfer_no_overdraft`, `qtransfer_no_overdraft`) proves that a transfer cannot take more than the source holds.
+
+### Double-entry accounting
+
+A transaction is balanced when its amounts sum to zero:
+
+```
+balanced tx  ⟺  qsum tx == 0
+```
+
+A ledger of balanced transactions sums to zero. This is `balanced_transfer` and `ledger_conservation` in [coq/DoubleEntry.v](coq/DoubleEntry.v), and `balanced` / `ledgerTotal` in [haskell/Ledger.hs](haskell/Ledger.hs).
+
+![Double-entry](double-entry.svg)
+
+The aggregate invariant is zero net creation: value is moved, never created or destroyed by a transfer. The accounting identity alone does not establish that every proof settlement is correct — it establishes that the books balance. Whether a particular settlement is justified is a separate question, answered by the proof evidence for that obligation, not by the identity.
+
+### Compositional settlement
+
+Settlement is a batch of steps, each conserving the total:
+
+```
+settle_batch s xs  =  foldl settle_step s xs
+```
+
+`settle_batch_conservation` in [coq/Settlement.v](coq/Settlement.v) proves that a batch of settlement steps conserves the total, over integers and over rationals. The Haskell mirror is `settleBatch` in [haskell/Settlement.hs](haskell/Settlement.hs).
+
+### Holographic subledgers
+
+A proof obligation is a pair `(name, settled?)`. The holographic ledger tracks debt opened, debt settled, and debt outstanding as exact rationals:
+
+```
+debt_outstanding os  =  debt_opened os - debt_settled os
+```
+
+This is [coq/HolographicLedger.v](coq/HolographicLedger.v) and [haskell/HoloLedger.hs](haskell/HoloLedger.hs). A subledger is holographic in the sense that each entry carries its own provenance: the obligation, its status, and the evidence that settles it, so the ledger can be audited entry by entry without reconstructing the whole history.
+
+### Exactness
+
+Rounding is bounded, not hidden. `q_transfer_zero_error` in [coq/RoundingBounds.v](coq/RoundingBounds.v) proves that a rational transfer has zero rounding error, and `cents_floor` gives a floored-to-cents value with a proved bound (`qfloor_le_q`). There is no float rounding anywhere in the settlement path.
+
 # SOVEREIGN-FINANCE
 **CLEARINGHOUSE STATEMENT · COMMIT `a7db8b13` · LICENSE `AGPL-3.0-only` OR commercial**
 
@@ -105,23 +182,6 @@ coq/ · lean/ · hkdsl/  ──▶  cobol/ · law-engine/ · treasury/zk/  ─�
 </details>
 
 ---
-
-# Sovereign Finance
-
-**Managerial accounting as constructive mathematics, with every obligation accounted for as proof debt.**
-
-[![License: AGPL v3 + Commercial](https://img.shields.io/badge/License-AGPL%20v3%20%2B%20Commercial-blue.svg)](LICENSE)
-[![PR #8 merged](https://img.shields.io/badge/PR%20%238-HERMETIC--RELEASE--001%20merged-brightgreen)](https://github.com/AHMADALIPARR/sovereign-finance/pull/8)
-[![GitHub Pages](https://img.shields.io/badge/Pages-live-brightgreen)](https://ahmadaliparr.github.io/sovereign-finance/)
-[![Lean 4](https://img.shields.io/badge/Lean-4-purple.svg)](lean/)
-[![Coq](https://img.shields.io/badge/Coq-8.18-orange.svg)](coq/)
-[![Haskell](https://img.shields.io/badge/Haskell-GHC%209.4-5e5086.svg)](haskell/)
-[![C11](https://img.shields.io/badge/C-C11-555.svg)](c/)
-[![Cloq](https://img.shields.io/badge/Cloq-check__sound%20kernel--checked-brightgreen)](cloq/)
-
-Live site: [https://ahmadaliparr.github.io/sovereign-finance/](https://ahmadaliparr.github.io/sovereign-finance/) — the Dylan Apple Workshop front end, served from the `gh-pages` branch.
-
-Sovereign Finance is a financial computation system built on exact rational arithmetic, in which managerial accounting, constructive mathematics, and financial computation are the same activity: moving value between accounts under conservation laws, and accounting for every unproved claim as a debt in a ledger. The original research contribution is the **proof-debt calculus** — a number-free algebra (Parr-Folio) that treats fabrication, the defects of a proof, as typed obligations with a lifecycle, and a **holographic subledger** that conserves proof debt the way double-entry bookkeeping conserves money.
 
 
 ## Sovereign Finance
@@ -317,66 +377,6 @@ where $S = 2^{1074}$, $M = S \cdot A$, $v = S \cdot b$, $y = S \cdot x$, and $r 
 | $S = 2^{1074}$ | Cloq exact scale for binary64 | `cloq/coq/Cloq.v` |
 | $2^{-40}$ | Cloq backward-error threshold | `cloq/coq/Cloq.v` |
 | $\lVert \cdot \rVert_\infty$ | Infinity norm (maximum absolute value) | `cloq/coq/Cloq.v` |
-
-## Mathematical Architecture
-
-The foundation is exact rational arithmetic. There are no floats anywhere in the financial mathematics. Money is `Rational` (Haskell) and `Q` (Coq), and every operation is exact.
-
-![Rational operations](rational-operations.svg)
-
-### Transfer and conservation
-
-A transfer moves `x` from account `a` to account `b`:
-
-```
-transfer a b x = (a - x, b + x)
-```
-
-Conservation is the theorem that the total does not change:
-
-```
-(a - x) + (b + x) = a + b
-```
-
-This is proved for integers and for rationals: `transfer_conservation` and `qtransfer_conservation` in [coq/LedgerConservation.v](coq/LedgerConservation.v), and `transfer_conservation` in [lean/Transfer.lean](lean/Transfer.lean). The no-overdraft companion (`transfer_no_overdraft`, `qtransfer_no_overdraft`) proves that a transfer cannot take more than the source holds.
-
-### Double-entry accounting
-
-A transaction is balanced when its amounts sum to zero:
-
-```
-balanced tx  ⟺  qsum tx == 0
-```
-
-A ledger of balanced transactions sums to zero. This is `balanced_transfer` and `ledger_conservation` in [coq/DoubleEntry.v](coq/DoubleEntry.v), and `balanced` / `ledgerTotal` in [haskell/Ledger.hs](haskell/Ledger.hs).
-
-![Double-entry](double-entry.svg)
-
-The aggregate invariant is zero net creation: value is moved, never created or destroyed by a transfer. The accounting identity alone does not establish that every proof settlement is correct — it establishes that the books balance. Whether a particular settlement is justified is a separate question, answered by the proof evidence for that obligation, not by the identity.
-
-### Compositional settlement
-
-Settlement is a batch of steps, each conserving the total:
-
-```
-settle_batch s xs  =  foldl settle_step s xs
-```
-
-`settle_batch_conservation` in [coq/Settlement.v](coq/Settlement.v) proves that a batch of settlement steps conserves the total, over integers and over rationals. The Haskell mirror is `settleBatch` in [haskell/Settlement.hs](haskell/Settlement.hs).
-
-### Holographic subledgers
-
-A proof obligation is a pair `(name, settled?)`. The holographic ledger tracks debt opened, debt settled, and debt outstanding as exact rationals:
-
-```
-debt_outstanding os  =  debt_opened os - debt_settled os
-```
-
-This is [coq/HolographicLedger.v](coq/HolographicLedger.v) and [haskell/HoloLedger.hs](haskell/HoloLedger.hs). A subledger is holographic in the sense that each entry carries its own provenance: the obligation, its status, and the evidence that settles it, so the ledger can be audited entry by entry without reconstructing the whole history.
-
-### Exactness
-
-Rounding is bounded, not hidden. `q_transfer_zero_error` in [coq/RoundingBounds.v](coq/RoundingBounds.v) proves that a rational transfer has zero rounding error, and `cents_floor` gives a floored-to-cents value with a proved bound (`qfloor_le_q`). There is no float rounding anywhere in the settlement path.
 
 ## Parr-Folio Algebra
 
