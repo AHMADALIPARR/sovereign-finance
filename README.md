@@ -72,7 +72,7 @@
 | SF-MATH-02 | Custom Math | `lean/` | Lean 4 | ACTIVE |
 | SF-HKDSL-01 | DSL | `hkdsl/` | Lean 4 / Coq | ACTIVE |
 | SF-GATE-01 | L0 Gate | `l0_gate.pl` | Perl | ACTIVE |
-| SF-GATE-02 | Release | `gates/gen_sbom.pl` | Perl | ACTIVE |
+| SF-GATE-02 | Release | `sovereign-bom/gen_sbom.pl` | Perl | ACTIVE |
 | SF-GATE-03 | Release | `gates/gen_ledger_readme.pl` | Perl | ACTIVE |
 | SF-COBOL-01 | Ledger / ACH / Treasury | `cobol/` | COBOL | ACTIVE |
 | SF-TREASURY-01 | Treasury | `treasury/zk/` | — | ACTIVE |
@@ -89,7 +89,7 @@
 | Ref / ID | Domain | Artifact Path | Verification Note | Status |
 |---|---|---|---|---|
 | SF-MATH-03 | Custom Math | `math/fermat/FermatFactorization.v` | Filename search total=0 | MISSING |
-| SF-SBOM-04 | Release | `sbom.cdx.json` | Not on main; generator at `gates/gen_sbom.pl` | MISSING |
+| SF-SBOM-04 | Release | `sovereign-bom/sbom.cdx.json` | Not on main; generator at `sovereign-bom/gen_sbom.pl` | MISSING |
 
 ## Verification Pipeline
 
@@ -887,29 +887,9 @@ The `assertica/` subdirectory carries its own license ([assertica/LICENSE](asser
 
 No file in this repository is used under a license other than the one stated for it. If a ported file's upstream license differs, the port is labeled with its source and the repository license governs the port as written here.
 
-## Artifact Ledger
+## Artifact Ledger Formats
 
-| Ref / ID | Domain | Artifact Path | Compiler / Gate | Verification | Status |
-|---|---|---|---|---|---|
-| `SF-MATH-01` | Custom Math | `coq/` | Coq | Path exists on main | `ACTIVE` |
-| `SF-MATH-02` | Custom Math | `lean/` | Lean 4 | Path exists on main | `ACTIVE` |
-| `SF-MATH-03` | Custom Math | `math/fermat/FermatFactorization.v` | Coq | Path absent on main | `MISSING` |
-| `SF-HKDSL-01` | DSL | `hkdsl/` | Lean 4 / Coq | Path exists on main | `ACTIVE` |
-| `SF-GATE-01` | L0 Gate | `l0_gate.pl` | Perl | Path exists on main | `ACTIVE` |
-| `SF-GATE-02` | Release | `gates/gen_sbom.pl` | Perl | Path exists on main | `ACTIVE` |
-| `SF-GATE-03` | Release | `gates/gen_ledger_readme.pl` | Perl | Path exists on main | `ACTIVE` |
-| `SF-COBOL-01` | Ledger / ACH / Treasury | `cobol/` | COBOL | Path exists on main | `ACTIVE` |
-| `SF-TREASURY-01` | Treasury | `treasury/zk/` | - | Path exists on main | `ACTIVE` |
-| `SF-BRIDGE-01` | Bridge | `bridge/qlam/` | Haskell | Path exists on main | `ACTIVE` |
-| `SF-LAW-01` | Law Engine | `law-engine/` | COBOL / REXX / Perl | Path exists on main | `ACTIVE` |
-| `SF-SBOM-01` | Release | `sovereign-bom/SBOM.spdx.json` | SPDX | Path exists on main | `ACTIVE` |
-| `SF-SBOM-02` | Release | `sovereign-bom/SBOM.cyclonedx.xml` | CycloneDX | Path exists on main | `ACTIVE` |
-| `SF-SBOM-03` | Release | `sovereign-bom/CBOM.cyclonedx.json` | CycloneDX | Path exists on main | `ACTIVE` |
-| `SF-SBOM-04` | Release | `sbom.cdx.json` | CycloneDX | Path absent on main | `MISSING` |
-| `SF-DOCS-01` | Documentation | `docs/REFERENCE.md` | - | Path exists on main | `ACTIVE` |
-| `SF-DOCS-02` | Documentation | `docs/README-ledger-prior.md` | - | Path exists on main | `ACTIVE` |
-
-### Ledger formats
+Ledger rows: Posted & Cleared and Pending & Unresolved at top of this README.
 
 ![Artifact Ledger](docs/readme/artifact-ledger.svg)
 
