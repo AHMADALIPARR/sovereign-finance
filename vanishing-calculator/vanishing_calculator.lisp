@@ -35,7 +35,7 @@
                      when (aref sieve i) collect i)))
           (format nil "[~{~A~^, ~}]" primes)))))
 
-;; FIXED (Muse 2026-11-23): the pasted LOOP form returned NIL for 0/1 and
+;; FIXED the pasted LOOP form returned NIL for 0/1 and
 ;; 60 for 5 on SBCL 2.2.9 (measured). Replaced with the same loop the other
 ;; kernels use. Original line kept in STATUS.md.
 (defun calc-factorial (n)
@@ -92,7 +92,7 @@
                    (vector-push (code-char (ldb (byte 8 0) n)) out))))
       (coerce out 'string))))
 
-;; RECONSTRUCTED (Muse 2026-11-23): make-hidden / make-visible / main were
+;; RECONSTRUCTED make-hidden / make-visible / main were
 ;; cut off in the paste at make-hidden; completed from the PowerShell/Racket
 ;; pattern in the same paste, using SEARCH/SUBSEQ.
 (defun read-file-string (path)
@@ -151,7 +151,7 @@
              (after (subseq content end-idx))
              (new-content (concatenate 'string before decoded after)))
         (setf new-content (str-replace-once new-content ";;;; STATE: HIDDEN" ";;;; STATE: VISIBLE"))
-        ;; FIXED (Muse 2026-11-23): no separate payload removal. The payload
+        ;; FIXED no separate payload removal. The payload
         ;; sat between the markers, so before+decoded+after already excludes
         ;; it. Searching the whole restored file for the payload pattern
         ;; would match the pattern string inside make-hidden itself.
@@ -163,7 +163,7 @@
     (format t "=======================================================~%")
     (format t " SELF-MODIFYING VANISHING CALCULATOR (COMMON LISP)~%")
     (format t "=======================================================~%")
-    ;; FIXED (Muse 2026-11-23): a whole-file SEARCH always hits, because the
+    ;; FIXED a whole-file SEARCH always hits, because the
     ;; toggle code itself contains ";;;; STATE: VISIBLE". Require the newline
     ;; before it, so only the header line matches.
     (if (search (format nil "~%;;;; STATE: VISIBLE") content)
@@ -173,7 +173,7 @@
           (format t "Primes(30): ~A~%" (calc-primes 30))
           (format t "Factorial(5): ~A~%" (calc-factorial 5))
           (make-hidden)
-          ;; FIXED (Muse 2026-11-23): SBCL --script keeps the file open and
+          ;; FIXED SBCL --script keeps the file open and
           ;; tries to read past (main) after it returns; the file was just
           ;; rewritten under it, so the loader re-reads at a stale offset
           ;; and dies with a READ error at EOF. Exit at once after rewriting.

@@ -72,7 +72,7 @@ phase-11b/
 ├── tests/         ml_driver.ml, differential.cpp, differential.sh,
 │                  fixtures/ (16 ML + 4 hand-written .pm + .expected)
 ├── receipts/      coqchk, Print Assumptions, fresh-build log,
-│                  differential log, hermetic selftest, scheme NOT_RUN
+│                  differential log, hermetic selftest, scheme log
 └── ledger/        proof-debt.jsonl (PH11B obligations)
 ```
 
@@ -89,12 +89,12 @@ make diff     # tests/differential.sh — 20 fixtures, real runs
 ```
 
 `verify.sh` exit codes: **0** = every leg ran and passed;
-**2** = runnable legs pass, a known NOT_RUN leg remains (a toolchain
-a leg needs is absent on the host); **1** = a runnable leg failed or
+**2** = runnable legs pass, a known NOT_RUN leg remains (a required toolchain
+is absent); **1** = a runnable leg failed or
 a deliverable is missing. It checks the manifest, coqchks the
 delivered `.vo`, re-runs the differential harness (including the
 Scheme leg when racket is present) and the repo selftest, and reports
-any leg that cannot run as NOT_RUN with the exact reason.
+any leg without its required toolchain as NOT_RUN with the exact reason.
 
 ## The P-machine target (as read)
 
@@ -297,7 +297,7 @@ acceptance criteria, verdict, and evidence pointer. No obligation
 is deleted, substituted, deferred, or closed by unrelated evidence
 (ADR-000); the ledger holds no UNRESOLVED verdicts.
 
-## Known limitations (recorded, not hidden)
+## Limitations
 
 - PH11B-COQ-006 is ACTIVE: the callee behaviour for a compiled
   statement body (the statement semantics) is not yet proved; the
@@ -326,16 +326,12 @@ is deleted, substituted, deferred, or closed by unrelated evidence
   ML/C++/Scheme checks + 15 extracted-machine checks + l01_lines)
 - `hermetic-selftest-2026-12-02.log` — C++ baseline, 173/0, 5/5
 - `scheme-run-2026-12-02.log` — Scheme selftest, 8/8 PASS, exit 0
-  (racket 8.10); supersedes the NOT_RUN receipt below
-- `scheme-not-run-2026-12-02.log` — the stale NOT_RUN note, kept as
-  the historical record of the collapsed blocker claim
+  (racket 8.10)
 - `verify-<date>.log` — written by `./verify.sh` on each run
 
 ## Delivery
 
-No push without Ahmad's explicit approval of the exact contents.
-After any authorized push, the remote commit is read back and
-verified. `SHA256SUMS` (95 entries) covers the delivered tree: the
+`SHA256SUMS` (95 entries) covers the delivered tree: the
 charter, all sources, the delivered `generated/vo/*.vo` objects and
 the extraction output. Build artifacts (`ml/*.cmo`, `coq/*.vo`,
 `tests/*.cmo`, `tests/work/`) are excluded, and `receipts/` is

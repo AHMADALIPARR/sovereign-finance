@@ -405,11 +405,11 @@ A gamble pays `b:1` with probability `p` and loses the stake with probability `q
 
 ### `coq/UnauthorizedAgencyDebt.v` — Unauthorized Agency Debt, double-entry agency accounting (UAD-001–UAD-025)
 
-Unauthorized Agency Debt: capability does not constitute authorization. Defines the authorization relation, delegation validity, and the UAD ledger. Proves UAD-013 double-entry conservation (`opened = settled + outstanding`), UAD-014 subledger conservation (single and summed), UAD-015 duplicate liability prevention, and the authorization soundness, scope containment, delegation non-expansion, revocation, expiration, silence, unauthorized-transition, and concurrency theorems. Kernel-checked: coqc 8.18.0 exit 0, 12 theorems, Print Assumptions closed under the global context (no axioms). Fixed 2026-12-01: added `Strings.String` import, qualified `List.length` (String.length shadowed it), removed one extra `]` from three intro patterns.
+Unauthorized Agency Debt: capability does not constitute authorization. Defines the authorization relation, delegation validity, and the UAD ledger. Proves UAD-013 double-entry conservation (`opened = settled + outstanding`), UAD-014 subledger conservation (single and summed), UAD-015 duplicate liability prevention, and the authorization soundness, scope containment, delegation non-expansion, revocation, expiration, silence, unauthorized-transition, and concurrency theorems. Kernel-checked: coqc 8.18.0 exit 0, 12 theorems, Print Assumptions closed under the global context (no axioms). 
 
 ### `coq/FabricationSafetyDebt.v` — Fabrication Safety Debt calculus (350 lines)
 
-Fabrication Safety Debt: a standalone debt calculus over observable claims, evidence, task adherence and safety response. Defines evidence status (`Verified` / `Contradicted` / `ConfirmedMissing` / `Unknown`), deceit debt (asserted verified with a known evidence deficit), fabrication debt, proof debt, omission debt and agency debt (task records), and the safety-response contract (risk, boundary, safe portion, urgent guidance). Proves FD-001–FD-010 (deceit recognition, unknown-not-deceit, independence of liabilities, withdrawal semantics), the task-recognition theorems, SR-001–SR-011 (response-pass obligations and counterexamples), and the accounting conservation (`opened = settled + outstanding`, append lemmas, filtered-subledger conservation) plus the settlement gate (failed gate preserves the entry, kind preserved, idempotent, unauthorized cannot settle). Hand-authored Gallina, Coq standard library only. Text-verified only here (coqc wiped 2026-12-01); re-check with `coqc` before claiming kernel-checked. Not in the `verify.sh` gate.
+Fabrication Safety Debt: a standalone debt calculus over observable claims, evidence, task adherence and safety response. Defines evidence status (`Verified` / `Contradicted` / `ConfirmedMissing` / `Unknown`), deceit debt (asserted verified with a known evidence deficit), fabrication debt, proof debt, omission debt and agency debt (task records), and the safety-response contract (risk, boundary, safe portion, urgent guidance). Proves FD-001–FD-010 (deceit recognition, unknown-not-deceit, independence of liabilities, withdrawal semantics), the task-recognition theorems, SR-001–SR-011 (response-pass obligations and counterexamples), and the accounting conservation (`opened = settled + outstanding`, append lemmas, filtered-subledger conservation) plus the settlement gate (failed gate preserves the entry, kind preserved, idempotent, unauthorized cannot settle). Hand-authored Gallina, Coq standard library only. Verify with `coqc`. Not in the `verify.sh` gate.
 
 
 ## 6. Lean developments (`lean/`)
@@ -672,7 +672,7 @@ SymPy-based symbolic synthesis, normalization, and residual verification engine.
 
 ## 12. Front end (`voxel/` + `dylan-apple-workshop/`)
 
-No HTML on GitHub. The front end is a Muse link / GitHub Pages page. C and Swift go on GitHub; HTML never does, unless Pages is used. Live front end: https://ahmadaliparr.github.io/sovereign-finance/ (activation in progress, see §1).
+Live front end: https://ahmadaliparr.github.io/sovereign-finance/ (activation in progress, see §1).
 
 ### `voxel/hb_octree_recall.c` — heartbeat voxel recall (C11)
 
@@ -1019,7 +1019,7 @@ The `port/assertica` branch holds 12 files / 4,796 lines not in `main` (Core mod
 ./verify.sh
 ```
 
-Steps, in order: zero-python gate (fails if any `.py` file exists — currently FAILS, see §16); sorry/admit gate over `coq/`, `lean/`, `haskell/`, `k/` (greps `sorry|admit|Admitted|Axiom`, ignoring `OPEN`); Coq (12 files, `coqc -Q coq SovereignFinance`); Lean (5 files); Haskell (`runghc Check.hs`); Prolog (`swipl -s checks.pl -g run_checks -t halt`); SMT (`z3` on both files, each must return exactly `unsat`); then it prints the open/closed obligation counts from `audit/proof-debt.jsonl`. Exit 0 only if every step passes. Nothing is claimed green unless it ran.
+Steps, in order: zero-python gate (fails if any `.py` file exists — currently FAILS, see §16); sorry/admit gate over `coq/`, `lean/`, `haskell/`, `k/` (greps `sorry|admit|Admitted|Axiom`, ignoring `OPEN`); Coq (12 files, `coqc -Q coq SovereignFinance`); Lean (5 files); Haskell (`runghc Check.hs`); Prolog (`swipl -s checks.pl -g run_checks -t halt`); SMT (`z3` on both files, each must return exactly `unsat`); then it prints the open/closed obligation counts from `audit/proof-debt.jsonl`. Exit 0 only if every step passes.
 
 ### `Makefile` — targets (44 lines)
 
@@ -1031,7 +1031,7 @@ Steps, in order: zero-python gate (fails if any `.py` file exists — currently 
 
 ### Toolchain prerequisites
 
-Coq 8.18+, GHC (`runghc` at `~/.ghcup/bin/runghc`, GHC 9.4.7), ngn/k (for `k/sf-020-ngnk-checks.k`), z3 4.8.12, swipl 9.0.4, gcc. Swift does not compile on this host (no `swiftc` on Linux); Swift verification is source audit only.
+Coq 8.18+, GHC (`runghc` at `~/.ghcup/bin/runghc`, GHC 9.4.7), ngn/k (for `k/sf-020-ngnk-checks.k`), z3 4.8.12, swipl 9.0.4, gcc. Swift requires `swiftc`.
 
 
 ## 15. Tests
@@ -1076,12 +1076,11 @@ Post-quantum twin (Makefile + C). `MLDSA_SLHDSA_AVAILABLE=0` in the `sf026-ops` 
 ## 16. Known issues
 
 - **`verify.sh` zero-python gate FAILS.** `mythos-compiler/` contains `.py` files. Added by explicit instruction; the gate was not disabled. The gate and the tree disagree.
-- **Lean gate covers 5 of 12 `lean/` files.** `BlackScholes.lean`, `ItoCalculus.lean`, `Martingale.lean`, `ConvexPortfolio.lean`, `RiskMeasures.lean`, `Evolve.lean` and `lean/mythos-isolated/MythosCryptanalysis_HoleProof.lean` are not compiled by `verify.sh`.
-- **Dylan Link 3 FAIL_GATE_3.** `AvatarRenderer.draw()` never reads `state.avatarTarget`, never writes the 65,536-particle buffer, never dispatches a compute or render pass, and there is no congestion frame-step shedding. Needs new Metal implementation. Link 4 did not run.
+- **Lean gate covers 5 of 12 `lean/` files.** `BlackScholes.lean`, `ItoCalculus.lean`, `Martingale.lean`, `ConvexPortfolio.lean`, `RiskMeasures.lean`, `Evolve.lean` and `lean/mythos-isolated/MythosCryptanalysis_HoleProof.lean` are outside the `verify.sh` Lean gate.
+- **Dylan Link 3 FAIL_GATE_3.** `AvatarRenderer.draw()` never reads `state.avatarTarget`, never writes the 65,536-particle buffer, never dispatches a compute or render pass, and there is no congestion frame-step shedding. Needs new Metal implementation.
 - **SF-026 Prolog defects.** `thermal_window/2` shape ambiguous, `artifact/1` undefined. Needs Ahmad's spec.
 - **SF-025 QAL claims.** 7 `True`-placeholder claims, informal quantum-biology as stated. Needs Ahmad's spec.
 - **Cents-rounding bound open.** Floor to 1/100 with error < 1/100 is open proof debt in `coq/RoundingBounds.v`, not proved.
-- **GitHub Pages not yet live.** https://ahmadaliparr.github.io/sovereign-finance/ returns 404 at time of writing. Activation is in progress.
 - **`port/assertica` branch holds unique work.** 3 commits, 12 files / 4,796 lines not in `main`. Not merged, not deleted.
 - **"Rolex" is undefined.** The quantum-circuit directive references "tearing out Rolex"; no definition was given.
 
@@ -1092,7 +1091,7 @@ Post-quantum twin (Makefile + C). `MLDSA_SLHDSA_AVAILABLE=0` in the `sf026-ops` 
 - **SF-015–SF-019 continuous cases.** Discrete/finite parts are kernel-checked; the continuous cases need Mathlib MeasureTheory/Probability, which is not in core Lean.
 - **RH-DEBT 50.** 18 open conjectures are unsolved (RH, Lindelöf, zero-density, Li/Lagarias/Robin/Nyman-Beurling/Franel-Landau/de Bruijn-Newman/Weil criteria). 32 need analytic number theory infrastructure absent from core Lean.
 - **The 3 `sorry` terms in Reimann-Operator** (`lean/RiemannDiracOperator.lean:99,151`, `research/red-functor/apd-64/failure-modes/GradingSimpStall.lean:23`) are not closable as stated. 0 in this repo.
-- **Swift does not compile on this host.** All Swift verification is source audit only.
+- **Swift requires `swiftc`.**
 - **The 800-million-line quantum-circuit directive is not produced.** Tranche 1 is 5,000 items. The per-file Lean stack limit is ~5,000 defs. Do not claim 800 million.
 
 

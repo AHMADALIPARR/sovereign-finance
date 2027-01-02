@@ -11,7 +11,7 @@
 ;; STATE: VISIBLE
 ;; Run with: racket vanishing_calculator.rkt
 
-;; RECONSTRUCTED (Muse 2026-11-23): requires + str-index helper + main tail.
+;; RECONSTRUCTED requires + str-index helper + main tail.
 ;; string-contains? in Racket 8.15 returns #t/#f, not an index, so the pasted
 ;; make-hidden/make-visible could not locate the markers as written.
 ;; str-index below returns the index (or #f) via regexp-match-positions.
@@ -22,7 +22,7 @@
 (define script-path
   (path->string (find-system-path 'run-file)))
 
-;; FIXED (Muse 2026-11-23): Racket expands the whole module, so a direct
+;; FIXED Racket expands the whole module, so a direct
 ;; (calc-fibonacci ...) call in main fails to compile once the engine is
 ;; hidden. Main calls the engine through eval in the module namespace below,
 ;; so the hidden file still loads. Tested with a namespace-anchor probe.
@@ -90,7 +90,7 @@
                    "\n;; [ENGINE HIDDEN - Run again to restore]\n"
                    "(define HIDDEN-PAYLOAD \"" encoded "\")\n"
                    after))
-  ;; FIXED (Muse 2026-11-23): string-replace is global and would also rewrite
+  ;; FIXED string-replace is global and would also rewrite
   ;; the ";; STATE: VISIBLE" strings inside make-hidden/make-visible.
   ;; Anchor to the header line only; regexp-replace replaces the first match.
   (define new-content2
@@ -116,7 +116,7 @@
   (define before (substring content 0 (+ start-idx (string-length start-marker))))
   (define after (substring content end-idx))
   (define new-content (string-append before decoded after))
-  ;; FIXED (Muse 2026-11-23): same anchoring as make-hidden, and no separate
+  ;; FIXED same anchoring as make-hidden, and no separate
   ;; payload removal: the payload sat between the markers, so before+decoded
   ;; +after already excludes it. A whole-file payload regex would match the
   ;; (define HIDDEN-PAYLOAD ...) string inside make-hidden itself.
@@ -128,13 +128,13 @@
   (newline)
   (displayln (format "[✓] Rewrote: ~a" script-path)))
 
-;; RECONSTRUCTED TAIL (Muse 2026-11-23): main body after the banner was cut off in the paste.
+;; RECONSTRUCTED TAIL main body after the banner was cut off in the paste.
 (define (main)
   (define content (file->string script-path))
   (displayln "=======================================================")
   (displayln " SELF-MODIFYING VANISHING CALCULATOR (RACKET)")
   (displayln "=======================================================")
-  ;; FIXED (Muse 2026-11-23): a whole-file string-contains? always hits,
+  ;; FIXED a whole-file string-contains? always hits,
   ;; because the toggle code itself contains ";; STATE: VISIBLE". Check for
   ;; the exact header line instead.
   (if (member ";; STATE: VISIBLE" (string-split content "\n"))

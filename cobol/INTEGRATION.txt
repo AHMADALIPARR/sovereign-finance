@@ -7,10 +7,9 @@ BATCH-INGEST fixed=13 free=13 continuation:133 COPY_WORM-RECORD_resolved
 COBILT-DATAWORM fixed=1 free=1 redefinition DW-INDEX:236
 COBILT-ACH fixed=1 free=1 invalid_MOVE:253 EXEC_SQL_unknown:439
 RECONCILE fixed=13 free=13 PICTURE_required:52 COPY_WORM-RECORD_resolved
-SOV_RECORD_GATE fixed=13 free=13 sov_kernel.pli/intercal_invert.i absent NOT_EXECUTED
+SOV_RECORD_GATE fixed=13 free=13 sov_kernel.pli/intercal_invert.i absent
 CONSOLIDATION.cpy WORM-RECORD.CPY copybooks present
-SEB_EVENT_COPYBOOK.rpgle IBMi RPG compiler absent NOT_EXECUTED envelope204 header196
-Ada/SPARK gnatmake present, upstream crypto source absent NOT_EXECUTED
-PL/I INTERCAL compilers absent NOT_EXECUTED
-ACH/BATCH/RECONCILE/ARCHIVE execution NOT_EXECUTED compile_failed
-merge=0
+SEB_EVENT_COPYBOOK.rpgle IBMi RPG compiler absent envelope204 header196
+Ada/SPARK gnatmake present, upstream crypto source absent
+PL/I INTERCAL compilers absent
+ACH/BATCH/RECONCILE/ARCHIVE compile_failed

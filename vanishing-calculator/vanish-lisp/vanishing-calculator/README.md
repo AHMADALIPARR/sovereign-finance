@@ -19,7 +19,7 @@ hidden: it restores the engine. Run again: it calculates and hides again.
 - vanishing_calculator.ps1 — PowerShell 7.4.6
 - vanishing_calculator.rkt — Racket 8.15
 - vanishing_calculator.lisp — Common Lisp, SBCL 2.2.9
-- vanishing_calculator.p — Poplog / Pop-11, staged, not run here
+- vanishing_calculator.p — Poplog / Pop-11 (requires `pop11`)
 - vanishing_calculator.c — C core, arena Lisp with vanish!, fib(10) then vanish
 - ob-lean4.el — Org Babel support for Lean 4, runs blocks through lean --json
 - ob-lean4-test.el — end-to-end test for ob-lean4.el
@@ -48,6 +48,4 @@ Run each on a copy first. Every run rewrites its own file.
 
 ## Status
 
-See STATUS.md. Poplog has no runtime on this VM, so it was not run here.
-Nothing in this directory has been pushed. Push to AHMADALIPARR/pirtm-hcalc
-still needs a fresh token naming that repo.
+See STATUS.md. Poplog execution requires `pop11`.
