@@ -71,4 +71,4 @@
 - `verify.sh`
 - `voxel`
 
-Proposed domain layout `math/ compiler/ gates/ hkdsl/ docs/` is not the current layout. No tree move in this change.
+
