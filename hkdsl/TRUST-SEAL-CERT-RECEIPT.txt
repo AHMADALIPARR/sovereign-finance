@@ -2,7 +2,6 @@ SPDX-License-Identifier: AGPL-3.0-only
 Copyright (C) 2026 AHMADALIPARR
 TRUST-SEAL TRANSITIVE CLOSURE — RECEIPT
 ADR-034 (parent ADR-032), issued 2026-12-03 ~07:25 PST.
-Date: 2026-12-03 ~07:2x PST. Environment: local sandbox (SANDBOX_ONLY).
 No repository writes. No pushes. GitHub DENIED.
 
 TARGET
@@ -21,7 +20,7 @@ ORIGINAL (preserved, untouched)
   is what the seal's first conjunct depended on.
 
 CERTIFICATE
-  File: ~/workspace/.scratch/mathlib-reval/TrustSealCert.lean (41 lines)
+  File: hkdsl/TrustSealCert.lean (41 lines)
   sha256:    4aa61a5ff7ee1caff467de878065e990ae543a979ff3207e4a29ff10cc386681
   SHA3-512:  a596eda0396bbae1483d23ef02b1db13639e8f497512c347afa6cc6ec4d0f55eb1e4ca0060d8d8c31ec7f6b5409bb282e20accc9bb4530bb6fdda7496512f7d3
   Dependency: PrimeSeal32Cert.olean (built from PrimeSeal32Cert.lean,
