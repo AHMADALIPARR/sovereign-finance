@@ -1,3 +1,20 @@
+# Sovereign Finance
+
+**Managerial accounting as constructive mathematics, with every obligation accounted for as proof debt.**
+
+[![License: AGPL v3 + Commercial](https://img.shields.io/badge/License-AGPL%20v3%20%2B%20Commercial-blue.svg)](LICENSE)
+[![PR #8 merged](https://img.shields.io/badge/PR%20%238-HERMETIC--RELEASE--001%20merged-brightgreen)](https://github.com/AHMADALIPARR/sovereign-finance/pull/8)
+[![GitHub Pages](https://img.shields.io/badge/Pages-live-brightgreen)](https://ahmadaliparr.github.io/sovereign-finance/)
+[![Lean 4](https://img.shields.io/badge/Lean-4-purple.svg)](lean/)
+[![Coq](https://img.shields.io/badge/Coq-8.18-orange.svg)](coq/)
+[![Haskell](https://img.shields.io/badge/Haskell-GHC%209.4-5e5086.svg)](haskell/)
+[![C11](https://img.shields.io/badge/C-C11-555.svg)](c/)
+[![Cloq](https://img.shields.io/badge/Cloq-check__sound%20kernel--checked-brightgreen)](cloq/)
+
+Live site: [https://ahmadaliparr.github.io/sovereign-finance/](https://ahmadaliparr.github.io/sovereign-finance/) — the Dylan Apple Workshop front end, served from the `gh-pages` branch.
+
+Sovereign Finance is a financial computation system built on exact rational arithmetic, in which managerial accounting, constructive mathematics, and financial computation are the same activity: moving value between accounts under conservation laws, and accounting for every unproved claim as a debt in a ledger. The original research contribution is the **proof-debt calculus** — a number-free algebra (Parr-Folio) that treats fabrication, the defects of a proof, as typed obligations with a lifecycle, and a **holographic subledger** that conserves proof debt the way double-entry bookkeeping conserves money.
+
 # SOVEREIGN-FINANCE
 **CLEARINGHOUSE STATEMENT · COMMIT `a7db8b13` · LICENSE `AGPL-3.0-only` OR commercial**
 
@@ -105,23 +122,6 @@ coq/ · lean/ · hkdsl/  ──▶  cobol/ · law-engine/ · treasury/zk/  ─�
 </details>
 
 ---
-
-# Sovereign Finance
-
-**Managerial accounting as constructive mathematics, with every obligation accounted for as proof debt.**
-
-[![License: AGPL v3 + Commercial](https://img.shields.io/badge/License-AGPL%20v3%20%2B%20Commercial-blue.svg)](LICENSE)
-[![PR #8 merged](https://img.shields.io/badge/PR%20%238-HERMETIC--RELEASE--001%20merged-brightgreen)](https://github.com/AHMADALIPARR/sovereign-finance/pull/8)
-[![GitHub Pages](https://img.shields.io/badge/Pages-live-brightgreen)](https://ahmadaliparr.github.io/sovereign-finance/)
-[![Lean 4](https://img.shields.io/badge/Lean-4-purple.svg)](lean/)
-[![Coq](https://img.shields.io/badge/Coq-8.18-orange.svg)](coq/)
-[![Haskell](https://img.shields.io/badge/Haskell-GHC%209.4-5e5086.svg)](haskell/)
-[![C11](https://img.shields.io/badge/C-C11-555.svg)](c/)
-[![Cloq](https://img.shields.io/badge/Cloq-check__sound%20kernel--checked-brightgreen)](cloq/)
-
-Live site: [https://ahmadaliparr.github.io/sovereign-finance/](https://ahmadaliparr.github.io/sovereign-finance/) — the Dylan Apple Workshop front end, served from the `gh-pages` branch.
-
-Sovereign Finance is a financial computation system built on exact rational arithmetic, in which managerial accounting, constructive mathematics, and financial computation are the same activity: moving value between accounts under conservation laws, and accounting for every unproved claim as a debt in a ledger. The original research contribution is the **proof-debt calculus** — a number-free algebra (Parr-Folio) that treats fabrication, the defects of a proof, as typed obligations with a lifecycle, and a **holographic subledger** that conserves proof debt the way double-entry bookkeeping conserves money.
 
 
 ## Sovereign Finance
