@@ -2,7 +2,6 @@ SPDX-License-Identifier: AGPL-3.0-only
 Copyright (C) 2026 AHMADALIPARR
 PRIME-SEAL-32 KERNEL-CHECKED CERTIFICATE — RECEIPT
 ADR-032 (parent ADR-029), authorized 2026-12-03 ~07:15 PST.
-Date: 2026-12-03 ~07:1x PST. Environment: local sandbox (SANDBOX_ONLY).
 No repository writes. No pushes. GitHub DENIED.
 
 TARGET
@@ -22,7 +21,7 @@ ORIGINAL (preserved, untouched)
     stands; the inventory is NOT clean. ADR-030 REJECTs it.
 
 CERTIFICATE
-  File: ~/workspace/.scratch/mathlib-reval/PrimeSeal32Cert.lean (29 lines)
+  File: hkdsl/PrimeSeal32Cert.lean (29 lines)
   sha256:    0496654e5d7e377dead02354479ca8ab834358a30a67f6156e4cccf25517eef4
   SHA3-512:  8933a988683f4208496f498ca88709b669f7bf6c6e951993cb8a54fdabf0b34935ceca0de5a086a5e6416ff9af3a082e29b7dc01e6d4522d0bbef6c511f63103
   Contents: namespace SnapKittyProofs; all_32_primes + prime_seal_32 defs and
