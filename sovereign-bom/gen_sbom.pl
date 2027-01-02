@@ -6,7 +6,7 @@ use Digest::SHA qw(sha256_hex);
 use File::Basename qw(basename dirname);
 use POSIX qw(strftime);
 
-my $OUT = shift @ARGV || 'sbom.cdx.json';
+my $OUT = shift @ARGV || 'sovereign-bom/sbom.cdx.json';
 
 # Retrieve tracked files strictly from git index
 open my $git, '-|', 'git', 'ls-files', '-z'
